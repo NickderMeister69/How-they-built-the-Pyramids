@@ -207,6 +207,18 @@ func _run() -> void:
 			ws.crowned.prestige = Prestige.compute(ws)
 			world._apply_full_state()
 			world.ev_crowned.rpc(ws.crowned)
+			if args.has("packup"):
+				await get_tree().process_frame
+				for c in get_parent().hud.get_children():
+					if c is EndingView:
+						c.close()
+				for nm in ["basar", "schabti_markt"]:
+					for oid in ws.objects.keys():
+						if ws.objects[oid].type == nm:
+							world._beam("object", oid)
+							break
+				world.mothership.global_position = Vector3(8, 40, WorldState.CAMP_Z - 2)
+				world.mothership.beam_to(Vector3(-12, 0, -78))
 			if args.has("instant"):
 				await get_tree().process_frame
 				for c in get_parent().hud.get_children():

@@ -29,6 +29,7 @@ var _scoop_cd := 0.0
 var _blow_cd := 0.0
 var polish_motion := 0.0
 var _polish_cd := 0.0
+var _beam_cd := 0.0
 
 const DEMOLISH_HOLD := 0.8
 
@@ -81,9 +82,17 @@ func _process(delta: float) -> void:
 	var moving := player.velocity.length() > 0.5 and player.is_on_floor()
 	player.viewmodel.update_state(player.tool, int(inv.get("bowl", 0)), inv.get("stack", []), moving, delta)
 	_update_target(w, inv)
+	var beam := _beam_target(w)
+	if not beam.is_empty():
+		tip = {"title": "Hochbeamen", "sub": "Das Mutterschiff mag keine Unordnung.", "lines": [["Linksklick", "Halten und übers Lager ziehen"]]}
 	if not _active():
 		demolish_progress = 0.0
 		return
+	# Lager abbauen [V]: Linksklick halten, der Strahl holt alles unter dem Fadenkreuz hoch
+	_beam_cd = maxf(0.0, _beam_cd - delta)
+	if not beam.is_empty() and Input.is_action_pressed("primary") and _beam_cd <= 0.0:
+		_beam_cd = 0.2
+		w.req_beam.rpc_id(1, str(beam[0]), int(beam[1]))
 	# Gehaltene Aktionen
 	if Input.is_action_pressed("primary") and player.tool == Player.TOOL_BOWL and target_kind == "clay" and _scoop_cd <= 0.0:
 		_scoop_cd = float(w.state.bowl_level(player.player_name)[2])
@@ -380,6 +389,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var stack_n := (inv.get("stack", []) as Array).size()
 	if event.is_action_released("primary") and player.tool == Player.TOOL_HAMMER and is_belt_plan() and _belt_start >= 0:
 		_belt_commit(w)
+	elif event.is_action_pressed("primary") and not _beam_target(w).is_empty():
+		pass   # beim Lagerabbau holt der Strahl das Ding hoch (siehe _process)
 	elif event.is_action_pressed("primary"):
 		_primary(w, stack_n)
 	elif event.is_action_pressed("secondary") and player.tool == Player.TOOL_WHIP:
@@ -419,6 +430,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("pause") and build_plan != "":
 		build_plan = ""
 		get_viewport().set_input_as_handled()
+
+## Was der Strahl beim Lagerabbau gerade erfasst: [art, id] oder []
+func _beam_target(w: World) -> Array:
+	if not w.state.packup_active():
+		return []
+	match target_kind:
+		"object":
+			if w.state.objects.has(target_oid) and not WorldState.is_monument(str(w.state.objects[target_oid].type)):
+				return ["object", target_oid]
+		"belt":
+			return ["belt", target_bkey]
+		"shaft":
+			return ["shaft", target_skey]
+		"loose":
+			return ["loose", target_oid]
+		"shabti":
+			if target_sid >= 0:
+				return ["shabti", target_sid]
+	return []
 
 func _interact(w: World) -> void:
 	if place_cell >= 0 and place_cell == w.state.capstone_id() and w.state.capstone_ready():

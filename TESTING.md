@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.8)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 246/246. Neu: Lagerabbau zählt Gebäude, Bänder, Wellen, lose Ziegel und Shabti, Monumente bleiben; erst nach der Krönung aktiv; Stand wird gespeichert |
+| 2-Instanzen-Netzwerktest | ✅ 93/93 Client, Prüfsummen identisch. Neu: Mutterschiff beim Gast, Basar per Strahl hochgebeamt, letztes Ding vom Gast gebeamt → „Lager abgebaut“ beim Gast |
+| Rendering | ✅ `docs/screenshots/v088_packup.png` (Mutterschiff über dem Lager, Kasten „LAGER ABBAUEN“) |
+| Nicht automatisch getestet | Abflug-Kamerafahrt auf echter Grafikkarte; Strahl von Hand übers Lager ziehen |
+
 ## Testbericht – 01.12.2026 (Version 0.8.7)
 
 | Test | Ergebnis |

@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.7"
+const GAME_VERSION := "0.8.8"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 13
+const NET_PROTOCOL := 14
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -14,6 +14,8 @@ const BRICK := 2.5                  # [V] Schichthöhe 2,5 m ("2.5 m up")
 const PYRAMID_CENTER := Vector3(0, 0, 0)
 const CAPSTONE_VALUE := 100         # [V] Schicht 26: "Ziegel im Wert von 100"
 const LAYER_BONUS_SHARE := 0.8       # [V v2 72:30–73:20] Schicht fertig: +80 % ihres Ziegelwerts (121×7×0,8 = 678, 49×8 → 314, 9×10 → 72)
+const SHIP_BEAM_INTERVAL := 2.0      # [A] so oft beamt das Mutterschiff von selbst etwas hoch
+const BEAM_REACH := 40.0             # [A] so weit reicht der Strahl, den ein Spieler lenkt
 const SUMMIT_RADIUS := 7.0           # [A] so nah müssen alle an der Spitze stehen, um zu krönen
 ## Namensvorschläge für die Pyramide [V: „The Leaning Tower of Giza“, „The Great Pyramid of Rizzo“, „Mud Mountain“]
 const PYRAMID_NAMES := ["Der Schiefe Turm von Gizeh", "Die Große Pyramide von %s", "Schlammberg", "Ziegelgipfel", "Das Achte Weltwunder",

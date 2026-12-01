@@ -41,6 +41,10 @@ var _banner_tw: Tween
 var _summit_panel: PanelContainer
 var _summit_label: Label
 var _summit_names: Label
+var _pack_panel: PanelContainer
+var _pack_count: Label
+var _pack_bar: ProgressBar
+var _pack_t := 0.0
 var _heat_vignette: ColorRect
 var _fade: ColorRect
 var _players_box: VBoxContainer
@@ -161,6 +165,7 @@ func _ready() -> void:
 	world.layer_done.connect(_on_layer_done)
 	world.summit_changed.connect(_on_summit)
 	world.crowned_now.connect(_on_crowned)
+	world.packed_now.connect(_on_packed)
 	# Baufortschritt der Monumente kommt über Objekt-Updates; einmal pro Sekunde auffrischen
 	var bt := Timer.new()
 	bt.wait_time = 1.0
@@ -241,7 +246,7 @@ func _build_top() -> void:
 	# „TO THE SUMMIT · 1 / 1“ [V v2 73:15]: wer schon oben steht, grün darunter
 	_summit_panel = _panel(right)
 	_summit_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_summit_panel.custom_minimum_size = Vector2(240, 0)
+	_summit_panel.custom_minimum_size = Vector2(220, 0)
 	var sv := VBoxContainer.new()
 	_summit_panel.add_child(sv)
 	_summit_label = Ui.label("ZUM GIPFEL · 0 / 1", 16)
@@ -251,6 +256,35 @@ func _build_top() -> void:
 	_summit_names.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sv.add_child(_summit_names)
 	_summit_panel.visible = false
+	# „PACK UP THE CAMP · 329 things left · The Mothership doesn't do mess.“ [V v2 74:35]
+	_pack_panel = PanelContainer.new()
+	var pbox := Ui.dark_box(0.9)
+	pbox.bg_color = Color(0.08, 0.16, 0.1, 0.9)
+	pbox.border_color = Color(0.45, 1.0, 0.55)
+	pbox.border_width_top = 3
+	_pack_panel.add_theme_stylebox_override("panel", pbox)
+	_pack_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_pack_panel.custom_minimum_size = Vector2(220, 0)
+	right.add_child(_pack_panel)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", 2)
+	_pack_panel.add_child(pv)
+	pv.add_child(Ui.label("LAGER ABBAUEN", 18, Color(0.55, 1.0, 0.6)))
+	_pack_count = Ui.label("", 24, Color.WHITE)
+	pv.add_child(_pack_count)
+	var pm := Ui.label("Das Mutterschiff mag keine Unordnung.", 13, Color(0.85, 0.95, 0.85))
+	pm.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pm.custom_minimum_size.x = 200
+	pv.add_child(pm)
+	_pack_bar = ProgressBar.new()
+	_pack_bar.show_percentage = false
+	_pack_bar.custom_minimum_size = Vector2(0, 8)
+	pv.add_child(_pack_bar)
+	var ph := Ui.label("[Linksklick] halten: hochbeamen, dabei übers Lager ziehen", 12, Color(0.75, 0.85, 0.75))
+	ph.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ph.custom_minimum_size.x = 200
+	pv.add_child(ph)
+	_pack_panel.visible = false
 	_players_box = VBoxContainer.new()
 	right.add_child(_players_box)
 
@@ -410,6 +444,7 @@ func _build_chat() -> void:
 func _process(_d: float) -> void:
 	if world == null or world.local_player == null or not world.synced:
 		return
+	_process_packup(_d)
 	var lp: Player = world.local_player
 	for i in _slots.size():
 		_slots[i].modulate = Color(1.2, 1.1, 0.8) if lp.tool == i + 1 else Color(1, 1, 1, 0.75)
@@ -706,6 +741,32 @@ func _on_layer_done(l: int, bonus: int, top: String, top_n: int) -> void:
 	_banner_tw = create_tween()
 	_banner_tw.tween_interval(4.5)
 	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 1.0)
+
+func _process_packup(delta: float) -> void:
+	_pack_t -= delta
+	if _pack_t > 0.0 or world.state == null:
+		return
+	_pack_t = 0.25
+	var on := world.state.packup_active()
+	_pack_panel.visible = on
+	if on:
+		var left := world.state.packup_things()
+		var total := maxi(left, int(world.state.crowned.get("things0", left)))
+		_pack_count.text = "%s %s übrig" % [Ui.fmt(left), "Ding" if left == 1 else "Dinge"]
+		_pack_bar.max_value = maxi(1, total)
+		_pack_bar.value = total - left
+
+## Lager abgebaut: Abflug des Mutterschiffs und Schlusssatz [V v2 75:20]
+func _on_packed() -> void:
+	_pack_panel.visible = false
+	for c in get_children():
+		if c is EndingView:
+			c.tree_exited.connect(_on_packed, CONNECT_ONE_SHOT)   # erst die Tafel schließen lassen
+			return
+	var f := FinaleView.new()
+	f.world = world
+	f.hud = self
+	add_child(f)
 
 func _on_summit() -> void:
 	var total := maxi(1, world.summit_total)

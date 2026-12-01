@@ -460,6 +460,33 @@ var shabti_placed := 0    # von Shabti gesetzte Pyramidenziegel
 var crowned := {}         # leer bis zur Krönung: {name, by, date, time, cap, prestige}
 var pending_layers := []  # Server: frisch fertige Schichten [schicht, bonus] → Banner
 
+## Lager abbauen [V v2 74:30]: nach der Krönung beamt das Mutterschiff alles hoch, was im Lager steht.
+func packup_active() -> bool:
+	return not crowned.is_empty() and not bool(crowned.get("packed", false))
+
+## „N Dinge übrig“: Gebäude (ohne Monumente), Band- und Wellenfelder, lose Ziegel, Shabti
+func packup_things() -> int:
+	var n := belts.size() + shafts.size() + loose.size() + shabti.size()
+	for oid in objects:
+		if not is_monument(str(objects[oid].type)):
+			n += 1
+	return n
+
+## Nächstes Ding fürs Mutterschiff: [art, id] oder [] (lose Ziegel und Bänder zuerst, Gebäude zuletzt)
+func packup_next() -> Array:
+	for lid in loose:
+		return ["loose", lid]
+	for k in belts:
+		return ["belt", k]
+	for k in shafts:
+		return ["shaft", k]
+	for sid in shabti:
+		return ["shabti", sid]
+	for oid in objects:
+		if not is_monument(str(objects[oid].type)):
+			return ["object", oid]
+	return []
+
 ## Bonus für eine fertige Schicht [V]: 80 % ihres Ziegelwerts.
 func layer_bonus(l: int) -> int:
 	return int(round(Cfg.LAYER_BONUS_SHARE * layout.layer_size(l) * Cfg.layer_value(l, layout.layers)))

@@ -57,3 +57,8 @@ Am Ende der Aufgabendatei unter `## Bericht` eintragen:
 - Im Bericht nur abhaken, was du **wirklich geändert und danach nachgelesen** hast. Zahlen (Zeilen, Tests) mit einem Befehl messen, nicht schätzen.
 - Die Prüfbefehle aus der Aufgabe **wirklich ausführen** und die letzten Zeilen der Ausgabe (z. B. „ERGEBNIS: 0 Fehler“) **wörtlich** in den Bericht kopieren. Ohne diese Ausgabe gilt eine Aufgabe als nicht geprüft.
 - GDScript wird **nur mit Tabs** eingerückt, nie mit Leerzeichen, auch nicht in mehrzeiligen Lambdas. Lieber eine kleine eigene Funktion schreiben als ein langes Lambda.
+
+## Werte nie aus dem Kopf
+- Jede Zahl und jeder Text in einer Doku-Tabelle wird **wörtlich aus der genannten Quelle** (meist `scripts/core/Cfg.gd`) abgeschrieben. Nichts schätzen, nichts umformulieren.
+- Vorhandene Tabellen und Abschnitte bleiben stehen, wenn die Aufgabe nicht ausdrücklich sagt, dass sie weg sollen.
+- Vor „FERTIG“ `git diff --stat` ansehen: Stehen dort mehr gelöschte als neue Zeilen, ist meist etwas kaputtgegangen.

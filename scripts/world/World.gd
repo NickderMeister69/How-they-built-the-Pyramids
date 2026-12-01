@@ -78,6 +78,7 @@ func my_name() -> String:
 func start_host(ws: WorldState) -> void:
 	state = ws
 	_apply_full_state()
+	_ensure_ship()
 	_register(1, Settings.player_name)
 	synced = true
 	synced_changed.emit()
@@ -168,6 +169,7 @@ func ev_snapshot(d: Dictionary, p_roster: Dictionary) -> void:
 	state = WorldState.from_dict(d)
 	roster = p_roster
 	_apply_full_state()
+	_ensure_ship()
 	_sync_player_nodes()
 	synced = true
 	synced_changed.emit()
@@ -2071,6 +2073,9 @@ var summit := []            # Namen der Spieler auf dem Gipfel (für die Anzeige
 var summit_total := 0
 var _summit_t := 0.0
 var _cap_announced := false
+var _ship_t := 0.0
+var mothership: Node3D
+signal packed_now
 
 ## Fertige Schichten melden, Gipfel zählen, Schlussstein ankündigen (nur Server).
 func _tick_summit(delta: float) -> void:
@@ -2079,6 +2084,13 @@ func _tick_summit(delta: float) -> void:
 		var top := state.layer_top(int(e[0]))
 		ev_coins.rpc(state.coins)
 		ev_layer_done.rpc(int(e[0]), int(e[1]), str(top[0]), int(top[1]))
+	if state.packup_active():
+		_ship_t += delta
+		if _ship_t >= Cfg.SHIP_BEAM_INTERVAL:
+			_ship_t = 0.0
+			var nx := state.packup_next()
+			if not nx.is_empty():
+				_beam(str(nx[0]), int(nx[1]))
 	if not state.capstone_ready():
 		return
 	if not _cap_announced:
@@ -2148,19 +2160,121 @@ func req_crown(pyr_name: String) -> void:
 	state.stat_add(pname, "hand", 1)
 	if mat == Cfg.MAT_GOLD:
 		state.stat_add(pname, "gold", 1)
-	state.crowned = {"name": n, "by": pname, "date": Time.get_date_string_from_system(), "time": state.play_time, "cap": mat}
+	state.crowned = {"name": n, "by": pname, "date": Time.get_date_string_from_system(), "time": state.play_time, "cap": mat,
+		"packed": false, "things0": state.packup_things()}
 	state.crowned.prestige = Prestige.compute(state)
 	_send_inv(pname)
 	ev_placed.rpc(cap, mat, state.coins, reward)
 	ev_crowned.rpc(state.crowned)
 	ev_feed.rpc("%s krönt die Pyramide „%s“!" % [pname, n])
+	ev_feed.rpc("Das Mutterschiff beamt das Lager hoch – hilf mit!")
 	save_now()
 
 @rpc("authority", "call_local", "reliable")
 func ev_crowned(c: Dictionary) -> void:
 	if not is_server():
 		state.crowned = Prestige.crowned_from(c)
+	_ensure_ship()
 	crowned_now.emit()
+
+# --- Lager abbauen: Mutterschiff [V v2 74:30–75:30] --------------------------------
+func _ensure_ship() -> void:
+	if state.packup_active() and mothership == null:
+		mothership = Mothership.new()
+		add_child(mothership)
+		mothership.global_position = Vector3(0, 55, WorldState.CAMP_Z)
+
+## Spieler lenkt den Strahl: Linksklick halten auf Gebäude, Bänder, Wellen, lose Ziegel oder Shabti.
+@rpc("any_peer", "call_local", "reliable")
+func req_beam(kind: String, id: int) -> void:
+	if not is_server() or not state.packup_active():
+		return
+	var s := _sender()
+	var pos := _beam_pos(kind, id)
+	if name_of(s) == "" or pos == Vector3.INF or not _near(s, pos, Cfg.BEAM_REACH):
+		return
+	_beam(kind, id)
+
+## Position eines Dings fürs Hochbeamen, Vector3.INF wenn es das nicht (mehr) gibt.
+func _beam_pos(kind: String, id: int) -> Vector3:
+	match kind:
+		"object":
+			if state.objects.has(id) and not WorldState.is_monument(str(state.objects[id].type)):
+				return state.objects[id].pos
+		"belt":
+			if state.belts.has(id):
+				return BeltSim.tile_center(state, id)
+		"shaft":
+			if state.shafts.has(id):
+				return BeltSim.tile_center(state, id)
+		"loose":
+			if state.loose.has(id):
+				return loose_nodes[id].global_position if loose_nodes.has(id) else state.loose[id].pos
+		"shabti":
+			if state.shabti.has(id):
+				return state.shabti[id].pos
+	return Vector3.INF
+
+## Entfernt ein Ding ohne Rückerstattung und ohne Trümmer; bei 0 übrig ist das Lager abgebaut (nur Server).
+func _beam(kind: String, id: int) -> void:
+	var pos := _beam_pos(kind, id)
+	if pos == Vector3.INF:
+		return
+	match kind:
+		"object":
+			for sid in state.shabti:
+				if int(state.shabti[sid].job) == id:
+					state.shabti[sid].job = -1
+			state.remove_object(id)
+			ev_obj_remove.rpc(id, state.coins, state.plans_bought)
+		"belt":
+			BeltSim.remove_tile(state, id)
+			ev_belt_remove.rpc(id, state.coins)
+		"shaft":
+			PowerSim.remove_piece(state, id)
+			ev_shaft_remove.rpc(id, state.coins)
+			_power_t = 1.0
+		"loose":
+			state.loose.erase(id)
+			ev_loose_remove.rpc(id)
+		"shabti":
+			for pn in state.players:
+				var c: Array = state.players[pn].get("carried", [])
+				if id in c:
+					c.erase(id)
+					_send_inv(pn)
+			state.shabti.erase(id)
+			ev_shabti_remove.rpc(id)
+	ev_beam_fx.rpc(pos)
+	if state.packup_things() == 0:
+		state.crowned.packed = true
+		ev_packed.rpc()
+		ev_feed.rpc("Das Lager ist abgebaut. Das Mutterschiff hebt ab …")
+		save_now()
+
+@rpc("authority", "call_local", "reliable")
+func ev_shabti_remove(sid: int) -> void:
+	if not synced:
+		return
+	state.shabti.erase(sid)
+	if shabti_views.has(sid):
+		shabti_views[sid].queue_free()
+		shabti_views.erase(sid)
+	inventory_changed.emit()
+
+@rpc("authority", "call_local", "unreliable")
+func ev_beam_fx(pos: Vector3) -> void:
+	_ensure_ship()
+	if mothership:
+		mothership.beam_to(pos)
+	Sfx.play_at("ready", pos, self)
+	pyramid_changed.emit()
+
+@rpc("authority", "call_local", "reliable")
+func ev_packed() -> void:
+	state.crowned.packed = true
+	pyramid_changed.emit()
+	packed_now.emit()
 
 func _broadcast_loose() -> void:
 	var ids := PackedInt32Array()

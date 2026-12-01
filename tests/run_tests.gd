@@ -1173,4 +1173,19 @@ func _ending_tests() -> void:
 	var old2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(old.to_dict())))
 	check(int(old2.placed[old2.capstone_id()]) == 0 and old2.placed_count == 0 and old2.layer_counts[old2.layout.layers - 1] == 0,
 		"Alter Spielstand mit frei gesetzter Spitze: Spitze wird zum Krönen wieder frei")
+	# Lager abbauen: zählt Gebäude (ohne Monumente), Bänder, Wellen, lose Ziegel, Shabti
+	var pk := WorldState.new()
+	pk.setup_new_world("Abbau")
+	pk.add_object("obelisk", Vector3(40, 0, -40), 0.0)
+	var n0 := pk.packup_things()
+	var non_mon := 0
+	for oid in pk.objects:
+		if not WorldState.is_monument(str(pk.objects[oid].type)):
+			non_mon += 1
+	check(n0 == non_mon + pk.belts.size() + pk.shafts.size() + pk.loose.size() + pk.shabti.size() and n0 > 0, "Lager abbauen: %d Dinge, Monumente bleiben stehen" % n0)
+	check(not pk.packup_active(), "Vor der Krönung kein Lagerabbau")
+	pk.crowned = {"name": "X", "packed": false, "things0": n0}
+	check(pk.packup_active() and not pk.packup_next().is_empty(), "Nach der Krönung: Mutterschiff hat etwas zum Hochbeamen")
+	var back2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pk.to_dict())))
+	check(back2.packup_active() and int(back2.crowned.things0) == n0, "Lagerabbau-Stand wird gespeichert")
 	check(Prestige.roll_name(RandomNumberGenerator.new(), "Nick") != "", "Namensvorschlag für die Pyramide")

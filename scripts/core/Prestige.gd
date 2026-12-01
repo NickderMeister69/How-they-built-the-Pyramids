@@ -139,6 +139,8 @@ static func crowned_from(d: Dictionary) -> Dictionary:
 		return {}
 	var c := d.duplicate(true)
 	c.cap = int(c.get("cap", 0))
+	c.packed = bool(c.get("packed", false))
+	c.things0 = int(c.get("things0", 0))
 	c.time = float(c.get("time", 0.0))
 	var p: Dictionary = c.get("prestige", {})
 	if not p.is_empty():

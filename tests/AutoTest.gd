@@ -238,6 +238,7 @@ func _client_run() -> void:
 	await _trader_run()
 	await _reroll_run()
 	await _crown_run()
+	await _pack_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -339,6 +340,13 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			hp.global_position = ws.layout.id_center(ws.capstone_id()) + Vector3(2.5, -Cfg.BRICK * 0.5 + 0.2, 0)
 		world.pyramid.setup(ws.layout, ws.placed, ws.layer_counts)
 		world.ev_snapshot.rpc(ws.to_dict(), world.roster)
+	elif text == "TEST_PACK":
+		# Alles außer einem Gebäude hochbeamen (das letzte holt der Client selbst)
+		var guard := 0
+		while world.state.packup_things() > 1 and guard < 5000:
+			guard += 1
+			var nx := world.state.packup_next()
+			world._beam(str(nx[0]), int(nx[1]))
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
@@ -678,6 +686,27 @@ func _crown_run() -> void:
 	var c: Dictionary = world.state.crowned
 	check(not c.is_empty() and str(c.name) == "Testberg" and world.state.is_finished() and int(world.state.placed[cap]) == Cfg.MAT_GOLD
 		and int(c.prestige.prestige) > 0, "Pyramide gekrönt: „Testberg“, goldene Spitze, Prestige %s" % Prestige.fmt(int(c.get("prestige", {}).get("prestige", 0))))
+
+func _pack_run() -> void:
+	check(world.state.packup_active() and world.mothership != null, "Lager abbauen läuft, Mutterschiff auf dem Client")
+	var basar := _first("basar")
+	var n0 := world.state.packup_things()
+	await goto((world.state.objects[basar].pos as Vector3) + Vector3(0, 0.1, 6.0))
+	world.req_beam.rpc_id(1, "object", basar)
+	await wait(0.6)
+	check(not world.state.objects.has(basar) and world.state.packup_things() < n0, "Basar hochgebeamt (%d → %d Dinge)" % [n0, world.state.packup_things()])
+	world.req_chat.rpc_id(1, "TEST_PACK")
+	for i in 40:
+		await wait(0.25)
+		if world.state.packup_things() <= 1:
+			break
+	var nx := world.state.packup_next()
+	check(world.state.packup_things() == 1 and not nx.is_empty(), "Nur noch ein Ding übrig (%d)" % world.state.packup_things())
+	if not nx.is_empty():
+		await goto(world._beam_pos(str(nx[0]), int(nx[1])) + Vector3(0, 0.1, 4.0))
+		world.req_beam.rpc_id(1, str(nx[0]), int(nx[1]))
+		await wait(0.8)
+	check(bool(world.state.crowned.get("packed", false)) and world.state.packup_things() == 0, "Lager abgebaut – Abflug auf dem Client")
 
 func _station_run() -> void:
 	var hb := _first("hantelbank")

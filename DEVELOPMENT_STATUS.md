@@ -1,5 +1,19 @@
 # Entwicklungsstand
 
+**Version 0.8.8 · 01.12.2026 · Spielende Teil 2: Mutterschiff, Lager abbauen, Abflug**
+
+## Neu in 0.8.8 (getestet)
+
+- **Lager abbauen** [V v2 74:25–75:30]: Nach der Krönung kommt ein Mutterschiff (Untertasse mit grüner Kuppel und Lichterring, eigenes Modell) und beamt das Lager hoch.
+  - Meldung „Das Mutterschiff beamt das Lager hoch – hilf mit!“; Kasten „LAGER ABBAUEN · N Dinge übrig · Das Mutterschiff mag keine Unordnung.“ mit Fortschrittsbalken.
+  - Zu den Dingen zählen alle Gebäude außer den Monumenten, dazu Band- und Wellenfelder, lose Ziegel und Shabti. Monumente bleiben stehen.
+  - **Linksklick halten** und übers Lager ziehen: Der Strahl holt alles unter dem Fadenkreuz hoch, ohne Rückerstattung. Das Schiff beamt zusätzlich alle 2 s selbst etwas [A].
+  - Bei 0: „Das Lager ist abgebaut. Das Mutterschiff hebt ab …“. Kamerafahrt, das Schiff fliegt über die Spitze und verschwindet im Himmel, unten „Und so haben sie die Pyramiden gebaut.“ Danach geht es zurück in die Welt.
+  - Der Stand wird gespeichert; nach dem Laden mitten im Abbau ist das Schiff wieder da.
+- Nicht übernommen: der Globus „Wo steht sie?“ mit Weltrangliste (braucht einen Online-Dienst).
+- Hilfe ergänzt. Protokoll 14.
+- **OpenCode:** A-011 (Spezialgebiete in `docs/SHABTI.md`) in Arbeit.
+
 **Version 0.8.7 · 01.12.2026 · Spielende: Schicht-Bonus, Schlussstein krönen, Prestige-Tafel**
 
 ## Neu in 0.8.7 (getestet)
@@ -346,7 +360,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Upgrade-Menüs für Siebschale und Wiegesieb: Die Namen der Werte waren im Video nicht zu sehen.
    - Ton und Goldsplitter auf Bändern.
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
-5. **Spielende Teil 2** [V v2 74:25–75:30]: Nach der Tafel „DIE GROSSE PYRAMIDE IST FERTIG!“, ein Mutterschiff beamt das Lager weg („LAGER ABBAUEN · 329 Dinge übrig · Das Mutterschiff mag keine Unordnung“, alle helfen mit), danach Abflug und „And that is how they built the pyramids.“
+5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. Peitsche: tatsächliche Wirkung im Original klären (in den 6 Videos nicht erklärt).
 
@@ -370,7 +384,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 242/242 Logik-Tests
-- 89/89 Netzwerk-Checks (Client), Prüfsummen identisch
+- 246/246 Logik-Tests
+- 93/93 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung
