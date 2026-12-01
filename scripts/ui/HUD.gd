@@ -1,25 +1,94 @@
 class_name HUD
 extends CanvasLayer
-## Spieler-HUD: Baufortschritt (oben Mitte), Münzen (oben rechts), Spielerliste (oben links),
-## Fadenkreuz + Interaktionshinweis, Werkzeugleiste, Meldungen und Chat.
+## HUD nach dem Original [V] (docs/REFERENZ_VIDEOS.md, Abschnitt HUD).
 
 var world: World
 var menus_open := 0
 
+var _root: Control
+var _total_label: Label
+var _total_bar: ProgressBar
 var _layer_label: Label
-var _progress: ProgressBar
-var _count_label: Label
+var _layer_bar: ProgressBar
+var _warn: Label
+var _block_warn: Label
+var _block_t := 0.0
 var _coins_label: Label
-var _players_box: VBoxContainer
-var _prompt: Label
+var _shade_label: Label
+var _feed: VBoxContainer
+var _blessings: VBoxContainer
+var _tut: PanelContainer
+var _tut_rows: Array[Label] = []
+var _item_panel: PanelContainer
+var _item_tag: Label
+var _item_title: Label
+var _item_hint: Label
+var _item_count: Label
 var _slots: Array[PanelContainer] = []
-var _inv_label: Label
-var _toasts: VBoxContainer
+var _bowl_slot_label: Label
+var _tip: PanelContainer
+var _tip_box: VBoxContainer
+var _big: Label
+var _heat_vignette: ColorRect
+var _fade: ColorRect
+var _players_box: VBoxContainer
 var _chat_log: VBoxContainer
 var _chat_edit: LineEdit
 var _loading: Control
-var _root: Control
+var _tip_key := ""
+var _overview: OverviewPanel
 
+const TUT_TEXT := ["Schöpf Lehm aus einem Lehmhaufen", "Gieß es in eine Form", "Puste drauf, damit es schneller trocknet",
+	"Ziegel einsammeln", "Setz ihn auf die Pyramide", "Trainier einmal im Fitnessstudio – Hantelbank oder Laufband [E]"]
+
+# --- kleine Zeichen-Symbole (eigene Vektorgrafik) ---------------------------------
+class Icon extends Control:
+	var kind := "coin"
+	func _draw() -> void:
+		var c := size * 0.5
+		match kind:
+			"coin":
+				for i in 3:
+					var y := c.y + 8 - i * 7
+					draw_circle(Vector2(c.x, y + 2), 13, Color(0.55, 0.38, 0.1))
+					draw_circle(Vector2(c.x, y), 13, Color(0.98, 0.78, 0.28))
+					draw_arc(Vector2(c.x, y), 9, 0, TAU, 20, Color(0.8, 0.55, 0.15), 2)
+			"hand":
+				draw_circle(c + Vector2(0, 5), 11, Color(0.82, 0.58, 0.38))
+				for i in 4:
+					draw_rect(Rect2(c.x - 10 + i * 5.5, c.y - 14, 4.5, 14), Color(0.82, 0.58, 0.38))
+				draw_rect(Rect2(c.x + 9, c.y - 2, 9, 4), Color(0.82, 0.58, 0.38))
+			"bowl":
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-17, -3), c + Vector2(17, -3), c + Vector2(10, 9), c + Vector2(-10, 9)]), Color(0.72, 0.38, 0.2))
+				draw_line(c + Vector2(-18, -3), c + Vector2(18, -3), Color(0.5, 0.25, 0.12), 3)
+			"hammer":
+				draw_line(c + Vector2(-10, 14), c + Vector2(6, -6), Color(0.55, 0.38, 0.22), 4)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-2, -14), c + Vector2(14, 2), c + Vector2(19, -3), c + Vector2(3, -19)]), Color(0.45, 0.3, 0.18))
+			"brick":
+				draw_rect(Rect2(c.x - 14, c.y - 12, 28, 24), Color(0.86, 0.7, 0.45))
+				draw_rect(Rect2(c.x - 14, c.y - 12, 28, 24), Color(0.5, 0.38, 0.22), false, 2)
+			"shabti":
+				draw_rect(Rect2(c.x - 7, c.y - 6, 14, 22), Color(0.25, 0.72, 0.66))
+				draw_circle(c + Vector2(0, -10), 7, Color(0.86, 0.66, 0.42))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-10, -12), c + Vector2(10, -12), c + Vector2(8, -2), c + Vector2(-8, -2)]), Color(0.18, 0.28, 0.72))
+				draw_line(c + Vector2(-9, -14), c + Vector2(9, -14), Color(0.95, 0.76, 0.25), 3)
+			"sun":
+				draw_circle(c, 7, Color(1, 0.8, 0.3))
+				for i in 8:
+					var a := TAU * i / 8.0
+					draw_line(c + Vector2(cos(a), sin(a)) * 9, c + Vector2(cos(a), sin(a)) * 13, Color(1, 0.8, 0.3), 2)
+			"shade":
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-13, -2), c + Vector2(13, -2), c + Vector2(0, -12)]), Color(0.25, 0.35, 0.7))
+				draw_line(c + Vector2(0, -2), c + Vector2(0, 12), Color(0.4, 0.28, 0.16), 2)
+
+static func _icon(kind: String, sz := 40) -> Icon:
+	var i := Icon.new()
+	i.kind = kind
+	i.custom_minimum_size = Vector2(sz, sz)
+	i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return i
+
+# ----------------------------------------------------------------------------
 func _ready() -> void:
 	layer = 5
 	_root = Control.new()
@@ -27,10 +96,25 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = Ui.theme()
 	add_child(_root)
+	_heat_vignette = ColorRect.new()
+	_heat_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_heat_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_heat_vignette.color = Color(1.0, 0.45, 0.1, 0.0)
+	_root.add_child(_heat_vignette)
 	_build_top()
+	_build_left()
 	_build_center()
 	_build_bottom()
 	_build_chat()
+	_overview = OverviewPanel.new()
+	_overview.world = world
+	_root.add_child(_overview)
+	Ui.anchor(_overview, 0.5, 0.5, Vector2(-410, -260))
+	_fade = ColorRect.new()
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.color = Color(0, 0, 0, 0)
+	_root.add_child(_fade)
 	_loading = Ui.overlay(_root).get_parent()
 	var lp := Ui.panel(_loading.get_child(1), "")
 	lp.add_child(Ui.label("Welt wird geladen …", 28))
@@ -39,119 +123,321 @@ func _ready() -> void:
 	world.inventory_changed.connect(_on_inventory)
 	world.chat_received.connect(_on_chat)
 	world.notify.connect(toast)
+	world.feed.connect(_on_feed)
 	world.roster_changed.connect(_on_roster)
+	world.blessings_changed.connect(_on_blessings)
 	world.synced_changed.connect(func():
 		_loading.visible = not world.synced
-		_on_pyramid(); _on_coins(world.state.coins); _on_inventory())
+		_on_pyramid(); _on_coins(world.state.coins); _on_inventory(); _on_blessings())
 	_loading.visible = not world.synced
 
+func _panel(parent: Control, dark := false) -> PanelContainer:
+	var pc := PanelContainer.new()
+	if dark:
+		pc.add_theme_stylebox_override("panel", Ui.dark_box())
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(pc)
+	return pc
+
 func _build_top() -> void:
-	# Fortschritt
-	var top := PanelContainer.new()
-	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	top.position = Vector2(-260, 12)
-	top.custom_minimum_size = Vector2(520, 0)
+	var top := VBoxContainer.new()
+	Ui.anchor(top, 0.5, 0, Vector2(-240, 12))
+	top.custom_minimum_size = Vector2(480, 0)
+	top.add_theme_constant_override("separation", 4)
 	_root.add_child(top)
+	var pc := _panel(top)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
-	top.add_child(v)
-	_layer_label = Ui.label("Ebene 1", 20)
+	pc.add_child(v)
+	_total_label = Ui.label("0 / 23,426 Ziegel · 0.0%", 24)
+	_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_total_label)
+	_total_bar = ProgressBar.new()
+	_total_bar.custom_minimum_size = Vector2(440, 12)
+	_total_bar.show_percentage = false
+	v.add_child(_total_bar)
+	_layer_label = Ui.outlined("", 16)
 	_layer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(_layer_label)
-	_progress = ProgressBar.new()
-	_progress.custom_minimum_size = Vector2(480, 16)
-	_progress.show_percentage = false
-	v.add_child(_progress)
-	_count_label = Ui.label("0 / 23.426 Ziegel", 16)
-	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(_count_label)
-	# Münzen
-	var coin := PanelContainer.new()
-	coin.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	coin.position = Vector2(-220, 12)
-	coin.custom_minimum_size = Vector2(200, 0)
-	_root.add_child(coin)
+	top.add_child(_layer_label)
+	_layer_bar = ProgressBar.new()
+	_layer_bar.custom_minimum_size = Vector2(420, 5)
+	_layer_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_layer_bar.show_percentage = false
+	top.add_child(_layer_bar)
+	_warn = Ui.label("", 16, Color(0.9, 0.25, 0.2))
+	_warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_warn.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	_warn.add_theme_constant_override("outline_size", 4)
+	top.add_child(_warn)
+	_block_warn = Ui.label("", 15, Color(0.95, 0.3, 0.22))
+	_block_warn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_block_warn.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	_block_warn.add_theme_constant_override("outline_size", 4)
+	top.add_child(_block_warn)
+	# Münzen + Schatten
+	var right := VBoxContainer.new()
+	Ui.anchor(right, 1, 0, Vector2(-236, 16))
+	right.custom_minimum_size = Vector2(220, 0)
+	right.add_theme_constant_override("separation", 6)
+	_root.add_child(right)
+	var coin := _panel(right)
 	var h := HBoxContainer.new()
 	coin.add_child(h)
-	var dot := Label.new()
-	dot.text = "●"
-	dot.add_theme_color_override("font_color", Ui.GOLD.darkened(0.1))
-	dot.add_theme_font_size_override("font_size", 26)
-	h.add_child(dot)
-	_coins_label = Ui.label("0", 26)
+	h.add_child(_icon("coin", 44))
+	_coins_label = Ui.label("0", 32)
+	_coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_coins_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	h.add_child(_coins_label)
-	# Spielerliste
+	var shade := _panel(right)
+	shade.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var sh := HBoxContainer.new()
+	shade.add_child(sh)
+	var sicon := _icon("shade", 24)
+	sicon.name = "ShadeIcon"
+	sh.add_child(sicon)
+	_shade_label = Ui.label("IM SCHATTEN", 15)
+	sh.add_child(_shade_label)
 	_players_box = VBoxContainer.new()
-	_players_box.position = Vector2(14, 14)
-	_root.add_child(_players_box)
+	right.add_child(_players_box)
+
+func _build_left() -> void:
+	var left := VBoxContainer.new()
+	left.position = Vector2(16, 16)
+	left.custom_minimum_size = Vector2(360, 0)
+	left.add_theme_constant_override("separation", 6)
+	_root.add_child(left)
+	_feed = VBoxContainer.new()
+	left.add_child(_feed)
+	_blessings = VBoxContainer.new()
+	left.add_child(_blessings)
+	# Tutorial unten links
+	_tut = _panel(_root, true)
+	Ui.anchor(_tut, 0, 1, Vector2(18, -250))
+	_tut.custom_minimum_size = Vector2(340, 0)
+	var tv := VBoxContainer.new()
+	_tut.add_child(tv)
+	tv.add_child(Ui.label("AB INS FITNESSSTUDIO", 18, Color(0.95, 0.88, 0.7)))
+	for t in TUT_TEXT:
+		var l := Ui.label("☐ " + t, 13, Color(0.92, 0.9, 0.85))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 320
+		tv.add_child(l)
+		_tut_rows.append(l)
 
 func _build_center() -> void:
-	var cross := Label.new()
-	cross.text = "·"
-	cross.add_theme_font_size_override("font_size", 40)
-	cross.add_theme_color_override("font_color", Color.WHITE)
-	cross.add_theme_color_override("font_outline_color", Color.BLACK)
-	cross.add_theme_constant_override("outline_size", 4)
-	cross.set_anchors_preset(Control.PRESET_CENTER)
-	cross.position = Vector2(-6, -30)
+	var cross := ColorRect.new()
+	cross.color = Color(1, 1, 1, 0.9)
+	cross.custom_minimum_size = Vector2(4, 4)
+	Ui.anchor(cross, 0.5, 0.5, Vector2(-2, -2))
+	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(cross)
-	_prompt = Ui.outlined("", 22)
-	_prompt.set_anchors_preset(Control.PRESET_CENTER)
-	_prompt.position = Vector2(-400, 40)
-	_prompt.custom_minimum_size = Vector2(800, 0)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_root.add_child(_prompt)
-	_toasts = VBoxContainer.new()
-	_toasts.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_toasts.position = Vector2(-300, 120)
-	_toasts.custom_minimum_size = Vector2(600, 0)
-	_root.add_child(_toasts)
+	_tip = _panel(_root, true)
+	Ui.anchor(_tip, 0.5, 0.5, Vector2(40, -14))
+	_tip_box = VBoxContainer.new()
+	_tip_box.add_theme_constant_override("separation", 3)
+	_tip.add_child(_tip_box)
+	_tip.visible = false
+	_big = Ui.outlined("", 44)
+	_big.add_theme_color_override("font_color", Color(1.0, 0.62, 0.2))
+	Ui.anchor(_big, 0.5, 0, Vector2(-500, 150))
+	_big.custom_minimum_size = Vector2(1000, 0)
+	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_big)
 
 func _build_bottom() -> void:
+	var bottom := VBoxContainer.new()
+	Ui.anchor(bottom, 0.5, 1, Vector2(-270, -150))
+	bottom.custom_minimum_size = Vector2(540, 0)
+	bottom.add_theme_constant_override("separation", 8)
+	_root.add_child(bottom)
+	_item_tag = Ui.label("", 11, Color(0.95, 0.9, 0.8))
+	_item_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bottom.add_child(_item_tag)
+	_item_panel = _panel(bottom, true)
+	var ih := HBoxContainer.new()
+	ih.add_theme_constant_override("separation", 10)
+	_item_panel.add_child(ih)
+	var icon := _icon("hand", 40)
+	icon.name = "ItemIcon"
+	ih.add_child(icon)
+	var iv := VBoxContainer.new()
+	iv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	iv.add_theme_constant_override("separation", 0)
+	ih.add_child(iv)
+	_item_title = Ui.label("Hände leer", 20, Color(0.95, 0.88, 0.7))
+	iv.add_child(_item_title)
+	_item_hint = Ui.label("", 12, Color(0.85, 0.82, 0.75))
+	iv.add_child(_item_hint)
+	_item_count = Ui.label("", 22, Color(0.95, 0.88, 0.7))
+	ih.add_child(_item_count)
 	var bar := HBoxContainer.new()
-	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.position = Vector2(-200, -110)
-	bar.add_theme_constant_override("separation", 8)
-	_root.add_child(bar)
-	for t in [["1", "Hände"], ["2", "Lehmschale"], ["3", "Hammer"]]:
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("separation", 6)
+	bottom.add_child(bar)
+	for k in [["1", "hand"], ["2", "bowl"], ["3", "hammer"]]:
 		var pc := PanelContainer.new()
-		pc.custom_minimum_size = Vector2(124, 64)
-		var vb := VBoxContainer.new()
-		vb.add_child(Ui.label(t[0], 14))
-		vb.add_child(Ui.label(t[1], 18))
-		pc.add_child(vb)
+		pc.custom_minimum_size = Vector2(58, 58)
+		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var stack := Control.new()
+		pc.add_child(stack)
+		var ic := _icon(k[1], 50)
+		stack.add_child(ic)
+		var num := Ui.label(k[0], 12, Color.WHITE)
+		num.add_theme_color_override("font_outline_color", Color.BLACK)
+		num.add_theme_constant_override("outline_size", 4)
+		num.position = Vector2(-6, -10)
+		stack.add_child(num)
+		if k[1] == "bowl":
+			_bowl_slot_label = Ui.label("", 11, Color.WHITE)
+			_bowl_slot_label.add_theme_color_override("font_outline_color", Color.BLACK)
+			_bowl_slot_label.add_theme_constant_override("outline_size", 4)
+			_bowl_slot_label.position = Vector2(4, 32)
+			stack.add_child(_bowl_slot_label)
 		bar.add_child(pc)
 		_slots.append(pc)
-	_inv_label = Ui.outlined("", 20)
-	_inv_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_inv_label.position = Vector2(-300, -150)
-	_inv_label.custom_minimum_size = Vector2(600, 0)
-	_inv_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_root.add_child(_inv_label)
 
 func _build_chat() -> void:
 	_chat_log = VBoxContainer.new()
-	_chat_log.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_chat_log.position = Vector2(14, -300)
-	_chat_log.custom_minimum_size = Vector2(520, 0)
+	Ui.anchor(_chat_log, 0, 1, Vector2(18, -430))
+	_chat_log.custom_minimum_size = Vector2(500, 0)
 	_root.add_child(_chat_log)
 	_chat_edit = LineEdit.new()
-	_chat_edit.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_chat_edit.position = Vector2(14, -60)
-	_chat_edit.custom_minimum_size = Vector2(520, 40)
+	Ui.anchor(_chat_edit, 0, 1, Vector2(18, -280))
+	_chat_edit.custom_minimum_size = Vector2(500, 38)
 	_chat_edit.placeholder_text = "Nachricht an alle (Enter senden, Esc abbrechen)"
 	_chat_edit.max_length = 200
 	_chat_edit.visible = false
 	_chat_edit.text_submitted.connect(_send_chat)
 	_root.add_child(_chat_edit)
 
+# --- laufende Aktualisierung ---------------------------------------------------
 func _process(_d: float) -> void:
 	if world == null or world.local_player == null or not world.synced:
 		return
 	var lp: Player = world.local_player
-	_prompt.text = lp.interaction.prompt if lp.interaction and menus_open == 0 else ""
 	for i in _slots.size():
-		_slots[i].modulate = Color(1.15, 1.05, 0.8) if lp.tool == i + 1 else Color(1, 1, 1, 0.7)
+		_slots[i].modulate = Color(1.2, 1.1, 0.8) if lp.tool == i + 1 else Color(1, 1, 1, 0.75)
+	_update_tip(lp)
+	_update_item(lp)
+	_block_t -= _d
+	if _block_t <= 0.0:
+		_block_t = 0.5
+		var cl := world.state.current_layer()
+		var nb := world.state.blocked_in_layer(cl) if cl < world.state.layout.layers else 0
+		# [V] „Lager blockiert 6 Ziegel auf Schicht 2 – …“
+		_block_warn.text = "" if nb == 0 else "Lager/Bänder blockieren %d Ziegel auf Schicht %d – mit dem Hammer Q gedrückt halten zum Abreißen" % [nb, cl + 1]
+	# Hitze
+	_shade_label.text = "IM SCHATTEN" if lp.in_shade else "IN DER SONNE · %d %%" % int(lp.heat)
+	(_shade_label.get_parent().get_node("ShadeIcon") as Icon).kind = "shade" if lp.in_shade else "sun"
+	_shade_label.get_parent().get_node("ShadeIcon").queue_redraw()
+	var hv := clampf((lp.heat - 65.0) / 35.0, 0.0, 1.0)
+	_heat_vignette.color.a = hv * 0.28 * (0.8 + 0.2 * sin(Time.get_ticks_msec() * 0.006))
+	_fade.color.a = clampf(lp.collapsed_t / 1.5, 0.0, 0.92) if lp.collapsed_t > 0.0 and lp.rested_t <= 0.0 else 0.0
+	if lp.camera:
+		lp.camera.rotation.z = sin(Time.get_ticks_msec() * 0.002) * 0.04 * hv
+
+func _update_tip(lp: Player) -> void:
+	var t: Dictionary = lp.interaction.tip if lp.interaction and menus_open == 0 else {}
+	if t.is_empty():
+		_tip.visible = false
+		_tip_key = ""
+		return
+	var key := str(t) + str(lp.interaction.demolish_progress > 0.0)
+	_tip.visible = true
+	if key == _tip_key and lp.interaction.demolish_progress <= 0.0:
+		return
+	_tip_key = key
+	for c in _tip_box.get_children():
+		c.queue_free()
+	_tip_box.add_child(Ui.label(str(t.title), 18, Color(0.98, 0.92, 0.78)))
+	if str(t.get("sub", "")) != "":
+		_tip_box.add_child(Ui.label("◦ " + str(t.sub), 14, Color(0.98, 0.72, 0.3)))
+	for line in t.get("lines", []):
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		h.add_child(Ui.key_badge(str(line[0])))
+		h.add_child(Ui.label(str(line[1]), 15, Color(0.95, 0.93, 0.88)))
+		_tip_box.add_child(h)
+	if lp.interaction.demolish_progress > 0.0:
+		var pb := ProgressBar.new()
+		pb.custom_minimum_size = Vector2(200, 6)
+		pb.show_percentage = false
+		pb.max_value = 1.0
+		pb.value = lp.interaction.demolish_progress
+		_tip_box.add_child(pb)
+
+func _update_item(lp: Player) -> void:
+	var inv := world.state.ensure_player(world.my_name())
+	var icon: Icon = _item_panel.get_child(0).get_node("ItemIcon")
+	var n := (inv.stack as Array).size()
+	var lvl := world.state.bowl_level(world.my_name())
+	_bowl_slot_label.text = _fmt_g(int(inv.bowl))
+	_item_tag.text = ""
+	match lp.tool:
+		Player.TOOL_HANDS:
+			var tid := world.state.pushed_trolley(world.my_name())
+			var carried: Array = inv.get("carried", [])
+			if carried.size() > 0 and world.state.shabti.has(int(carried[0])):
+				icon.kind = "shabti"
+				_item_tag.text = "SHABTI"
+				_item_title.text = "Shabti · %s (next) 1/%d" % [world.state.shabti[int(carried[0])].name, carried.size()]
+				_item_hint.text = "[LMB] an die Arbeit · [Q] absetzen · [Mausrad] nächster · [F] Profil"
+				_item_count.text = "%d" % carried.size()
+			elif tid >= 0:
+				icon.kind = "brick"
+				var tn := (world.state.objects[tid].bricks as Array).size()
+				_item_tag.text = "TRANSPORTIEREN"
+				_item_title.text = "Schieben · Königlicher Karren"
+				_item_hint.text = "[LMB] aus dem Karren setzen · eingesammelte Ziegel landen im Karren · [E] loslassen"
+				_item_count.text = "%d / %d" % [tn, Cfg.TROLLEY_CAP]
+			elif n > 0:
+				icon.kind = "brick"
+				var pol := 0
+				for b in inv.stack:
+					if int(b) == Cfg.MAT_POLISHED:
+						pol += 1
+				_item_title.text = "Ziegel · %d" % n + (" · %d poliert" % pol if pol > 0 else "")
+				_item_hint.text = "[LMB] auf die Pyramide · [RMB] werfen · [G] fallen lassen"
+				_item_count.text = "%d / %d" % [n, world.state.stack_cap(world.my_name())]
+			else:
+				icon.kind = "hand"
+				_item_title.text = "Hände leer"
+				_item_hint.text = "[LMB] Ziegel aus Formen nehmen · [RMB] auf Formen pusten"
+				_item_count.text = ""
+		Player.TOOL_BOWL:
+			icon.kind = "bowl"
+			_item_title.text = ("Amphore" if world.state.pers_lvl(world.my_name(), "amphore") > 0 else "Lehmschale") + " · " + _fmt_g(int(inv.bowl))
+			_item_hint.text = "[LMB] am Lehmhaufen halten zum Schöpfen · [LMB] auf eine Form gießen"
+			_item_count.text = "%s / %s" % [_fmt_g(int(inv.bowl)), _fmt_g(int(lvl[0]))]
+		Player.TOOL_HAMMER:
+			icon.kind = "hammer"
+			var plan := lp.interaction.build_plan
+			if plan != "":
+				var p: Dictionary = Cfg.PLANS[plan]
+				_item_tag.text = _cat_name(str(p.cat)).to_upper()
+				_item_title.text = str(p.name)
+				if plan in Cfg.BELT_KINDS:
+					_item_hint.text = ("LMB ziehen zum Verlegen" if p.get("line", false) else "LMB bauen") + " · R Pfeil · Strg umkehren · Q gedrückt halten entfernen"
+					_item_count.text = "%s pro Stück" % Ui.fmt(int(p.cost))
+				else:
+					_item_hint.text = "LMB bauen · R drehen · RMB Baupläne · Esc abbrechen"
+					_item_count.text = Ui.fmt(Cfg.plan_price(plan, int(world.state.plans_bought.get(plan, 0))))
+			else:
+				_item_title.text = "Baumeisterhammer"
+				_item_hint.text = "RMB Baupläne · Q halten zum Abreißen"
+				_item_count.text = ""
+	icon.queue_redraw()
+
+static func _cat_name(id: String) -> String:
+	for c in Cfg.CATEGORIES:
+		if c[0] == id:
+			return c[1]
+	return id
+
+static func _fmt_g(g: int) -> String:
+	if g >= 1000:
+		return ("%.1f kg" % (g / 1000.0)).replace(".0 kg", " kg")
+	return "%d g" % g
 
 func _on_coins(c: int) -> void:
 	_coins_label.text = Ui.fmt(c)
@@ -160,45 +446,73 @@ func _on_pyramid() -> void:
 	if world.state == null:
 		return
 	var st := world.state
-	var cl := st.current_layer()
-	_layer_label.text = "Pyramide vollendet!" if cl >= st.layout.layers else "Ebene %d von %d" % [cl + 1, st.layout.layers]
-	_progress.max_value = st.layout.total
-	_progress.value = st.placed_count
-	_count_label.text = "%s / %s Ziegel" % [Ui.fmt(st.placed_count), Ui.fmt(st.layout.total)]
+	var pct := 100.0 * st.placed_count / st.layout.total
+	_total_label.text = "%s / %s Ziegel · %s%%" % [Ui.fmt(st.placed_count), Ui.fmt(st.layout.total), ("%.1f" % pct) if pct < 10.0 else str(int(pct))]
+	_total_bar.max_value = st.layout.total
+	_total_bar.value = st.placed_count
+	var cl := mini(st.current_layer(), st.layout.layers - 1)
+	var height := "Bodenebene" if cl == 0 else ("%.1f m up" % (cl * Cfg.BRICK))
+	_layer_label.text = "Schicht %d von %d · %s / %s · Ziegel im Wert von %d · %s" % [cl + 1, st.layout.layers,
+		Ui.fmt(st.layer_counts[cl]), Ui.fmt(st.layout.layer_size(cl)), Cfg.layer_value(cl, st.layout.layers), height]
+	_layer_bar.max_value = st.layout.layer_size(cl)
+	_layer_bar.value = st.layer_counts[cl]
 
 func _on_inventory() -> void:
 	if world.state == null:
 		return
 	var inv := world.state.ensure_player(world.my_name())
-	var n := (inv.stack as Array).size()
-	_inv_label.text = "Lehm: %d / %d g     Ziegel: %d / %d" % [int(inv.bowl), Cfg.BOWL_CAP_G, n, world.state.stack_cap(world.my_name())]
+	var tut := int(inv.get("tut", 0))
+	_tut.visible = tut != WorldState.TUT_ALL
+	for i in _tut_rows.size():
+		var done := (tut & (1 << i)) != 0
+		_tut_rows[i].text = ("☑ " if done else "☐ ") + TUT_TEXT[i]
+		_tut_rows[i].add_theme_color_override("font_color", Color(0.55, 0.85, 0.45) if done else Color(0.92, 0.9, 0.85))
+
+func _on_blessings() -> void:
+	for c in _blessings.get_children():
+		c.queue_free()
+	if world.state == null or world.state.blessings.is_empty():
+		return
+	_blessings.add_child(Ui.outlined("SEGEN", 14))
+	for b in world.state.blessings:
+		var pc := _panel(_blessings, true)
+		pc.add_child(Ui.label(str(Cfg.PLANS[b].blessing), 14, Color(0.6, 0.85, 1.0)))
+
+func _on_feed(text: String) -> void:
+	var pc := _panel(_feed, true)
+	pc.add_child(Ui.label(text, 15, Color(0.95, 0.9, 0.8)))
+	if _feed.get_child_count() > 5:
+		_feed.get_child(0).queue_free()
+	var tw := create_tween()
+	tw.tween_interval(6.0)
+	tw.tween_property(pc, "modulate:a", 0.0, 1.0)
+	tw.tween_callback(pc.queue_free)
 
 func _on_roster() -> void:
 	for c in _players_box.get_children():
 		c.queue_free()
+	if world.roster.size() < 2:
+		return
 	for id in world.roster:
 		var r: Dictionary = world.roster[id]
-		var l := Ui.outlined(("★ " if int(id) == 1 else "• ") + str(r.name), 18)
+		var l := Ui.outlined(("★ " if int(id) == 1 else "• ") + str(r.name), 15)
 		l.add_theme_color_override("font_color", World.PLAYER_COLORS[int(r.color) % World.PLAYER_COLORS.size()].lightened(0.3))
 		_players_box.add_child(l)
 
+## Meldungen: Großbuchstaben-Texte als großer Schriftzug (z. B. "SCHICHT 4 / 26 FERTIG!"), sonst rote Warnzeile.
 func toast(text: String) -> void:
-	var l := Ui.outlined(text, 22)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size = Vector2(600, 0)
-	_toasts.add_child(l)
-	if _toasts.get_child_count() > 4:
-		_toasts.get_child(0).queue_free()
+	var target := _big if text == text.to_upper() else _warn
+	target.text = text
+	target.modulate.a = 1.0
 	var tw := create_tween()
-	tw.tween_interval(2.5)
-	tw.tween_property(l, "modulate:a", 0.0, 0.8)
-	tw.tween_callback(l.queue_free)
+	tw.tween_interval(3.0 if target == _big else 2.5)
+	tw.tween_property(target, "modulate:a", 0.0, 0.8)
 
 func _on_chat(sender: String, text: String, color: Color) -> void:
 	var l := RichTextLabel.new()
 	l.bbcode_enabled = true
 	l.fit_content = true
-	l.custom_minimum_size = Vector2(520, 0)
+	l.custom_minimum_size = Vector2(500, 0)
 	l.add_theme_color_override("default_color", Color.WHITE)
 	l.add_theme_constant_override("outline_size", 4)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -250,6 +564,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			close_chat()
 		return
+	if event.is_action_pressed("players"):
+		_overview.visible = true
+		_overview._refresh()
+	elif event.is_action_released("players"):
+		_overview.visible = false
 	if menus_open == 0 and event.is_action_pressed("chat"):
 		get_viewport().set_input_as_handled()
 		open_chat()

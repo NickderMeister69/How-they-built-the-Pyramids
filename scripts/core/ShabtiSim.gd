@@ -1,0 +1,428 @@
+class_name ShabtiSim
+## Server-Simulation der Shabti-Helfer (reine Logik auf WorldState, keine Nodes).
+## Jobs [V/W]: Arbeitsposten (Sammeln / Bauen), Polierstein, Hantelbank, Laufband.
+## Lohn je Minute aus der Teamkasse; leere Kasse → alle streiken [B].
+##
+## Shabti-Datensatz: name, tier, str, spd, sta, skl, traits[], price, job (oid|-1), carried_by,
+## pos, target, status, task, load[] (Ziegel), clay (g), timer, tgt (oid|zelle), xp
+
+const TICK := 0.1
+const BANK_Z := -103.0   # = WorldBuilder.BANK_Z (Nilufer mit Lehmhaufen)
+
+static func _rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.randomize()
+	return r
+
+# --- Markt ------------------------------------------------------------------------
+static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
+	# Bessere Materialien werden mit dem Baufortschritt häufiger [A]
+	var roll := rng.randf()
+	var p := float(ws.placed_count)
+	var tier := 0
+	if roll < clampf(p / 20000.0, 0.0, 0.25):
+		tier = 2
+	elif roll < clampf(0.15 + p / 8000.0, 0.15, 0.6):
+		tier = 1
+	var rg: Array = Cfg.SHABTI_STAT_RANGE[tier]
+	var o := {"name": Cfg.SHABTI_NAMES[rng.randi() % Cfg.SHABTI_NAMES.size()], "tier": tier,
+		"str": rng.randi_range(rg[0], rg[1]), "spd": rng.randi_range(rg[0], rg[1]),
+		"sta": rng.randi_range(rg[0], rg[1]), "skl": rng.randi_range(rg[0], rg[1]), "traits": []}
+	var keys := Cfg.SHABTI_TRAITS.keys()
+	var n := rng.randi_range(0, 1 + tier)
+	for i in n:
+		var t: String = keys[rng.randi() % keys.size()]
+		if not t in o.traits:
+			o.traits.append(t)
+	var stat_sum := int(o.str) + int(o.spd) + int(o.sta) + int(o.skl)
+	o.price = int(Cfg.SHABTI_BASE_PRICE[tier]) + int(Cfg.SHABTI_PRICE_PER_STAT[tier]) * stat_sum
+	return o
+
+static func refresh_offers(ws: WorldState) -> void:
+	var rng := _rng()
+	ws.offers = []
+	for i in Cfg.SHABTI_OFFERS:
+		ws.offers.append(gen_offer(ws, rng))
+	ws.offer_t = 0.0
+
+## Übernimmt Angebot idx als neuen Shabti des Teams (Bezahlung macht der Aufrufer).
+static func buy(ws: WorldState, idx: int, pos: Vector3) -> int:
+	if idx < 0 or idx >= ws.offers.size():
+		return -1
+	var o: Dictionary = ws.offers[idx]
+	var sid := ws.new_id()
+	var sh: Dictionary = o.duplicate(true)
+	sh.merge({"job": -1, "carried_by": "", "pos": pos, "target": pos, "status": "Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft",
+		"task": "", "load": [], "clay": 0, "timer": 0.0, "tgt": -1, "xp": 0, "wxp": 0, "strike": false})
+	ws.shabti[sid] = sh
+	ws.offers[idx] = gen_offer(ws, _rng())
+	return sid
+
+# --- Werte ----------------------------------------------------------------------
+static func has_trait(sh: Dictionary, t: String) -> bool:
+	return t in sh.get("traits", [])
+
+static func speed(ws: WorldState, sh: Dictionary) -> float:
+	var s := Cfg.SHABTI_SPEED * (1.0 + 0.06 * int(sh.spd))
+	s *= 1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0
+	if has_trait(sh, "flinke_fuesse"):
+		s *= 1.2
+	return s
+
+static func carry_cap(ws: WorldState, sh: Dictionary) -> int:
+	var c := 2 + int(sh.str) / 2 + (2 if has_trait(sh, "lastentraeger") else 0)
+	return int(c * (1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0))
+
+static func clay_cap(ws: WorldState, sh: Dictionary) -> int:
+	return int(Cfg.MOLD_CLAY_G * (1 + int(sh.sta) / 2) * (1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0))
+
+## Arbeit lässt Ausdauer und Fähigkeit wachsen [V: "Rest wächst mit der Arbeit"]
+static func work_done(sh: Dictionary, ev: Array, sid: int) -> void:
+	sh.wxp = int(sh.get("wxp", 0)) + (2 if has_trait(sh, "thoths_hand") else 1)
+	var stat := "skl" if int(sh.skl) <= int(sh.sta) else "sta"
+	if int(sh.wxp) >= Cfg.SHABTI_WORK_XP * int(sh[stat]):
+		sh.wxp = 0
+		sh[stat] = int(sh[stat]) + 1
+		ev.append(["feed", "%s: %s %d" % [sh.name, "Fähigkeit" if stat == "skl" else "Ausdauer", int(sh[stat])]])
+
+## "AM BESTEN IN" des Profils: Eignung je Tätigkeit 0..100 [V: Pflege/Schleppen/Lehm tragen …]
+static func aptitudes(sh: Dictionary) -> Array:
+	var st := float(sh.str)
+	var sp := float(sh.spd)
+	var sa := float(sh.sta)
+	var sk := float(sh.skl)
+	var fine := 1.3 if has_trait(sh, "feine_haende") else 1.0
+	var a := [
+		["Polieren", (sk * 0.7 + sa * 0.3) * fine],
+		["Schleppen", st * 0.6 + sp * 0.4 + (2.0 if has_trait(sh, "lastentraeger") else 0.0)],
+		["Lehm tragen", sa * 0.6 + sp * 0.4],
+		["Bauen", sk * 0.5 + st * 0.3 + sp * 0.2],
+	]
+	for e in a:
+		e[1] = clampi(int(round(e[1] / 10.0 * 100.0)), 1, 100)
+	a.sort_custom(func(x, y): return x[1] > y[1])
+	return a
+
+static func work_mult(ws: WorldState, sid: int) -> float:
+	var sh: Dictionary = ws.shabti[sid]
+	var m := 1.0 + 0.05 * int(sh.skl)
+	if has_trait(sh, "traege"):
+		m *= 0.85
+	for other in ws.shabti:
+		if other != sid and int(ws.shabti[other].job) == int(sh.job) and has_trait(ws.shabti[other], "vorsaenger"):
+			m *= 1.1
+	return m
+
+static func wage(sh: Dictionary) -> int:
+	var w := float(Cfg.SHABTI_WAGE[int(sh.tier)])
+	if has_trait(sh, "brotbauch"):
+		w *= 1.3
+	return int(ceil(w))
+
+static func wage_total(ws: WorldState) -> int:
+	var t := 0
+	for sh in ws.shabti.values():
+		t += wage(sh)
+	return t
+
+static func job_count(ws: WorldState, oid: int) -> int:
+	var n := 0
+	for sh in ws.shabti.values():
+		if int(sh.job) == oid:
+			n += 1
+	return n
+
+static func job_slots(type: String) -> int:
+	match type:
+		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
+		"polierstein", "hantelbank", "laufband": return 1
+	return 0
+
+## Pyramidenoberfläche (Höhe), damit Shabti die Stufen hinauflaufen.
+static func surface_height(ws: WorldState, p: Vector3) -> float:
+	var lay := ws.layout
+	var rel := p - lay.center
+	var half := (lay.base_side - 1) * 0.5
+	var gx := int(round(rel.x / Cfg.BRICK + half))
+	var gz := int(round(rel.z / Cfg.BRICK + half))
+	for l in range(lay.layers - 1, -1, -1):
+		var x := gx - l
+		var z := gz - l
+		if lay.is_valid(l, x, z) and ws.placed[lay.cell_id(l, x, z)] != 0:
+			return (l + 1) * Cfg.BRICK
+	return 0.0
+
+static func _hdist(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+## Bewegt den Shabti Richtung Ziel; true bei Ankunft.
+static func _move(ws: WorldState, sh: Dictionary, target: Vector3, dt: float) -> bool:
+	var pos: Vector3 = sh.pos
+	var d := Vector2(target.x - pos.x, target.z - pos.z)
+	if d.length() < 1.6:
+		return true
+	var step := minf(d.length(), speed(ws, sh) * dt)
+	var n := d.normalized() * step
+	pos.x += n.x
+	pos.z += n.y
+	pos.y = surface_height(ws, pos)
+	sh.pos = pos
+	sh.target = target
+	return false
+
+const STORES := ["crate", "lager"]
+
+static func _store_free(o: Dictionary) -> bool:
+	return (o.bricks as Array).size() < BeltSim.capacity(o.type)
+
+static func _store_has(o: Dictionary) -> bool:
+	return (o.bricks as Array).size() > 0
+
+static func _nearest(ws: WorldState, from: Vector3, center: Vector3, types, pred: Callable) -> int:
+	var best := -1
+	var bd := 1e9
+	var tl: Array = types if types is Array else [types]
+	for oid in ws.objects:
+		var o: Dictionary = ws.objects[oid]
+		if not o.type in tl or _hdist(o.pos, center) > Cfg.SHABTI_POST_RANGE or not pred.call(o):
+			continue
+		var dd := _hdist(o.pos, from)
+		if dd < bd:
+			bd = dd
+			best = oid
+	return best
+
+static func _rack_ready(o: Dictionary) -> bool:
+	for m in o.molds:
+		if int(m.state) == WorldState.MOLD_READY:
+			return true
+	return false
+
+static func _rack_needs_clay(o: Dictionary) -> bool:
+	for m in o.molds:
+		if int(m.state) == WorldState.MOLD_EMPTY:
+			return true
+	return false
+
+## Nächste setzbare Zelle in Reichweite des Postens (unterste Schichten zuerst).
+static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3) -> int:
+	var lay := ws.layout
+	var start := ws.current_layer()
+	for l in range(start, mini(start + 4, lay.layers)):
+		var best := -1
+		var bd := 1e9
+		var s := lay.side(l)
+		for z in s:
+			for x in s:
+				var id := lay.cell_id(l, x, z)
+				if ws.placed[id] != 0:
+					continue
+				var c := lay.cell_center(l, x, z)
+				if _hdist(c, post) > Cfg.SHABTI_POST_RANGE or not ws.can_place(id):
+					continue
+				var dd := _hdist(c, from)
+				if dd < bd:
+					bd = dd
+					best = id
+		if best >= 0:
+			return best
+	return -1
+
+# --- Simulation ---------------------------------------------------------------
+## Rückgabe: Ereignisse [["shabti", sid], ["obj", oid], ["placed", cell, mat], ["coins"], ["feed", text]]
+static func tick(ws: WorldState, dt: float) -> Array:
+	var ev := []
+	# Lohn
+	# Lohnuhr läuft nur, solange es Shabti gibt (erster Lohn eine Minute nach dem Kauf)
+	ws.wage_t = ws.wage_t + dt if ws.shabti.size() > 0 else 0.0
+	if ws.wage_t >= 60.0:
+		ws.wage_t = 0.0
+		var total := wage_total(ws)
+		var striking := ws.coins < total
+		if not striking:
+			ws.coins -= total
+			ev.append(["coins"])
+		for sid in ws.shabti:
+			if bool(ws.shabti[sid].strike) != striking:
+				ws.shabti[sid].strike = striking
+				ev.append(["shabti", sid])
+		if striking:
+			ev.append(["feed", "Die Shabti streiken – die Teamkasse kann %d Münzen Lohn nicht zahlen!" % total])
+	# Markt
+	ws.offer_t += dt
+	if ws.offer_t >= Cfg.SHABTI_OFFER_REFRESH or ws.offers.size() < Cfg.SHABTI_OFFERS:
+		refresh_offers(ws)
+	for sid in ws.shabti:
+		var sh: Dictionary = ws.shabti[sid]
+		if str(sh.carried_by) != "" or bool(sh.strike):
+			continue
+		var before := str(sh.status) + str(sh.load) + str(sh.clay)
+		_tick_one(ws, sid, sh, dt, ev)
+		if str(sh.status) + str(sh.load) + str(sh.clay) != before:
+			ev.append(["shabti", sid])
+	return ev
+
+static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
+	var job := int(sh.job)
+	if job < 0 or not ws.objects.has(job):
+		sh.job = -1
+		sh.status = "Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft"
+		return
+	var o: Dictionary = ws.objects[job]
+	sh.timer = float(sh.timer) - dt
+	match o.type:
+		"arbeitsposten":
+			match str(o.mode):
+				"bauen": _job_build(ws, sid, sh, o, dt, ev)
+				"schlammen": _job_mud(ws, sid, sh, o, dt, ev)
+				_: _job_haul(ws, sid, sh, o, dt, ev)
+		"polierstein":
+			_job_polish(ws, sid, sh, job, o, dt, ev)
+		"hantelbank", "laufband":
+			if not _move(ws, sh, o.pos, dt):
+				sh.status = "Läuft zum Training"
+				return
+			var stat := "str" if o.type == "hantelbank" else "spd"
+			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0)))
+			var need := Cfg.xp_needed(int(sh[stat])) * 10
+			if int(sh.xp) >= need:
+				sh.xp = 0
+				sh[stat] = int(sh[stat]) + 1
+				ev.append(["feed", "%s: %s %d" % [sh.name, "Stärke" if stat == "str" else "Tempo", int(sh[stat])]])
+			sh.status = "Trainiert %s (%d %%)" % ["Stärke" if stat == "str" else "Tempo", int(100.0 * float(sh.xp) / need)]
+
+## Schleppen [V]: fertige Ziegel aus Formen in Kisten und Lager.
+static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
+	var load: Array = sh.load
+	var rack := _nearest(ws, sh.pos, post.pos, "rack", _rack_ready)
+	if load.size() > 0 and (load.size() >= carry_cap(ws, sh) or rack < 0):
+		var cr := _nearest(ws, sh.pos, post.pos, STORES, _store_free)
+		if cr < 0:
+			sh.status = "Keine freie Kiste und kein Lager in Reichweite"
+			return
+		if not _move(ws, sh, ws.objects[cr].pos, dt):
+			sh.status = "Bringt %d Ziegel %s" % [load.size(), "ins Lager" if ws.objects[cr].type == "lager" else "zur Kiste"]
+			return
+		var c: Dictionary = ws.objects[cr]
+		while load.size() > 0 and _store_free(c):
+			(c.bricks as Array).append(load.pop_back())
+		work_done(sh, ev, sid)
+		ev.append(["obj", cr])
+		return
+	if rack < 0:
+		sh.status = "Wartet: keine fertigen Ziegel in Reichweite" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formenregal in Reichweite"
+		return
+	if not _move(ws, sh, ws.objects[rack].pos, dt):
+		sh.status = "Holt fertige Ziegel"
+		return
+	var cap := carry_cap(ws, sh)
+	for m in ws.objects[rack].molds:
+		if int(m.state) == WorldState.MOLD_READY and load.size() < cap:
+			m.state = WorldState.MOLD_EMPTY
+			m.clay = 0
+			m.t_left = 0.0
+			load.append(Cfg.MAT_PLAIN)
+	ev.append(["obj", rack])
+
+## Schlammen [V]: Lehm an der Tongrube holen und in leere Formen gießen.
+static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
+	var need := _nearest(ws, sh.pos, post.pos, "rack", _rack_needs_clay)
+	if int(sh.clay) <= 0:
+		if need < 0:
+			sh.status = "Wartet: alle Formen voll" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formenregal in Reichweite"
+			return
+		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
+		if not _move(ws, sh, bank, dt):
+			sh.status = "Läuft zur Tongrube"
+			sh.timer = Cfg.SHABTI_SCOOP_TIME
+			return
+		sh.status = "Schöpft Lehm"
+		if float(sh.timer) <= 0.0:
+			sh.clay = clay_cap(ws, sh)
+		return
+	if need < 0:
+		sh.status = "Wartet mit %.1f kg Lehm: alle Formen voll" % (int(sh.clay) / 1000.0)
+		return
+	if not _move(ws, sh, ws.objects[need].pos, dt):
+		sh.status = "Trägt %.1f kg Lehm zur Form" % (int(sh.clay) / 1000.0)
+		return
+	var used := ws.pour_into_rack(need, int(sh.clay))
+	sh.clay = int(sh.clay) - used
+	if used > 0:
+		work_done(sh, ev, sid)
+	ev.append(["obj", need])
+
+static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
+	var load: Array = sh.load
+	if load.is_empty():
+		var cr := _nearest(ws, sh.pos, post.pos, STORES, _store_has)
+		if cr < 0:
+			sh.status = "Keine Ziegel in Kisten oder Lagern in Reichweite"
+			return
+		if not _move(ws, sh, ws.objects[cr].pos, dt):
+			sh.status = "Holt Ziegel aus %s" % ("dem Lager" if ws.objects[cr].type == "lager" else "der Kiste")
+			return
+		var c: Dictionary = ws.objects[cr]
+		var cap := carry_cap(ws, sh)
+		while (c.bricks as Array).size() > 0 and load.size() < cap:
+			load.append((c.bricks as Array).pop_back())
+		sh.tgt = -1
+		ev.append(["obj", cr])
+		return
+	var cell := int(sh.tgt)
+	if cell < 0 or not ws.can_place(cell):
+		cell = find_build_cell(ws, post.pos, sh.pos)
+		sh.tgt = cell
+		if cell < 0:
+			sh.status = "Keine freie Stelle der Pyramide in Reichweite – Posten näher an die Pyramide stellen"
+			return
+	var cpos := ws.layout.id_center(cell)
+	if _hdist(sh.pos, cpos) > 3.2:
+		_move(ws, sh, cpos, dt)
+		sh.status = "Trägt %d Ziegel zur Pyramide" % load.size()
+		return
+	sh.status = "Setzt Ziegel"
+	if float(sh.timer) > 0.0:
+		return
+	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid)
+	var mat: int = load.pop_back()
+	ws.apply_place(cell, mat)
+	work_done(sh, ev, sid)
+	sh.tgt = -1
+	ev.append(["placed", cell, mat])
+
+static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: Dictionary, dt: float, ev: Array) -> void:
+	if not _move(ws, sh, o.pos, dt):
+		sh.status = "Läuft zum Polierstein"
+		return
+	var crate := _nearest(ws, sh.pos, o.pos, STORES, func(_c): return true)
+	match int(o.brick):
+		Cfg.MAT_PLAIN:
+			var m := 0.6 * work_mult(ws, sid) * (1.3 if has_trait(sh, "feine_haende") else 1.0)
+			ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
+			sh.status = "Poliert (%d %%)" % int(float(o.progress) * 100)
+			ev.append(["obj", oid])
+		0:
+			if crate < 0:
+				sh.status = "Keine Ziegelkiste in der Nähe für Nachschub"
+				return
+			var bricks: Array = ws.objects[crate].bricks
+			var idx := bricks.rfind(Cfg.MAT_PLAIN)
+			if idx < 0:
+				sh.status = "Wartet auf Lehmziegel in der Kiste"
+				return
+			bricks.remove_at(idx)
+			o.brick = Cfg.MAT_PLAIN
+			o.progress = 0.0
+			ev.append(["obj", oid])
+			ev.append(["obj", crate])
+		_:
+			if crate < 0 or not _store_free(ws.objects[crate]):
+				sh.status = "Kiste voll oder fehlt – polierter Ziegel liegt bereit"
+				return
+			(ws.objects[crate].bricks as Array).append(int(o.brick))
+			work_done(sh, ev, sid)
+			o.brick = 0
+			o.progress = 0.0
+			ev.append(["obj", oid])
+			ev.append(["obj", crate])

@@ -1,0 +1,110 @@
+# Referenz aus den Gameplay-Videos
+
+Quelle: 6 Videos im Ordner `Videos/` (≈ 11 h, 1080p). Ausgewertet über Einzelbilder (alle 90 s) und Vollbilder zentraler Szenen.
+Zeitangaben: `v2` = „I played 100% of How They Built the Pyramids“ (englisch), `v3` = „Die PYRAMIDE STEIN für STEIN BAUEN“ (deutsch).
+Die deutschen Begriffe stammen aus der offiziellen deutschen Lokalisierung (v3) und werden 1:1 übernommen.
+
+## Maße und Werte (abgelesen, sicher)
+
+| Wert | Original | Beleg |
+|---|---|---|
+| Schichthöhe | 2,5 m („2.5 m up“ auf Schicht 2, „62.5 m up“ auf Schicht 26) | v2 HUD |
+| Ziegelgröße | Würfel 2,5 m | aus Schichthöhe |
+| Ziegelwert je Schicht | 1 (Schicht 1–5), 2 (6, 10), 3 (13, 14), 5 (18), 7 (21), **100** (Schlussstein 26) → passt exakt auf `round(1,1^(Schicht−1))` | v2 HUD 43:20–73:20 |
+| Erster Ziegel | „Lehmziegel · 1 Münze“ | v3 1:50 |
+| Lehmschale Start | zeigt 950 g in der Werkzeugleiste | v3 1:50 |
+| Formenregal ×4 | 65 Münzen, danach 70 (+5) | v3 10:50 |
+| Monumente | Obelisk des Ra 300 Münzen, 151 Ziegel, Trocknung +25 % (poliert +34 %, glasiert +60 %, golden +279 %), einer pro Team; Statue des Anubis 800, Team läuft und klettert schneller; Tempel des Ptah ab 3.000 Ziegeln; Große Sphinx ab 6.000; Koloss des Ramses ab 10.000 | v2 28:50 |
+| Gold-Baupläne | Siebschale, Goldschmiedetiegel (×30 wert), Goldtruhe ab 5.002; Wiegesieb ab 9.236 | v3 34:50 |
+| Shabti-Markt | „Öffnet bei 400 Ziegeln“ | v2 9:50 |
+
+## HUD
+
+- **Oben Mitte:** Tafel „`1,505 / 23,426 Ziegel · 6.4%`“ mit Fortschrittsbalken; darunter kleine Zeile „`Schicht 1 von 26 · 1,505 / 2,601 · Ziegel im Wert von 1 · Bodenebene`“ (ab Schicht 2: „`2.5 m up`“) mit dünnem Balken. Rote Warnzeile darunter bei Blockaden („Lager blockiert 6 Ziegel auf Schicht 2 – E halten …“).
+- **Oben rechts:** Münztafel mit Münzstapel-Symbol; darunter Status „IM SCHATTEN“ (Hitze-System).
+- **Oben links:** Aktivitätsmeldungen („You hat Formenregal ×4 gebaut (-65)“), Block „SEGEN“ mit aktiven Boni (z. B. „Ausgeruht · Hitzeaufnahme −20 % · 1:29“, „Segen des Ra · Trocknung +60 %“).
+- **Unten links:** Tutorial-/Tipp-Tafel („AB INS FITNESSSTUDIO“ mit Häkchen; „TIP …“; „NEW BLUEPRINT — HAMMER [B]“).
+- **Unten Mitte:** Gegenstandsleiste („Hände leer“, „Ziegel · 16 poliert 16/16“, „Shabti · Iti (next) 1/5“, Bauplan mit Preis und Tastenhilfe) und darunter Werkzeugleiste 1 Hände · 2 Lehmschale (mit Gewicht, z. B. „950 g“) · 3 Hammer.
+- **Fadenkreuz-Tooltip:** dunkle Box rechts neben dem Fadenkreuz: Titel, farbige Unterzeile, Tastenzeilen („Platzieren (1 übrig)“, „F Upgrades“, „Q GEDRÜCKT HALTEN Abreißen +65“, „E GEDRÜCKT HALTEN Aufheben“).
+
+## Steuerung (abgelesen)
+
+1 Hände · 2 Lehmschale · 3/B Hammer · LMB schöpfen/gießen/nehmen/setzen · RMB Hände: pusten bzw. mit Handfächer fächeln; Hammer: Baupläne · E halten aufheben · Q halten abreißen · F Upgrades/Profil · R drehen · Space im Minispiel einrasten · A/D Goldwaschen.
+
+## Tutorial „AB INS FITNESSSTUDIO“ (v3 1:50)
+
+1. Schöpf Lehm aus einem Lehmhaufen · 2. Gieß es in eine Form · 3. Puste drauf, damit es schneller trocknet · 4. Ziegel einsammeln · 5. Setz ihn auf die Pyramide · 6. Trainier einmal im Fitnessstudio – Hantelbank oder Laufband [E]
+
+## Fitnessstudio (v3 3:20, 7:50)
+
+- Wegweiser „FITNESSSTUDIO“, Geräte **Hantelbank** (Stärke) und **Laufband** (Tempo); Tooltip „Laufband · Rumathra is training here · F Upgrades“.
+- Minispiel „KOMBO“: Nadel läuft über einen Balken mit Goldzone; „[LMB] wenn die Nadel im Gold ist · [Space] einrasten“; Kombo-Multiplikator „×1 XP“, „+42 XP“, „COMBO BROKEN“; Fortschritt „Stärke Lv 1 · 59 / 122 XP“.
+
+## Ziegelbasar (v3 27:20)
+
+Marktstand „ZIEGELBASAR“. Fenster mit zwei Reihen:
+
+**TEAM-VERBESSERUNGEN** – für alle · bezahlt aus der Teamkasse
+
+| Name | Stufen | Wirkung | Preis (abgelesen) |
+|---|---|---|---|
+| Bronzehanteln | 5 | Trainings-XP für alle ×10 | 1.500 (bei Stufe 2) |
+| Sonnentrocknungs-Wissen I | 5 | Jede Form trocknet 20 % schneller | 200 |
+| Shabti-Zauber I | 3 | Shabti laufen und tragen 25 % mehr | 600 |
+| Geschmierte Rollen I | 3 | Jedes Förderband läuft 25 % schneller | 400 |
+| Weite Reichweite I | 4 | Ziegel bis 12 m zuwerfen (vorher 9) · Fangen bei ±95° · 1,5 m weiter platzieren | 300 |
+
+**PERSÖNLICHE UPGRADES** – nur für dich · Gebäude kommen vom Hammer [B] · [F] wertet sie vor Ort auf
+
+| Name | Stufen | Wirkung | Preis |
+|---|---|---|---|
+| Papyrus-Handfächer | 2 | Halt RMB, um jeder trocknenden Form vor dir mit 2,5-fachem Tempo Luft zuzufächeln | 15 |
+| Amphore | 6 | Trag 8 kg Ton, schöpf 600 g alle 0,14 s (mehr, wenn du stärker wirst) | 250 (Stufe 1→2) |
+| Lange Arme I | 4 | Setze Ziegel aus 10 m Entfernung | 25 |
+| Zusätzliche Hände I | 4 | Jeder Klick setzt 2 Ziegel auf einmal (nur deine eigenen). Handschuhe bringen mehr. | 300 |
+
+## Baupläne (v3 34:50, v2 28:50)
+
+Titel „BAUPLÄNE“, Unterzeile „THE BUILDER'S HAMMER · BUILT WHERE YOU AIM · PAID FROM THE TEAM WALLET“, Münzbox rechts, Suchfeld „Suchen … [F]“.
+Kategorien links (Anzahl): **Kürzlich, Ton und Formen 9, Transportieren 8, Förderbänder 5, Antrieb 7, Veredeln 5, Gold 4, Pyramide 6, Monumente 5, Ausruhen & Trainieren 7, Spaß und Chaos 9** (rote Raute = neu).
+Karten: Nummer 1–0, Kategorie-Etikett, Bild, Name, Kurztext, Preis-Knopf „BAUEN 300“ oder „Freigeschaltet bei 5,002 Ziegeln“ mit Balken. Unten Beschreibung der markierten Karte; Fußzeile „[1–0] Karte wählen · [Q] [E] / Pfeile wechseln Reiter · [F] suchen, [Enter] nimmt die erste · [RMB] / [Esc] schließen“.
+Bauleiste beim Platzieren: „TON UND FORMEN · Formenregal ×4 · LMB bauen · R drehen · RMB Baupläne · Q halten zum Abreißen · 70“.
+Förderband: „Schilfband · 3 pro Stück · LMB ziehen zum Verlegen · R Pfeil · Ctrl umkehren · Shift gerade · Ctrl+R gebautes drehen · Scroll Ebene · Q gedrückt halten entfernen“.
+
+Bekannte Einträge: Formenregal ×4, Tontrichter, Standventilator, Ton-&-Formen-Ofen, Ziegelkiste, Lager (Storehouse), Königlicher Karren (Royal Trolley, 90 → 240 Ziegel), Schilfband, Förderrampe (Belt Ramp), Straßenband (Road Belt), Polierstein, Polierrad (2 Sitzplätze), Schreiberbank (Schnitzen), Glasurofen, Druckpresse, Siebschale, Goldschmiedetiegel, Goldtruhe, Wiegesieb, Mittagsherd (Lunch Hearth), Wiegenrüttler (Rocker Cradle), Monumente (5).
+
+## Hitze („THE SUN IS UP“, v3 10:50)
+
+„Arbeiten in der Sonne heizt dich auf. Wird's zu heiß, siehst du Dinge … oder kippst um! Kühl dich im Schatten ab, unter einem Sonnensegel, mit einem Schluck aus einem Wasserkrug oder bei einem Nickerchen auf einer Schilfliege.“ Statusanzeige „IM SCHATTEN“; Segen „Ausgeruht · Hitzeaufnahme −20 %“.
+
+## Shabti (v3 13:50, 28:50, 30:20; v2 10:50, 15:20, 33:20)
+
+- Kauf auf dem **Schabti-Markt** (Stand mit Gong). Typen nach Material: Ton-, **Faience**- (z. B. 730–865), **Lapis**-Shabti (1.220–1.440). Über den Figuren Name, Material · Preis, Eigenschaften (+ Feine Hände, + Thoths Hand, − Gun-Shy …).
+- **SCHABTI-PROFIL**: Name, „FAIENCE SHABTI · IM ANGEBOT“, JETZT (Zustand), WERTE Stärke/Tempo/Ausdauer/Fähigkeit mit XP (Stärke an Hantelbank, Tempo auf Laufband, Rest wächst mit der Arbeit), EIGENSCHAFTEN, AM BESTEN IN (Pflege 83 % · Schleppen 82 % · Lehm tragen 82 %), Knöpfe KAUFEN 865 / SCHLIESSEN.
+- Shabti werden **als Figur getragen** („Shabti · Iti (next) 1/5 · LMB an die Arbeit · Q absetzen · Mausrad nächster · F Profil“) und in Gebäude gesetzt („Polierrad · Noch keine Mannschaft · 2 Plätze · Iti an die Arbeit +121 % (0/2)“).
+- Ohne Job laufen sie mit „?“ herum: „Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft“.
+
+## Spielende (v2 73:50)
+
+Kamerafahrt um die fertige Pyramide, Tafel „THE PYRAMID OF Mud Mountain · PRESTIGE 1,201,230 · Masonry +1,201,230 (23,426 Blöcke · … poliert · … glasiert)“, danach Abflug-Sequenz.
+
+## Förderbänder und Transportieren (v4 1:00:20, v5 1:19:50)
+
+Bauplan-Reiter **Belts / Förderbänder** (5):
+- **Reed Belt** (Schilfband): „Drag a line; bricks, clay and molds ride along it.“ · *Drag to lay a line* · 3 each.
+- **Belt Ramp**: „Carries a belt up or down one pyramid step.“ · 15 each.
+- **Splitter**: „Deals a belt's items out front, left and right.“ · 40 each.
+- **Merger**: „Joins up to three belts into one, taking turns.“ · 40 each.
+- **Sorter**: „Sends each kind to the exit you choose.“ · 90 each.
+
+Reiter **Transportieren** (8):
+- **Königlicher Rollsteig**, 20: „Ein Laufband: Tritt drauf und gleite in Pfeilrichtung davon.“
+- **Ziegelkiste**, 44 bei einem Exemplar: „Lagert 40 Ziegel; fertige Formen daneben werfen ihre rein.“
+- **Königlicher Wagen**, 101 bei zwei Exemplaren: „Schieb 30 Ziegel mit Stil durch die Gegend. Supermarkt-Technik.“
+- **Arbeitsposten**, 300 bei einem Exemplar: „Gib deinen Shabti einen Job: schleppen, schlammen oder bauen – sogar oben auf …“
+- **Lehmhaufen**, 100: „Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab.“
+- **Lagerhaus**, 420 bei einem Exemplar: „Ein Speicher für 400 Ziegel, den Förderbänder füllen und leeren.“
+- **Nil-Kai**, 1.500: Anleger für das Boot des Händlers mit seltener Ware.
+- **Zahnradhand**, 1.800: „Eine angetriebene Klaue, die Ziegel aus den Formen vor ihr pflückt.“
+
+Optik: Bänder aus Holzbohlen auf Böcken mit blauer Seitenleiste und Pfeilen, Ziegel fahren in voller Größe darauf; Splitter, Merger und Sorter sind Holzkästen mit roten Pfeilen.

@@ -28,25 +28,54 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
-## Testbericht – 01.12.2026
+## Testbericht – 01.12.2026 (Version 0.5.0)
 
 | Test | Umgebung | Ergebnis |
 |---|---|---|
-| Logik-Tests | Linux headless, Godot 4.7.2 | ✅ 26/26 |
-| 2-Instanzen-Netzwerktest | Linux headless, localhost | ✅ 38/38 Client + 3/3 Host, Prüfsummen identisch |
-| Gleicher Test mit dem exportierten Windows-Paket (PCK aus der EXE) | Linux headless | ✅ 38/38, Prüfsummen identisch |
-| 6 gleichzeitige Instanzen (Host + 5 Clients) | Linux headless | ✅ alle sehen 6 Spieler |
-| Rendering Forward+ (Vulkan) | Software-GPU (lavapipe) | ✅ Welt, Pyramide, HUD, Bauplan-, Pause-, Hauptmenü sichtgeprüft (`docs/screenshots/`) |
-| Windows-EXE starten | **nicht möglich** (kein Windows/Wine in der Testumgebung) | ⬜ offen – erster Test auf deinem PC |
-| Online über zwei echte PCs / Router (UPnP, Portweiterleitung, VPN) | **nicht möglich** in der Testumgebung | ⬜ offen |
-| Eingabe per Maus/Tastatur, Spielgefühl, FPS auf RTX 4060 | nur auf echter Hardware prüfbar | ⬜ offen |
+| Logik-Tests | Linux headless, Godot 4.7.2 | ✅ 85/85. Neu sind 23 Band-/Lager-Tests: Linie ziehen, Stau am Bandende, Band → Kiste, Kiste → Band, Splitter, Sortierer, Merger, nur Einspeisung von hinten, Rampe hinauf, kein Band in der Luft, Lager auf der Pyramide blockiert Zellen, Warnzeile, Geschmierte Rollen, Band → Lager, Speichern/Laden, Netzwerkpaket, Formen werfen in Kiste daneben, Shabti baut aus dem Lager, Schlammen + Schleppen |
+| 2-Instanzen-Netzwerktest | Linux headless | ✅ 54/54 Client + 3/3 Host, Prüfsummen identisch. Neu: Band verlegen, Kiste am Bandende einrasten, Ziegel auflegen, Ziegel fahren auf dem Client sichtbar in die Kiste, Sortierer einstellen, Band entfernen mit Erstattung, Lagerhaus bauen, Arbeitsposten-Jobs schalten |
+| Derselbe Test mit exportiertem Spielpaket | Linux headless | ✅ 54/54 + Prüfsummen identisch |
+| 8 gleichzeitige Spieler | Linux headless | ✅ |
+| Rendering | Software-Vulkan | ✅ Bandanlage (Kiste → Splitter → Lager / Sortierer / Rampe auf die Stufe, Rollsteig), Bauplan-Reiter Förderbänder und Transportieren, Ziegelbasar mit 5 Team-Verbesserungen (`docs/screenshots/v05_*.png`) |
+| Windows-EXE starten | kein Windows | ⬜ offen |
 
-### Manuelle Checkliste für den ersten Windows-Test
+## Testbericht – 01.12.2026 (Version 0.4.0)
 
-1. EXE startet, Hauptmenü erscheint.
-2. Neue Welt → Lehm schöpfen (2, LMB am Ufer) → Form füllen → nach ~20 s Ziegel nehmen (1, LMB) → an Pyramide setzen.
-3. Ziegel werfen (RMB) und aufheben.
-4. Hammer (3) → RMB → Lehmform kaufen (25 Münzen) → platzieren.
-5. Esc → Speichern → Hauptmenü → Welt laden → Zustand identisch.
-6. Zweite Instanz auf demselben PC: Spiel beitreten → `127.0.0.1` → beide sehen sich, Ziegel synchron.
-7. Freund im Internet: Code aus Esc → Freunde einladen.
+| Test | Umgebung | Ergebnis |
+|---|---|---|
+| Logik-Tests | Linux headless, Godot 4.7.2 | ✅ 62/62 (neu, 18 Shabti-Tests: Markt/Preise, Kauf, „Noch kein Job“, Sammeln-Kreislauf, Bauen aus Kiste, Lohn & Streik, Brotbauch, Shabti-Zauber, Vorsänger, Profil, Polieren mit Nachschub, Training, Speichern/Laden, Migration v2→v3) |
+| 2-Instanzen-Netzwerktest | Linux headless, localhost | ✅ 45/45 Client + 3/3 Host, Prüfsummen identisch (neu: Markt geschlossen <400, Kauf, Arbeitsposten bauen/umschalten, Shabti aufheben/zuweisen, Shabti baut selbstständig, Position/Status synchron, absetzen) |
+| Derselbe Test mit exportiertem Spielpaket (`--main-pack`) | Linux headless | ✅ 45/45 + Prüfsummen identisch |
+| 8 gleichzeitige Spieler | Linux headless | ✅ alle sehen 8 Spieler |
+| Rendering | Software-Vulkan | ✅ Schabti-Markt, Schabti-Profil, Shabti-Figuren mit Namen/„?“, Arbeitsposten, Übersicht sichtgeprüft (`docs/screenshots/v04_*.png`) |
+| Windows-EXE starten | kein Windows | ⬜ offen |
+| Online über zwei reale Netzwerke | – | ⬜ offen |
+
+Behobener Fehler aus dem Test: Die Lohnuhr lief auch ohne Shabti weiter, dadurch wurde direkt nach dem ersten Kauf Lohn abgezogen. Jetzt fällt der erste Lohn eine Minute nach dem Kauf an.
+
+## Testbericht – 01.12.2026 (Version 0.3.0)
+
+| Test | Umgebung | Ergebnis |
+|---|---|---|
+| Logik-Tests (u. a. Ziegelwerte wie Original, Formenregal, Pusten, Ventilator, Sonnentrocknung, Segen, Tontrichter, Upgrades, XP, Migration v0.1) | Linux headless, Godot 4.7.2 | ✅ 44/44 (neu: Polierstein, polierter Ziegel ×2, Karren-Schieber, Laden ohne Schieber) |
+| 2-Instanzen-Netzwerktest (Schöpfen, Gießen, Pusten, Einsammeln, Setzen, Stützregel, Werfen/Aufheben, Konflikt, Kiste, Kombo-Training, Basar mit/ohne Geld, Bauen, Einzigartigkeit Obelisk, Monument-Segen auf dem Client) | Linux headless, localhost | ✅ 35/35 Client + 3/3 Host, Prüfsummen identisch (neu: Polieren inkl. Tempo-Begrenzung, Karren laden/schieben/aus dem Karren setzen/loslassen) |
+| 8 gleichzeitige Spieler (Host + 7) | Linux headless | ✅ alle sehen 8 Spieler, keine Fehlermeldungen |
+| Rendering Forward+ (Vulkan) | Software-GPU | ✅ HUD, Tutorial, Bauplan-Menü, Ziegelbasar, Kombo-Training, Lager, Fitnessstudio sichtgeprüft |
+| Windows-EXE starten | nicht möglich (kein Windows) | ⬜ offen |
+| Online über zwei reale Netzwerke | nicht möglich | ⬜ offen |
+
+### Manuelle Checkliste für Windows
+
+1. EXE startet, Hauptmenü erscheint → Neue Welt.
+2. Tutorial unten links abarbeiten: 2 → LMB am Lehmhaufen halten → LMB auf das Formenregal → 1 → RMB auf die Form halten (pusten) → LMB Ziegel nehmen → an der Pyramide setzen → E an Hantelbank/Laufband, LMB im Gold.
+3. Gegen eine Ziegelstufe laufen: Figur klettert hoch.
+4. In der Sonne steigt die Hitze; unter dem Sonnensegel sinkt sie („IM SCHATTEN“).
+5. E am Ziegelbasar → Papyrus-Handfächer kaufen (15) → RMB fächelt.
+6. B → RMB → Formenregal ×4 bauen (65) → Q halten zum Abreißen.
+7. Esc → Speichern → Hauptmenü → Welt laden → Zustand identisch.
+8. Zweite Instanz: Spiel beitreten → `127.0.0.1`.
+9. Ab 300 Ziegeln: Polierstein bauen, Ziegel auflegen, E halten und Maus bewegen.
+10. Königlicher Karren: E schieben, LMB einladen, an der Pyramide LMB setzt aus dem Karren.
+11. Tab halten: Übersicht.
+12. Ab 400 Ziegeln: E am Schabti-Markt → Ton-Shabti kaufen → LMB aufheben → Arbeitsposten bauen (B) → LMB auf den Posten → E schaltet Schleppen/Schlammen/Bauen → Shabti arbeitet; F zeigt das Profil.
+13. Bänder: B → RMB → Förderbänder → Schilfband → LMB gedrückt eine Linie ziehen, am Ende eine Ziegelkiste bauen, Ziegel mit LMB auflegen und zusehen, wie sie in die Kiste fahren. R dreht, Strg kehrt um, Q (Hammer) entfernt.

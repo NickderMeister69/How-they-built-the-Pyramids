@@ -8,30 +8,34 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 2. **Neue Welt erstellen** → du bist Host.
 3. Freunde einladen: **Esc → Freunde einladen** → Code weitergeben. Freund: **Spiel beitreten** → Code eingeben.
 
-### Steuerung
+### Steuerung (wie im Original)
 
 | Taste | Aktion |
 |---|---|
-| WASD / Maus | Laufen / Umsehen |
-| Leertaste / Shift | Springen (eine Ziegelstufe hoch) / Rennen |
-| 1 / 2 / 3 | Hände / Lehmschale / Baumeisterhammer |
-| LMB | Lehm schöpfen, in Form gießen, Ziegel nehmen, Ziegel setzen, Bauplan platzieren |
-| RMB | Hände: Ziegel werfen · Hammer: Baupläne öffnen / Platzierung abbrechen |
-| G | Ziegel fallen lassen |
-| E | Ziegel aus Kiste nehmen · im Bauplan-Menü: nächster Tab |
-| Q | im Bauplan-Menü: vorheriger Tab |
-| F | Körpertraining öffnen (an der Trainingsbank) · im Bauplan-Menü: Suche |
-| R | Bauplan drehen |
-| X | Hammer: Objekt verkaufen |
-| Enter | Chat |
-| Esc | Pausemenü |
+| WASD / Maus | Laufen / Umsehen · gegen eine Stufe laufen = klettern |
+| Leertaste / Shift | Springen / Rennen |
+| 1 / 2 / 3 oder B | Hände / Lehmschale / Baumeisterhammer |
+| LMB | Lehm schöpfen (halten), in Formen gießen, Ziegel nehmen, Ziegel setzen, Bauplan bauen |
+| RMB | Hände: auf Formen pusten (bzw. fächeln) oder Ziegel werfen · Hammer: Baupläne |
+| E | Benutzen: Basar, Hantelbank/Laufband, Wasserkrug, Schilfliege, Ziegel aus Kiste, Karren schieben/loslassen · am Polierstein halten + Maus bewegen = polieren |
+| Tab (halten) | Übersicht: Team, Spieler, Produktion, Shabti, Segen, Upgrades |
+| Q halten | Hammer: Abreißen |
+| Shabti | LMB aufheben · LMB auf Arbeitsposten/Polierstein/Hantelbank/Laufband = an die Arbeit · Q absetzen · Mausrad nächster · F Profil |
+| E am Arbeitsposten | Job wechseln: Schleppen → Schlammen → Bauen |
+| Förderbänder (Hammer) | LMB gedrückt halten und ziehen = Linie verlegen · R Pfeil drehen · Strg umkehren · Q halten entfernen |
+| Förderbänder (Hände) | LMB Ziegel drauflegen · E Ziegel nehmen · E am Sortierer: Ausgang umstellen |
+| R / G | Bauplan drehen / Ziegel fallen lassen |
+| Enter / Esc | Chat / Pausemenü |
 
 ### Spielablauf
 
-1. Lehmschale [2] → am Nilufer Lehm schöpfen (3× = 600 g).
-2. Lehm in eine Lehmform gießen → trocknet ca. 20 s.
-3. Hände [1] → fertigen Ziegel nehmen → zur Pyramide tragen → auf eine grün markierte Stelle setzen. Jede Stelle braucht einen Ziegel darunter.
-4. Münzen für weitere Formen, Ventilatoren, Lehmtrichter, Kisten (Hammer [3] → RMB) und Körpertraining ausgeben.
+1. Lehmschale [2] → am Nil (Tongrube) LMB halten.
+2. Lehm ins Formenregal gießen, mit RMB pusten, bis die Ziegel trocken sind.
+3. Ziegel nehmen [1] → zur Pyramide → setzen. Jeder Ziegel zahlt den Wert seiner Schicht.
+4. Münzen im **Ziegelbasar** (E) und für **Baupläne** (B, RMB) ausgeben; im **Fitnessstudio** Stärke und Tempo trainieren.
+5. Bleib im Schatten oder trink aus dem Wasserkrug – sonst kippst du in der Hitze um.
+6. Ab 400 Ziegeln öffnet der **Schabti-Markt**: Shabti kaufen, zu einem **Arbeitsposten** tragen und sie schleppen, schlammen oder bauen lassen. Sie kosten ein wenig Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie.
+7. **Förderbänder** bringen Ziegel aus Kisten und Lagern automatisch dorthin, wo sie gebraucht werden, mit Rampen auch die Pyramidenstufen hinauf.
 
 ## Online spielen ohne Kosten
 

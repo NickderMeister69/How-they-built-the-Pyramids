@@ -145,20 +145,26 @@ func leave_to_menu(reason := "", offer_reconnect := false) -> void:
 		return
 	show_menu(reason, offer_reconnect)
 
-func _on_ui_request(what: String) -> void:
+func _on_ui_request(what: String, oid: int) -> void:
 	if hud == null or hud.menus_open > 0:
 		return
+	var m: Control
 	match what:
-		"plans":
-			var p := PlansMenu.new()
-			p.world = world
-			p.hud = hud
-			hud.add_child(p)
-		"training":
-			var t := TrainingMenu.new()
-			t.world = world
-			t.hud = hud
-			hud.add_child(t)
+		"plans": m = PlansMenu.new()
+		"basar": m = BasarMenu.new()
+		"train":
+			m = TrainingGame.new()
+			m.oid = oid
+		"schabti_markt":
+			m = ShabtiMenu.new()
+		"shabti_profile":
+			m = ShabtiMenu.new()
+			m.mode = "profile"
+			m.sid = oid
+		_: return
+	m.world = world
+	m.hud = hud
+	hud.add_child(m)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if world == null or hud == null or not world.synced:

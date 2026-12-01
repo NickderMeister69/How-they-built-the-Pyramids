@@ -23,13 +23,18 @@ scripts/core/            reine Logik ohne Nodes (testbar)
   PyramidLayout.gd       Geometrie: Zell-ID ↔ (Ebene,x,z) ↔ Weltposition, Stützregel
   WorldState.gd          kompletter Spielzustand + Regeln + Serialisierung
   SaveSystem.gd          atomisches Speichern, Backup, Migration
+  BeltSim.gd             Förderbänder: 2,5-m-Raster mit Stufenhöhe, Bewegung, Splitter/Merger/Sortierer, Kisten/Lager-Ein- und Ausgabe
+  ShabtiSim.gd           Shabti-Helfer: Markt, Lohn/Streik, Jobs (Sammeln, Bauen, Polieren, Training), Bewegung
   JoinCode.gd            IP:Port ↔ Beitrittscode
 scripts/autoload/        Settings (Einstellungen + Tastenbelegung), Net (ENet/UPnP), Sfx (prozedurale Sounds)
 scripts/world/           World (Server-Autorität, RPCs), WorldBuilder (Umgebung),
-                         PyramidRenderer (Instancing/Kollision), WorldObjectView (Formen, Kisten …)
+                         PyramidRenderer (Instancing/Kollision), WorldObjectView (Formen, Kisten …),
+                         ShabtiView (Shabti-Figur, geglättete Position),
+                         BeltRenderer (Bandfelder + alle fahrenden Ziegel als ein MultiMesh)
 scripts/player/          Player (Bewegung, Pose-Sync), PlayerInteraction (Zielen/Aktionen),
                          ViewModel (Ego-Hände/Werkzeuge), Avatar (fremde Spieler)
-scripts/ui/              HUD, MainMenu, PauseMenu, PlansMenu, TrainingMenu, SettingsMenu, Ui (Theme)
+scripts/ui/              HUD, MainMenu, PauseMenu, PlansMenu, BasarMenu, TrainingGame, ShabtiMenu (Markt + Profil),
+                         OverviewPanel, SettingsMenu, Ui (Theme)
 tests/                   run_tests.gd (Logik), AutoTest.gd (Netzwerk), Screenshot.gd (QA-Bilder)
 ```
 
@@ -48,6 +53,8 @@ Client                         Host (Peer 1, Server-Autorität)               al
 - **Beitritt:** `req_join` → Host schickt einmal einen Snapshot (Pyramide komprimiert), danach nur Deltas.
 - **Physik:** Geworfene Ziegel sind `RigidBody3D` nur auf dem Host; Clients bekommen Posen (20 Hz) und eine endgültige Ruhelage.
 - **Reconnect:** Inventar und Position hängen am Spielernamen; nach Verbindungsabbruch bietet das Hauptmenü „Erneut verbinden“ an.
+- **Shabti:** laufen nur auf dem Host (`ShabtiSim.tick`, 10 Hz, reine Logik auf `WorldState`). Zustandswechsel gehen zuverlässig als `ev_shabti` an alle, Positionen 5×/s gebündelt und unzuverlässig (`ev_shabti_poses`). Gesetzte Ziegel laufen über dasselbe `ev_placed` wie bei Spielern.
+- **Förderbänder:** Verlegen und Entfernen laufen über `req_belt_line`/`req_belt_remove` → `ev_belts_add`/`ev_belt_remove`. Ziegel auf Bändern simuliert der Host (`BeltSim.tick`); Clients rechnen die reine Band-zu-Band-Bewegung mit und bekommen 4×/s den echten Stand als gepackte Arrays (`ev_belt_items`). Kisten/Lager ändert nur der Host. `WorldState.rebuild_caches()` führt Felder → Objekt, Objekt → Ausgangsbänder und blockierte Pyramidenzellen nach.
 - **Bewegung:** client-autoritativ (Koop unter Freunden); der Host nutzt die gemeldete Position für Reichweitenprüfungen.
 
 ## Performance

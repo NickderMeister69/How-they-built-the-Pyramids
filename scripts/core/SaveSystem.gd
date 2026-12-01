@@ -66,8 +66,43 @@ static func load_world(name: String) -> WorldState:
 ## Migration älterer Spielstand-Versionen.
 static func migrate(d: Dictionary) -> Dictionary:
 	var v := int(d.get("save_version", 1))
-	# Beispiel für spätere Versionen:
-	# if v < 2: d["neues_feld"] = ...; v = 2
+	if v < 2:
+		# v0.1 → v0.2: 2,5-m-Ziegel (Lager verschoben), Einzelformen → Formenregale, Trainingsbank → Fitnessstudio.
+		var objs: Dictionary = d.get("objects", {})
+		var types := []
+		for k in objs.keys():
+			var o: Dictionary = objs[k]
+			var pos: Array = o.pos
+			o.pos = [pos[0], pos[1], float(pos[2]) - 34.0]
+			if o.type == "mold":
+				o.type = "rack"
+				var molds := []
+				for i in Cfg.MOLDS_PER_RACK:
+					molds.append({"clay": 0, "state": 0, "t_left": 0.0})
+				o.molds = molds
+				o.blow_until = 0.0
+				o.blow_mult = 1.0
+			elif o.type == "training":
+				o.type = "hantelbank"
+			types.append(o.type)
+		var nid := int(d.get("next_id", 1)) + 100
+		for extra in [["basar", [14.0, 0.0, -82.0]], ["laufband", [-21.0, 0.0, -80.0]], ["wasserkrug", [8.0, 0.0, -90.0]]]:
+			if not extra[0] in types:
+				objs[str(nid)] = {"type": extra[0], "pos": extra[1], "rot": 0.0, "t": 0.0, "starter": true}
+				nid += 1
+		d.next_id = nid
+		d.loose = {}
+		for pn in d.get("players", {}):
+			d.players[pn].pos = [0.0, 1.0, -78.0]
+		v = 2
+	if v < 3:
+		# v0.3 → v0.4: Schabti-Markt ergänzen
+		var objs3: Dictionary = d.get("objects", {})
+		var nid3 := int(d.get("next_id", 1)) + 10
+		objs3[str(nid3)] = {"type": "schabti_markt", "pos": [24.0, 0.0, -82.0], "rot": -PI * 0.5, "t": 0.0, "starter": true}
+		d.objects = objs3
+		d.next_id = nid3 + 1
+		v = 3
 	d["save_version"] = v
 	return d
 

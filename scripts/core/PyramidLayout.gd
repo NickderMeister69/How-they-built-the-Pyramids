@@ -15,7 +15,7 @@ func _init(layer_count: int = Cfg.LAYERS_CLASSIC) -> void:
 	layers = layer_count
 	base_side = 2 * layers - 1
 	# Größere Pyramiden werden vom Nilufer weg verschoben, damit Start-Werkplatz frei bleibt.
-	center = Cfg.PYRAMID_CENTER + Vector3(0, 0, maxf(0.0, (base_side * Cfg.BRICK) * 0.5 - 32.0))
+	center = Cfg.PYRAMID_CENTER + Vector3(0, 0, maxf(0.0, (base_side * Cfg.BRICK) * 0.5 - 63.75))
 	var acc := 0
 	for l in layers:
 		offsets.append(acc)
@@ -86,9 +86,9 @@ func is_supported(placed: PackedByteArray, id: int) -> bool:
 		return true
 	return placed[cell_id(c.x - 1, c.y + 1, c.z + 1)] != 0
 
-## Wert einer Ebene für die Münzberechnung. [A] Ebenenwert = Ebenennummer (1-basiert)
+## Wert einer Schicht für die Münzberechnung [V].
 func layer_value(l: int) -> int:
-	return l + 1
+	return Cfg.layer_value(l, layers)
 
 func height_m() -> float:
 	return layers * Cfg.BRICK

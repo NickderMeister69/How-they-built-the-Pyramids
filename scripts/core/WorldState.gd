@@ -8,18 +8,39 @@ const MOLD_EMPTY := 0
 const MOLD_DRYING := 1
 const MOLD_READY := 2
 
+## Tutorial "AB INS FITNESSSTUDIO" [V]
+const TUT_SCOOP := 1
+const TUT_POUR := 2
+const TUT_BLOW := 4
+const TUT_COLLECT := 8
+const TUT_PLACE := 16
+const TUT_TRAIN := 32
+const TUT_ALL := 63
+
 var world_name := "Neue Welt"
 var layout: PyramidLayout
-var placed := PackedByteArray()        # Material pro Zelle (0 = leer)
+var placed := PackedByteArray()
 var placed_count := 0
 var layer_counts := PackedInt32Array()
 var coins := 0
 var play_time := 0.0
 var next_id := 1
-var objects := {}      # int -> Dictionary
-var players := {}      # Spielername -> Dictionary (Inventar, Training)
-var loose := {}        # int -> {mat, pos, rot}
-var plans_bought := {} # plan_id -> Anzahl
+var objects := {}       # int -> Dictionary
+var players := {}       # Spielername -> Dictionary
+var loose := {}         # int -> {mat, pos, rot}
+var plans_bought := {}  # plan_id -> Anzahl
+var team := {}          # Team-Verbesserung -> Stufe
+var blessings := {}     # Monument-Typ -> true (vollendet)
+var shabti := {}        # int -> Dictionary (siehe ShabtiSim)
+var offers := []        # Angebote des Schabti-Markts
+var wage_t := 0.0
+var offer_t := 0.0
+var belts := {}         # Feldschlüssel -> {t, d, u?, rule?, rr, t0} (siehe BeltSim)
+var belt_items := {}    # Feldschlüssel -> [[p, mat], …]
+# abgeleitete Caches (nicht gespeichert): Felder → Objekt, Objekt → Ausgangsbänder, blockierte Pyramidenzellen
+var obj_tiles := {}
+var obj_out := {}
+var blocked := {}
 
 func _init(layer_count: int = Cfg.LAYERS_CLASSIC) -> void:
 	layout = PyramidLayout.new(layer_count)
@@ -33,57 +54,212 @@ func new_id() -> int:
 	return next_id - 1
 
 # --- Neues Spiel ---------------------------------------------------------
+const CAMP_Z := -84.0
+
 func setup_new_world(name: String) -> void:
 	world_name = name
 	coins = 0
-	# Startausstattung: Lehmformen am Nilufer und eine Trainingsbank.
-	for i in 4:
-		add_object("mold", Vector3(-6.0 + i * 3.0, 0.0, -50.0), 0.0, true)
-	add_object("crate", Vector3(8.0, 0.0, -46.0), 0.0, true)
-	add_object("training", Vector3(-12.0, 0.0, -44.0), 0.0, true)
+	add_object("rack", Vector3(-3.0, 0.0, CAMP_Z - 4.0), 0.0, true)
+	add_object("crate", Vector3(4.0, 0.0, CAMP_Z - 3.0), 0.0, true)
+	add_object("basar", Vector3(14.0, 0.0, CAMP_Z + 2.0), -PI * 0.5, true)
+	add_object("hantelbank", Vector3(-16.0, 0.0, CAMP_Z + 4.0), 0.0, true)
+	add_object("laufband", Vector3(-21.0, 0.0, CAMP_Z + 4.0), 0.0, true)
+	add_object("sonnensegel", Vector3(-18.5, 0.0, CAMP_Z + 4.0), 0.0, true)
+	add_object("wasserkrug", Vector3(8.0, 0.0, CAMP_Z - 6.0), 0.0, true)
+	add_object("schabti_markt", Vector3(24.0, 0.0, CAMP_Z + 2.0), -PI * 0.5, true)
 
 func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int:
 	var id := new_id()
 	var o := {"type": type, "pos": pos, "rot": rot, "t": play_time, "starter": starter}
 	match type:
-		"mold":
-			o["clay"] = 0
-			o["state"] = MOLD_EMPTY
-			o["t_left"] = 0.0
-		"crate":
+		"rack":
+			var molds := []
+			for i in Cfg.MOLDS_PER_RACK:
+				molds.append({"clay": 0, "state": MOLD_EMPTY, "t_left": 0.0})
+			o["molds"] = molds
+			o["blow_until"] = 0.0
+			o["blow_mult"] = 1.0
+		"crate", "lager":
 			o["bricks"] = []
 		"hopper":
 			o["clay"] = 0
+		"obelisk", "anubis":
+			o["filled"] = 0
+		"polierstein":
+			o["brick"] = 0        # Material des aufgelegten Ziegels (0 = leer)
+			o["progress"] = 0.0
+		"karren":
+			o["bricks"] = []
+			o["pusher"] = ""
+		"arbeitsposten":
+			o["mode"] = "schleppen"
 	objects[id] = o
+	rebuild_caches()
 	return id
+
+func remove_object(oid: int) -> void:
+	objects.erase(oid)
+	rebuild_caches()
+
+static func footprint(type: String) -> float:
+	match type:
+		"obelisk", "anubis": return 4.0
+		"lager": return 3.8
+		"basar", "sonnensegel", "schabti_markt": return 3.0
+		"rack": return 2.2
+	return 1.6
+
+## Rasterfelder, die ein Objekt belegt (für Bänder und blockierte Pyramidenzellen).
+func object_tiles(o: Dictionary) -> Array:
+	var rel: Vector3 = (o.pos as Vector3) - layout.center
+	var lvl := maxi(0, int(floor((rel.y + 0.3) / Cfg.BRICK)))
+	var r := footprint(o.type) * 0.7
+	var out := []
+	var ci := int(round(rel.x / Cfg.BRICK))
+	var cj := int(round(rel.z / Cfg.BRICK))
+	for i in range(ci - 2, ci + 3):
+		for j in range(cj - 2, cj + 3):
+			if absf(i * Cfg.BRICK - rel.x) <= r and absf(j * Cfg.BRICK - rel.z) <= r:
+				out.append(BeltSim.key(i, j, lvl))
+	if out.is_empty():
+		out.append(BeltSim.key(ci, cj, lvl))
+	return out
+
+func rebuild_caches() -> void:
+	obj_tiles.clear()
+	obj_out.clear()
+	blocked.clear()
+	for oid in objects:
+		for k in object_tiles(objects[oid]):
+			obj_tiles[k] = oid
+	for k in belts:
+		var c := BeltSim.unkey(k)
+		var cell := BeltSim.pyramid_cell(self, c.x, c.y, c.z)
+		if cell >= 0:
+			blocked[cell] = true
+	for k in obj_tiles:
+		var c := BeltSim.unkey(k)
+		var cell := BeltSim.pyramid_cell(self, c.x, c.y, c.z)
+		if cell >= 0:
+			blocked[cell] = true
+		var oid: int = obj_tiles[k]
+		if not objects[oid].has("bricks") or objects[oid].type == "karren":
+			continue
+		for d in 4:
+			var nk := BeltSim.neighbor(k, d)
+			if belts.has(nk) and int(belts[nk].d) == d and belts[nk].t != "rollsteig" and not obj_tiles.has(nk) \
+					and BeltSim.in_level(belts[nk], c.z) == c.z:
+				if not obj_out.has(oid):
+					obj_out[oid] = []
+				if not (obj_out[oid] as Array).has(nk):
+					(obj_out[oid] as Array).append(nk)
+
+## Ziegel der aktuellen Schicht, die von Lagern, Bändern oder Gebäuden blockiert sind.
+func blocked_in_layer(l: int) -> int:
+	var n := 0
+	for cell in blocked:
+		if placed[cell] == 0 and layout.decode(cell).x == l:
+			n += 1
+	return n
+
+static func is_monument(type: String) -> bool:
+	return Cfg.PLANS.has(type) and Cfg.PLANS[type].cat == "monumente"
 
 # --- Spieler ---------------------------------------------------------------
 func ensure_player(pname: String) -> Dictionary:
 	if not players.has(pname):
-		players[pname] = {"bowl": 0, "stack": [], "strength": 0, "speed": 0, "placed": 0,
-			"pos": Vector3(randf_range(-4, 4), 1.0, -40.0)}
+		players[pname] = {"bowl": 0, "stack": [], "strength": 0, "speed": 0, "str_xp": 0, "spd_xp": 0,
+			"upgrades": {}, "tut": 0, "placed": 0, "carried": [],
+			"pos": Vector3(randf_range(-4, 4), 1.0, CAMP_Z + 6.0)}
 	return players[pname]
+
+func pers_lvl(pname: String, id: String) -> int:
+	return int(ensure_player(pname).upgrades.get(id, 0))
+
+func team_lvl(id: String) -> int:
+	return int(team.get(id, 0))
 
 func stack_cap(pname: String) -> int:
 	return Cfg.stack_capacity(int(ensure_player(pname).strength))
+
+func bowl_level(pname: String) -> Array:
+	return Cfg.BOWL_LEVELS[pers_lvl(pname, "amphore")]
+
+func place_reach(pname: String) -> float:
+	return float(Cfg.PERSONAL_UPGRADES.lange_arme.vals[pers_lvl(pname, "lange_arme")]) + 1.5 * team_lvl("weite_reichweite")
+
+func throw_speed() -> float:
+	return Cfg.THROW_SPEED + Cfg.THROW_PER_REACH_LVL * team_lvl("weite_reichweite")
+
+func bricks_per_click(pname: String) -> int:
+	return 1 + pers_lvl(pname, "zus_haende")
+
+func fan_hand_mult(pname: String) -> float:
+	return float(Cfg.PERSONAL_UPGRADES.handfaecher.vals[pers_lvl(pname, "handfaecher")])
+
+func move_mult(pname: String) -> float:
+	var m := 1.0 + Cfg.SPEED_PER_LEVEL * float(ensure_player(pname).speed)
+	if blessings.has("anubis"):
+		m *= 1.12
+	return m
+
+func xp_mult() -> int:
+	return int(Cfg.TEAM_UPGRADES.bronzehanteln.vals[team_lvl("bronzehanteln")])
+
+func dry_mult() -> float:
+	var m := 1.0 + float(Cfg.TEAM_UPGRADES.sonnentrocknung.vals[team_lvl("sonnentrocknung")]) / 100.0
+	if blessings.has("obelisk"):
+		m *= 1.25
+	return m
+
+## Trainings-XP gutschreiben. stat: "strength" oder "speed". Gibt true zurück, wenn eine Stufe erreicht wurde.
+func add_xp(pname: String, stat: String, amount: int) -> bool:
+	var p := ensure_player(pname)
+	var key := "str_xp" if stat == "strength" else "spd_xp"
+	p[key] = int(p[key]) + amount
+	var up := false
+	while int(p[key]) >= Cfg.xp_needed(int(p[stat])):
+		p[key] = int(p[key]) - Cfg.xp_needed(int(p[stat]))
+		p[stat] = int(p[stat]) + 1
+		up = true
+	return up
 
 # --- Pyramide --------------------------------------------------------------
 func can_place(id: int) -> bool:
 	if id < 0 or id >= layout.total:
 		return false
-	if placed[id] != 0:
+	if placed[id] != 0 or blocked.has(id):
 		return false
 	return layout.is_supported(placed, id)
 
-## Setzt den Ziegel und gibt die Münzbelohnung zurück.
 func apply_place(id: int, mat: int) -> int:
 	placed[id] = mat
 	placed_count += 1
 	var l := layout.decode(id).x
 	layer_counts[l] += 1
-	var reward := layout.layer_value(l) * int(Cfg.MAT_COIN_MULT.get(mat, 1))
+	var reward := Cfg.layer_value(l, layout.layers) * int(Cfg.MAT_COIN_MULT.get(mat, 1))
 	coins += reward
 	return reward
+
+## Karren, den dieser Spieler gerade schiebt (oder -1).
+func pushed_trolley(pname: String) -> int:
+	for oid in objects:
+		var o: Dictionary = objects[oid]
+		if o.type == "karren" and str(o.pusher) == pname:
+			return oid
+	return -1
+
+## Polierfortschritt hinzufügen; gibt true zurück, wenn der Ziegel fertig poliert ist.
+func add_polish(oid: int, amount: float) -> bool:
+	var o: Dictionary = objects[oid]
+	if int(o.brick) != Cfg.MAT_PLAIN:
+		return false
+	o.progress = minf(1.0, float(o.progress) + amount)
+	if float(o.progress) >= 1.0:
+		o.brick = Cfg.MAT_POLISHED
+		o.progress = 0.0
+		return true
+	return false
 
 func layer_complete(l: int) -> bool:
 	return layer_counts[l] >= layout.layer_size(l)
@@ -98,14 +274,14 @@ func is_finished() -> bool:
 	return placed_count >= layout.total
 
 # --- Formen ------------------------------------------------------------------
-func mold_dry_rate(mold_id: int) -> float:
-	var m: Dictionary = objects[mold_id]
+func rack_fan_rate(rack_id: int) -> float:
+	var r: Dictionary = objects[rack_id]
 	var rate := 1.0
 	for oid in objects:
 		var o: Dictionary = objects[oid]
 		if o.type != "fan":
 			continue
-		var to: Vector3 = m.pos - o.pos
+		var to: Vector3 = r.pos - o.pos
 		to.y = 0
 		if to.length() > Cfg.FAN_RANGE:
 			continue
@@ -114,47 +290,92 @@ func mold_dry_rate(mold_id: int) -> float:
 			rate += Cfg.FAN_DRY_BONUS
 	return rate
 
+func rack_rate(rack_id: int) -> float:
+	var r: Dictionary = objects[rack_id]
+	var rate := rack_fan_rate(rack_id) * dry_mult()
+	if float(r.get("blow_until", 0.0)) > play_time:
+		rate *= float(r.get("blow_mult", 1.0))
+	return rate
+
+## Gießt Lehm in die erste nicht volle Form. Gibt die verbrauchte Menge zurück.
+func pour_into_rack(rack_id: int, grams: int) -> int:
+	var used := 0
+	for m in objects[rack_id].molds:
+		if grams - used <= 0:
+			break
+		if int(m.state) != MOLD_EMPTY:
+			continue
+		var amount: int = mini(grams - used, Cfg.MOLD_CLAY_G - int(m.clay))
+		m.clay = int(m.clay) + amount
+		used += amount
+		if int(m.clay) >= Cfg.MOLD_CLAY_G:
+			m.state = MOLD_DRYING
+			m.t_left = Cfg.DRY_TIME
+	return used
+
+func rack_ready_count(rack_id: int) -> int:
+	var n := 0
+	for m in objects[rack_id].molds:
+		if int(m.state) == MOLD_READY:
+			n += 1
+	return n
+
+func rack_has_drying(rack_id: int) -> bool:
+	for m in objects[rack_id].molds:
+		if int(m.state) == MOLD_DRYING:
+			return true
+	return false
+
 ## Gibt die IDs der Objekte zurück, deren Zustand sich geändert hat.
 func tick(dt: float) -> Array:
 	play_time += dt
 	var changed := []
 	for oid in objects:
 		var o: Dictionary = objects[oid]
-		if o.type == "mold" and o.state == MOLD_DRYING:
-			o.t_left = float(o.t_left) - dt * mold_dry_rate(oid)
-			if o.t_left <= 0.0:
-				o.t_left = 0.0
-				o.state = MOLD_READY
-				changed.append(oid)
+		if o.type == "rack":
+			var rate := -1.0
+			for m in o.molds:
+				if int(m.state) != MOLD_DRYING:
+					continue
+				if rate < 0.0:
+					rate = rack_rate(oid)
+				m.t_left = float(m.t_left) - dt * rate
+				if float(m.t_left) <= 0.0:
+					m.t_left = 0.0
+					m.state = MOLD_READY
+					if not changed.has(oid):
+						changed.append(oid)
+			# „fertige Formen daneben werfen ihre rein“ [V]
+			if rack_ready_count(oid) > 0:
+				for cid in objects:
+					var c: Dictionary = objects[cid]
+					if c.type != "crate" or Vector2(c.pos.x - o.pos.x, c.pos.z - o.pos.z).length() > Cfg.CRATE_RACK_RANGE \
+							or absf(c.pos.y - o.pos.y) > 1.0:
+						continue
+					for m in o.molds:
+						if int(m.state) == MOLD_READY and (c.bricks as Array).size() < Cfg.CRATE_CAP:
+							m.state = MOLD_EMPTY
+							m.clay = 0
+							(c.bricks as Array).append(Cfg.MAT_PLAIN)
+							for x in [oid, cid]:
+								if not changed.has(x):
+									changed.append(x)
 		elif o.type == "hopper" and int(o.clay) > 0:
 			var budget := int(Cfg.HOPPER_FEED_G_PER_S * dt + 0.5)
-			for mid in objects:
+			for rid in objects:
 				if budget <= 0 or int(o.clay) <= 0:
 					break
-				var m: Dictionary = objects[mid]
-				if m.type != "mold" or m.state != MOLD_EMPTY:
+				var r: Dictionary = objects[rid]
+				if r.type != "rack" or (r.pos as Vector3).distance_to(o.pos) > Cfg.HOPPER_RANGE:
 					continue
-				if (m.pos as Vector3).distance_to(o.pos) > Cfg.HOPPER_RANGE:
-					continue
-				var amount: int = mini(mini(budget, int(o.clay)), Cfg.MOLD_CLAY_G - int(m.clay))
-				if amount <= 0:
-					continue
-				m.clay = int(m.clay) + amount
-				o.clay = int(o.clay) - amount
-				budget -= amount
-				if int(m.clay) >= Cfg.MOLD_CLAY_G:
-					start_drying(mid)
-				if not changed.has(mid):
-					changed.append(mid)
-				if not changed.has(oid):
-					changed.append(oid)
+				var used := pour_into_rack(rid, mini(budget, int(o.clay)))
+				if used > 0:
+					o.clay = int(o.clay) - used
+					budget -= used
+					for x in [rid, oid]:
+						if not changed.has(x):
+							changed.append(x)
 	return changed
-
-func start_drying(mold_id: int) -> void:
-	var m: Dictionary = objects[mold_id]
-	m.clay = Cfg.MOLD_CLAY_G
-	m.state = MOLD_DRYING
-	m.t_left = Cfg.DRY_TIME
 
 # --- Serialisierung ----------------------------------------------------------
 static func _v3(v: Vector3) -> Array:
@@ -194,7 +415,36 @@ func to_dict() -> Dictionary:
 		"players": pls,
 		"loose": ls,
 		"plans_bought": plans_bought.duplicate(),
+		"team": team.duplicate(),
+		"blessings": blessings.keys(),
+		"shabti": _shabti_out(),
+		"offers": offers.duplicate(true),
+		"wage_t": wage_t,
+		"belts": _belts_out(),
 	}
+
+func _belts_out() -> Dictionary:
+	var out := {}
+	for k in belts:
+		var t: Dictionary = belts[k].duplicate(true)
+		t.items = belt_items.get(k, []).duplicate(true)
+		out[str(k)] = t
+	return out
+
+func _shabti_out() -> Dictionary:
+	var out := {}
+	for sid in shabti:
+		var sh: Dictionary = shabti[sid].duplicate(true)
+		sh.pos = _v3(sh.pos)
+		sh.target = _v3(sh.get("target", Vector3.ZERO))
+		out[str(sid)] = sh
+	return out
+
+static func _ints(a) -> Array:
+	var out := []
+	for x in a:
+		out.append(int(x))
+	return out
 
 static func from_dict(d: Dictionary) -> WorldState:
 	var ws := WorldState.new(int(d.get("layers", Cfg.LAYERS_CLASSIC)))
@@ -214,34 +464,80 @@ static func from_dict(d: Dictionary) -> WorldState:
 	for k in d.get("objects", {}):
 		var o: Dictionary = d.objects[k].duplicate(true)
 		o.pos = _to_v3(o.pos)
-		for key in ["clay", "state"]:
+		for key in ["clay", "filled"]:
 			if o.has(key):
 				o[key] = int(o[key])
 		if o.has("bricks"):
-			var arr := []
-			for b in o.bricks:
-				arr.append(int(b))
-			o.bricks = arr
+			o.bricks = _ints(o.bricks)
+		if o.has("pusher"):
+			o.pusher = ""
+		if str(o.get("mode", "")) == "sammeln":
+			o.mode = "schleppen"
+		if o.has("brick"):
+			o.brick = int(o.brick)
+			o.progress = float(o.progress)
+		if o.has("molds"):
+			for m in o.molds:
+				m.clay = int(m.clay)
+				m.state = int(m.state)
+				m.t_left = float(m.t_left)
 		ws.objects[int(k)] = o
 	for pn in d.get("players", {}):
 		var p: Dictionary = d.players[pn].duplicate(true)
 		p.pos = _to_v3(p.pos)
-		for key in ["bowl", "strength", "speed", "placed"]:
+		for key in ["bowl", "strength", "speed", "str_xp", "spd_xp", "tut", "placed"]:
 			p[key] = int(p.get(key, 0))
-		var st := []
-		for b in p.get("stack", []):
-			st.append(int(b))
-		p.stack = st
+		p.stack = _ints(p.get("stack", []))
+		p.carried = _ints(p.get("carried", []))
+		var ups := {}
+		for u in p.get("upgrades", {}):
+			ups[u] = int(p.upgrades[u])
+		p.upgrades = ups
 		ws.players[pn] = p
 	for k in d.get("loose", {}):
 		var b: Dictionary = d.loose[k]
 		ws.loose[int(k)] = {"mat": int(b.mat), "pos": _to_v3(b.pos), "rot": _to_v3(b.rot)}
 	for k in d.get("plans_bought", {}):
 		ws.plans_bought[k] = int(d.plans_bought[k])
+	for k in d.get("team", {}):
+		ws.team[k] = int(d.team[k])
+	for b in d.get("blessings", []):
+		ws.blessings[str(b)] = true
+	for k in d.get("shabti", {}):
+		var sh: Dictionary = d.shabti[k].duplicate(true)
+		sh.pos = _to_v3(sh.pos)
+		sh.target = _to_v3(sh.get("target", [0, 0, 0]))
+		for key in ["tier", "str", "spd", "sta", "skl", "job", "clay", "price", "xp", "wxp", "tgt"]:
+			sh[key] = int(sh.get(key, 0))
+		sh.load = _ints(sh.get("load", []))
+		sh.carried_by = ""   # nach dem Laden trägt niemand mehr Shabti
+		ws.shabti[int(k)] = sh
+	ws.offers = d.get("offers", []).duplicate(true)
+	for o in ws.offers:
+		for key in ["tier", "str", "spd", "sta", "skl", "price"]:
+			o[key] = int(o[key])
+	ws.wage_t = float(d.get("wage_t", 0.0))
+	for pn in ws.players:
+		ws.players[pn].carried = []
+	for k in d.get("belts", {}):
+		var t: Dictionary = d.belts[k].duplicate(true)
+		var items := []
+		for it in t.get("items", []):
+			items.append([float(it[0]), int(it[1])])
+		t.erase("items")
+		t.d = int(t.d)
+		t.rr = int(t.get("rr", 0))
+		if t.has("rule"):
+			var r := {}
+			for m in t.rule:
+				r[str(m)] = int(t.rule[m])
+			t.rule = r
+		ws.belts[int(k)] = t
+		if t.t != "rollsteig":
+			ws.belt_items[int(k)] = items
+	ws.rebuild_caches()
 	return ws
 
 ## Prüfsumme für Synchronisations-Tests.
 func state_hash() -> int:
-	var h := hash(placed)
-	h = hash([h, coins, placed_count, objects.size(), loose.size()])
-	return h
+	return hash([hash(placed), coins, placed_count, objects.size(), loose.size(), team, blessings.keys(), shabti.size(), belts.size(), BeltSim.item_count(self)])

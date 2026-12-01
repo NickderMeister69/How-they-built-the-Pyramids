@@ -1,40 +1,49 @@
 class_name WorldObjectView
 extends StaticBody3D
-## Sichtbare Darstellung eines platzierbaren Objekts (Lehmform, Ventilator, Trichter, Kiste, Trainingsbank).
-## Die Logik liegt in WorldState; diese Klasse zeigt nur den Zustand an.
+## Sichtbare Darstellung eines platzierbaren Objekts. Die Logik liegt in WorldState;
+## diese Klasse zeigt den Zustand an und liefert den Fadenkreuz-Tooltip (tip()).
 
 var oid := 0
 var type := ""
 var data := {}
-var _label: Label3D
-var _fill: MeshInstance3D
-var _fill_mat: StandardMaterial3D
+var world: World
+var _fills: Array[MeshInstance3D] = []
 var _blade: Node3D
 var _stack_root: Node3D
+var _monument_body: MeshInstance3D
+var _hopper_fill: MeshInstance3D
 
-const WOOD := Color(0.55, 0.38, 0.22)
+const WOOD := Color(0.62, 0.42, 0.24)
+const WOOD_DARK := Color(0.42, 0.28, 0.16)
+const BLUE := Color(0.16, 0.30, 0.70)
+const GOLD := Color(0.95, 0.76, 0.25)
+const CLAY_WET := Color(0.40, 0.28, 0.18)
 
-func setup(p_oid: int, d: Dictionary) -> void:
+func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 	oid = p_oid
 	type = d.type
+	world = p_world
 	collision_layer = WorldBuilder.L_WORLD | WorldBuilder.L_INTERACT
 	collision_mask = 0
 	set_meta("kind", "object")
 	set_meta("oid", oid)
 	match type:
-		"mold": _build_mold()
+		"rack": _build_rack()
 		"fan": _build_fan()
 		"hopper": _build_hopper()
 		"crate": _build_crate()
-		"training": _build_training()
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.font_size = 40
-	_label.outline_size = 10
-	_label.pixel_size = 0.004
-	_label.position.y = 1.6 if type != "mold" else 0.9
-	_label.no_depth_test = false
-	add_child(_label)
+		"lager": _build_lager()
+		"basar": _build_basar()
+		"hantelbank": _build_bench()
+		"laufband": _build_treadmill()
+		"sonnensegel": _build_sail()
+		"wasserkrug": _build_jug()
+		"schilfliege": _build_cot()
+		"obelisk", "anubis": _build_monument()
+		"polierstein": _build_polish()
+		"karren": _build_trolley()
+		"arbeitsposten": _build_post()
+		"schabti_markt": _build_market()
 	apply(d)
 
 func _part(size: Vector3, pos: Vector3, color: Color, parent: Node3D = self) -> MeshInstance3D:
@@ -47,150 +56,457 @@ func _part(size: Vector3, pos: Vector3, color: Color, parent: Node3D = self) -> 
 	parent.add_child(mi)
 	return mi
 
-func _collider(size: Vector3, pos: Vector3) -> void:
+func _cyl(r_top: float, r_bot: float, h: float, pos: Vector3, color: Color, parent: Node3D = self) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r_top
+	cm.bottom_radius = r_bot
+	cm.height = h
+	mi.mesh = cm
+	mi.material_override = WorldBuilder.mat(color)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+func _collider(size: Vector3, pos: Vector3, layer_body: StaticBody3D = null) -> void:
 	var cs := CollisionShape3D.new()
 	var b := BoxShape3D.new()
 	b.size = size
 	cs.shape = b
 	cs.position = pos
-	add_child(cs)
+	(layer_body if layer_body else self).add_child(cs)
 
-func _build_mold() -> void:
-	var w := 1.5
-	_part(Vector3(w, 0.08, w), Vector3(0, 0.04, 0), WOOD.darkened(0.2))
-	for s in [-1, 1]:
-		_part(Vector3(w, 0.35, 0.1), Vector3(0, 0.2, s * (w * 0.5 - 0.05)), WOOD)
-		_part(Vector3(0.1, 0.35, w), Vector3(s * (w * 0.5 - 0.05), 0.2, 0), WOOD)
-	_fill = _part(Vector3(w - 0.2, 0.3, w - 0.2), Vector3(0, 0.08, 0), Color(0.4, 0.28, 0.18))
-	_fill_mat = _fill.material_override
-	_collider(Vector3(w, 0.4, w), Vector3(0, 0.2, 0))
+func _sign(text: String, pos: Vector3, size := 72) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = size
+	l.pixel_size = 0.006
+	l.modulate = Color(0.3, 0.18, 0.08)
+	l.outline_size = 0
+	l.position = pos
+	add_child(l)
+
+# --- Modelle ---------------------------------------------------------------
+func _build_rack() -> void:
+	# 2×2 Holzformen auf Bohlen [V]
+	_part(Vector3(3.0, 0.12, 3.0), Vector3(0, 0.06, 0), WOOD_DARK)
+	for i in Cfg.MOLDS_PER_RACK:
+		var c := Vector3(-0.72 + (i % 2) * 1.44, 0.12, -0.72 + (i / 2) * 1.44)
+		var w := 1.3
+		for sgn in [-1, 1]:
+			_part(Vector3(w, 0.55, 0.1), c + Vector3(0, 0.27, sgn * (w * 0.5 - 0.05)), WOOD)
+			_part(Vector3(0.1, 0.55, w), c + Vector3(sgn * (w * 0.5 - 0.05), 0.27, 0), WOOD)
+		var f := _part(Vector3(w - 0.2, 0.45, w - 0.2), c + Vector3(0, 0.25, 0), CLAY_WET)
+		f.material_override = WorldBuilder.mat(CLAY_WET)
+		_fills.append(f)
+	_collider(Vector3(3.0, 0.7, 3.0), Vector3(0, 0.35, 0))
 
 func _build_fan() -> void:
-	_part(Vector3(0.6, 0.1, 0.6), Vector3(0, 0.05, 0), WOOD.darkened(0.3))
-	_part(Vector3(0.12, 1.3, 0.12), Vector3(0, 0.7, 0), WOOD)
+	_part(Vector3(0.7, 0.12, 0.7), Vector3(0, 0.06, 0), WOOD_DARK)
+	_cyl(0.07, 0.1, 2.4, Vector3(0, 1.2, 0), WOOD)
 	_blade = Node3D.new()
-	_blade.position = Vector3(0, 1.35, 0.12)
+	_blade.position = Vector3(0, 2.3, 0.15)
 	add_child(_blade)
 	for k in 4:
-		var b := _part(Vector3(0.18, 0.7, 0.03), Vector3(0, 0.35, 0), Color(0.9, 0.85, 0.7), _blade)
 		var pivot := Node3D.new()
-		_blade.add_child(pivot)
-		b.reparent(pivot, false)
 		pivot.rotation.z = k * PI * 0.5
-	_collider(Vector3(0.6, 1.7, 0.6), Vector3(0, 0.85, 0))
+		_blade.add_child(pivot)
+		_part(Vector3(0.35, 1.1, 0.03), Vector3(0, 0.6, 0), Color(0.92, 0.86, 0.66), pivot)
+	_collider(Vector3(0.7, 2.5, 0.7), Vector3(0, 1.25, 0))
 
 func _build_hopper() -> void:
-	for x in [-0.6, 0.6]:
-		for z in [-0.6, 0.6]:
-			_part(Vector3(0.12, 1.2, 0.12), Vector3(x, 0.6, z), WOOD)
-	_part(Vector3(1.6, 0.8, 1.6), Vector3(0, 1.5, 0), WOOD.lightened(0.1))
-	_fill = _part(Vector3(1.4, 0.1, 1.4), Vector3(0, 1.2, 0), Color(0.4, 0.28, 0.18))
-	_collider(Vector3(1.6, 1.9, 1.6), Vector3(0, 0.95, 0))
+	for x in [-0.8, 0.8]:
+		for z in [-0.8, 0.8]:
+			_part(Vector3(0.14, 2.0, 0.14), Vector3(x, 1.0, z), WOOD)
+	var funnel := _cyl(1.3, 0.35, 1.2, Vector3(0, 2.4, 0), WOOD)
+	(funnel.mesh as CylinderMesh).radial_segments = 4
+	funnel.rotation.y = PI * 0.25
+	_part(Vector3(2.0, 0.12, 0.25), Vector3(0, 3.0, 0.95), BLUE)
+	_hopper_fill = _cyl(1.1, 1.1, 0.1, Vector3(0, 2.2, 0), CLAY_WET)
+	_collider(Vector3(2.0, 3.0, 2.0), Vector3(0, 1.5, 0))
 
 func _build_crate() -> void:
-	_part(Vector3(1.6, 0.9, 1.2), Vector3(0, 0.45, 0), WOOD.lightened(0.15))
-	_part(Vector3(1.62, 0.1, 1.22), Vector3(0, 0.85, 0), WOOD.darkened(0.2))
+	_part(Vector3(2.0, 1.1, 1.5), Vector3(0, 0.55, 0), WOOD.lightened(0.1))
+	_part(Vector3(2.04, 0.12, 1.54), Vector3(0, 1.05, 0), WOOD_DARK)
 	_stack_root = Node3D.new()
-	_stack_root.position.y = 0.9
+	_stack_root.position.y = 1.1
 	add_child(_stack_root)
-	_collider(Vector3(1.6, 0.9, 1.2), Vector3(0, 0.45, 0))
+	_collider(Vector3(2.0, 1.1, 1.5), Vector3(0, 0.55, 0))
 
-func _build_training() -> void:
-	_part(Vector3(2.0, 0.15, 0.6), Vector3(0, 0.5, 0), WOOD)
-	for x in [-0.8, 0.8]:
-		_part(Vector3(0.15, 0.5, 0.5), Vector3(x, 0.25, 0), WOOD.darkened(0.2))
-	_part(Vector3(0.1, 1.4, 0.1), Vector3(-0.9, 1.2, 0), WOOD.darkened(0.3))
-	_part(Vector3(0.1, 1.4, 0.1), Vector3(0.9, 1.2, 0), WOOD.darkened(0.3))
-	_part(Vector3(2.0, 0.08, 0.08), Vector3(0, 1.85, 0), Color(0.3, 0.3, 0.3))
-	for x in [-0.8, 0.8]:
-		var w := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.25
-		cm.bottom_radius = 0.25
-		cm.height = 0.12
-		w.mesh = cm
-		w.material_override = WorldBuilder.mat(Color(0.35, 0.3, 0.28))
+func _build_lager() -> void:
+	# Lagerhaus: Lehmziegelbau mit Kuppel und Tor [V Bauplan-Bild]
+	var W := Cfg.BRICK * 2.8
+	_part(Vector3(W, 3.2, W), Vector3(0, 1.6, 0), Color(0.80, 0.66, 0.46))
+	_part(Vector3(W + 0.2, 0.3, W + 0.2), Vector3(0, 3.3, 0), Color(0.62, 0.48, 0.32))
+	var dome := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = W * 0.42
+	sm.height = W * 0.6
+	sm.is_hemisphere = true
+	dome.mesh = sm
+	dome.material_override = WorldBuilder.mat(Color(0.78, 0.62, 0.42))
+	dome.position.y = 3.45
+	add_child(dome)
+	for a in 4:
+		var door := Node3D.new()
+		door.rotation.y = a * PI * 0.5
+		add_child(door)
+		_part(Vector3(1.6, 2.2, 0.1), Vector3(0, 1.1, W * 0.5 + 0.02), Color(0.28, 0.18, 0.10), door)
+	_stack_root = Node3D.new()
+	_stack_root.position.y = 0.0
+	add_child(_stack_root)
+	var l := Label3D.new()
+	l.name = "Fill"
+	l.font_size = 72
+	l.pixel_size = 0.008
+	l.outline_size = 10
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position.y = 6.0
+	add_child(l)
+	_collider(Vector3(W, 3.4, W), Vector3(0, 1.7, 0))
+
+func _build_basar() -> void:
+	# Marktstand mit blau-weiß gestreiftem Sonnendach und Schild [V]
+	_part(Vector3(4.0, 1.1, 1.2), Vector3(0, 0.55, 0.6), Color(0.55, 0.18, 0.12))
+	_part(Vector3(4.1, 0.1, 1.3), Vector3(0, 1.12, 0.6), WOOD_DARK)
+	for x in [-1.9, 1.9]:
+		for z in [-0.4, 1.2]:
+			_part(Vector3(0.14, 3.0, 0.14), Vector3(x, 1.5, z), WOOD_DARK)
+	for i in 8:
+		_part(Vector3(0.52, 0.06, 2.0), Vector3(-1.82 + i * 0.52, 3.05, 0.4), BLUE if i % 2 == 0 else Color(0.95, 0.95, 0.92))
+	_part(Vector3(3.0, 0.7, 0.08), Vector3(0, 3.5, -0.55), Color(0.88, 0.76, 0.52))
+	_sign("ZIEGELBASAR", Vector3(0, 3.5, -0.6))
+	for x in [-1.2, 0.0, 1.2]:
+		_cyl(0.18, 0.25, 0.45, Vector3(x, 1.4, 0.6), Color(0.75, 0.4, 0.2))
+	_collider(Vector3(4.0, 1.2, 1.4), Vector3(0, 0.6, 0.6))
+
+func _build_bench() -> void:
+	_part(Vector3(0.6, 0.12, 2.0), Vector3(0, 0.6, 0), Color(0.55, 0.2, 0.12))
+	for z in [-0.8, 0.8]:
+		_part(Vector3(0.5, 0.6, 0.12), Vector3(0, 0.3, z), WOOD_DARK)
+	for x in [-0.6, 0.6]:
+		_part(Vector3(0.1, 1.2, 0.1), Vector3(x, 0.6, -0.7), WOOD_DARK)
+	var bar := _cyl(0.04, 0.04, 2.0, Vector3(0, 1.25, -0.7), Color(0.6, 0.45, 0.25))
+	bar.rotation.z = PI * 0.5
+	for x in [-0.85, 0.85]:
+		var w := _cyl(0.28, 0.28, 0.12, Vector3(x, 1.25, -0.7), Color(0.4, 0.33, 0.3))
 		w.rotation.z = PI * 0.5
-		w.position = Vector3(x, 1.85, 0)
-		add_child(w)
-	_collider(Vector3(2.0, 2.0, 0.6), Vector3(0, 1.0, 0))
+	_collider(Vector3(1.6, 1.4, 2.0), Vector3(0, 0.7, 0))
 
+func _build_treadmill() -> void:
+	_part(Vector3(1.0, 0.3, 2.6), Vector3(0, 0.15, 0), WOOD_DARK)
+	for i in 8:
+		_part(Vector3(0.9, 0.05, 0.25), Vector3(0, 0.32, -1.1 + i * 0.32), WOOD)
+	for x in [-0.5, 0.5]:
+		_part(Vector3(0.1, 1.3, 0.1), Vector3(x, 0.95, -1.2), WOOD_DARK)
+	_part(Vector3(1.1, 0.1, 0.1), Vector3(0, 1.4, -1.2), Color(0.85, 0.75, 0.5))
+	var gauge := _cyl(0.28, 0.28, 0.08, Vector3(0, 1.75, -1.25), Color(0.95, 0.9, 0.75))
+	gauge.rotation.x = PI * 0.5
+	_collider(Vector3(1.1, 1.5, 2.6), Vector3(0, 0.75, 0))
+
+func _build_sail() -> void:
+	for x in [-1.8, 1.8]:
+		for z in [-1.8, 1.8]:
+			_part(Vector3(0.14, 3.2, 0.14), Vector3(x, 1.6, z), WOOD_DARK)
+	var cloth := _part(Vector3(4.0, 0.05, 4.0), Vector3(0, 3.2, 0), BLUE)
+	cloth.rotation.x = 0.08
+	for i in 6:
+		_part(Vector3(0.6, 0.3, 0.06), Vector3(-1.65 + i * 0.66, 3.0, -2.0), Color(0.95, 0.85, 0.3) if i % 2 == 0 else BLUE)
+	# Dach wirft Schatten für das Hitze-System, ist aber nicht begehbar
+	var shade := StaticBody3D.new()
+	shade.collision_layer = WorldBuilder.L_SHADE
+	shade.collision_mask = 0
+	add_child(shade)
+	_collider(Vector3(4.2, 0.1, 4.2), Vector3(0, 3.2, 0), shade)
+	_collider(Vector3(0.3, 3.2, 0.3), Vector3(-1.8, 1.6, -1.8))
+
+func _build_jug() -> void:
+	_cyl(0.3, 0.42, 0.9, Vector3(0, 0.45, 0), Color(0.75, 0.38, 0.2))
+	_cyl(0.16, 0.3, 0.3, Vector3(0, 1.05, 0), Color(0.75, 0.38, 0.2))
+	_cyl(0.5, 0.5, 0.06, Vector3(0, 0.03, 0), WOOD_DARK)
+	_collider(Vector3(0.9, 1.2, 0.9), Vector3(0, 0.6, 0))
+
+func _build_cot() -> void:
+	_part(Vector3(1.0, 0.1, 2.2), Vector3(0, 0.45, 0), Color(0.82, 0.74, 0.45))
+	for x in [-0.45, 0.45]:
+		for z in [-1.0, 1.0]:
+			_part(Vector3(0.08, 0.45, 0.08), Vector3(x, 0.22, z), WOOD_DARK)
+	_part(Vector3(0.9, 0.15, 0.4), Vector3(0, 0.57, -0.85), Color(0.9, 0.85, 0.7))
+	_collider(Vector3(1.0, 0.6, 2.2), Vector3(0, 0.3, 0))
+
+func _build_monument() -> void:
+	# Treppensockel; der Körper wächst mit jedem eingesetzten Ziegel.
+	for i in 3:
+		var w := 6.0 - i * 1.4
+		var step := _part(Vector3(w, 0.5, w), Vector3(0, 0.25 + i * 0.5, 0), Color(0.86, 0.72, 0.48))
+		step.material_override = WorldBuilder.brick_material(1)
+	_monument_body = MeshInstance3D.new()
+	if type == "obelisk":
+		var cm := CylinderMesh.new()
+		cm.radial_segments = 4
+		cm.top_radius = 0.5
+		cm.bottom_radius = 1.4
+		cm.height = 21.0
+		_monument_body.mesh = cm
+		_monument_body.rotation.y = PI * 0.25
+		var tip := _cyl(0.0, 0.5, 1.4, Vector3(0, 23.2, 0), GOLD)
+		(tip.mesh as CylinderMesh).radial_segments = 4
+		tip.rotation.y = PI * 0.25
+		tip.name = "Tip"
+	else:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(2.4, 9.0, 3.6)
+		_monument_body.mesh = bm
+	_monument_body.material_override = WorldBuilder.brick_material(1)
+	add_child(_monument_body)
+	_collider(Vector3(6.0, 1.5, 6.0), Vector3(0, 0.75, 0))
+	var beacon := Label3D.new()
+	beacon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	beacon.font_size = 64
+	beacon.outline_size = 12
+	beacon.pixel_size = 0.01
+	beacon.position.y = 4.0
+	beacon.name = "Beacon"
+	add_child(beacon)
+
+var _polish_brick: MeshInstance3D
+
+func _build_polish() -> void:
+	_part(Vector3(1.6, 0.8, 1.6), Vector3(0, 0.4, 0), WOOD_DARK)
+	var stone := _cyl(0.75, 0.8, 0.25, Vector3(0, 0.92, 0), Color(0.78, 0.76, 0.7))
+	stone.name = "Stone"
+	_polish_brick = _part(Vector3(0.9, 0.9, 0.9), Vector3(0, 1.5, 0), Cfg.MAT_COLORS[1])
+	_collider(Vector3(1.6, 1.1, 1.6), Vector3(0, 0.55, 0))
+
+func _build_trolley() -> void:
+	# Königlicher Karren: weiß-blau bemalte Wanne auf vier Rädern mit Schiebestange [V]
+	collision_layer = WorldBuilder.L_INTERACT   # nicht begehbar/blockierend, damit der Schieber nicht hängen bleibt
+	_part(Vector3(2.0, 0.15, 2.6), Vector3(0, 0.75, 0), WOOD)
+	for sgn in [-1, 1]:
+		_part(Vector3(0.12, 0.7, 2.6), Vector3(sgn * 0.95, 1.15, 0), Color(0.95, 0.93, 0.88))
+		_part(Vector3(0.14, 0.12, 2.62), Vector3(sgn * 0.95, 1.2, 0), BLUE)
+	for sgn in [-1, 1]:
+		_part(Vector3(2.0, 0.7, 0.12), Vector3(0, 1.15, sgn * 1.25), Color(0.95, 0.93, 0.88))
+	for x in [-1.05, 1.05]:
+		for z in [-0.9, 0.9]:
+			var w := _cyl(0.45, 0.45, 0.12, Vector3(x, 0.45, z), WOOD_DARK)
+			w.rotation.z = PI * 0.5
+	var bar := _cyl(0.05, 0.05, 2.0, Vector3(0, 1.5, 1.7), GOLD)
+	bar.rotation.z = PI * 0.5
+	_stack_root = Node3D.new()
+	_stack_root.position.y = 1.2
+	add_child(_stack_root)
+	_collider(Vector3(2.2, 1.6, 3.2), Vector3(0, 0.8, 0))
+
+func _build_post() -> void:
+	# Holzpfahl mit Wimpel und Werkzeugablage [A]
+	_part(Vector3(1.6, 0.1, 1.6), Vector3(0, 0.05, 0), WOOD_DARK)
+	_cyl(0.08, 0.1, 2.8, Vector3(0, 1.4, 0), WOOD)
+	_part(Vector3(0.9, 0.5, 0.04), Vector3(0.45, 2.5, 0), BLUE).name = "Flag"
+	_part(Vector3(1.2, 0.35, 0.6), Vector3(0, 0.27, 0.45), WOOD.lightened(0.1))
+	var l := Label3D.new()
+	l.name = "ModeLabel"
+	l.font_size = 64
+	l.pixel_size = 0.006
+	l.outline_size = 10
+	l.modulate = Color(1, 0.95, 0.8)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = Vector3(0, 3.2, 0)
+	add_child(l)
+	_collider(Vector3(1.4, 2.8, 1.4), Vector3(0, 1.4, 0))
+
+func _build_market() -> void:
+	# Stand mit türkis-weißem Dach, drei Sockeln für die Angebote [V: SCHABTI-MARKT]
+	_part(Vector3(4.5, 1.0, 1.2), Vector3(0, 0.5, 0.6), Color(0.30, 0.22, 0.45))
+	_part(Vector3(4.6, 0.1, 1.3), Vector3(0, 1.05, 0.6), WOOD_DARK)
+	for x in [-2.1, 2.1]:
+		for z in [-0.4, 1.2]:
+			_part(Vector3(0.14, 3.0, 0.14), Vector3(x, 1.5, z), WOOD_DARK)
+	for i in 9:
+		_part(Vector3(0.5, 0.06, 2.0), Vector3(-2.0 + i * 0.5, 3.05, 0.4), Color(0.22, 0.62, 0.62) if i % 2 == 0 else Color(0.95, 0.95, 0.92))
+	_part(Vector3(3.2, 0.7, 0.08), Vector3(0, 3.5, -0.55), Color(0.88, 0.76, 0.52))
+	_sign("SCHABTI-MARKT", Vector3(0, 3.5, -0.6))
+	for i in 3:
+		var fig := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[i], 0.55)
+		fig.position = Vector3(-1.4 + i * 1.4, 1.1, 0.6)
+		add_child(fig)
+	_collider(Vector3(4.5, 1.2, 1.4), Vector3(0, 0.6, 0.6))
+
+# --- Zustand anzeigen --------------------------------------------------------
 func apply(d: Dictionary) -> void:
 	data = d.duplicate(true)
 	position = d.pos
 	rotation.y = float(d.rot)
 	match type:
-		"mold":
-			var st := int(d.state)
-			var fill := clampf(float(d.clay) / Cfg.MOLD_CLAY_G, 0.0, 1.0)
-			_fill.visible = fill > 0.0 or st != WorldState.MOLD_EMPTY
-			_fill.scale.y = maxf(fill, 0.05)
-			_fill.position.y = 0.08 + 0.15 * fill
-			if st == WorldState.MOLD_READY:
-				_fill_mat.albedo_color = Cfg.MAT_COLORS[1]
-			else:
-				_fill_mat.albedo_color = Color(0.40, 0.28, 0.18)
+		"rack":
+			for i in _fills.size():
+				var m: Dictionary = data.molds[i]
+				var st := int(m.state)
+				var fill := clampf(float(m.clay) / Cfg.MOLD_CLAY_G, 0.0, 1.0)
+				var f := _fills[i]
+				f.visible = st != WorldState.MOLD_EMPTY or fill > 0.0
+				f.scale.y = maxf(fill, 0.05) if st == WorldState.MOLD_EMPTY else 1.0
+				f.position.y = 0.12 + 0.25 * f.scale.y
+				(f.material_override as StandardMaterial3D).albedo_color = Cfg.MAT_COLORS[1] if st == WorldState.MOLD_READY else CLAY_WET
 		"hopper":
-			var f := clampf(float(d.clay) / Cfg.HOPPER_CAP_G, 0.0, 1.0)
-			_fill.visible = f > 0.0
-			_fill.position.y = 1.15 + 0.7 * f
+			var hf := clampf(float(data.clay) / Cfg.HOPPER_CAP_G, 0.0, 1.0)
+			_hopper_fill.visible = hf > 0.0
+			_hopper_fill.position.y = 2.0 + 0.9 * hf
 		"crate":
 			for c in _stack_root.get_children():
 				c.queue_free()
-			var n := (d.bricks as Array).size()
+			var n := (data.bricks as Array).size()
 			for i in mini(n, 6):
-				_part(Vector3(0.45, 0.45, 0.45), Vector3(-0.5 + (i % 3) * 0.5, 0.23 + (i / 3) * 0.46, 0), Cfg.MAT_COLORS[1], _stack_root)
-	_update_label()
+				var b := _part(Vector3(0.6, 0.6, 0.6), Vector3(-0.65 + (i % 3) * 0.65, 0.3 + (i / 3) * 0.62, 0), Cfg.MAT_COLORS[1], _stack_root)
+				b.material_override = WorldBuilder.brick_material(1)
+		"polierstein":
+			_polish_brick.visible = int(data.brick) != 0
+			if int(data.brick) != 0:
+				_polish_brick.material_override = WorldBuilder.brick_material(int(data.brick))
+		"karren":
+			for c in _stack_root.get_children():
+				c.queue_free()
+			var nb := (data.bricks as Array).size()
+			for i in mini((nb + 9) / 10, 9):
+				var b := _part(Vector3(0.55, 0.45, 0.75), Vector3(-0.6 + (i % 3) * 0.6, 0.23, -0.8 + (i / 3) * 0.8), Cfg.MAT_COLORS[1], _stack_root)
+				b.material_override = WorldBuilder.brick_material(int((data.bricks as Array)[mini(i * 10, nb - 1)]))
+		"obelisk", "anubis":
+			var need := float(Cfg.PLANS[type].need)
+			var f2 := clampf(float(data.filled) / need, 0.0, 1.0)
+			var full_h := 21.0 if type == "obelisk" else 9.0
+			_monument_body.visible = f2 > 0.0
+			_monument_body.scale = Vector3(1, maxf(f2, 0.02), 1)
+			_monument_body.position.y = 1.5 + full_h * 0.5 * _monument_body.scale.y
+			if has_node("Tip"):
+				get_node("Tip").visible = f2 >= 1.0
+			var beacon: Label3D = get_node("Beacon")
+			beacon.text = "" if f2 >= 1.0 else "%d / %d" % [int(data.filled), int(need)]
+			beacon.position.y = _monument_body.position.y * 2.0 + 2.0
 
 func _process(delta: float) -> void:
 	if type == "fan" and _blade:
-		_blade.rotation.z += delta * 12.0
-	elif type == "mold" and int(data.get("state", 0)) == WorldState.MOLD_DRYING:
-		data.t_left = maxf(0.0, float(data.t_left) - delta)
-		_update_label()
+		_blade.rotation.z += delta * 9.0
+	elif type == "rack" and world.state and world.state.objects.has(oid):
+		var rate := -1.0
+		for m in data.get("molds", []):
+			if int(m.state) == WorldState.MOLD_DRYING:
+				if rate < 0.0:
+					rate = world.state.rack_rate(oid)
+				m.t_left = maxf(0.0, float(m.t_left) - delta * rate)
 
-func _update_label() -> void:
-	match type:
-		"mold":
-			match int(data.state):
-				WorldState.MOLD_EMPTY:
-					_label.text = "%d / %d g" % [int(data.clay), Cfg.MOLD_CLAY_G]
-					_label.modulate = Color.WHITE
-				WorldState.MOLD_DRYING:
-					var pct := 1.0 - float(data.t_left) / Cfg.DRY_TIME
-					_label.text = "Trocknet %d %%" % int(clampf(pct, 0, 1) * 100)
-					_label.modulate = Color(1, 0.9, 0.6)
-				WorldState.MOLD_READY:
-					_label.text = "Fertig"
-					_label.modulate = Color(0.6, 1, 0.6)
-		"hopper":
-			_label.text = "Lehm %.1f / %d kg" % [float(data.clay) / 1000.0, Cfg.HOPPER_CAP_G / 1000]
-		"crate":
-			_label.text = "%d / %d Ziegel" % [(data.bricks as Array).size(), Cfg.CRATE_CAP]
-		"fan":
-			_label.text = ""
-		"training":
-			_label.text = "Körpertraining [F]"
+# --- Tooltip ----------------------------------------------------------------
+func _name() -> String:
+	if Cfg.PLANS.has(type):
+		return str(Cfg.PLANS[type].name)
+	return {"basar": "Ziegelbasar", "schabti_markt": "Schabti-Markt"}.get(type, type)
 
-func prompt(world_state: WorldState, pname: String, tool: int) -> String:
-	var p := world_state.ensure_player(pname)
+## {title, sub, sub_color, lines:[[taste, text], ...]}
+func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
+	var t := {"title": _name(), "sub": "", "lines": []}
+	var p := ws.ensure_player(pname)
+	var stack_n := (p.stack as Array).size()
 	match type:
-		"mold":
-			match int(data.state):
-				WorldState.MOLD_EMPTY:
-					return "[LMB] Lehm eingießen" if tool == 2 else "Lehmform – Lehmschale [2] benutzen"
-				WorldState.MOLD_DRYING:
-					return "Trocknet …"
-				WorldState.MOLD_READY:
-					return "[LMB] Ziegel nehmen" if tool == 1 else "Ziegel fertig – Hände [1] benutzen"
+		"rack":
+			var ready := 0
+			var drying := 0
+			var empty_g := 0
+			var pct := 0.0
+			for m in data.molds:
+				match int(m.state):
+					WorldState.MOLD_READY: ready += 1
+					WorldState.MOLD_DRYING:
+						drying += 1
+						pct = maxf(pct, 1.0 - float(m.t_left) / Cfg.DRY_TIME)
+					_: empty_g += Cfg.MOLD_CLAY_G - int(m.clay)
+			var rate := ws.rack_rate(oid)
+			t.sub = "Trocknung ×%s" % _fmt_mult(rate)
+			if drying > 0:
+				t.sub += " · trocknet %d %%" % int(pct * 100)
+			if ready > 0:
+				t.sub += " · %d fertig" % ready
+			if tool == Player.TOOL_BOWL and empty_g > 0:
+				t.lines.append(["LMB", "Lehm eingießen (%d g frei)" % empty_g])
+			if tool == Player.TOOL_HANDS:
+				if ready > 0:
+					t.lines.append(["LMB", "Ziegel einsammeln (%d)" % ready])
+				if drying > 0:
+					t.lines.append(["RMB", "Fächeln" if ws.fan_hand_mult(pname) > 0 else "Pusten"])
 		"hopper":
-			return "[LMB] Lehm in den Trichter füllen" if tool == 2 else "Lehmtrichter"
+			t.sub = "Ton %.1f / %d kg · füllt Formen in 3,5 m" % [float(data.clay) / 1000.0, Cfg.HOPPER_CAP_G / 1000]
+			if tool == Player.TOOL_BOWL:
+				t.lines.append(["LMB", "Ton einfüllen"])
 		"crate":
-			if tool == 1:
-				return "[LMB] Ziegel ablegen   [E] Ziegel nehmen" if (p.stack as Array).size() > 0 else "[E] Ziegel nehmen"
-			return "Kiste"
-		"training":
-			return "[F] Körpertraining öffnen"
+			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), Cfg.CRATE_CAP]
+			if tool == Player.TOOL_HANDS:
+				if stack_n > 0:
+					t.lines.append(["LMB", "Ziegel ablegen"])
+				if (data.bricks as Array).size() > 0:
+					t.lines.append(["E", "Ziegel nehmen"])
 		"fan":
-			return "Standventilator"
-	return ""
+			t.sub = "Trocknung +100 % vor ihm"
+		"polierstein":
+			match int(data.brick):
+				0:
+					t.sub = "Leer"
+					if tool == Player.TOOL_HANDS and stack_n > 0:
+						t.lines.append(["LMB", "Ziegel auflegen"])
+				Cfg.MAT_PLAIN:
+					t.sub = "Polieren %d %%" % int(float(data.progress) * 100)
+					t.lines.append(["E HALTEN + MAUS", "Polieren"])
+					t.lines.append(["LMB", "Ziegel nehmen"])
+				_:
+					t.sub = "Fertig: polierter Ziegel (×2 wert)"
+					t.lines.append(["LMB", "Ziegel nehmen"])
+		"karren":
+			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), Cfg.TROLLEY_CAP]
+			if str(data.pusher) != "" and str(data.pusher) != pname:
+				t.sub += " · %s schiebt" % data.pusher
+			else:
+				t.lines.append(["E", "Loslassen" if str(data.pusher) == pname else "Schieben"])
+				if stack_n > 0 and tool == Player.TOOL_HANDS:
+					t.lines.append(["LMB", "Ziegel einladen"])
+		"basar":
+			t.sub = "Team-Verbesserungen und persönliche Upgrades"
+			t.lines.append(["E", "Einkaufen"])
+		"hantelbank", "laufband":
+			var stat := "strength" if type == "hantelbank" else "speed"
+			t.sub = "%s Lv %d · %d / %d XP" % ["Stärke" if stat == "strength" else "Tempo", int(p[stat]),
+				int(p["str_xp" if stat == "strength" else "spd_xp"]), Cfg.xp_needed(int(p[stat]))]
+			t.lines.append(["E", "Trainieren"])
+		"sonnensegel":
+			t.sub = "Im Schatten kühlst du ab"
+		"wasserkrug":
+			t.sub = "Kühles Nilwasser"
+			t.lines.append(["E", "Einen Schluck trinken"])
+		"schilfliege":
+			t.sub = "Nickerchen: ausgeruht, Hitzeaufnahme −20 %"
+			t.lines.append(["E", "Hinlegen"])
+		"obelisk", "anubis":
+			var need := int(Cfg.PLANS[type].need)
+			if int(data.filled) >= need:
+				t.sub = str(Cfg.PLANS[type].blessing)
+			else:
+				t.sub = "%d / %d Ziegel · vollendet: %s" % [int(data.filled), need, Cfg.PLANS[type].blessing]
+				if tool == Player.TOOL_HANDS and stack_n > 0:
+					t.lines.append(["LMB", "Ziegel einsetzen"])
+	var slots := ShabtiSim.job_slots(type)
+	if slots > 0:
+		var workers := []
+		for sid in ws.shabti:
+			if int(ws.shabti[sid].job) == oid:
+				workers.append(str(ws.shabti[sid].name))
+		if type != "arbeitsposten" and workers.size() > 0:
+			t.sub += " · Shabti: " + ", ".join(workers)
+		if tool == Player.TOOL_HANDS and (p.get("carried", []) as Array).size() > 0 and workers.size() < slots:
+			t.lines.push_front(["LMB", "Shabti an die Arbeit"])
+	if tool == Player.TOOL_HAMMER and Cfg.PLANS.has(type) and not WorldState.is_monument(type):
+		var n := int(ws.plans_bought.get(type, 1)) - 1
+		var paid := Cfg.plan_price(type, maxi(n, 0))
+		var refund := paid if ws.play_time - float(data.get("t", 0.0)) <= Cfg.SELL_FULL_REFUND_S else paid / 2
+		t.lines.append(["Q GEDRÜCKT HALTEN", "Abreißen +%s" % Ui.fmt(refund)])
+	return t
+
+static func _fmt_mult(x: float) -> String:
+	if absf(x - round(x)) < 0.05:
+		return str(int(round(x)))
+	return ("%.1f" % x).replace(".", ",")

@@ -1,28 +1,38 @@
 class_name PlayerInteraction
 extends Node
-## Zielerfassung und Interaktion des lokalen Spielers.
-## Hände [1]: Ziegel nehmen/setzen/werfen · Lehmschale [2]: schöpfen/gießen · Hammer [3]: bauen/verkaufen.
+## Zielerfassung und Interaktion des lokalen Spielers (Steuerung nach Original [V]):
+## 1 Hände · 2 Lehmschale · 3/B Hammer · LMB Hauptaktion (gehalten: weiter schöpfen) ·
+## RMB Hände: pusten/fächeln, Hammer: Baupläne · E Benutzen · Q halten: abreißen · R drehen · G fallen lassen
 
 var player: Player
-var prompt := ""
+## Tooltip am Fadenkreuz: {title, sub, lines:[[taste, text]]} – leer = keiner
+var tip := {}
 var target_kind := ""
 var target_oid := -1
+var target_sid := -1
+var target_bkey := -1
+var belt_dir := 0
+var _belt_start := -1
+var _belt_cur := -1
 var target_pos := Vector3.ZERO
 var place_cell := -1
 var place_ok := false
 
 var build_plan := ""
 var build_rot := 0.0
+var demolish_progress := 0.0
 var _build_ghost: MeshInstance3D
 var _build_pos := Vector3.ZERO
-var _build_ok := false
 var _scoop_cd := 0.0
+var _blow_cd := 0.0
+var polish_motion := 0.0
+var _polish_cd := 0.0
+
+const DEMOLISH_HOLD := 0.8
 
 func _ready() -> void:
 	_build_ghost = MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.5, 0.6, 1.5)
-	_build_ghost.mesh = bm
+	_build_ghost.mesh = BoxMesh.new()
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -35,57 +45,131 @@ func on_tool_changed() -> void:
 	if player.tool != Player.TOOL_HAMMER:
 		build_plan = ""
 
+func is_belt_plan() -> bool:
+	return build_plan in Cfg.BELT_KINDS
+
 func start_build(plan_id: String) -> void:
 	build_plan = plan_id
+	_belt_start = -1
+	belt_dir = BeltSim.dir_from_yaw(player.rotation.y)
+	var s := World.footprint(plan_id)
+	(_build_ghost.mesh as BoxMesh).size = Vector3(s * 1.6, 1.0 if not WorldState.is_monument(plan_id) else 3.0, s * 1.6)
 	player.set_tool(Player.TOOL_HAMMER)
 
 func _world() -> World:
 	return player.world
 
+func _active() -> bool:
+	return not player.input_blocked and player.collapsed_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+
 func _process(delta: float) -> void:
 	_scoop_cd = maxf(0.0, _scoop_cd - delta)
+	_blow_cd = maxf(0.0, _blow_cd - delta)
 	var w := _world()
 	if w == null or w.state == null or player.camera == null:
 		return
 	var inv := player.inventory()
 	var stack_n := (inv.get("stack", []) as Array).size()
 	var moving := player.velocity.length() > 0.5 and player.is_on_floor()
-	player.viewmodel.update_state(player.tool, int(inv.get("bowl", 0)), stack_n, moving, delta)
+	player.viewmodel.update_state(player.tool, int(inv.get("bowl", 0)), inv.get("stack", []), moving, delta)
 	_update_target(w, inv)
+	if not _active():
+		demolish_progress = 0.0
+		return
+	# Gehaltene Aktionen
+	if Input.is_action_pressed("primary") and player.tool == Player.TOOL_BOWL and target_kind == "clay" and _scoop_cd <= 0.0:
+		_scoop_cd = float(w.state.bowl_level(player.player_name)[2])
+		w.req_scoop.rpc_id(1, target_pos)
+	if Input.is_action_pressed("secondary") and player.tool == Player.TOOL_HANDS and _blow_cd <= 0.0:
+		var fan := w.state.fan_hand_mult(player.player_name) > 0.0
+		if fan or (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
+			_blow_cd = 0.2
+			player.viewmodel.blow()
+			w.req_blow.rpc_id(1, target_oid, player.camera.global_position, -player.camera.global_transform.basis.z)
+	# Polieren: E halten und Maus bewegen [B]
+	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
+		and w.views[target_oid].type == "polierstein" and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN \
+		and Input.is_action_pressed("interact")
+	player.look_locked = polishing
+	_polish_cd -= delta
+	if polishing and _polish_cd <= 0.0:
+		_polish_cd = 0.1
+		if polish_motion > 0.0:
+			w.req_polish.rpc_id(1, target_oid, polish_motion * 0.0025)
+			player.viewmodel.blow()
+		polish_motion = 0.0
+	if player.tool == Player.TOOL_HAMMER and build_plan == "" and target_kind in ["object", "belt"] and Input.is_action_pressed("demolish"):
+		demolish_progress += delta / DEMOLISH_HOLD
+		if demolish_progress >= 1.0:
+			demolish_progress = 0.0
+			if target_kind == "belt":
+				w.req_belt_remove.rpc_id(1, target_bkey)
+			else:
+				w.req_sell.rpc_id(1, target_oid)
+	else:
+		demolish_progress = 0.0
 
 func _update_target(w: World, inv: Dictionary) -> void:
 	target_kind = ""
 	target_oid = -1
+	target_sid = -1
+	target_bkey = -1
 	place_cell = -1
-	prompt = ""
+	tip = {}
+	var reach := w.state.place_reach(player.player_name)
 	var cam := player.camera
 	var from := cam.global_position
-	var to := from - cam.global_transform.basis.z * (Cfg.REACH + (6.0 if build_plan != "" else 0.0))
+	var dist := maxf(reach, Cfg.INTERACT_REACH) + (12.0 if build_plan != "" else 0.0)
+	var to := from - cam.global_transform.basis.z * dist
 	var q := PhysicsRayQueryParameters3D.create(from, to,
 		WorldBuilder.L_WORLD | WorldBuilder.L_PYRAMID | WorldBuilder.L_INTERACT | WorldBuilder.L_LOOSE)
 	q.exclude = [player.get_rid()]
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(q)
 	var collider: Object = hit.get("collider")
+	var hit_dist := from.distance_to(hit.position) if not hit.is_empty() else 999.0
 	if collider and collider.has_meta("kind"):
 		target_kind = collider.get_meta("kind")
 		target_oid = int(collider.get_meta("oid", -1))
+		target_sid = int(collider.get_meta("sid", -1))
+		target_bkey = int(collider.get_meta("bkey", -1))
 		target_pos = hit.position
-	# Bauplan-Vorschau (Hammer)
 	_build_ghost.visible = false
+	w.pyramid.show_ghost(-1, false)
+	if not (player.tool == Player.TOOL_HAMMER and is_belt_plan()):
+		w.belts.show_ghosts([], false)
+	# Nicht-Pyramiden-Objekte nur in Griffweite
+	if target_kind in ["clay", "object", "loose", "shabti", "belt"] and hit_dist > Cfg.INTERACT_REACH + 0.6:
+		if not (target_kind == "object" and w.views.has(target_oid) and WorldState.is_monument(w.views[target_oid].type)):
+			target_kind = ""
 	if player.tool == Player.TOOL_HAMMER:
-		if build_plan != "":
+		if is_belt_plan():
+			_update_belt_ghost(w, hit)
+		elif build_plan != "":
 			_update_build_ghost(w, hit)
-			return
-		if target_kind == "object" and w.views.has(target_oid):
-			var t: String = w.views[target_oid].type
-			prompt = "[X] %s verkaufen   [RMB] Baupläne" % _obj_name(t) if t != "training" else "[RMB] Baupläne"
-		else:
-			prompt = "[RMB] Baupläne öffnen"
-		w.pyramid.show_ghost(-1, false)
+		elif target_kind == "object" and w.views.has(target_oid):
+			tip = w.views[target_oid].tip(w.state, player.player_name, player.tool)
+		elif target_kind == "belt" and w.state.belts.has(target_bkey):
+			tip = belt_tip(w, target_bkey)
 		return
-	# Ziegel-Platzierung (Hände + Stapel)
-	var stack_n := (inv.get("stack", []) as Array).size()
-	if player.tool == Player.TOOL_HANDS and stack_n > 0 and not hit.is_empty() and target_kind in ["pyramid", ""]:
+	var carried: Array = inv.get("carried", [])
+	if target_kind == "shabti" and w.state.shabti.has(target_sid):
+		var sh: Dictionary = w.state.shabti[target_sid]
+		tip = {"title": "%s · %s-Shabti" % [sh.name, Cfg.SHABTI_TIERS[int(sh.tier)]],
+			"sub": ("Streik – die Teamkasse ist leer" if bool(sh.get("strike", false)) else str(sh.status)),
+			"lines": [["F", "Profil"]]}
+		if player.tool == Player.TOOL_HANDS:
+			tip.lines.push_front(["LMB", "Aufheben"])
+		return
+	if carried.size() > 0 and player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
+			and ShabtiSim.job_slots(w.views[target_oid].type) > 0:
+		tip = w.views[target_oid].tip(w.state, player.player_name, player.tool)
+		return
+	var stack: Array = inv.get("stack", [])
+	var tid := w.state.pushed_trolley(player.player_name)
+	if tid >= 0 and not (w.state.objects[tid].bricks as Array).is_empty():
+		stack = w.state.objects[tid].bricks   # aus dem Karren setzen
+	# Ziegel setzen
+	if player.tool == Player.TOOL_HANDS and stack.size() > 0 and not hit.is_empty() and target_kind in ["pyramid", ""] and hit_dist <= reach:
 		var p: Vector3 = hit.position + hit.normal * (Cfg.BRICK * 0.5)
 		var cell := w.state.layout.world_to_cell(p)
 		if cell >= 0 and w.state.placed[cell] == 0:
@@ -93,99 +177,268 @@ func _update_target(w: World, inv: Dictionary) -> void:
 			place_ok = w.state.can_place(cell)
 	w.pyramid.show_ghost(place_cell, place_ok)
 	if place_cell >= 0:
-		var lv := w.state.layout.decode(place_cell).x
-		prompt = "[LMB] Ziegel setzen (Ebene %d)" % (lv + 1) if place_ok else "Ziegel braucht Halt darunter"
+		var mat: int = stack[-1]
+		var l := w.state.layout.decode(place_cell).x
+		var val := Cfg.layer_value(l, w.state.layout.layers) * int(Cfg.MAT_COIN_MULT[mat])
+		tip = {"title": "%s · %s %s" % [Cfg.MAT_NAMES[mat].capitalize(), Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
+			"sub": "" if place_ok else ("Blockiert – hier steht ein Band oder Gebäude" if w.state.blocked.has(place_cell) else "Braucht einen Ziegel darunter"),
+			"lines": [["LMB", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
 		return
 	match target_kind:
 		"clay":
-			prompt = "[LMB] Lehm schöpfen" if player.tool == Player.TOOL_BOWL else "Nilschlamm – Lehmschale [2] ausrüsten"
+			tip = {"title": "Lehmhaufen", "sub": "Nilschlamm · %d g pro Schöpfer" % int(w.state.bowl_level(player.player_name)[1]),
+				"lines": [["LMB", "Schöpfen (halten)"]] if player.tool == Player.TOOL_BOWL else [["2", "Lehmschale nehmen"]]}
 		"object":
 			if w.views.has(target_oid):
-				prompt = w.views[target_oid].prompt(w.state, player.player_name, player.tool)
+				tip = w.views[target_oid].tip(w.state, player.player_name, player.tool)
+		"belt":
+			if w.state.belts.has(target_bkey):
+				tip = belt_tip(w, target_bkey)
 		"loose":
-			prompt = "[LMB] Ziegel aufheben" if player.tool == Player.TOOL_HANDS else "Ziegel – Hände [1] benutzen"
-	if prompt == "" and player.tool == Player.TOOL_HANDS and stack_n > 0:
-		prompt = "[RMB] Ziegel werfen   [G] fallen lassen"
+			var lmat := int(w.state.loose.get(target_oid, {}).get("mat", 1))
+			tip = {"title": Cfg.MAT_NAMES[lmat].capitalize(), "sub": "", "lines": [["LMB", "Aufheben"]] if player.tool == Player.TOOL_HANDS else []}
 
-func _obj_name(t: String) -> String:
-	if Cfg.PLANS.has(t):
-		return Cfg.PLANS[t].name
-	return t
+const DIR_NAMES := ["Süden", "Osten", "Norden", "Westen"]
+
+func belt_tip(w: World, k: int) -> Dictionary:
+	var t: Dictionary = w.state.belts[k]
+	var items: Array = w.state.belt_items.get(k, [])
+	var stack_n := (player.inventory().get("stack", []) as Array).size()
+	var tp := {"title": str(Cfg.PLANS[t.t].name), "sub": "", "lines": []}
+	match str(t.t):
+		"rollsteig":
+			tp.sub = "Trägt dich in Pfeilrichtung"
+		"rampe":
+			tp.sub = ("Hinauf" if bool(t.get("u", true)) else "Hinunter") + " · %d Ziegel" % items.size()
+		"sortierer":
+			var parts := []
+			for m in [Cfg.MAT_PLAIN, Cfg.MAT_POLISHED, Cfg.MAT_GLAZED, Cfg.MAT_GOLD]:
+				parts.append("%s → %s" % [Cfg.MAT_NAMES[m].capitalize(), BeltSim.SIDE_NAMES[int(t.rule.get(str(m), 0))]])
+			tp.sub = " · ".join(parts.slice(0, 2))
+		_:
+			tp.sub = "%d Ziegel · %s" % [items.size(), "Band läuft %d %% schneller" % int(Cfg.TEAM_UPGRADES.geschmierte_rollen.vals[w.state.team_lvl("geschmierte_rollen")]) if w.state.team_lvl("geschmierte_rollen") > 0 else "Geschmierte Rollen im Basar machen es schneller"]
+	if player.tool == Player.TOOL_HAMMER:
+		var cost := int(Cfg.PLANS[t.t].cost)
+		var refund := cost if w.state.play_time - float(t.get("t0", 0.0)) <= Cfg.SELL_FULL_REFUND_S else cost / 2
+		tp.lines.append(["Q GEDRÜCKT HALTEN", "Entfernen +%s" % Ui.fmt(refund)])
+	elif player.tool == Player.TOOL_HANDS and t.t != "rollsteig":
+		if stack_n > 0:
+			tp.lines.append(["LMB", "Ziegel drauflegen"])
+		if t.t == "sortierer":
+			var mat := _held_mat()
+			tp.lines.append(["E", "%s nach %s schicken" % [Cfg.MAT_NAMES[mat].capitalize(), BeltSim.SIDE_NAMES[(int(t.rule.get(str(mat), 0)) + 1) % 3]]])
+		elif items.size() > 0:
+			tp.lines.append(["E", "Ziegel nehmen"])
+	return tp
+
+func _held_mat() -> int:
+	var st: Array = player.inventory().get("stack", [])
+	return int(st[-1]) if st.size() > 0 else Cfg.MAT_POLISHED
+
+func _aim_tile(w: World, hit: Dictionary) -> int:
+	if hit.is_empty():
+		return -1
+	var p: Vector3 = hit.position + hit.normal * 0.15
+	if hit.get("collider") and hit.collider.has_meta("bkey"):
+		return int(hit.collider.get_meta("bkey"))
+	return BeltSim.world_to_tile(w.state, p)
+
+func belt_keys() -> Array:
+	if _belt_cur < 0:
+		return []
+	if _belt_start >= 0 and Cfg.PLANS[build_plan].get("line", false):
+		return BeltSim.line(_belt_start, _belt_cur).slice(0, 40)
+	return [_belt_cur]
+
+func _update_belt_ghost(w: World, hit: Dictionary) -> void:
+	_belt_cur = _aim_tile(w, hit)
+	if _belt_start >= 0 and _belt_cur >= 0:
+		# beim Ziehen auf der Starthöhe bleiben
+		var c := BeltSim.unkey(_belt_cur)
+		_belt_cur = BeltSim.key(c.x, c.y, BeltSim.unkey(_belt_start).z)
+	var keys := belt_keys()
+	var d := belt_dir
+	if keys.size() > 1:
+		d = BeltSim.line_dir(keys[0], keys[-1], belt_dir)
+	if Input.is_key_pressed(KEY_CTRL):
+		d = (d + 2) % 4
+	var ok := keys.size() > 0
+	var n_ok := 0
+	for k in keys:
+		if BeltSim.check_tile(w.state, k, build_plan, d) == "":
+			n_ok += 1
+	ok = n_ok > 0 and w.state.coins >= int(Cfg.PLANS[build_plan].cost)
+	w.belts.show_ghosts(keys, ok, d)
+	var p: Dictionary = Cfg.PLANS[build_plan]
+	var why := BeltSim.check_tile(w.state, keys[0], build_plan, d) if keys.size() > 0 else ""
+	tip = {"title": "%s · %d pro Stück" % [p.name, int(p.cost)],
+		"sub": ("%d Felder · %s" % [n_ok, Ui.fmt(n_ok * int(p.cost))]) if n_ok > 0 else why,
+		"lines": [["LMB", "ziehen zum Verlegen" if p.get("line", false) else "Bauen"], ["R", "Pfeil"], ["STRG", "umkehren"], ["Q GEDRÜCKT HALTEN", "entfernen"]]}
+
+func _belt_commit(w: World) -> void:
+	var keys := belt_keys()
+	if keys.is_empty():
+		_belt_start = -1
+		return
+	var a: int = keys[0]
+	var b: int = keys[-1]
+	var d := belt_dir
+	if keys.size() > 1:
+		d = BeltSim.line_dir(a, b, belt_dir)
+	if Input.is_key_pressed(KEY_CTRL):
+		if keys.size() > 1:
+			var tmp := a
+			a = b
+			b = tmp
+		d = (d + 2) % 4
+	player.viewmodel.swing()
+	w.req_belt_line.rpc_id(1, build_plan, a, b, d)
+	_belt_start = -1
 
 func _update_build_ghost(w: World, hit: Dictionary) -> void:
-	w.pyramid.show_ghost(-1, false)
-	var plan: Dictionary = Cfg.PLANS[build_plan]
 	if hit.is_empty():
-		prompt = "Zielpunkt auf dem Boden wählen   [RMB] Abbrechen"
 		return
-	_build_pos = (hit.position as Vector3)
-	_build_pos.y = maxf(0.0, _build_pos.y) if _build_pos.y < 0.5 else _build_pos.y
+	_build_pos = hit.position
+	_build_pos.y = 0.0 if _build_pos.y < 0.6 else _build_pos.y
 	_build_ghost.visible = true
-	_build_ghost.global_position = _build_pos + Vector3(0, 0.3, 0)
+	_build_ghost.global_position = _build_pos + Vector3(0, (_build_ghost.mesh as BoxMesh).size.y * 0.5, 0)
 	_build_ghost.rotation.y = build_rot
 	var price := Cfg.plan_price(build_plan, int(w.state.plans_bought.get(build_plan, 0)))
-	_build_ok = w.state.coins >= price and w._placement_free(_build_pos)
-	(_build_ghost.material_override as StandardMaterial3D).albedo_color = Color(0.4, 0.8, 1.0, 0.35) if _build_ok else Color(1, 0.4, 0.3, 0.35)
-	prompt = "[LMB] %s bauen (%d Münzen)   [R] Drehen   [RMB] Abbrechen" % [plan.name, price]
+	var ok := w.state.coins >= price and w.placement_free(_build_pos, build_plan)
+	(_build_ghost.material_override as StandardMaterial3D).albedo_color = Color(0.4, 0.8, 1.0, 0.35) if ok else Color(1, 0.35, 0.3, 0.35)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if player.input_blocked or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not _active():
 		return
 	var w := _world()
 	if w == null or w.state == null:
 		return
 	var inv := player.inventory()
 	var stack_n := (inv.get("stack", []) as Array).size()
-	if event.is_action_pressed("primary"):
-		_primary(w, inv, stack_n)
+	if event.is_action_released("primary") and player.tool == Player.TOOL_HAMMER and is_belt_plan() and _belt_start >= 0:
+		_belt_commit(w)
+	elif event.is_action_pressed("primary"):
+		_primary(w, stack_n)
 	elif event.is_action_pressed("secondary"):
 		if player.tool == Player.TOOL_HAMMER:
 			if build_plan != "":
-				build_plan = ""
+				w.ui_request.emit("plans", -1)
 			else:
-				w.ui_request.emit("plans")
-		elif player.tool == Player.TOOL_HANDS and stack_n > 0:
+				w.ui_request.emit("plans", -1)
+		elif player.tool == Player.TOOL_HANDS and stack_n > 0 and not (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
 			_throw(w, 1.0)
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
+			and (inv.get("carried", []) as Array).size() > 1:
+		w.req_shabti_cycle.rpc_id(1)
+	elif event.is_action_pressed("inspect"):
+		if target_kind == "shabti" and target_sid >= 0:
+			w.ui_request.emit("shabti_profile", target_sid)
+		elif (inv.get("carried", []) as Array).size() > 0:
+			w.ui_request.emit("shabti_profile", int(inv.carried[0]))
+	elif event.is_action_pressed("demolish") and player.tool != Player.TOOL_HAMMER and (inv.get("carried", []) as Array).size() > 0:
+		var drop_pos := player.global_position - player.global_transform.basis.z * 1.2
+		w.req_shabti_drop.rpc_id(1, drop_pos)
 	elif event.is_action_pressed("drop") and player.tool == Player.TOOL_HANDS and stack_n > 0:
 		_throw(w, 0.15)
 	elif event.is_action_pressed("interact"):
-		if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "crate":
-			w.req_collect.rpc_id(1, target_oid)
-	elif event.is_action_pressed("inspect"):
-		if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "training":
-			w.ui_request.emit("training")
+		_interact(w)
 	elif event.is_action_pressed("rotate") and build_plan != "":
 		build_rot = fmod(build_rot + PI * 0.25, TAU)
-	elif event.is_action_pressed("sell") and player.tool == Player.TOOL_HAMMER and target_kind == "object":
-		w.req_sell.rpc_id(1, target_oid)
+		belt_dir = (belt_dir + 1) % 4
+	elif event.is_action_pressed("pause") and build_plan != "":
+		build_plan = ""
+		get_viewport().set_input_as_handled()
 
-func _primary(w: World, _inv: Dictionary, stack_n: int) -> void:
+func _interact(w: World) -> void:
+	if w.state.pushed_trolley(player.player_name) >= 0:
+		w.req_trolley_grab.rpc_id(1, -1)
+		return
+	if target_kind == "belt" and w.state.belts.has(target_bkey):
+		if w.state.belts[target_bkey].t == "sortierer":
+			w.req_sorter_rule.rpc_id(1, target_bkey, _held_mat())
+		else:
+			w.req_belt_take.rpc_id(1, target_bkey)
+		return
+	if target_kind != "object" or not w.views.has(target_oid):
+		return
+	match w.views[target_oid].type:
+		"karren": w.req_trolley_grab.rpc_id(1, target_oid)
+		"lager": w.req_collect.rpc_id(1, target_oid)
+		"arbeitsposten": w.req_post_mode.rpc_id(1, target_oid)
+		"schabti_markt": w.ui_request.emit("schabti_markt", target_oid)
+		"crate": w.req_collect.rpc_id(1, target_oid)
+		"basar": w.ui_request.emit("basar", target_oid)
+		"hantelbank", "laufband": w.ui_request.emit("train", target_oid)
+		"wasserkrug":
+			player.cool(Cfg.HEAT_JUG)
+			Sfx.play("pour")
+			w.notify.emit("Ahh, kühles Nilwasser.")
+		"schilfliege":
+			player.cool(-100.0)
+			player.rested_t = Cfg.RESTED_TIME
+			player.collapsed_t = 2.0
+			w.notify.emit("Ausgeruht · Hitzeaufnahme −20 %")
+
+func _primary(w: World, stack_n: int) -> void:
 	match player.tool:
 		Player.TOOL_HAMMER:
+			if is_belt_plan():
+				_belt_start = _belt_cur
+				if not Cfg.PLANS[build_plan].get("line", false):
+					_belt_commit(w)
+				return
 			if build_plan != "" and _build_ghost.visible:
 				player.viewmodel.swing()
 				w.req_build.rpc_id(1, build_plan, _build_pos, build_rot)
+				if Cfg.PLANS[build_plan].get("unique", false):
+					build_plan = ""
 		Player.TOOL_BOWL:
-			if target_kind == "clay" and _scoop_cd <= 0.0:
-				_scoop_cd = Cfg.SCOOP_COOLDOWN
-				w.req_scoop.rpc_id(1, target_pos)
-			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["mold", "hopper"]:
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper"]:
 				w.req_pour.rpc_id(1, target_oid)
 		Player.TOOL_HANDS:
+			if target_kind == "shabti" and target_sid >= 0:
+				w.req_shabti_pick.rpc_id(1, target_sid)
+				return
+			if (w.state.ensure_player(player.player_name).get("carried", []) as Array).size() > 0 and target_kind == "object" \
+					and w.views.has(target_oid) and ShabtiSim.job_slots(w.views[target_oid].type) > 0:
+				w.req_shabti_assign.rpc_id(1, target_oid)
+				return
+			var tid := w.state.pushed_trolley(player.player_name)
+			if tid >= 0:
+				stack_n += (w.state.objects[tid].bricks as Array).size()
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["polierstein", "karren"]:
+				var v: WorldObjectView = w.views[target_oid]
+				if v.type == "polierstein":
+					if int(v.data.brick) == 0:
+						w.req_polish_put.rpc_id(1, target_oid)
+					else:
+						w.req_polish_take.rpc_id(1, target_oid)
+				elif (_inv_stack(w) > 0):
+					w.req_trolley_load.rpc_id(1, target_oid)
+				return
 			if place_cell >= 0 and place_ok and stack_n > 0:
 				w.req_place.rpc_id(1, place_cell)
 			elif target_kind == "loose":
 				w.req_pickup.rpc_id(1, target_oid)
+			elif target_kind == "belt" and stack_n > 0:
+				w.req_belt_put.rpc_id(1, target_bkey)
 			elif target_kind == "object" and w.views.has(target_oid):
 				var t: String = w.views[target_oid].type
-				if t == "mold":
+				if t == "rack":
 					w.req_collect.rpc_id(1, target_oid)
-				elif t == "crate" and stack_n > 0:
+				elif t in ["crate", "lager"] and stack_n > 0:
 					w.req_store.rpc_id(1, target_oid)
+				elif WorldState.is_monument(t) and stack_n > 0:
+					w.req_monument_add.rpc_id(1, target_oid)
+
+func _inv_stack(w: World) -> int:
+	return (w.state.ensure_player(player.player_name).stack as Array).size()
 
 func _throw(w: World, strength: float) -> void:
 	var cam := player.camera
 	var dir := -cam.global_transform.basis.z
 	if strength < 0.5:
 		dir = (dir * Vector3(1, 0, 1)).normalized() * 0.5 + Vector3.DOWN * 0.2
+	else:
+		dir = (dir + Vector3.UP * 0.25).normalized()
 	w.req_throw.rpc_id(1, cam.global_position, dir, strength)

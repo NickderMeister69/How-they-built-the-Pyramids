@@ -1,5 +1,13 @@
 # Feature-Matrix – Referenzspiel vs. Nachbau
 
+> **Update 0.5:** Förderbänder (Schilfband, Rampe, Splitter, Merger, Sortierer), Lagerhaus, Rollsteig, Kiste 40 mit Formen daneben, Arbeitsposten-Jobs schleppen/schlammen/bauen und Geschmierte Rollen – Namen, Texte und Preise aus den Bauplan-Menüs der Videos.
+>
+> **Update 0.4:** Shabti-System umgesetzt (siehe DEVELOPMENT_STATUS.md). Der Lohn ist auf Wunsch bewusst niedrig gewählt (1/3/6 Münzen pro Minute).
+>
+> **Update 0.2:** Viele zuvor unverifizierte Punkte sind jetzt durch die Videos belegt (Ziegel 2,5 m, Ziegelwert je Schicht, Steuerung, Ziegelbasar, Fitnessstudio, Baupläne, Monumente, Hitze, Shabti-Profil). Details: [REFERENZ_VIDEOS.md](REFERENZ_VIDEOS.md). Status siehe DEVELOPMENT_STATUS.md.
+>
+> **Nachbau-Ergänzungen (nicht im Original belegt):** Übersicht auf Tab (Team/Spieler/Produktion). Rein informativ, ändert kein Spielsystem.
+
 Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Release 13.11.2026, Patch 0.43)
 
 **Legende Quelle:** S = Steam-Shopseite (offiziell) · G = Steam-Community-Guide (Fan, Werte teils aus Spieldaten berechnet) · W = Fan-Wikis/Guides (teils widersprüchlich, niedrigere Verlässlichkeit) · B = eigene Screenshots im Ordner `Bilder/` (116×65-Vorschaubilder)
@@ -23,8 +31,8 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Transport | Selbst tragen, Freunden zuwerfen, eigene Wege nach oben finden; herabfallendes Material | S | ✅ Tragen, Werfen, Fallenlassen, Aufheben (physikalisch) |
 | „Launch“ | Freunde über die Pyramide katapultieren, Ziegel durch die Luft schicken | S | ⬜ (Trebuchet/Katapult geplant) |
 | Stärker werden | Fähigkeiten verbessern, mehr tragen | S | ✅ Körpertraining: Stärke + Tempo |
-| Shabti | Anheuerbare kleine Helfer für langweilige Arbeiten, müssen „glücklich“ gehalten werden | S | ⬜ Phase 6 |
-| Automatisierung | Produktion bauen, verbinden, automatisieren | S | 🟡 Lehmtrichter füllt Formen automatisch |
+| Shabti | Anheuerbare kleine Helfer für langweilige Arbeiten, müssen „glücklich“ gehalten werden | S | ✅ 0.4: Markt ab 400, Ton/Faience/Lapis, Profil, tragen/zuweisen, Arbeitsposten, Polierstein, Training, Lohn/Streik, Shabti-Zauber |
+| Automatisierung | Produktion bauen, verbinden, automatisieren | S | 🟡 Lehmtrichter, Formen → Kiste daneben, Förderbänder, Lager, Shabti-Jobs; Antrieb offen |
 | Nach der Pyramide | Monumente errichten, Segnungen erhalten | S | ⬜ Phase 8 |
 | Münzen | Platzierter Ziegel zahlt Ebenenwert × Material (1/2/5/30) | G | ✅ (Ebenenwert-Formel s. unverifiziert) |
 | Steam-Features | Achievements (18), Cloud, Family Sharing | S, W | ⬜ (kein Steam) |
@@ -44,8 +52,8 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Verkauf | innerhalb 60 s 100 %, danach 50 % | G | ✅ |
 | Startausstattung | erst ab 1.000 Ziegeln entfernbar | W | ✅ |
 | Energie | Wasserrad 8 rpm / 256 Last; Wellen, Getriebe, Speed-Cogs, Überlast | G, W | ⬜ |
-| Förderbänder | Band, Splitter (3 Ausgänge), Merger, Sorter mit Regeln | W | ⬜ |
-| Shabti-Details | Lohn pro Minute aus Teamkasse, Streik bei leerer Kasse, Arbeitsposten (Sammeln/Bauen), Werte Stärke/Tempo/Ausdauer/Geschick/Gebet, Merkmale, Mittagsherd-Getränke | G, W | ⬜ |
+| Förderbänder | Band, Splitter (3 Ausgänge), Merger, Sorter mit Regeln | W, V | ✅ 0.5: Schilfband 3, Förderrampe 15, Splitter 40, Merger 40, Sortierer 90 [V]; Tempo/Abstand [A]; bisher nur Ziegel auf Bändern |
+| Shabti-Details | Lohn pro Minute aus Teamkasse, Streik bei leerer Kasse, Arbeitsposten (Sammeln/Bauen), Werte Stärke/Tempo/Ausdauer/Geschick/Gebet, Merkmale, Mittagsherd-Getränke | G, W | 🟡 Lohn/Streik/Arbeitsposten/Werte umgesetzt; Lohnhöhe, Preise, Eigenschaftswirkungen geschätzt [A]; Mittagsherd offen |
 | Monumente | Obelisk 151 (Trocknung +25 %), Anubis 228 (Laufen/Klettern +12 %), Tempel 407 (Polieren/Ofen +25 %), Sphinx 460 (Münzen +15 %), Koloss 755 (+3 Ziegel/Stapel); golden stärker | G | ⬜ |
 | Goldenes Ereignis | ab 200 Ziegeln alle 150–300 s ein Goldziegel, 90 s Zeit, ×30 | G | ⬜ |
 | Wertung/Prestige | Punkte je Material, Multiplikatoren (Golden Skin, Hand-Made …), Zeitlimits | G | ⬜ |

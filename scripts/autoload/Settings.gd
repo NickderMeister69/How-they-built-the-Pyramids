@@ -27,7 +27,7 @@ func _setup_input() -> void:
 		"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "interact": [KEY_E], "inspect": [KEY_F],
 		"tool_hands": [KEY_1], "tool_bowl": [KEY_2], "tool_hammer": [KEY_3],
 		"rotate": [KEY_R], "tab_switch": [KEY_Q], "drop": [KEY_G], "chat": [KEY_ENTER],
-		"pause": [KEY_ESCAPE], "players": [KEY_TAB], "sell": [KEY_X],
+		"pause": [KEY_ESCAPE], "players": [KEY_TAB], "demolish": [KEY_Q], "hammer_b": [KEY_B], "lock": [KEY_SPACE],
 	}
 	for action in keys:
 		if not InputMap.has_action(action):

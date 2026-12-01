@@ -27,17 +27,7 @@ func setup(p_layout: PyramidLayout, placed: PackedByteArray, layer_counts: Packe
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
 	m.roughness = 0.95
-	var nt := NoiseTexture2D.new()
-	var n := FastNoiseLite.new()
-	n.frequency = 0.08
-	nt.noise = n
-	nt.width = 64
-	nt.height = 64
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0.8, 0.8, 0.8))
-	grad.set_color(1, Color(1, 1, 1))
-	nt.color_ramp = grad
-	m.albedo_texture = nt
+	m.albedo_texture = WorldBuilder.brick_texture()
 	mesh.material = m
 	for l in layout.layers:
 		var mm := MultiMesh.new()
@@ -51,7 +41,7 @@ func setup(p_layout: PyramidLayout, placed: PackedByteArray, layer_counts: Packe
 		add_child(mmi)
 		_mm.append(mm)
 		var body := StaticBody3D.new()
-		body.collision_layer = WorldBuilder.L_PYRAMID | WorldBuilder.L_WORLD
+		body.collision_layer = WorldBuilder.L_PYRAMID | WorldBuilder.L_WORLD | WorldBuilder.L_SHADE
 		body.collision_mask = 0
 		body.set_meta("kind", "pyramid")
 		add_child(body)

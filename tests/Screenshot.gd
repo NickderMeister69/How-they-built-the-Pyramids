@@ -28,23 +28,87 @@ func _run() -> void:
 				done += 1
 			id += 1
 		world._apply_full_state()
+	if args.has("spawn") and world.is_server():
+		var i := 0
+		for t in str(args.spawn).split(","):
+			var oid := world.state.add_object(t, Vector3(-4 + i * 5, 0, -72), PI, false)
+			if t == "karren":
+				world.state.objects[oid].bricks = [1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+			if t == "polierstein":
+				world.state.objects[oid].brick = 1
+				world.state.objects[oid].progress = 0.6
+			i += 1
+		world._apply_full_state()
+	if args.has("shabti") and world.is_server():
+		ShabtiSim.refresh_offers(world.state)
+		world.state.offers[0] = {"name": "Iti", "tier": 1, "str": 6, "spd": 5, "sta": 4, "skl": 6, "traits": ["feine_haende", "vorsaenger"], "price": 865}
+		for k in int(args.shabti):
+			var sid := ShabtiSim.buy(world.state, 0 if k == 0 else 1, Vector3(-6 + k * 2.2, 0, -70))
+			world.state.shabti[sid].job = -1 if k % 2 == 0 else 0
+		world.ev_offers.rpc(world.state.offers)
+		world._apply_full_state()
+	if args.has("belts") and world.is_server():
+		var ws := world.state
+		var c := ws.add_object("crate", BeltSim.tile_center(ws, BeltSim.key(10, -30, 0)), 0.0)
+		for i in 30:
+			ws.objects[c].bricks.append(2 if i % 3 == 0 else 1)
+		for i in range(11, 16):
+			BeltSim.add_tile(ws, BeltSim.key(i, -30, 0), "schilfband", 1)
+		BeltSim.add_tile(ws, BeltSim.key(16, -30, 0), "splitter", 1)
+		for i in range(17, 20):
+			BeltSim.add_tile(ws, BeltSim.key(i, -30, 0), "schilfband", 1)
+		ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(21, -30, 0)), 0.0)
+		for j in range(-31, -35, -1):
+			BeltSim.add_tile(ws, BeltSim.key(16, j, 0), "schilfband", 2)
+		BeltSim.add_tile(ws, BeltSim.key(16, -35, 0), "sortierer", 2)
+		for j in range(-29, -26):
+			BeltSim.add_tile(ws, BeltSim.key(16, j, 0), "schilfband", 0)
+		BeltSim.add_tile(ws, BeltSim.key(16, -26, 0), "rampe", 0)
+		for j in range(-25, -21):
+			BeltSim.add_tile(ws, BeltSim.key(16, j, 1), "schilfband", 0)
+		for i in range(4, 9):
+			BeltSim.add_tile(ws, BeltSim.key(i, -27, 0), "rollsteig", 1)
+		for t in 120:
+			BeltSim.tick(ws, 0.1, true)
+		world._apply_full_state()
 	await get_tree().create_timer(1.0).timeout
+	if args.has("overview"):
+		get_parent().hud._overview.visible = true
+		get_parent().hud._overview._refresh()
 	if args.has("cam") and world.local_player:
 		var c := str(args.cam).split(",")
 		var p: Player = world.local_player
 		p.global_position = Vector3(float(c[0]), float(c[1]), float(c[2]))
 		p._yaw = deg_to_rad(float(c[3]))
 		p._pitch = deg_to_rad(float(c[4]))
+		if args.has("fly"):
+			p.set_physics_process(false)
+			p.rotation.y = p._yaw
+			p.head.rotation.x = p._pitch
 	if args.has("tool") and world.local_player:
 		world.local_player.set_tool(int(args.tool))
 	if args.has("menu"):
-		world.ui_request.emit(str(args.menu))
+		var oid := -1
+		for o in world.state.objects:
+			if world.state.objects[o].type == "hantelbank":
+				oid = o
+		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
+			oid = world.state.shabti.keys()[0]
+		world.ui_request.emit(str(args.menu), oid)
+		if args.has("tab"):
+			await get_tree().process_frame
+			for m in get_parent().hud.get_children():
+				if m is PlansMenu:
+					m._set_cat(str(args.tab))
 	if args.has("pause"):
 		var ev := InputEventAction.new()
 		ev.action = "pause"
 		ev.pressed = true
 		Input.parse_input_event(ev)
 	await get_tree().create_timer(float(args.get("delay", 2.5))).timeout
+	if args.has("dumpui"):
+		var hud = get_parent().hud
+		print("TUT ", hud._tut.visible, " ", hud._tut.get_global_rect(), " size ", get_viewport().get_visible_rect())
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(str(args.shot))
 	print("SHOT gespeichert: ", args.shot)

@@ -10,13 +10,17 @@ signal pyramid_changed
 signal inventory_changed
 signal chat_received(sender: String, text: String, color: Color)
 signal notify(text: String)
+signal feed(text: String)
 signal roster_changed
-signal ui_request(what: String)
+signal blessings_changed
+signal ui_request(what: String, oid: int)
+signal xp_gained(stat: String, amount: int, level_up: bool)
 
 const PLAYER_COLORS := [Color(0.25, 0.55, 0.95), Color(0.95, 0.35, 0.30), Color(0.30, 0.80, 0.40), Color(0.95, 0.80, 0.20),
 	Color(0.70, 0.40, 0.90), Color(0.95, 0.55, 0.20), Color(0.30, 0.85, 0.85), Color(0.90, 0.45, 0.70)]
 const AUTOSAVE_INTERVAL := 60.0
 const LOOSE_SYNC_INTERVAL := 0.05
+const TRAIN_HIT_MIN_INTERVAL := 0.18
 
 var state: WorldState
 var synced := false
@@ -24,12 +28,21 @@ var pyramid: PyramidRenderer
 var objects_root: Node3D
 var players_root: Node3D
 var loose_root: Node3D
+var shabti_root: Node3D
+var belts: BeltRenderer
+var _belt_t := 0.0
+var _belt_sync_t := 0.0
+var shabti_views := {}   # sid -> ShabtiView
+var _shabti_t := 0.0
+var _shabti_pose_t := 0.0
+var sun: DirectionalLight3D
 var views := {}          # oid -> WorldObjectView
 var loose_nodes := {}    # id -> RigidBody3D
 var roster := {}         # peer_id -> {name, color}
 var local_player: Node3D
 var _autosave_t := 0.0
 var _loose_t := 0.0
+var _last_train := {}    # peer -> play_time
 var _brick_mesh: BoxMesh
 var _brick_shape: BoxShape3D
 
@@ -41,6 +54,8 @@ func _ready() -> void:
 	objects_root = Node3D.new(); objects_root.name = "Objects"; add_child(objects_root)
 	players_root = Node3D.new(); players_root.name = "Players"; add_child(players_root)
 	loose_root = Node3D.new(); loose_root.name = "Loose"; add_child(loose_root)
+	shabti_root = Node3D.new(); shabti_root.name = "Shabti"; add_child(shabti_root)
+	belts = BeltRenderer.new(); belts.name = "Belts"; add_child(belts)
 	_brick_mesh = BoxMesh.new()
 	_brick_mesh.size = Vector3.ONE * Cfg.BRICK * 0.98
 	_brick_shape = BoxShape3D.new()
@@ -68,6 +83,7 @@ func start_client() -> void:
 func _apply_full_state() -> void:
 	if not has_node("Environment"):
 		WorldBuilder.build(self, state.layout)
+		sun = get_node("Sun")
 	pyramid.setup(state.layout, state.placed, state.layer_counts)
 	for v in views.values():
 		v.queue_free()
@@ -79,14 +95,23 @@ func _apply_full_state() -> void:
 	loose_nodes.clear()
 	for lid in state.loose:
 		_spawn_loose(lid, state.loose[lid])
+	for v in shabti_views.values():
+		v.queue_free()
+	shabti_views.clear()
+	for sid in state.shabti:
+		_spawn_shabti(sid)
+	belts.setup(self)
+	if is_server() and state.offers.size() < Cfg.SHABTI_OFFERS:
+		ShabtiSim.refresh_offers(state)
 	coins_changed.emit(state.coins)
 	pyramid_changed.emit()
 	inventory_changed.emit()
+	blessings_changed.emit()
 
 func _spawn_view(oid: int) -> void:
 	var v := WorldObjectView.new()
 	objects_root.add_child(v)
-	v.setup(oid, state.objects[oid])
+	v.setup(oid, state.objects[oid], self)
 	views[oid] = v
 
 # ============================================================== Beitritt
@@ -154,6 +179,17 @@ func _on_peer_disconnected(id: int) -> void:
 	var pl := players_root.get_node_or_null(str(id))
 	if pl:
 		state.ensure_player(pname).pos = pl.global_position
+	var tid := state.pushed_trolley(pname)
+	if tid >= 0:
+		state.objects[tid].pusher = ""
+		_send_obj(tid)
+	# getragene Shabti am letzten Ort absetzen
+	for sid in state.ensure_player(pname).carried:
+		if state.shabti.has(sid):
+			state.shabti[sid].carried_by = ""
+			state.shabti[sid].pos = state.ensure_player(pname).pos
+			ev_shabti.rpc(sid, state.shabti[sid])
+	state.ensure_player(pname).carried = []
 	roster.erase(id)
 	ev_roster.rpc(roster)
 	ev_chat.rpc("", "%s hat das Spiel verlassen." % pname, Color(0.8, 0.8, 0.8))
@@ -186,22 +222,49 @@ func player_node(id: int) -> Node3D:
 func name_of(id: int) -> String:
 	return str(roster.get(id, {}).get("name", ""))
 
+# ============================================================== Spielerpositionen
+## Positionen laufen über den Server und gehen nur an Spieler, die bereits in der Welt sind.
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_pose(pos: Vector3, yaw: float, pitch: float, tool: int, stack_n: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	if not roster.has(s):
+		return
+	if s != multiplayer.get_unique_id():
+		var p := player_node(s)
+		if p:
+			p.apply_pose(pos, yaw, pitch, tool, stack_n)
+	for id in roster:
+		if id != s and id != multiplayer.get_unique_id():
+			ev_pose.rpc_id(id, s, pos, yaw, pitch, tool, stack_n)
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func ev_pose(pid: int, pos: Vector3, yaw: float, pitch: float, tool: int, stack_n: int) -> void:
+	var p := player_node(pid)
+	if p and pid != multiplayer.get_unique_id():
+		p.apply_pose(pos, yaw, pitch, tool, stack_n)
+
 # ============================================================== Server-Hilfen
 func _sender() -> int:
 	var id := multiplayer.get_remote_sender_id()
 	return id if id != 0 else multiplayer.get_unique_id()
 
-func _near(sender: int, pos: Vector3, reach := Cfg.REACH) -> bool:
+func _near(sender: int, pos: Vector3, reach := Cfg.INTERACT_REACH) -> bool:
 	var p := player_node(sender)
 	if p == null:
 		return false
-	return p.global_position.distance_to(pos) <= reach + Cfg.SERVER_REACH_TOLERANCE + 1.5
+	return (p.global_position + Vector3(0, 1.6, 0)).distance_to(pos) <= reach + Cfg.SERVER_REACH_TOLERANCE
 
 func _send_inv(pname: String) -> void:
 	ev_inv.rpc(pname, state.ensure_player(pname))
 
 func _send_obj(oid: int) -> void:
 	ev_obj.rpc(oid, state.objects[oid], state.coins)
+
+func _tut(pname: String, flag: int) -> void:
+	var p := state.ensure_player(pname)
+	p.tut = int(p.tut) | flag
 
 # ============================================================== Lehm
 @rpc("any_peer", "call_local", "reliable")
@@ -210,13 +273,15 @@ func req_scoop(pile_pos: Vector3) -> void:
 		return
 	var s := _sender()
 	var pname := name_of(s)
-	if pname == "" or not _near(s, pile_pos, 3.5) or pile_pos.z > WorldBuilder.BANK_Z + 4.0:
+	if pname == "" or not _near(s, pile_pos, 4.0) or pile_pos.z > WorldBuilder.BANK_Z + 5.0:
 		return
 	var p := state.ensure_player(pname)
-	if int(p.bowl) >= Cfg.BOWL_CAP_G:
+	var lvl := state.bowl_level(pname)
+	if int(p.bowl) >= int(lvl[0]):
 		ev_toast.rpc_id(s, "Deine Lehmschale ist voll – gieß sie in eine Form.")
 		return
-	p.bowl = mini(Cfg.BOWL_CAP_G, int(p.bowl) + Cfg.SCOOP_G)
+	p.bowl = mini(int(lvl[0]), int(p.bowl) + int(lvl[1]))
+	_tut(pname, WorldState.TUT_SCOOP)
 	_send_inv(pname)
 	ev_sfx.rpc("scoop", pile_pos)
 
@@ -231,25 +296,55 @@ func req_pour(oid: int) -> void:
 		return
 	var p := state.ensure_player(pname)
 	if int(p.bowl) <= 0:
-		ev_toast.rpc_id(s, "Deine Lehmschale ist leer – schöpfe Lehm am Nilufer.")
+		ev_toast.rpc_id(s, "Deine Lehmschale ist leer – schöpf Lehm an der Tongrube.")
 		return
-	if o.type == "mold":
-		if int(o.state) != WorldState.MOLD_EMPTY:
-			return
-		var amount: int = mini(int(p.bowl), Cfg.MOLD_CLAY_G - int(o.clay))
-		o.clay = int(o.clay) + amount
-		p.bowl = int(p.bowl) - amount
-		if int(o.clay) >= Cfg.MOLD_CLAY_G:
-			state.start_drying(oid)
+	var used := 0
+	if o.type == "rack":
+		used = state.pour_into_rack(oid, int(p.bowl))
 	elif o.type == "hopper":
-		var amount2: int = mini(int(p.bowl), Cfg.HOPPER_CAP_G - int(o.clay))
-		o.clay = int(o.clay) + amount2
-		p.bowl = int(p.bowl) - amount2
-	else:
+		used = mini(int(p.bowl), Cfg.HOPPER_CAP_G - int(o.clay))
+		o.clay = int(o.clay) + used
+	if used <= 0:
 		return
+	p.bowl = int(p.bowl) - used
+	_tut(pname, WorldState.TUT_POUR)
 	_send_inv(pname)
 	_send_obj(oid)
 	ev_sfx.rpc("pour", o.pos)
+
+## Pusten (Hände, RMB) auf ein Formenregal oder Fächeln mit dem Papyrus-Handfächer auf alle Regale vor dem Spieler.
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_blow(oid: int, origin: Vector3, dir: Vector3) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "":
+		return
+	var fan := state.fan_hand_mult(pname)
+	var targets := []
+	if fan > 0.0:
+		for rid in state.objects:
+			var r: Dictionary = state.objects[rid]
+			if r.type != "rack" or not _near(s, r.pos, 5.0):
+				continue
+			var to: Vector3 = (r.pos as Vector3) - origin
+			to.y = 0
+			var d := Vector3(dir.x, 0, dir.z).normalized()
+			if to.length() < 1.5 or d.dot(to.normalized()) > 0.6:
+				targets.append(rid)
+	elif state.objects.has(oid) and state.objects[oid].type == "rack" and _near(s, state.objects[oid].pos):
+		targets.append(oid)
+	var mult := fan if fan > 0.0 else Cfg.BLOW_MULT
+	for rid in targets:
+		var r: Dictionary = state.objects[rid]
+		if not state.rack_has_drying(rid):
+			continue
+		r.blow_until = state.play_time + 0.45
+		r.blow_mult = mult
+		if not (int(state.ensure_player(pname).tut) & WorldState.TUT_BLOW):
+			_tut(pname, WorldState.TUT_BLOW)
+			_send_inv(pname)
 
 # ============================================================== Ziegel
 @rpc("any_peer", "call_local", "reliable")
@@ -262,20 +357,31 @@ func req_collect(oid: int) -> void:
 	if pname == "" or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
-	if (p.stack as Array).size() >= state.stack_cap(pname):
-		ev_toast.rpc_id(s, "Du kannst nicht mehr tragen (Stärke im Körpertraining verbessern).")
+	# Beim Schieben landen eingesammelte Ziegel im Karren [V]
+	var tid := state.pushed_trolley(pname)
+	var target: Array = state.objects[tid].bricks if tid >= 0 else p.stack
+	var cap := Cfg.TROLLEY_CAP if tid >= 0 else state.stack_cap(pname)
+	if target.size() >= cap:
+		ev_toast.rpc_id(s, "Der Karren ist voll." if tid >= 0 else "Du kannst nicht mehr tragen – trainier Stärke im Fitnessstudio.")
 		return
-	if o.type == "mold" and int(o.state) == WorldState.MOLD_READY:
-		o.state = WorldState.MOLD_EMPTY
-		o.clay = 0
-		o.t_left = 0.0
-		(p.stack as Array).append(Cfg.MAT_PLAIN)
-	elif o.type == "crate" and (o.bricks as Array).size() > 0:
-		var cap := state.stack_cap(pname)
-		while (o.bricks as Array).size() > 0 and (p.stack as Array).size() < cap:
-			(p.stack as Array).append((o.bricks as Array).pop_back())
-	else:
+	var got := 0
+	if o.type == "rack":
+		for m in o.molds:
+			if int(m.state) == WorldState.MOLD_READY and target.size() < cap:
+				m.state = WorldState.MOLD_EMPTY
+				m.clay = 0
+				m.t_left = 0.0
+				target.append(Cfg.MAT_PLAIN)
+				got += 1
+	elif o.type in ["crate", "lager"]:
+		while (o.bricks as Array).size() > 0 and target.size() < cap:
+			target.append((o.bricks as Array).pop_back())
+			got += 1
+	if got == 0:
 		return
+	if tid >= 0:
+		_send_obj(tid)
+	_tut(pname, WorldState.TUT_COLLECT)
 	_send_inv(pname)
 	_send_obj(oid)
 	ev_sfx.rpc("thud", o.pos)
@@ -287,15 +393,16 @@ func req_store(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or o.type != "crate" or not _near(s, o.pos):
+	if pname == "" or not o.type in ["crate", "lager"] or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
-	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < Cfg.CRATE_CAP:
+	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < BeltSim.capacity(o.type):
 		(o.bricks as Array).append((p.stack as Array).pop_back())
 	_send_inv(pname)
 	_send_obj(oid)
 	ev_sfx.rpc("thud", o.pos)
 
+## Setzt einen Ziegel auf die Zielzelle, mit "Zusätzliche Hände" weitere auf benachbarte gestützte Zellen.
 @rpc("any_peer", "call_local", "reliable")
 func req_place(cell: int) -> void:
 	if not is_server():
@@ -305,24 +412,51 @@ func req_place(cell: int) -> void:
 	if pname == "" or cell < 0 or cell >= state.layout.total:
 		return
 	var p := state.ensure_player(pname)
-	if (p.stack as Array).is_empty():
+	var tid := state.pushed_trolley(pname)
+	var source: Array = p.stack
+	if tid >= 0 and not (state.objects[tid].bricks as Array).is_empty():
+		source = state.objects[tid].bricks   # "Aus dem Karren setzen" [V]
+	if source.is_empty():
 		return
-	if not _near(s, state.layout.id_center(cell), Cfg.REACH + 1.0):
+	if not _near(s, state.layout.id_center(cell), state.place_reach(pname)):
 		return
 	if not state.can_place(cell):
-		# Gleichzeitige Platzierung: der erste Request gewinnt, der zweite wird verworfen.
+		# Gleichzeitige Platzierung: die erste Anfrage gewinnt.
 		ev_toast.rpc_id(s, "Hier kann gerade kein Ziegel liegen.")
 		return
-	var mat: int = (p.stack as Array).pop_back()
-	var reward := state.apply_place(cell, mat)
-	p.placed = int(p.placed) + 1
-	ev_placed.rpc(cell, mat, state.coins, reward)
+	var cells := [cell]
+	var extra := state.bricks_per_click(pname) - 1
+	if extra > 0:
+		cells.append_array(_neighbour_cells(cell, mini(extra, source.size() - 1)))
+	for c in cells:
+		var mat: int = source.pop_back()
+		var reward := state.apply_place(c, mat)
+		p.placed = int(p.placed) + 1
+		ev_placed.rpc(c, mat, state.coins, reward)
+	_tut(pname, WorldState.TUT_PLACE)
 	_send_inv(pname)
+	if tid >= 0:
+		_send_obj(tid)
 	if state.is_finished():
-		ev_chat.rpc("", "Die Pyramide ist vollendet! %d Ziegel gesetzt." % state.layout.total, Color(1, 0.85, 0.3))
+		ev_chat.rpc("", "Die Pyramide ist vollendet! %s Ziegel gesetzt." % Ui.fmt(state.layout.total), Color(1, 0.85, 0.3))
+
+func _neighbour_cells(cell: int, count: int) -> Array:
+	var c := state.layout.decode(cell)
+	var out := []
+	for r in range(1, 4):
+		for dz in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if out.size() >= count:
+					return out
+				if maxi(absi(dx), absi(dz)) != r or not state.layout.is_valid(c.x, c.y + dx, c.z + dz):
+					continue
+				var id := state.layout.cell_id(c.x, c.y + dx, c.z + dz)
+				if state.can_place(id):
+					out.append(id)
+	return out
 
 @rpc("authority", "call_local", "reliable")
-func ev_placed(cell: int, mat: int, coins: int, reward: int) -> void:
+func ev_placed(cell: int, mat: int, coins: int, _reward: int) -> void:
 	if not synced:
 		return
 	if not is_server():
@@ -336,7 +470,41 @@ func ev_placed(cell: int, mat: int, coins: int, reward: int) -> void:
 	pyramid_changed.emit()
 	Sfx.play_at("place", state.layout.id_center(cell), self)
 	if state.layer_complete(l):
-		notify.emit("Ebene %d fertiggestellt!" % (l + 1))
+		notify.emit("SCHICHT %d / %d FERTIG!" % [l + 1, state.layout.layers])
+
+# ============================================================== Monumente
+@rpc("any_peer", "call_local", "reliable")
+func req_monument_add(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not WorldState.is_monument(o.type) or not _near(s, o.pos, state.place_reach(pname) + 4.0):
+		return
+	var need := int(Cfg.PLANS[o.type].need)
+	var p := state.ensure_player(pname)
+	var n := mini(state.bricks_per_click(pname), need - int(o.filled))
+	n = mini(n, (p.stack as Array).size())
+	if n <= 0:
+		return
+	for i in n:
+		(p.stack as Array).pop_back()
+	o.filled = int(o.filled) + n
+	_send_inv(pname)
+	_send_obj(oid)
+	ev_sfx.rpc("place", o.pos)
+	if int(o.filled) >= need and not state.blessings.has(o.type):
+		state.blessings[o.type] = true
+		ev_blessing.rpc(o.type)
+		ev_feed.rpc("%s vollendet: %s" % [Cfg.PLANS[o.type].name, Cfg.PLANS[o.type].blessing])
+
+@rpc("authority", "call_local", "reliable")
+func ev_blessing(type: String) -> void:
+	if state:
+		state.blessings[type] = true
+	blessings_changed.emit()
+	notify.emit(str(Cfg.PLANS[type].blessing).to_upper())
 
 # ============================================================== Werfen / Aufheben
 @rpc("any_peer", "call_local", "reliable")
@@ -345,20 +513,20 @@ func req_throw(origin: Vector3, dir: Vector3, strength: float) -> void:
 		return
 	var s := _sender()
 	var pname := name_of(s)
-	if pname == "" or not _near(s, origin, 2.0):
+	if pname == "" or not _near(s, origin, 1.0):
 		return
 	var p := state.ensure_player(pname)
 	if (p.stack as Array).is_empty():
 		return
 	var mat: int = (p.stack as Array).pop_back()
 	var lid := state.new_id()
-	var d := {"mat": mat, "pos": origin + dir.normalized() * 0.9, "rot": Vector3.ZERO}
+	var d := {"mat": mat, "pos": origin + dir.normalized() * 1.8, "rot": Vector3.ZERO}
 	state.loose[lid] = d
 	ev_loose_add.rpc(lid, d)
 	var body: RigidBody3D = loose_nodes.get(lid)
 	if body:
-		body.linear_velocity = dir.normalized() * Cfg.THROW_SPEED * clampf(strength, 0.1, 1.0)
-		body.angular_velocity = Vector3(randf_range(-3, 3), randf_range(-3, 3), randf_range(-3, 3))
+		body.linear_velocity = dir.normalized() * state.throw_speed() * clampf(strength, 0.1, 1.0)
+		body.angular_velocity = Vector3(randf_range(-2, 2), randf_range(-2, 2), randf_range(-2, 2))
 	_send_inv(pname)
 	ev_sfx.rpc("throw", origin)
 
@@ -369,7 +537,7 @@ func req_pickup(lid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var body: Node3D = loose_nodes[lid]
-	if pname == "" or not _near(s, body.global_position):
+	if pname == "" or not _near(s, body.global_position, Cfg.INTERACT_REACH + 1.0):
 		return
 	var p := state.ensure_player(pname)
 	if (p.stack as Array).size() >= state.stack_cap(pname):
@@ -420,12 +588,12 @@ func _spawn_loose(lid: int, d: Dictionary) -> void:
 	var b := RigidBody3D.new()
 	b.collision_layer = WorldBuilder.L_LOOSE
 	b.collision_mask = WorldBuilder.L_WORLD | WorldBuilder.L_PYRAMID | WorldBuilder.L_LOOSE
-	b.mass = 30.0
+	b.mass = 60.0
 	b.set_meta("kind", "loose")
 	b.set_meta("oid", lid)
 	var mi := MeshInstance3D.new()
 	mi.mesh = _brick_mesh
-	mi.material_override = WorldBuilder.mat(Cfg.MAT_COLORS.get(int(d.mat), Color.WHITE))
+	mi.material_override = WorldBuilder.brick_material(int(d.mat))
 	b.add_child(mi)
 	var cs := CollisionShape3D.new()
 	cs.shape = _brick_shape
@@ -449,34 +617,54 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 	if not is_server() or not Cfg.PLANS.has(plan_id):
 		return
 	var s := _sender()
-	if name_of(s) == "" or not _near(s, pos, 8.0):
+	var pname := name_of(s)
+	if pname == "" or not _near(s, pos, 10.0):
 		return
 	var plan: Dictionary = Cfg.PLANS[plan_id]
 	if state.placed_count < int(plan.unlock):
-		ev_toast.rpc_id(s, "Noch gesperrt – freigeschaltet ab %d Ziegeln." % int(plan.unlock))
+		ev_toast.rpc_id(s, "Noch gesperrt – freigeschaltet bei %s Ziegeln." % Ui.fmt(int(plan.unlock)))
+		return
+	if plan.get("unique", false) and int(state.plans_bought.get(plan_id, 0)) > 0:
+		ev_toast.rpc_id(s, "Davon gibt es nur einen pro Team.")
 		return
 	var price := Cfg.plan_price(plan_id, int(state.plans_bought.get(plan_id, 0)))
 	if state.coins < price:
-		ev_toast.rpc_id(s, "Nicht genug Münzen (%d benötigt)." % price)
+		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
 		return
-	if not _placement_free(pos):
+	if Cfg.PLANS[plan_id].get("grid", false):
+		pos = snap_to_grid(pos)
+	if not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"]):
 		ev_toast.rpc_id(s, "Hier ist kein Platz.")
 		return
 	state.coins -= price
 	state.plans_bought[plan_id] = int(state.plans_bought.get(plan_id, 0)) + 1
 	var oid := state.add_object(plan_id, pos, rot)
-	ev_obj_add.rpc(oid, state.objects[oid], state.coins)
+	ev_obj_add.rpc(oid, state.objects[oid], state.coins, state.plans_bought)
 	ev_sfx.rpc("buy", pos)
+	ev_feed.rpc("%s hat %s gebaut (-%s)" % [pname, plan.name, Ui.fmt(price)])
 
-func _placement_free(pos: Vector3) -> bool:
+static func footprint(type: String) -> float:
+	return WorldState.footprint(type)
+
+func snap_to_grid(pos: Vector3) -> Vector3:
+	var k := BeltSim.world_to_tile(state, pos)
+	return BeltSim.tile_center(state, k)
+
+func placement_free(pos: Vector3, type := "", on_pyramid_ok := false) -> bool:
+	for k in state.object_tiles({"type": type, "pos": pos}):
+		if state.belts.has(k):
+			return false
+		var c := BeltSim.unkey(k)
+		if BeltSim.solid(state, c.x, c.y, c.z) or (c.z > 0 and not BeltSim.solid(state, c.x, c.y, c.z - 1)):
+			return false
 	var half := (state.layout.base_side * Cfg.BRICK) * 0.5 + 1.0
 	var rel := pos - state.layout.center
-	if absf(rel.x) < half and absf(rel.z) < half:
+	if not on_pyramid_ok and absf(rel.x) < half + footprint(type) and absf(rel.z) < half + footprint(type):
 		return false
 	if pos.z < WorldBuilder.BANK_Z - 1.0:
 		return false
 	for o in state.objects.values():
-		if (o.pos as Vector3).distance_to(pos) < 1.6:
+		if (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
 			return false
 	return true
 
@@ -486,10 +674,16 @@ func req_sell(oid: int) -> void:
 		return
 	var s := _sender()
 	var o: Dictionary = state.objects[oid]
-	if name_of(s) == "" or not _near(s, o.pos, 8.0) or o.type == "training":
+	if name_of(s) == "" or not _near(s, o.pos, 10.0) or o.type in ["basar", "schabti_markt"]:
 		return
 	if bool(o.get("starter", false)) and state.placed_count < 1000:
 		ev_toast.rpc_id(s, "Startausstattung kann erst ab 1.000 Ziegeln entfernt werden.")
+		return
+	if WorldState.is_monument(o.type):
+		ev_toast.rpc_id(s, "Monumente bleiben stehen.")
+		return
+	if o.type == "lager" and not (o.bricks as Array).is_empty():
+		ev_toast.rpc_id(s, "Erst das Lager leeren (%d Ziegel drin)." % (o.bricks as Array).size())
 		return
 	var refund := 0
 	if Cfg.PLANS.has(o.type):
@@ -497,23 +691,29 @@ func req_sell(oid: int) -> void:
 		var paid := Cfg.plan_price(o.type, maxi(n, 0))
 		refund = paid if state.play_time - float(o.t) <= Cfg.SELL_FULL_REFUND_S else paid / 2
 		state.plans_bought[o.type] = maxi(n, 0)
-	if o.type == "crate":
+	if o.type in ["crate", "karren"]:
 		for m in o.bricks:
 			var lid := state.new_id()
-			var d := {"mat": int(m), "pos": (o.pos as Vector3) + Vector3(randf_range(-0.5, 0.5), 1.5, randf_range(-0.5, 0.5)), "rot": Vector3.ZERO}
+			var d := {"mat": int(m), "pos": (o.pos as Vector3) + Vector3(randf_range(-0.5, 0.5), 2.5, randf_range(-0.5, 0.5)), "rot": Vector3.ZERO}
 			state.loose[lid] = d
 			ev_loose_add.rpc(lid, d)
+	for sid in state.shabti:
+		if int(state.shabti[sid].job) == oid:
+			state.shabti[sid].job = -1
 	state.coins += refund
-	state.objects.erase(oid)
-	ev_obj_remove.rpc(oid, state.coins)
+	state.remove_object(oid)
+	ev_obj_remove.rpc(oid, state.coins, state.plans_bought)
+	ev_feed.rpc("%s abgerissen (+%s)" % [Cfg.PLANS[o.type].name if Cfg.PLANS.has(o.type) else o.type, Ui.fmt(refund)])
 
 @rpc("authority", "call_local", "reliable")
-func ev_obj_add(oid: int, d: Dictionary, coins: int) -> void:
+func ev_obj_add(oid: int, d: Dictionary, coins: int, bought: Dictionary) -> void:
 	if not synced:
 		return
 	if not is_server():
 		state.objects[oid] = d
 		state.coins = coins
+		state.plans_bought = bought
+		state.rebuild_caches()
 	_spawn_view(oid)
 	coins_changed.emit(state.coins)
 
@@ -529,38 +729,553 @@ func ev_obj(oid: int, d: Dictionary, coins: int) -> void:
 	coins_changed.emit(state.coins)
 
 @rpc("authority", "call_local", "reliable")
-func ev_obj_remove(oid: int, coins: int) -> void:
+func ev_obj_remove(oid: int, coins: int, bought: Dictionary) -> void:
 	if not synced:
 		return
-	state.objects.erase(oid)
+	state.remove_object(oid)
 	state.coins = coins
+	state.plans_bought = bought
 	if views.has(oid):
 		views[oid].queue_free()
 		views.erase(oid)
 	coins_changed.emit(state.coins)
 
-# ============================================================== Training
+# ============================================================== Polierstein
+var _last_polish := {}
+
 @rpc("any_peer", "call_local", "reliable")
-func req_train(stat: String) -> void:
-	if not is_server() or not stat in ["strength", "speed"]:
+func req_polish_put(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "polierstein" or int(o.brick) != 0 or not _near(s, o.pos):
+		return
+	var p := state.ensure_player(pname)
+	if (p.stack as Array).is_empty() or int((p.stack as Array)[-1]) != Cfg.MAT_PLAIN:
+		ev_toast.rpc_id(s, "Nur Lehmziegel lassen sich polieren.")
+		return
+	o.brick = (p.stack as Array).pop_back()
+	o.progress = 0.0
+	_send_inv(pname)
+	_send_obj(oid)
+	ev_sfx.rpc("thud", o.pos)
+
+## Polierfortschritt durch Mausbewegung. Der Server begrenzt die Geschwindigkeit.
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_polish(oid: int, amount: float) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "polierstein" or not _near(s, o.pos):
+		return
+	var dt := clampf(state.play_time - float(_last_polish.get(s, state.play_time - 0.5)), 0.0, 0.5)
+	_last_polish[s] = state.play_time
+	var done := state.add_polish(oid, clampf(amount, 0.0, Cfg.POLISH_MAX_RATE * dt))
+	_send_obj(oid)
+	if done:
+		ev_sfx.rpc("coin", o.pos)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_polish_take(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "polierstein" or int(o.brick) == 0 or not _near(s, o.pos):
+		return
+	var p := state.ensure_player(pname)
+	if (p.stack as Array).size() >= state.stack_cap(pname):
+		ev_toast.rpc_id(s, "Du kannst nicht mehr tragen.")
+		return
+	(p.stack as Array).append(int(o.brick))
+	o.brick = 0
+	o.progress = 0.0
+	_send_inv(pname)
+	_send_obj(oid)
+
+# ============================================================== Königlicher Karren
+var _trolley_t := 0.0
+
+@rpc("any_peer", "call_local", "reliable")
+func req_trolley_grab(oid: int) -> void:
+	if not is_server():
 		return
 	var s := _sender()
 	var pname := name_of(s)
 	if pname == "":
 		return
-	var p := state.ensure_player(pname)
-	var lvl := int(p[stat])
-	if lvl >= Cfg.MAX_TRAINING_LEVEL:
+	var own := state.pushed_trolley(pname)
+	if own >= 0:
+		state.objects[own].pusher = ""
+		_send_obj(own)
 		return
-	var cost := Cfg.training_cost(lvl)
+	if not state.objects.has(oid):
+		return
+	var o: Dictionary = state.objects[oid]
+	if o.type != "karren" or not _near(s, o.pos) or str(o.pusher) != "":
+		return
+	o.pusher = pname
+	_send_obj(oid)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_trolley_load(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "karren" or not _near(s, o.pos):
+		return
+	var p := state.ensure_player(pname)
+	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < Cfg.TROLLEY_CAP:
+		(o.bricks as Array).append((p.stack as Array).pop_back())
+	_send_inv(pname)
+	_send_obj(oid)
+	ev_sfx.rpc("thud", o.pos)
+
+## Geschobene Karren folgen ihrem Schieber (Server), Clients erhalten 10 Posen pro Sekunde.
+func _move_trolleys(delta: float) -> void:
+	_trolley_t += delta
+	var send := _trolley_t >= 0.1
+	if send:
+		_trolley_t = 0.0
+	for oid in state.objects:
+		var o: Dictionary = state.objects[oid]
+		if o.type != "karren" or str(o.pusher) == "":
+			continue
+		var pl: Node3D = null
+		for id in roster:
+			if roster[id].name == o.pusher:
+				pl = player_node(id)
+		if pl == null:
+			continue
+		var yaw := pl.rotation.y
+		o.pos = pl.global_position + Vector3(-sin(yaw), 0, -cos(yaw)) * 2.4
+		o.rot = yaw
+		if views.has(oid):
+			views[oid].position = o.pos
+			views[oid].rotation.y = yaw
+		if send:
+			ev_trolley_pose.rpc(oid, o.pos, yaw)
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func ev_trolley_pose(oid: int, pos: Vector3, yaw: float) -> void:
+	if state and state.objects.has(oid):
+		state.objects[oid].pos = pos
+		state.objects[oid].rot = yaw
+	if views.has(oid):
+		views[oid].set_meta("target_pos", pos)
+		views[oid].set_meta("target_yaw", yaw)
+
+# ============================================================== Förderbänder
+func _belt_cost(kind: String) -> int:
+	return int(Cfg.PLANS[kind].cost)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_belt_line(kind: String, a: int, b: int, d: int) -> void:
+	if not is_server() or not kind in Cfg.BELT_KINDS or d < 0 or d > 3:
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "" or not _near(s, BeltSim.tile_center(state, a), 14.0):
+		return
+	var plan: Dictionary = Cfg.PLANS[kind]
+	if state.placed_count < int(plan.unlock):
+		ev_toast.rpc_id(s, "Noch gesperrt – freigeschaltet bei %s Ziegeln." % Ui.fmt(int(plan.unlock)))
+		return
+	var keys: Array = BeltSim.line(a, b) if plan.get("line", false) else [a]
+	if keys.size() > 40:
+		keys = keys.slice(0, 40)
+	if plan.get("line", false):
+		d = BeltSim.line_dir(a, b, d)
+	var added := {}
+	var reason := ""
+	for k in keys:
+		var why := BeltSim.check_tile(state, k, kind, d)
+		if why != "":
+			reason = why
+			continue
+		if state.coins < _belt_cost(kind):
+			reason = "Nicht genug Münzen."
+			break
+		state.coins -= _belt_cost(kind)
+		BeltSim.add_tile(state, k, kind, d)
+		added[k] = state.belts[k]
+	if added.is_empty():
+		ev_toast.rpc_id(s, reason if reason != "" else "Hier geht das nicht.")
+		return
+	state.plans_bought[kind] = int(state.plans_bought.get(kind, 0)) + added.size()
+	ev_belts_add.rpc(added, state.coins, state.plans_bought)
+	ev_sfx.rpc("buy", BeltSim.tile_center(state, a))
+	ev_feed.rpc("%s hat %s ×%d gebaut (-%s)" % [pname, plan.name, added.size(), Ui.fmt(added.size() * _belt_cost(kind))])
+	if reason != "" and added.size() < keys.size():
+		ev_toast.rpc_id(s, "%d Felder übersprungen: %s" % [keys.size() - added.size(), reason])
+
+@rpc("authority", "call_local", "reliable")
+func ev_belts_add(added: Dictionary, coins: int, bought: Dictionary) -> void:
+	if not synced:
+		return
+	if not is_server():
+		for k in added:
+			state.belts[int(k)] = added[k]
+			if added[k].t != "rollsteig":
+				state.belt_items[int(k)] = []
+		state.rebuild_caches()
+		state.coins = coins
+		state.plans_bought = bought
+	for k in added:
+		belts.add_tile(int(k))
+	coins_changed.emit(state.coins)
+	pyramid_changed.emit()
+
+@rpc("any_peer", "call_local", "reliable")
+func req_belt_remove(k: int) -> void:
+	if not is_server() or not state.belts.has(k):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var pos := BeltSim.tile_center(state, k)
+	if pname == "" or not _near(s, pos, 10.0):
+		return
+	var t: Dictionary = state.belts[k]
+	var cost := _belt_cost(str(t.t))
+	var refund := cost if state.play_time - float(t.get("t0", 0.0)) <= Cfg.SELL_FULL_REFUND_S else cost / 2
+	var mats := BeltSim.remove_tile(state, k)
+	state.coins += refund
+	ev_belt_remove.rpc(k, state.coins)
+	for m in mats:
+		var lid := state.new_id()
+		var ld := {"mat": m, "pos": pos + Vector3(randf_range(-0.6, 0.6), 0.8, randf_range(-0.6, 0.6)), "rot": Vector3.ZERO}
+		state.loose[lid] = ld
+		ev_loose_add.rpc(lid, ld)
+
+@rpc("authority", "call_local", "reliable")
+func ev_belt_remove(k: int, coins: int) -> void:
+	if not synced:
+		return
+	if not is_server():
+		BeltSim.remove_tile(state, k)
+		state.coins = coins
+	belts.remove_tile(k)
+	coins_changed.emit(state.coins)
+	pyramid_changed.emit()
+
+@rpc("authority", "call_local", "reliable")
+func ev_belt(k: int, t: Dictionary) -> void:
+	if not synced:
+		return
+	if not is_server():
+		state.belts[k] = t
+	belts.refresh_tile(k)
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func ev_belt_items(ks: PackedInt32Array, ps: PackedFloat32Array, ms: PackedByteArray) -> void:
+	if state:
+		BeltSim.unpack_items(state, [ks, ps, ms])
+
+@rpc("any_peer", "call_local", "reliable")
+func req_belt_put(k: int) -> void:
+	if not is_server() or not state.belts.has(k):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var p := state.ensure_player(pname)
+	if pname == "" or (p.stack as Array).is_empty() or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
+		return
+	if BeltSim.put(state, k, int((p.stack as Array)[-1])):
+		(p.stack as Array).pop_back()
+		_send_inv(pname)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_belt_take(k: int) -> void:
+	if not is_server() or not state.belts.has(k):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var p := state.ensure_player(pname)
+	if pname == "" or (p.stack as Array).size() >= state.stack_cap(pname) or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
+		return
+	var m := BeltSim.take(state, k)
+	if m > 0:
+		(p.stack as Array).append(m)
+		_send_inv(pname)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_sorter_rule(k: int, mat: int) -> void:
+	if not is_server() or not state.belts.has(k) or state.belts[k].t != "sortierer":
+		return
+	var s := _sender()
+	if name_of(s) == "" or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
+		return
+	var rule: Dictionary = state.belts[k].rule
+	rule[str(mat)] = (int(rule.get(str(mat), 0)) + 1) % 3
+	ev_belt.rpc(k, state.belts[k])
+
+# ============================================================== Shabti
+func _spawn_shabti(sid: int) -> void:
+	var v := ShabtiView.new()
+	shabti_root.add_child(v)
+	v.setup(sid, state.shabti[sid])
+	shabti_views[sid] = v
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_buy(idx: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var market := -1
+	for oid in state.objects:
+		if state.objects[oid].type == "schabti_markt":
+			market = oid
+	if pname == "" or market < 0 or not _near(s, state.objects[market].pos, 6.0) or idx < 0 or idx >= state.offers.size():
+		return
+	if state.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
+		ev_toast.rpc_id(s, "Der Schabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
+		return
+	var price := int(state.offers[idx].price)
+	if state.coins < price:
+		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
+		return
+	state.coins -= price
+	var mpos: Vector3 = state.objects[market].pos
+	var sid := ShabtiSim.buy(state, idx, mpos + Vector3(randf_range(-2, 2), 0, -3.5))
+	ev_shabti_add.rpc(sid, state.shabti[sid], state.coins, state.offers)
+	ev_sfx.rpc("buy", mpos)
+	ev_feed.rpc("%s kaufte %s-Shabti %s (-%s)" % [pname, Cfg.SHABTI_TIERS[int(state.shabti[sid].tier)], state.shabti[sid].name, Ui.fmt(price)])
+
+@rpc("authority", "call_local", "reliable")
+func ev_shabti_add(sid: int, sh: Dictionary, coins: int, offers: Array) -> void:
+	if not synced:
+		return
+	if not is_server():
+		state.shabti[sid] = sh
+		state.coins = coins
+		state.offers = offers
+	_spawn_shabti(sid)
+	coins_changed.emit(state.coins)
+	inventory_changed.emit()
+
+@rpc("authority", "call_local", "reliable")
+func ev_shabti(sid: int, sh: Dictionary) -> void:
+	if not synced:
+		return
+	if not is_server():
+		state.shabti[sid] = sh
+	if shabti_views.has(sid):
+		shabti_views[sid].apply(sh)
+	inventory_changed.emit()
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func ev_shabti_poses(ids: PackedInt32Array, pos: PackedVector3Array) -> void:
+	for i in ids.size():
+		if shabti_views.has(ids[i]):
+			shabti_views[ids[i]].set_meta("target_pos", pos[i])
+		if state and state.shabti.has(ids[i]):
+			state.shabti[ids[i]].pos = pos[i]
+
+@rpc("authority", "call_local", "reliable")
+func ev_offers(offers: Array) -> void:
+	if state:
+		state.offers = offers
+	inventory_changed.emit()
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_pick(sid: int) -> void:
+	if not is_server() or not state.shabti.has(sid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var sh: Dictionary = state.shabti[sid]
+	if pname == "" or str(sh.carried_by) != "" or not _near(s, sh.pos, Cfg.INTERACT_REACH + 1.0):
+		return
+	sh.carried_by = pname
+	sh.job = -1
+	sh.status = "Wird von %s getragen" % pname
+	(state.ensure_player(pname).carried as Array).append(sid)
+	ev_shabti.rpc(sid, sh)
+	_send_inv(pname)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_assign(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	var p := state.ensure_player(pname)
+	if pname == "" or (p.carried as Array).is_empty() or not _near(s, o.pos, Cfg.INTERACT_REACH + 1.0):
+		return
+	var slots := ShabtiSim.job_slots(o.type)
+	if slots == 0:
+		return
+	if ShabtiSim.job_count(state, oid) >= slots:
+		ev_toast.rpc_id(s, "Hier ist kein Platz mehr frei (%d/%d)." % [slots, slots])
+		return
+	var sid: int = (p.carried as Array).pop_front()
+	var sh: Dictionary = state.shabti[sid]
+	sh.carried_by = ""
+	sh.job = oid
+	sh.pos = (o.pos as Vector3) + Vector3(randf_range(-1.5, 1.5), 0, 1.8)
+	sh.pos.y = ShabtiSim.surface_height(state, sh.pos) if (o.pos as Vector3).y > 0.5 else 0.0
+	sh.status = "An der Arbeit"
+	sh.tgt = -1
+	ev_shabti.rpc(sid, sh)
+	_send_inv(pname)
+	ev_feed.rpc("%s arbeitet jetzt: %s" % [sh.name, Cfg.PLANS[o.type].name if Cfg.PLANS.has(o.type) else o.type])
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_drop(pos: Vector3) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var p := state.ensure_player(pname)
+	if pname == "" or (p.carried as Array).is_empty() or not _near(s, pos, 6.0):
+		return
+	var sid: int = (p.carried as Array).pop_front()
+	var sh: Dictionary = state.shabti[sid]
+	sh.carried_by = ""
+	sh.job = -1
+	sh.pos = pos
+	sh.status = "Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft"
+	ev_shabti.rpc(sid, sh)
+	_send_inv(pname)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_cycle() -> void:
+	if not is_server():
+		return
+	var pname := name_of(_sender())
+	var c: Array = state.ensure_player(pname).get("carried", [])
+	if c.size() > 1:
+		c.push_back(c.pop_front())
+		_send_inv(pname)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_post_mode(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "arbeitsposten" or not _near(s, o.pos):
+		return
+	var modes := ["schleppen", "schlammen", "bauen"]
+	o.mode = modes[(modes.find(str(o.mode)) + 1) % modes.size()]
+	for sid in state.shabti:
+		if int(state.shabti[sid].job) == oid:
+			state.shabti[sid].tgt = -1
+	_send_obj(oid)
+
+func _tick_shabti(delta: float) -> void:
+	_shabti_t += delta
+	if _shabti_t < ShabtiSim.TICK:
+		return
+	var dt := _shabti_t
+	_shabti_t = 0.0
+	var offers_before := str(state.offers)
+	var sent := {}
+	for e in ShabtiSim.tick(state, dt):
+		match e[0]:
+			"shabti":
+				if not sent.has("s%d" % e[1]):
+					sent["s%d" % e[1]] = true
+					ev_shabti.rpc(e[1], state.shabti[e[1]])
+			"obj":
+				if not sent.has("o%d" % e[1]) and state.objects.has(e[1]):
+					sent["o%d" % e[1]] = true
+					_send_obj(e[1])
+			"placed":
+				ev_placed.rpc(e[1], e[2], state.coins, 0)
+			"coins":
+				ev_coins.rpc(state.coins)
+			"feed":
+				ev_feed.rpc(e[1])
+	if str(state.offers) != offers_before:
+		ev_offers.rpc(state.offers)
+	# Positionen 5× pro Sekunde
+	_shabti_pose_t += dt
+	if _shabti_pose_t >= 0.2:
+		_shabti_pose_t = 0.0
+		var ids := PackedInt32Array()
+		var ps := PackedVector3Array()
+		for sid in state.shabti:
+			ids.append(sid)
+			ps.append(state.shabti[sid].pos)
+			if shabti_views.has(sid):
+				shabti_views[sid].set_meta("target_pos", state.shabti[sid].pos)
+		if ids.size() > 0:
+			ev_shabti_poses.rpc(ids, ps)
+
+# ============================================================== Fitnessstudio
+## Ein Treffer im Kombo-Minispiel. combo = aktuelle Kombo (1..10).
+@rpc("any_peer", "call_local", "reliable")
+func req_train_hit(oid: int, combo: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not o.type in ["hantelbank", "laufband"] or not _near(s, o.pos):
+		return
+	if state.play_time - float(_last_train.get(s, -10.0)) < TRAIN_HIT_MIN_INTERVAL:
+		return
+	_last_train[s] = state.play_time
+	var stat := "strength" if o.type == "hantelbank" else "speed"
+	var amount := 6 * clampi(combo, 1, 10) * state.xp_mult()
+	var up := state.add_xp(pname, stat, amount)
+	_tut(pname, WorldState.TUT_TRAIN)
+	_send_inv(pname)
+	ev_xp.rpc_id(s, stat, amount, up)
+	if up:
+		ev_feed.rpc("%s: %s Lv %d" % [pname, "Stärke" if stat == "strength" else "Tempo", int(state.ensure_player(pname)[stat])])
+
+@rpc("authority", "call_local", "reliable")
+func ev_xp(stat: String, amount: int, up: bool) -> void:
+	xp_gained.emit(stat, amount, up)
+
+# ============================================================== Ziegelbasar
+@rpc("any_peer", "call_local", "reliable")
+func req_buy_upgrade(kind: String, id: String) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "":
+		return
+	var table: Dictionary = Cfg.TEAM_UPGRADES if kind == "team" else Cfg.PERSONAL_UPGRADES
+	if not table.has(id):
+		return
+	var u: Dictionary = table[id]
+	var lvl := state.team_lvl(id) if kind == "team" else state.pers_lvl(pname, id)
+	if lvl >= int(u.max):
+		return
+	var cost := int(u.costs[lvl])
 	if state.coins < cost:
-		ev_toast.rpc_id(s, "Nicht genug Münzen (%d benötigt)." % cost)
+		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(cost - state.coins))
 		return
 	state.coins -= cost
-	p[stat] = lvl + 1
-	ev_coins.rpc(state.coins)
-	_send_inv(pname)
-	ev_sfx.rpc("buy", player_node(s).global_position)
+	if kind == "team":
+		state.team[id] = lvl + 1
+		ev_team.rpc(state.team, state.coins)
+	else:
+		state.ensure_player(pname).upgrades[id] = lvl + 1
+		ev_coins.rpc(state.coins)
+		_send_inv(pname)
+	ev_sfx.rpc("buy", player_node(s).global_position if player_node(s) else Vector3.ZERO)
+	ev_feed.rpc("%s kaufte %s %s (-%s)" % [pname, u.name, Cfg.ROMAN[lvl + 1], Ui.fmt(cost)])
+
+@rpc("authority", "call_local", "reliable")
+func ev_team(team: Dictionary, coins: int) -> void:
+	if state:
+		state.team = team
+		state.coins = coins
+	coins_changed.emit(coins)
+	inventory_changed.emit()
 
 @rpc("authority", "call_local", "reliable")
 func ev_coins(coins: int) -> void:
@@ -592,6 +1307,10 @@ func ev_chat(sender: String, text: String, color: Color) -> void:
 	chat_received.emit(sender, text, color)
 
 @rpc("authority", "call_local", "reliable")
+func ev_feed(text: String) -> void:
+	feed.emit(text)
+
+@rpc("authority", "call_local", "reliable")
 func ev_toast(text: String) -> void:
 	notify.emit(text)
 	Sfx.play("error")
@@ -605,13 +1324,25 @@ func _physics_process(delta: float) -> void:
 	if state == null or not synced:
 		return
 	if not is_server():
+		state.play_time += delta
 		_interpolate_loose(delta)
+		BeltSim.tick(state, delta, false)
 		return
+	for oid in BeltSim.tick(state, delta, true):
+		if state.objects.has(oid):
+			_send_obj(oid)
+	_belt_sync_t += delta
+	if _belt_sync_t >= 0.25 and not state.belts.is_empty():
+		_belt_sync_t = 0.0
+		var pk := BeltSim.pack_items(state)
+		ev_belt_items.rpc(pk[0], pk[1], pk[2])
 	for oid in state.tick(delta):
 		if state.objects.has(oid):
 			_send_obj(oid)
-			if state.objects[oid].type == "mold" and int(state.objects[oid].state) == WorldState.MOLD_READY:
+			if state.objects[oid].type == "rack":
 				ev_sfx.rpc("ready", state.objects[oid].pos)
+	_move_trolleys(delta)
+	_tick_shabti(delta)
 	_loose_t += delta
 	if _loose_t >= LOOSE_SYNC_INTERVAL:
 		_loose_t = 0.0
@@ -625,14 +1356,13 @@ func _broadcast_loose() -> void:
 	var ids := PackedInt32Array()
 	var ps := PackedVector3Array()
 	var rs := PackedVector3Array()
-	for lid in loose_nodes:
+	for lid in loose_nodes.keys():
 		var b: RigidBody3D = loose_nodes[lid]
 		if b.global_position.y < -30.0:
 			state.loose.erase(lid)
 			ev_loose_remove.rpc(lid)
 			continue
-		var sleeping := b.sleeping
-		if not sleeping:
+		if not b.sleeping:
 			ids.append(lid); ps.append(b.global_position); rs.append(b.rotation)
 			b.set_meta("was_sleeping", false)
 		elif not bool(b.get_meta("was_sleeping", false)):
@@ -644,6 +1374,12 @@ func _broadcast_loose() -> void:
 		ev_loose_poses.rpc(ids, ps, rs)
 
 func _interpolate_loose(delta: float) -> void:
+	for v in views.values():
+		if v.has_meta("target_pos"):
+			v.position = v.position.lerp(v.get_meta("target_pos"), minf(1.0, delta * 12.0))
+			v.rotation.y = lerp_angle(v.rotation.y, v.get_meta("target_yaw"), minf(1.0, delta * 12.0))
+			if str(v.data.get("pusher", "")) == "":
+				v.remove_meta("target_pos")
 	for b in loose_nodes.values():
 		if b.has_meta("target_pos"):
 			b.global_position = b.global_position.lerp(b.get_meta("target_pos"), minf(1.0, delta * 15.0))
@@ -662,5 +1398,5 @@ func save_now() -> bool:
 			state.loose[lid].rot = loose_nodes[lid].rotation
 	var ok := SaveSystem.save(state)
 	if ok:
-		notify.emit("Spiel gespeichert.")
+		feed.emit("Spiel gespeichert.")
 	return ok

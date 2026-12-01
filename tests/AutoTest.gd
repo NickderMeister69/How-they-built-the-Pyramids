@@ -17,10 +17,12 @@ func _ready() -> void:
 	if world.is_server():
 		Engine.time_scale = 1.0
 		multiplayer.peer_disconnected.connect(_host_on_client_left)
-		get_tree().create_timer(120.0, true, false, true).timeout.connect(func():
+		world.chat_received.connect(_host_test_hooks)
+		get_tree().create_timer(180.0, true, false, true).timeout.connect(func():
 			print("HOST TIMEOUT"); get_tree().quit(3))
 	else:
 		world.synced_changed.connect(_client_run, CONNECT_ONE_SHOT)
+		world.notify.connect(func(t): print("  (Meldung: %s)" % t))
 
 func check(cond: bool, what: String) -> void:
 	var line := ("PASS " if cond else "FAIL ") + what
@@ -55,99 +57,331 @@ func _clay_pos() -> Vector3:
 			return n.global_position
 	return Vector3.ZERO
 
-func _make_brick(mold: int) -> bool:
+func _fill_bowl() -> void:
 	var clay := _clay_pos()
-	await goto(clay + Vector3(0, 0.2, 2.2))
-	for i in 3:
+	await goto(clay + Vector3(0, 0.2, 2.6))
+	var cap := int(world.state.bowl_level(world.my_name())[0])
+	for i in 12:
+		if int(inv().bowl) >= cap:
+			break
 		world.req_scoop.rpc_id(1, clay)
-		await wait(0.4)
-	check(int(inv().bowl) == Cfg.BOWL_CAP_G, "Lehmschale gefüllt (%d g)" % int(inv().bowl))
-	world.req_scoop.rpc_id(1, clay)
-	await wait(0.3)
-	check(int(inv().bowl) == Cfg.BOWL_CAP_G, "Volle Schale nimmt keinen Lehm mehr an")
-	var mpos: Vector3 = world.state.objects[mold].pos
-	await goto(mpos + Vector3(0, 0.1, 2.0))
-	world.req_pour.rpc_id(1, mold)
-	await wait(0.4)
-	check(int(world.state.objects[mold].state) == WorldState.MOLD_DRYING, "Form trocknet nach dem Eingießen")
-	check(int(inv().bowl) == 0, "Schale nach dem Eingießen leer")
+		await wait(0.3)
+	check(int(inv().bowl) == cap, "Lehmschale gefüllt (%d g)" % int(inv().bowl))
+
+func _rack_pos(rack: int) -> Vector3:
+	return (world.state.objects[rack].pos as Vector3) + Vector3(0, 0.1, 2.8)
+
+## Wartet, bis mindestens n Formen fertig sind; pustet dabei optional.
+func _wait_ready(rack: int, n: int, blow: bool) -> float:
 	var t := 0.0
-	while int(world.state.objects[mold].state) != WorldState.MOLD_READY and t < Cfg.DRY_TIME + 8.0:
-		await wait(0.5)
-		t += 0.5
-	check(int(world.state.objects[mold].state) == WorldState.MOLD_READY, "Ziegel trocken nach %.1f s" % t)
-	var before := (inv().stack as Array).size()
-	world.req_collect.rpc_id(1, mold)
-	await wait(0.4)
-	check((inv().stack as Array).size() == before + 1, "Ziegel aufgenommen (Stapel %d)" % (inv().stack as Array).size())
-	return true
+	while world.state.rack_ready_count(rack) < n and t < Cfg.DRY_TIME + 10.0:
+		if blow:
+			world.req_blow.rpc_id(1, rack, me().global_position + Vector3(0, 1.6, 0), Vector3(0, 0, -1))
+		await wait(0.2)
+		t += 0.2
+	return t
 
 func _client_run() -> void:
 	await wait(1.0)
 	check(world.state != null and world.state.layout.total == 23426, "Snapshot empfangen, Pyramide hat 23.426 Zellen")
-	check(world.roster.size() == 2, "Beide Spieler im Roster (%d)" % world.roster.size())
-	check(world.players_root.get_child_count() == 2, "Beide Spielfiguren gespawnt")
-	var mold := _first("mold")
-	await _make_brick(mold)
-	# Ziegel auf Zelle 0 setzen
+	check(world.roster.size() == 2 and world.players_root.get_child_count() == 2, "Beide Spieler im Roster und gespawnt")
+	var rack := _first("rack")
+	# 1. Ziegel: schöpfen, gießen, pusten, nehmen, setzen
+	await _fill_bowl()
+	await goto(_rack_pos(rack))
+	world.req_pour.rpc_id(1, rack)
+	await wait(0.4)
+	var molds: Array = world.state.objects[rack].molds
+	check(int(molds[0].state) == WorldState.MOLD_DRYING and int(molds[1].clay) == 400 and int(inv().bowl) == 0, "1 kg füllt Form 1, 400 g in Form 2")
+	var t: float = await _wait_ready(rack, 1, true)
+	check(t < Cfg.DRY_TIME * 0.6, "Pusten: Ziegel nach %.1f s trocken (ohne: %d s)" % [t, int(Cfg.DRY_TIME)])
+	world.req_collect.rpc_id(1, rack)
+	await wait(0.4)
+	check((inv().stack as Array).size() == 1, "Ziegel eingesammelt")
 	var c0 := world.state.layout.id_center(0)
-	await goto(Vector3(c0.x - 1.8, 0.1, c0.z - 1.8))
+	await goto(Vector3(c0.x - 3.0, 0.1, c0.z - 3.0))
 	world.req_place.rpc_id(1, 0)
 	await wait(0.4)
-	check(world.state.placed[0] == Cfg.MAT_PLAIN, "Ziegel 0 gesetzt")
-	check(world.state.coins == 1, "Münze für Ebene 1 erhalten (%d)" % world.state.coins)
-	# Ungestützte Platzierung muss abgelehnt werden
-	await _make_brick(mold)
+	check(world.state.placed[0] == Cfg.MAT_PLAIN and world.state.coins == 1, "Ziegel 0 gesetzt, 1 Münze")
+	# 2./3. Ziegel ohne Pusten
+	await _fill_bowl()
+	await goto(_rack_pos(rack))
+	world.req_pour.rpc_id(1, rack)
+	await wait(0.4)
+	t = await _wait_ready(rack, 2, false)
+	check(world.state.rack_ready_count(rack) == 2, "Zwei Formen fertig nach %.1f s" % t)
+	world.req_collect.rpc_id(1, rack)
+	await wait(0.4)
+	check((inv().stack as Array).size() == 2, "Zwei Ziegel auf einmal eingesammelt")
+	await goto(Vector3(c0.x - 3.0, 0.1, c0.z - 3.0))
 	var upper := world.state.layout.cell_id(1, 0, 0)
 	world.req_place.rpc_id(1, upper)
 	await wait(0.4)
-	check(world.state.placed[upper] == 0, "Ungestützter Ziegel auf Ebene 2 abgelehnt")
+	check(world.state.placed[upper] == 0, "Ungestützter Ziegel auf Schicht 2 abgelehnt")
 	# Werfen + Aufheben
-	await goto(Vector3(c0.x - 6.0, 0.1, c0.z - 6.0))
-	world.req_throw.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), Vector3(1, 0.3, 0), 0.5)
+	world.req_throw.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), Vector3(1, 0.3, 0).normalized(), 0.6)
 	await wait(0.5)
-	check((inv().stack as Array).is_empty() and world.state.loose.size() == 1, "Ziegel geworfen (lose Ziegel: %d)" % world.state.loose.size())
+	check((inv().stack as Array).size() == 1 and world.state.loose.size() == 1, "Ziegel geworfen")
 	await wait(3.0)
 	var lid: int = world.state.loose.keys()[0]
 	var lpos: Vector3 = world.loose_nodes[lid].global_position
-	check(lpos.distance_to(me().global_position) > 1.5, "Geworfener Ziegel ist physikalisch geflogen (%.1f m)" % lpos.distance_to(me().global_position))
-	await goto(lpos + Vector3(-1.5, 0, 0))
+	check(lpos.distance_to(me().global_position) > 2.5, "Geworfener Ziegel flog %.1f m" % lpos.distance_to(me().global_position))
+	await goto(lpos + Vector3(-2.5, 0, 0))
 	world.req_pickup.rpc_id(1, lid)
 	await wait(0.4)
-	check((inv().stack as Array).size() == 1 and world.state.loose.is_empty(), "Geworfenen Ziegel wieder aufgehoben")
-	await goto(Vector3(c0.x - 1.8, 0.1, c0.z - 1.8))
+	check((inv().stack as Array).size() == 2 and world.state.loose.is_empty(), "Geworfenen Ziegel aufgehoben")
+	await goto(Vector3(c0.x - 3.0, 0.1, c0.z - 3.0))
 	world.req_place.rpc_id(1, 1)
 	await wait(0.4)
-	check(world.state.placed_count == 2 and world.state.coins == 2, "Zweiter Ziegel gesetzt (Münzen %d)" % world.state.coins)
-	# Kiste: Startkiste befüllen und leeren
+	world.req_place.rpc_id(1, 0)
+	await wait(0.4)
+	check(world.state.placed_count == 2 and (inv().stack as Array).size() == 1, "Belegte Zelle abgelehnt, Ziegel bleibt im Stapel")
+	# Kiste
 	var crate := _first("crate")
-	await _make_brick(mold)
-	await goto((world.state.objects[crate].pos as Vector3) + Vector3(0, 0.1, 2.0))
+	await goto((world.state.objects[crate].pos as Vector3) + Vector3(0, 0.1, 2.5))
 	world.req_store.rpc_id(1, crate)
 	await wait(0.4)
-	check((world.state.objects[crate].bricks as Array).size() == 1, "Ziegel in Kiste gelagert")
+	check((world.state.objects[crate].bricks as Array).size() == 1 and (inv().stack as Array).is_empty(), "Ziegel in Kiste gelagert")
 	world.req_collect.rpc_id(1, crate)
 	await wait(0.4)
 	check((inv().stack as Array).size() == 1, "Ziegel aus Kiste genommen")
-	await goto(Vector3(c0.x - 1.8, 0.1, c0.z - 1.8))
-	world.req_place.rpc_id(1, 2)
-	await wait(0.4)
-	# Training (3 Münzen reichen nicht -> Ablehnung testen)
+	# Fitnessstudio
+	var bench := _first("hantelbank")
+	await goto((world.state.objects[bench].pos as Vector3) + Vector3(0, 0.1, 2.5))
+	for combo in [1, 2, 3]:
+		world.req_train_hit.rpc_id(1, bench, combo)
+		await wait(0.3)
+	check(int(inv().str_xp) == 36 and int(inv().tut) & WorldState.TUT_TRAIN, "Kombo-Training: 6+12+18 = %d XP" % int(inv().str_xp))
+	# Basar ohne Geld
 	var coins_before := world.state.coins
-	world.req_train.rpc_id(1, "strength")
+	world.req_buy_upgrade.rpc_id(1, "pers", "handfaecher")
 	await wait(0.4)
-	check(int(inv().strength) == 0 and world.state.coins == coins_before, "Training ohne genug Münzen abgelehnt")
-	# Doppelte Platzierung derselben Zelle (Konflikt) muss abgelehnt werden
-	await _make_brick(mold)
-	await goto(Vector3(c0.x - 1.8, 0.1, c0.z - 1.8))
-	world.req_place.rpc_id(1, 0)
+	check(world.state.pers_lvl(world.my_name(), "handfaecher") == 0 and world.state.coins == coins_before, "Basar: Kauf ohne genug Münzen abgelehnt")
+	world.req_chat.rpc_id(1, "TEST_COINS")
+	await wait(0.5)
+	check(world.state.coins >= 2000, "Testmünzen erhalten (%d)" % world.state.coins)
+	world.req_buy_upgrade.rpc_id(1, "pers", "handfaecher")
+	world.req_buy_upgrade.rpc_id(1, "team", "sonnentrocknung")
+	await wait(0.5)
+	check(world.state.pers_lvl(world.my_name(), "handfaecher") == 1 and world.state.team_lvl("sonnentrocknung") == 1, "Basar: Handfächer und Sonnentrocknungs-Wissen gekauft")
+	# Bauen mit dem Hammer
+	var site := Vector3(20, 0, -78)
+	await goto(site + Vector3(0, 0.1, -4))
+	var n_racks: int = world.state.plans_bought.get("rack", 0)
+	world.req_build.rpc_id(1, "rack", site, 0.0)
 	await wait(0.4)
-	check(world.state.placed_count == 3 and (inv().stack as Array).size() == 1, "Belegte Zelle: Platzierung abgelehnt, Ziegel bleibt im Stapel")
+	check(int(world.state.plans_bought.get("rack", 0)) == int(n_racks) + 1, "Formenregal ×4 gebaut")
+	world.req_build.rpc_id(1, "obelisk", Vector3(30, 0, -88), 0.0)
+	await wait(0.4)
+	var ob := _first("obelisk")
+	check(ob >= 0, "Obelisk des Ra gebaut")
+	world.req_build.rpc_id(1, "obelisk", Vector3(-30, 0, -88), 0.0)
+	await wait(0.4)
+	check(int(world.state.plans_bought.get("obelisk", 0)) == 1, "Nur ein Obelisk pro Team")
+	world.req_chat.rpc_id(1, "TEST_MONUMENT")
+	await wait(0.5)
+	await goto((world.state.objects[ob].pos as Vector3) + Vector3(0, 0.1, 5.0))
+	world.req_monument_add.rpc_id(1, ob)
+	await wait(0.5)
+	check(world.state.blessings.has("obelisk") and is_equal_approx(world.state.dry_mult(), 1.2 * 1.25), "Obelisk vollendet: Segen des Ra auf dem Client aktiv")
+	# Polierstein
+	world.req_chat.rpc_id(1, "TEST_POLISH")
+	await wait(0.6)
+	var ps := _first("polierstein")
+	var kr := _first("karren")
+	check(ps >= 0 and kr >= 0 and (inv().stack as Array).size() == 4, "Polierstein, Karren und 4 Testziegel vorhanden")
+	await goto((world.state.objects[ps].pos as Vector3) + Vector3(0, 0.1, 2.4))
+	world.req_polish_put.rpc_id(1, ps)
+	await wait(0.4)
+	check(int(world.state.objects[ps].brick) == Cfg.MAT_PLAIN, "Ziegel auf den Polierstein gelegt")
+	world.req_polish.rpc_id(1, ps, 1.0)
+	await wait(0.3)
+	check(int(world.state.objects[ps].brick) == Cfg.MAT_PLAIN and float(world.state.objects[ps].progress) < 0.5, "Server begrenzt das Poliertempo (%.2f)" % float(world.state.objects[ps].progress))
+	for i in 40:
+		if int(world.state.objects[ps].brick) == Cfg.MAT_POLISHED:
+			break
+		world.req_polish.rpc_id(1, ps, 0.06)
+		await wait(0.1)
+	check(int(world.state.objects[ps].brick) == Cfg.MAT_POLISHED, "Ziegel poliert")
+	world.req_polish_take.rpc_id(1, ps)
+	await wait(0.4)
+	check(int((inv().stack as Array)[-1]) == Cfg.MAT_POLISHED, "Polierten Ziegel genommen")
+	# Königlicher Karren
+	var kpos: Vector3 = world.state.objects[kr].pos
+	await goto(kpos + Vector3(0, 0.1, 3.0))
+	world.req_trolley_load.rpc_id(1, kr)
+	await wait(0.4)
+	check((world.state.objects[kr].bricks as Array).size() == 4 and (inv().stack as Array).is_empty(), "4 Ziegel in den Karren geladen")
+	world.req_trolley_grab.rpc_id(1, kr)
+	await wait(0.4)
+	check(str(world.state.objects[kr].pusher) == world.my_name(), "Karren wird geschoben")
+	var c2 := world.state.layout.id_center(world.state.layout.cell_id(0, 2, 0))
+	me().global_position = Vector3(c2.x - 1.0, 0.1, c2.z - 5.0)
+	me().rotation.y = 0.0
+	me()._yaw = 0.0
+	await wait(1.2)
+	var moved: float = (world.state.objects[kr].pos as Vector3).distance_to(kpos)
+	check(moved > 5.0, "Karren folgt dem Schieber (%.0f m, auf dem Client sichtbar)" % moved)
+	var placed_before := world.state.placed_count
+	world.req_place.rpc_id(1, world.state.layout.cell_id(0, 2, 0))
+	await wait(0.4)
+	check(world.state.placed_count == placed_before + 1 and (world.state.objects[kr].bricks as Array).size() == 3, "Ziegel direkt aus dem Karren gesetzt")
+	world.req_trolley_grab.rpc_id(1, -1)
+	await wait(0.4)
+	check(str(world.state.objects[kr].pusher) == "", "Karren losgelassen")
+	await _shabti_run()
+	await _belt_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
-	await wait(0.4)
+	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
 	await wait(0.5)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+## Nur für den Test: Host gibt auf Chat-Befehl Münzen bzw. füllt das Monument bis auf einen Ziegel.
+func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
+	if not world.is_server() or sender == "":
+		return
+	if text == "TEST_COINS":
+		world.state.coins += 2000
+		world.ev_coins.rpc(world.state.coins)
+	elif text == "TEST_POLISH":
+		for t in [["polierstein", Vector3(24, 0, -92)], ["karren", Vector3(-28, 0, -78)]]:
+			var oid := world.state.add_object(t[0], t[1], 0.0)
+			world.ev_obj_add.rpc(oid, world.state.objects[oid], world.state.coins, world.state.plans_bought)
+		for id in world.roster:
+			if world.roster[id].name == sender:
+				world.state.ensure_player(sender).stack = [1, 1, 1, 1]
+				world._send_inv(sender)
+	elif text == "TEST_SHABTI":
+		world.state.coins += 5000
+		var lay := world.state.layout
+		var n := 0
+		for z in range(10, lay.side(0)):
+			for x in lay.side(0):
+				var cell := lay.cell_id(0, x, z)
+				if world.state.placed[cell] == 0 and n < Cfg.SHABTI_MARKET_UNLOCK:
+					world.state.apply_place(cell, 1)
+					world.ev_placed.rpc(cell, 1, world.state.coins, 0)
+					n += 1
+		var edge := lay.center.z - lay.base_side * Cfg.BRICK * 0.5
+		var cr := world.state.add_object("crate", Vector3(-6.0, 0, edge - 4.0), 0.0)
+		world.state.objects[cr].bricks = [1, 1, 1, 1, 1, 1]
+		world.ev_obj_add.rpc(cr, world.state.objects[cr], world.state.coins, world.state.plans_bought)
+		world.ev_coins.rpc(world.state.coins)
+	elif text == "TEST_BELT":
+		world.state.coins += 3000
+		var lay2 := world.state.layout
+		for z in range(10, lay2.side(0)):
+			for x in lay2.side(0):
+				var cell := lay2.cell_id(0, x, z)
+				if world.state.placed[cell] == 0 and world.state.placed_count < 1300:
+					world.state.apply_place(cell, 1)
+					world.ev_placed.rpc(cell, 1, world.state.coins, 0)
+		world.ev_coins.rpc(world.state.coins)
+		world.state.ensure_player(sender).stack = [1, 1]
+		world._send_inv(sender)
+	elif text == "TEST_MONUMENT":
+		for oid in world.state.objects:
+			if world.state.objects[oid].type == "obelisk":
+				world.state.objects[oid].filled = int(Cfg.PLANS.obelisk.need) - 1
+				world._send_obj(oid)
+
+func _shabti_run() -> void:
+	var market := _first("schabti_markt")
+	var mpos: Vector3 = world.state.objects[market].pos
+	await goto(mpos + Vector3(-3.0, 0.1, 0))
+	world.req_shabti_buy.rpc_id(1, 0)
+	await wait(0.4)
+	check(world.state.shabti.is_empty(), "Schabti-Markt vor 400 Ziegeln geschlossen")
+	world.req_chat.rpc_id(1, "TEST_SHABTI")
+	await wait(1.0)
+	check(world.state.placed_count >= Cfg.SHABTI_MARKET_UNLOCK and world.state.offers.size() == 3, "Markt offen, 3 Angebote auf dem Client (%d Ziegel)" % world.state.placed_count)
+	var price := int(world.state.offers[0].price)
+	var coins0 := world.state.coins
+	world.req_shabti_buy.rpc_id(1, 0)
+	await wait(0.5)
+	check(world.state.shabti.size() == 1 and world.state.coins == coins0 - price and world.shabti_views.size() == 1,
+		"Shabti gekauft (-%d), Figur sichtbar [n=%d coins %d→%d views=%d]" % [price, world.state.shabti.size(), coins0, world.state.coins, world.shabti_views.size()])
+	var sid: int = world.state.shabti.keys()[0]
+	# Arbeitsposten an der Pyramide bauen
+	var edge := world.state.layout.center.z - world.state.layout.base_side * Cfg.BRICK * 0.5
+	var post_pos := Vector3(-10.0, 0, edge - 2.5)
+	await goto(post_pos + Vector3(0, 0.1, -4))
+	world.req_build.rpc_id(1, "arbeitsposten", post_pos, 0.0)
+	await wait(0.5)
+	var post := _first("arbeitsposten")
+	check(post >= 0 and str(world.state.objects[post].mode) == "schleppen", "Arbeitsposten gebaut (Modus Schleppen)")
+	world.req_post_mode.rpc_id(1, post)
+	await wait(0.4)
+	check(str(world.state.objects[post].mode) == "schlammen", "E: Schleppen → Schlammen")
+	world.req_post_mode.rpc_id(1, post)
+	await wait(0.4)
+	check(str(world.state.objects[post].mode) == "bauen", "E: Schlammen → Bauen")
+	# Shabti aufheben und zuweisen
+	await goto((world.state.shabti[sid].pos as Vector3) + Vector3(0, 0.1, 1.5))
+	world.req_shabti_pick.rpc_id(1, sid)
+	await wait(0.4)
+	check((inv().get("carried", []) as Array).size() == 1 and str(world.state.shabti[sid].carried_by) == world.my_name() \
+		and not world.shabti_views[sid].visible, "Shabti aufgehoben (wird als Figur getragen)")
+	await goto(post_pos + Vector3(0, 0.1, -2.5))
+	world.req_shabti_assign.rpc_id(1, post)
+	await wait(0.4)
+	check(int(world.state.shabti[sid].job) == post and (inv().carried as Array).is_empty(), "Shabti an den Arbeitsposten gesetzt")
+	var placed0 := world.state.placed_count
+	await wait(14.0)
+	var built := world.state.placed_count - placed0
+	check(built >= 3, "Shabti baut selbstständig %d Ziegel aus der Kiste, auf dem Client sichtbar" % built)
+	check(world.shabti_views[sid].position.distance_to(post_pos) < 14.0 and str(world.state.shabti[sid].status) != "", "Shabti-Position und Status synchronisiert (%s)" % world.state.shabti[sid].status)
+	# wieder aufheben und absetzen
+	await goto((world.state.shabti[sid].pos as Vector3) + Vector3(0, 0.6, 1.2))
+	world.req_shabti_pick.rpc_id(1, sid)
+	await wait(0.4)
+	var drop := me().global_position + Vector3(1, 0, 0)
+	world.req_shabti_drop.rpc_id(1, drop)
+	await wait(0.4)
+	check(int(world.state.shabti[sid].job) == -1 and str(world.state.shabti[sid].carried_by) == "", "Shabti abgesetzt, ohne Job")
+
+func _belt_run() -> void:
+	world.req_chat.rpc_id(1, "TEST_BELT")
+	await wait(1.0)
+	check(world.state.placed_count >= 1000 and (inv().stack as Array).size() == 2, "Testziegel und 1.300 Ziegel für die Freischaltungen")
+	var a := BeltSim.key(-20, -27, 0)
+	var b := BeltSim.key(-16, -27, 0)
+	await goto(BeltSim.tile_center(world.state, a) + Vector3(0, 0.1, -3.0))
+	var coins0 := world.state.coins
+	world.req_belt_line.rpc_id(1, "schilfband", a, b, 1)
+	await wait(0.5)
+	check(world.state.belts.size() == 5 and world.state.coins == coins0 - 15 and world.belts.tiles.size() == 5, "Schilfband ×5 verlegt (-15), auf dem Client sichtbar")
+	world.req_build.rpc_id(1, "crate", BeltSim.tile_center(world.state, BeltSim.key(-15, -27, 0)) + Vector3(0.4, 0, 0.3), 0.0)
+	await wait(0.5)
+	var cr := -1
+	for oid in world.state.objects:
+		var o: Dictionary = world.state.objects[oid]
+		if o.type == "crate" and BeltSim.world_to_tile(world.state, o.pos) == BeltSim.key(-15, -27, 0):
+			cr = oid
+	check(cr >= 0, "Ziegelkiste am Bandende eingerastet")
+	world.req_belt_put.rpc_id(1, a)
+	await wait(1.2)
+	world.req_belt_put.rpc_id(1, a)
+	await wait(0.6)
+	check((inv().stack as Array).is_empty() and BeltSim.item_count(world.state) >= 1, "Ziegel auf das Band gelegt, Client sieht sie fahren (%d)" % BeltSim.item_count(world.state))
+	await wait(10.0)
+	check(cr >= 0 and (world.state.objects[cr].bricks as Array).size() == 2 and BeltSim.item_count(world.state) == 0, "Band hat beide Ziegel in die Kiste gebracht")
+	var sk := BeltSim.key(-20, -25, 0)
+	world.req_belt_line.rpc_id(1, "sortierer", sk, sk, 0)
+	await wait(0.4)
+	world.req_sorter_rule.rpc_id(1, sk, Cfg.MAT_POLISHED)
+	await wait(0.4)
+	check(world.state.belts.has(sk) and int(world.state.belts[sk].rule.get(str(Cfg.MAT_POLISHED), 0)) == 1, "Sortierer gebaut und auf 'polierte → links' gestellt")
+	var c1 := world.state.coins
+	world.req_belt_remove.rpc_id(1, b)
+	await wait(0.4)
+	check(not world.state.belts.has(b) and world.state.coins == c1 + 3, "Band entfernt (+3 zurück)")
+	var lpos := Vector3(-35, 0, -78)
+	await goto(lpos + Vector3(0, 0.1, 5))
+	world.req_build.rpc_id(1, "lager", lpos, 0.0)
+	await wait(0.5)
+	check(_first("lager") >= 0, "Lagerhaus gebaut")
 
 func _host_on_client_left(_id: int) -> void:
 	await wait(0.3)

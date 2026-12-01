@@ -1,52 +1,111 @@
 # Entwicklungsstand
 
-**Version 0.1.0 · 01.12.2026 · Phasen 1–4 abgeschlossen, Phase 5 begonnen**
+**Version 0.5.0 · 01.12.2026 · Förderbänder und Lager (Phase 5)**
 
-## Abgeschlossen (getestet)
+## Neu in 0.5 (getestet)
 
-- Referenzanalyse und Feature-Matrix (`docs/FEATURE_MATRIX.md`)
-- Godot-4.7.2-Projekt, Architektur, Windows-Export (`build/windows/PyramidCoop.exe`, 109 MB, eine Datei)
-- Ego-Steuerung: Laufen, Rennen, Springen/Stufen erklimmen, Werkzeugwechsel 1/2/3
-- Welt: Wüste, Nil mit Lehmufer, Palmen, Felsen, Licht/Schatten, Nebel
-- Produktionskette: Lehm schöpfen (200 g/Klick, Schale 600 g) → Lehmform (600 g) → Trocknung → Ziegel
-- Inventar: Lehmschale, Ziegelstapel (Kapazität durch Stärke)
-- Pyramide: 23.426 einzelne Ziegel mit Zustand, Stützregel, Ebenenfortschritt, GPU-Instancing
-- Transport: Tragen, Werfen und Fallenlassen (Jolt-Physik), Aufheben
-- Lager: Kiste (20 Ziegel)
-- Bauen mit Hammer: Bauplan-Menü (Tabs Q/E, Suche F), Vorschau, Drehen, Verkaufen (100 %/50 %)
-- Automatisierung (erste Stufe): Standventilator beschleunigt Trocknung, Lehmtrichter füllt Formen
-- Upgrades: Körpertraining Stärke/Tempo (Teamkasse)
-- Münzökonomie: Ebenenwert × Materialfaktor
-- Multiplayer: Host/Join per Code oder IP, UPnP, Server-Autorität, Snapshot + Deltas, Pose-Interpolation, Chat, Spielerliste, Konfliktbehandlung, Reconnect über Spielernamen
-- Speichern: Autosave 60 s, beim Verlassen/Beenden, atomisch mit Backup, versioniert
-- Menüs: Haupt-, Weltauswahl, Beitreten, Einstellungen (Spiel/Grafik/Audio), Pause, Einladen, Baupläne, Training
-- Prozedurale Soundeffekte (Schöpfen, Gießen, Setzen, Aufprall, Kauf, Fehler, Schritte)
+Grundlage sind die Bauplan-Menüs aus den Videos („Belts“ und „Transportieren“), Details stehen in [docs/REFERENZ_VIDEOS.md](docs/REFERENZ_VIDEOS.md).
 
-## Offene Aufgaben (Reihenfolge)
+- **Förderbänder** (neuer Reiter im Bauplan-Menü, Raster aus 2,5-m-Feldern, deckungsgleich mit der Pyramide):
+  - **Schilfband**, 3 pro Stück [V]: mit LMB gedrückt eine Linie ziehen. R dreht den Pfeil, Strg kehrt ihn um. Ziegel fahren mit, am Bandende stauen sie sich.
+  - **Förderrampe**, 15 [V]: trägt ein Band eine Pyramidenstufe hinauf oder hinunter. Die Richtung ergibt sich aus der Stufe davor oder dahinter.
+  - **Splitter**, 40 [V]: verteilt reihum nach vorne, links und rechts.
+  - **Merger**, 40 [V]: nimmt abwechselnd von hinten, links und rechts auf. Normale Bänder nehmen nur von hinten auf, zum Zusammenführen braucht es den Merger.
+  - **Sortierer**, 90 [V]: E stellt für die Ziegelsorte in der Hand (sonst polierte Ziegel) den Ausgang um: vorne, links oder rechts.
+  - Mit den Händen legt **LMB** einen Ziegel auf ein Band, **E** nimmt einen herunter. Mit dem Hammer entfernt **Q halten** ein Feld.
+- **Lagerhaus**, 420 bei einem Exemplar [V]: Speicher für 400 Ziegel. Bänder, die hineinzeigen, füllen es; Bänder, die wegführen, leeren es. Es darf auf der Pyramide stehen, blockiert dort aber die Ziegel darunter. Die rote Warnzeile oben zeigt dann wie im Original „… blockieren N Ziegel auf Schicht n“.
+- **Ziegelkiste** jetzt mit **40 Plätzen** [V]. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein [V]. Bänder füllen und leeren die Kiste.
+- **Königlicher Rollsteig**, 20 [V]: ein Laufband für Spieler, wer draufsteht, gleitet in Pfeilrichtung.
+- **Arbeitsposten mit den drei Original-Jobs** [V]: **Schleppen** (fertige Formen → Kisten/Lager), **Schlammen** (Lehm → leere Formen), **Bauen** (Kisten/Lager → Pyramide). E schaltet weiter. Preis wie im Original: 300 bei einem Exemplar. Alte Spielstände mit „Sammeln“ werden zu „Schleppen“.
+- **Geschmierte Rollen** (Team-Verbesserung im Ziegelbasar, 3 Stufen ab 400 [V]): Förderbänder laufen 25 / 50 / 75 % schneller.
+- **Netzwerk:** Der Host simuliert die Bänder. Clients rechnen dieselbe Bewegung zur Glättung mit und bekommen 4× pro Sekunde den echten Stand. Bänder blockieren Pyramidenzellen auf allen Rechnern gleich.
+- **Übersicht (Tab):** Ziegel auf Bändern, Förderanlagen und Bandtempo.
 
-1. **Erster Test auf Windows durch dich** (siehe TESTING.md Checkliste)
-2. Phase 5: Förderbänder (Splitter/Merger/Sorter), Wasserrad + Wellen + Getriebe (Energie/Last), Lehm-&-Form-Ofen, Polierstein/Polierrad, Glasurofen, Trolley, Trebuchet/Katapult (Ziegel und Spieler)
-3. Phase 6: Shabti-Markt, Werte/Merkmale, Lohn aus Teamkasse, Streik, Arbeitsposten (Sammeln/Bauen/Bedienen)
-4. Phase 8: Monumente + Segnungen, Goldziegel-Ereignis, Gold-Kette, Wertung
-5. Phase 9: Charakteranimationen, Partikel (Staub), Umgebungsgeräusche, Musik, Menü-Feinschliff nach Original-Screenshots
+## Aus 0.4
+
+- **Schabti-Markt** (Stand im Lager, öffnet bei **400 Ziegeln** [V]): drei Angebote, die sich alle 5 Minuten erneuern. **Ton-Shabti** kosten ~110–140, **Faience-Shabti** ~800–1.200, **Lapis-Shabti** ~1.200–1.900 [V/A]. Jeder hat die Werte Stärke, Tempo, Ausdauer, Fähigkeit und 0–3 Eigenschaften.
+- **SCHABTI-PROFIL** wie im Original: Name, „FAIENCE SHABTI · IM ANGEBOT/IM TEAM“, JETZT, WERTE, EIGENSCHAFTEN, AM BESTEN IN (Polieren/Schleppen/Lehm tragen/Bauen in %), Lohn, KAUFEN/SCHLIESSEN. Es öffnet über den Markt oder mit **F** auf einen Shabti.
+- **Shabti als Figur tragen** [V]:
+  - **LMB** hebt einen Shabti auf.
+  - **LMB auf einen Arbeitsplatz** setzt ihn an die Arbeit.
+  - **Q** setzt ihn ab, **Mausrad** wählt den nächsten, **F** öffnet das Profil.
+  - Die Gegenstandsleiste zeigt „Shabti · Iti (next) 1/3“. Ohne Job laufen Shabti mit „?“ herum: „Noch kein Job – bau einen Arbeitsposten …“ [V].
+- **Arbeitsposten** (Bauplan, Transportieren, 120 Münzen, ab 400 Ziegeln, bis zu 4 Shabti, Reichweite 12 m). **E** wechselt die Aufgabe:
+  - **Sammeln:** Lehm an der Tongrube holen, Formen füllen, fertige Ziegel in die nächste Kiste bringen.
+  - **Bauen:** Ziegel aus Kisten holen und auf die Pyramide setzen. Die Shabti laufen dabei die Stufen hinauf, die Münzen gehen in die Teamkasse.
+- **Weitere Arbeitsplätze:**
+  - Am **Polierstein** poliert ein Shabti selbstständig, holt Nachschub aus der nächsten Kiste und legt fertige Ziegel zurück.
+  - An **Hantelbank/Laufband** trainiert ein Shabti Stärke bzw. Tempo.
+  - Ausdauer und Fähigkeit wachsen mit der Arbeit [V].
+- **Lohn** pro Minute aus der Teamkasse: **1 / 3 / 6 Münzen** (Ton / Faience / Lapis). Das ist bewusst niedrig gehalten, auf Nicks Wunsch. Der erste Lohn fällt eine Minute nach dem Kauf an. Ist die Kasse leer, **streiken** alle Shabti, bis wieder gezahlt werden kann [B].
+- **Eigenschaften** (Namen teils aus dem Original [V], Wirkungen [A]):
+  - Feine Hände: Polieren +30 %
+  - Arbeitslied-Vorsänger: +10 % für die anderen am selben Platz
+  - Thoths Hand: Fähigkeit wächst doppelt
+  - Lastenträger: +2 Ziegel
+  - Flinke Füße: +20 % Tempo
+  - Brotbauch: +30 % Lohn
+  - Träge: −15 %
+- **Shabti-Zauber** (Team-Verbesserung im Ziegelbasar, 3 Stufen ab 600 [V]): Shabti laufen und tragen 25 / 50 / 75 % mehr.
+- **Übersicht (Tab):** neue Shabti-Zeile mit Anzahl, Lohn pro Minute, Streik und Verteilung auf die Jobs.
+- Spielstände von 0.3 bekommen beim Laden automatisch den Schabti-Markt (Spielstandversion 3).
+
+## Aus 0.3
+
+- **Polierstein** (Veredeln, ab 300 Ziegeln, 80 Münzen [B]): Lehmziegel auflegen (LMB), mit **E halten + Maus bewegen** polieren, polierten Ziegel nehmen. Polierte Ziegel zahlen ×2 und sind heller. Der Server begrenzt das Poliertempo.
+- **Königlicher Karren** (Transportieren, 90 Ziegel [V]): E schiebt/lässt los, LMB lädt Ziegel ein, beim Schieben landen eingesammelte Ziegel im Karren, und Ziegel werden **direkt aus dem Karren gesetzt** [V]. Karrenposition läuft serverseitig und wird mit 10 Hz an alle verteilt.
+- **Übersicht (Tab halten)** – *Nachbau-Ergänzung, im Original nicht gesehen*: Teamkasse, Spieler mit gesetzten Ziegeln/Stärke/Tempo/Last, Produktion (Formen, Trocknung, Trichter, Kisten, Karren), gebaute Anlagen, Segen, Team- und eigene Upgrades.
+- Getragene Ziegel zeigen ihr Material (polierte Ziegel heller); Gegenstandsleiste zeigt „Schieben · Königlicher Karren 42/90“.
+
+## Aus 0.2
+
+Grundlage dieser Version: Auswertung der 6 Videos im Ordner `Videos/` → [docs/REFERENZ_VIDEOS.md](docs/REFERENZ_VIDEOS.md).
+
+## Neu in 0.2 (getestet)
+
+- **Maßstab wie im Original:** Ziegel 2,5 m, Schichthöhe 2,5 m (Pyramide 65 m hoch, 127,5 m breit); Klettern an Ziegelstufen.
+- **Ziegelwert je Schicht wie im Original:** 1 (Schicht 1–5) … 7 (Schicht 21), Schlussstein 100.
+- **HUD nach Original:** „x / 23,426 Ziegel · %“, Zeile „Schicht n von 26 · … · Ziegel im Wert von … · Bodenebene / m up“, Münztafel, „IM SCHATTEN“/„IN DER SONNE“, Aktivitäts-Feed, SEGEN-Liste, Tutorial „AB INS FITNESSSTUDIO“, Gegenstandsleiste, Werkzeugleiste mit Gewicht, Tooltip am Fadenkreuz.
+- **Formenregal ×4** (65 Münzen, +5 je weiteres) statt Einzelformen; Lehm füllt die Formen der Reihe nach.
+- **Pusten** (RMB mit leeren Händen) beschleunigt Trocknung ×3; **Papyrus-Handfächer** fächelt alle Formen vor dir.
+- **Ziegelbasar** mit Team-Verbesserungen (Bronzehanteln, Sonnentrocknungs-Wissen, Weite Reichweite) und persönlichen Upgrades (Papyrus-Handfächer, Amphore, Lange Arme, Zusätzliche Hände) – alle mit echter Wirkung.
+- **Fitnessstudio:** Hantelbank (Stärke) und Laufband (Tempo) mit Kombo-Minispiel und XP-Stufen (Lv 1 = 122 XP wie im Original).
+- **Hitze:** Sonne heizt auf (Schatten per Sonnenstand-Strahl: Pyramide, Gebäude, Sonnensegel); Wasserkrug, Schilfliege („Ausgeruht −20 %“), Umkippen bei 100 %.
+- **Bauplan-Menü im Original-Layout:** Suchfeld, Kategorien (Kürzlich, Ton und Formen, Transportieren, Monumente, Ausruhen & Trainieren), Kartenraster mit Nummern, Freischalt-Balken, Beschreibung, Tastenhilfe; Hammer auch auf **B**; Abreißen mit **Q halten**.
+- **Monumente:** Obelisk des Ra (151 Ziegel → Trocknung +25 %), Statue des Anubis (228 Ziegel → Laufen & Klettern +12 %), je einer pro Team.
+- Spielstände von 0.1 werden automatisch migriert.
+- Netzwerk: Positionsdaten laufen über den Server nur an bereits beigetretene Spieler (keine Fehlermeldungen beim Beitritt); getestet mit **8 Spielern**.
+
+## Unverändert vorhanden
+
+Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter, Host/Join per Code, UPnP, Chat, Reconnect, Autosave mit Backup, Einstellungen, Pausemenü mit Einladungen.
+
+## Offene Aufgaben (nach Original-Reihenfolge)
+
+1. **Transport-Rest:** Lehmhaufen (Ton auf Bändern), Straßenband, Nil-Kai (Händlerboot), Zahnradhand (braucht Antrieb); Lehm und Formen auf Bändern.
+2. **Shabti-Feinheiten:** Mittagsherd/Getränke (Zufriedenheit), weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt).
+3. **Antrieb:** Wasserrad, Wellen, Getriebe, Tretrad, Handkurbel, Last/Kapazität.
+4. **Veredeln:** Polierrad (mit Shabti-Plätzen), Schreiberbank (Schnitzen), Glasurofen, Druckpresse.
+5. **Gold:** Siebschale (A/D-Minispiel „Goldfieber“), Goldschmiedetiegel, Goldtruhe, Wiegesieb; Goldziegel-Ereignis.
+6. Tempel des Ptah, Große Sphinx, Koloss; Prestige-Wertung und Endsequenz.
+7. Grafik: Figurenmodelle näher am Original (Hände, Shabti), Partikel, Animationen; Musik.
 
 ## Bekannte Probleme / Einschränkungen
 
-- Die Windows-EXE wurde noch nicht auf Windows gestartet (nur ihr Spielpaket unter Linux getestet).
-- Online über das Internet noch nicht zwischen zwei realen Netzwerken getestet.
-- Zahlreiche Zahlenwerte sind Annahmen (`[A]` in `scripts/core/Cfg.gd`).
-- Menülayouts orientieren sich an den dokumentierten Funktionen; exaktes Original-Layout fehlt (nur 116×65-Vorschaubilder vorhanden).
-- Spielerbewegung ist client-autoritativ (Cheats unter Freunden möglich, bewusst akzeptiert).
-- Große Pyramide: Geometrie vorhanden, aber Spielerlimit 8 statt 16.
-
-## Multiplayer-Status
-
-Funktioniert mit echten, getrennten Prozessen über ENet (localhost getestet, bis 6 Instanzen). Internet-Zugang via UPnP/Portweiterleitung/VPN implementiert, aber noch nicht real erprobt.
-
-## Performance
-
-Komplette Pyramide setzen (Logik): 18 ms. Spielstand einer fertigen Pyramide < 1 KB. Rendering: 26 Draw-Calls für alle Ziegel. Messung auf RTX 4060 steht aus.
+- Die Windows-EXE ist noch nicht auf Windows getestet (nur ihr Spielpaket unter Linux).
+- Online über zwei reale Netzwerke noch nicht erprobt.
+- Werte mit [A] in `scripts/core/Cfg.gd` sind geschätzt (u. a. Trocknungszeit, spätere Stufenpreise, Hitze-Raten).
+- Hitze wird lokal je Spieler berechnet (nicht serverseitig).
+- Bauplan-Menü zeigt nur Kategorien mit funktionierenden Bauplänen (keine leeren Reiter).
+- Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
+- Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
+- Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren bisher nur Ziegel, noch kein Lehm und keine Formen.
+- Lager und Bänder auf der Pyramide lassen sich nur abreißen, nicht wie im Original mit „E halten“ aufheben und versetzen.
 
 ## Letzte Tests
 
-Siehe Testbericht in [TESTING.md](TESTING.md) – alle automatisierten Tests bestanden.
+Siehe [TESTING.md](TESTING.md). Alles bestanden:
+- 85/85 Logik-Tests
+- 54/54 + 3/3 Netzwerk-Checks, auch mit dem exportierten Spielpaket
+- 8-Spieler-Test
+- Screenshot-Sichtprüfung

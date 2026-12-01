@@ -93,6 +93,36 @@ static func panel(parent: Control, title := "") -> VBoxContainer:
 	return v
 
 ## Vollbild-Overlay mit zentriertem Inhalt.
+## Verankert ein Control an einem Punkt des Elternelements (0..1) mit festem Pixel-Versatz.
+static func anchor(c: Control, ax: float, ay: float, off: Vector2) -> void:
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.offset_left = off.x
+	c.offset_top = off.y
+	c.offset_right = off.x
+	c.offset_bottom = off.y
+
+static func dark_box(alpha := 0.82) -> StyleBoxFlat:
+	var s := _box(Color(0.12, 0.09, 0.06, alpha), 4, Color(0.55, 0.42, 0.22, 0.9), 1)
+	s.content_margin_left = 10
+	s.content_margin_right = 10
+	s.content_margin_top = 6
+	s.content_margin_bottom = 6
+	return s
+
+static func key_badge(key: String) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var sb := _box(Color(0.92, 0.86, 0.72), 3, Color(0.4, 0.3, 0.2), 1)
+	sb.content_margin_left = 5
+	sb.content_margin_right = 5
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 0
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.add_child(label(key, 13, INK))
+	return pc
+
 static func overlay(parent: Node, dim := true) -> CenterContainer:
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -112,6 +142,6 @@ static func fmt(n: int) -> String:
 	var s := str(absi(n))
 	var out := ""
 	while s.length() > 3:
-		out = "." + s.substr(s.length() - 3) + out
+		out = "," + s.substr(s.length() - 3) + out
 		s = s.substr(0, s.length() - 3)
 	return ("-" if n < 0 else "") + s + out

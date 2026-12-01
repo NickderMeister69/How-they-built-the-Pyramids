@@ -68,33 +68,42 @@ func _ready() -> void:
 	headm.position.y = 0.11
 	_hammer.add_child(headm)
 	_stack = Node3D.new()
-	_stack.position = Vector3(0, -0.36, -0.7)
+	_stack.position = Vector3(0.42, -0.42, -0.75)
 	add_child(_stack)
+
+var _blow := 0.0
 
 func swing() -> void:
 	_swing = 1.0
 
-func update_state(tool: int, bowl_g: int, stack_n: int, moving: bool, delta: float) -> void:
+func blow() -> void:
+	_blow = 1.0
+
+func update_state(tool: int, bowl_g: int, stack: Array, moving: bool, delta: float) -> void:
+	var stack_n := stack.size()
+	var sig := hash(stack)
 	_bowl.visible = tool == 2
 	_hammer.visible = tool == 3
 	_hands.visible = tool == 1
 	_bowl_fill.visible = bowl_g > 0
-	_bowl_fill.position.y = -0.015 + 0.035 * float(bowl_g) / Cfg.BOWL_CAP_G
-	if stack_n != _stack_n:
-		_stack_n = stack_n
+	_bowl_fill.position.y = -0.015 + 0.035 * clampf(float(bowl_g) / 1000.0, 0.0, 1.0)
+	if sig != _stack_n:
+		_stack_n = sig
 		for c in _stack.get_children():
 			c.queue_free()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.32, 0.18, 0.24)
+		bm.size = Vector3(0.34, 0.34, 0.34)
 		for i in mini(stack_n, 10):
 			var b := MeshInstance3D.new()
 			b.mesh = bm
-			b.material_override = WorldBuilder.mat(Cfg.MAT_COLORS[1])
-			b.position = Vector3(randf_range(-0.01, 0.01), i * 0.19, 0)
+			b.material_override = WorldBuilder.brick_material(int(stack[stack_n - 1 - i]))
+			b.position = Vector3(randf_range(-0.012, 0.012), i * 0.345, 0)
 			_stack.add_child(b)
 	_stack.visible = tool == 1
 	if moving:
 		_bob += delta * 9.0
 	_swing = maxf(0.0, _swing - delta * 4.0)
+	_blow = maxf(0.0, _blow - delta * 3.0)
+	_hands.position.z = -_blow * 0.08
 	position = Vector3(sin(_bob) * 0.01, absf(cos(_bob)) * 0.012 - _swing * 0.05, 0)
 	_hammer.rotation_degrees.x = 10 - _swing * 60

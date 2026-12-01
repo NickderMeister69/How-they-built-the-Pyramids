@@ -13,6 +13,7 @@ var color := Color.WHITE
 var world: World
 var tool := TOOL_HANDS
 var input_blocked := false
+var look_locked := false   # beim Polieren dreht die Maus nicht die Kamera
 
 var head: Node3D
 var camera: Camera3D
@@ -28,6 +29,13 @@ var _target_yaw := 0.0
 var _remote_tool := 1
 var _remote_stack := 0
 var _step_t := 0.0
+
+# Hitze (lokal je Spieler) [V]
+var heat := 0.0
+var in_shade := false
+var rested_t := 0.0
+var collapsed_t := 0.0
+var _shade_t := 0.0
 
 func _ready() -> void:
 	collision_layer = 0
@@ -80,7 +88,10 @@ func inventory() -> Dictionary:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority() or input_blocked:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and look_locked:
+		if interaction:
+			interaction.polish_motion += event.relative.length()
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var s := Settings.mouse_sensitivity * 0.01
 		_yaw -= event.relative.x * s
 		_pitch = clampf(_pitch - event.relative.y * s, deg_to_rad(-89), deg_to_rad(89))
@@ -88,7 +99,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_tool(TOOL_HANDS)
 	elif event.is_action_pressed("tool_bowl"):
 		set_tool(TOOL_BOWL)
-	elif event.is_action_pressed("tool_hammer"):
+	elif event.is_action_pressed("tool_hammer") or event.is_action_pressed("hammer_b"):
 		set_tool(TOOL_HAMMER)
 
 func _physics_process(delta: float) -> void:
@@ -102,18 +113,40 @@ func _physics_process(delta: float) -> void:
 	if active:
 		inp = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var inv := inventory()
-	var speed := Cfg.WALK_SPEED * (1.0 + Cfg.SPEED_PER_LEVEL * float(inv.get("speed", 0)))
+	if collapsed_t > 0.0:
+		collapsed_t -= delta
+		inp = Vector2.ZERO
+		active = false
+	var mult := world.state.move_mult(player_name) if world and world.state else 1.0
+	var pushing := world != null and world.state != null and world.state.pushed_trolley(player_name) >= 0
+	if pushing:
+		mult *= Cfg.TROLLEY_SPEED_MULT
+	var speed := Cfg.WALK_SPEED * mult
 	if active and Input.is_action_pressed("sprint"):
 		speed *= Cfg.SPRINT_MULT
 	var dir := (transform.basis * Vector3(inp.x, 0, inp.y)).normalized()
+	# Klettern: gegen eine Stufe laufen zieht die Figur hoch [V] ("läuft und klettert")
+	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
+		velocity.y = Cfg.CLIMB_SPEED * mult
+	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
 	var accel := 12.0 if is_on_floor() else 4.0
 	velocity.x = move_toward(velocity.x, dir.x * speed, accel * speed * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, accel * speed * delta)
-	if not is_on_floor():
+	if not is_on_floor() and not (is_on_wall() and dir.length() > 0.1):
 		velocity.y -= Cfg.GRAVITY * delta
 	elif active and Input.is_action_just_pressed("jump"):
 		velocity.y = Cfg.JUMP_VELOCITY
+	# Königlicher Rollsteig: trägt dich in Pfeilrichtung [V]
+	var carry := Vector3.ZERO
+	if is_on_floor() and world and world.state and not world.state.belts.is_empty():
+		var bk := BeltSim.world_to_tile(world.state, global_position)
+		var bt: Dictionary = world.state.belts.get(bk, {})
+		if bt.get("t", "") == "rollsteig":
+			var dv: Vector2i = BeltSim.DIRS[int(bt.d)]
+			carry = Vector3(dv.x, 0, dv.y) * Cfg.ROLLSTEIG_SPEED
+	velocity += carry
 	move_and_slide()
+	velocity -= carry
 	if global_position.y < -20.0:
 		global_position = Vector3(0, 2, -40)
 		velocity = Vector3.ZERO
@@ -126,10 +159,35 @@ func _physics_process(delta: float) -> void:
 	if _send_t >= 0.05:
 		_send_t = 0.0
 		var n := (inv.get("stack", []) as Array).size()
-		net_pose.rpc(global_position, _yaw, _pitch, tool, n)
+		world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, n)
 
-@rpc("authority", "call_remote", "unreliable_ordered")
-func net_pose(pos: Vector3, yaw: float, pitch: float, p_tool: int, stack_n: int) -> void:
+func _update_heat(delta: float, working: bool) -> void:
+	_shade_t -= delta
+	if _shade_t <= 0.0 and world and world.sun:
+		_shade_t = 0.25
+		var from := global_position + Vector3(0, 1.6, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + world.sun.global_transform.basis.z * 120.0,
+			WorldBuilder.L_WORLD | WorldBuilder.L_SHADE | WorldBuilder.L_PYRAMID)
+		q.exclude = [get_rid()]
+		in_shade = not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	rested_t = maxf(0.0, rested_t - delta)
+	var rate := Cfg.HEAT_SHADE
+	if not in_shade:
+		rate = Cfg.HEAT_SUN_WORK if working else Cfg.HEAT_SUN_IDLE
+		if rested_t > 0.0:
+			rate *= Cfg.HEAT_RESTED_MULT
+	heat = clampf(heat + rate * delta, 0.0, 100.0)
+	if heat >= 100.0 and collapsed_t <= 0.0:
+		collapsed_t = 3.0
+		heat = 45.0
+		Sfx.play("thud", 0.0)
+		if world:
+			world.notify.emit("Du bist in der Hitze umgekippt!")
+
+func cool(amount: float) -> void:
+	heat = clampf(heat + amount, 0.0, 100.0)
+
+func apply_pose(pos: Vector3, yaw: float, pitch: float, p_tool: int, stack_n: int) -> void:
 	_target_pos = pos
 	_target_yaw = yaw
 	_remote_tool = p_tool

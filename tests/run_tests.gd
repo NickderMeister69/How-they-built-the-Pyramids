@@ -23,46 +23,91 @@ func _initialize() -> void:
 		if c.cell_id(d.x, d.y, d.z) != id or c.world_to_cell(c.id_center(id)) != id:
 			ok = false
 	check(ok, "decode/cell_id/world_to_cell sind konsistent")
+	# Ziegelwert je Schicht [V]
+	var vals := []
+	for l in [0, 4, 5, 9, 12, 13, 17, 20, 25]:
+		vals.append(Cfg.layer_value(l, 26))
+	check(vals == [1, 1, 2, 2, 3, 3, 5, 7, 100], "Ziegelwerte wie im Original %s" % str(vals))
+	check(is_equal_approx(c.id_center(c.cell_id(1, 0, 0)).y - c.id_center(0).y, 2.5), "Schichthöhe 2,5 m")
 	# Stützregel
 	var ws := WorldState.new()
 	var up := c.cell_id(1, 0, 0)
-	check(ws.can_place(0) and not ws.can_place(up), "Ebene 2 braucht Stütze")
+	check(ws.can_place(0) and not ws.can_place(up), "Schicht 2 braucht Stütze")
 	ws.apply_place(c.cell_id(0, 1, 1), Cfg.MAT_PLAIN)
-	check(ws.can_place(up), "Gestützte Zelle auf Ebene 2 erlaubt")
+	check(ws.can_place(up), "Gestützte Zelle auf Schicht 2 erlaubt")
 	check(not ws.can_place(c.cell_id(0, 1, 1)), "Belegte Zelle nicht erneut belegbar")
 	var r := ws.apply_place(up, Cfg.MAT_GOLD)
-	check(r == 2 * 30, "Münzen = Ebenenwert x Materialfaktor (%d)" % r)
-	# Trocknung + Ventilator
+	check(r == 30, "Münzen = Schichtwert x Materialfaktor (%d)" % r)
+	# Formenregal
 	ws.setup_new_world("Test")
-	var mold := -1
+	var rack := -1
 	for oid in ws.objects:
-		if ws.objects[oid].type == "mold":
-			mold = oid
-			break
-	ws.start_drying(mold)
+		if ws.objects[oid].type == "rack":
+			rack = oid
+	check(rack >= 0 and ws.objects[rack].molds.size() == 4, "Startwelt hat ein Formenregal ×4")
+	var used := ws.pour_into_rack(rack, 1000)
+	check(used == 1000 and int(ws.objects[rack].molds[0].state) == WorldState.MOLD_DRYING and int(ws.objects[rack].molds[1].clay) == 400, "1 kg Lehm füllt Form 1 und 400 g in Form 2")
 	ws.tick(Cfg.DRY_TIME * 0.5)
-	check(int(ws.objects[mold].state) == WorldState.MOLD_DRYING, "Form trocknet nach halber Zeit noch")
-	ws.tick(Cfg.DRY_TIME * 0.6)
-	check(int(ws.objects[mold].state) == WorldState.MOLD_READY, "Form nach Trocknungszeit fertig")
-	var mpos: Vector3 = ws.objects[mold].pos
-	ws.add_object("fan", mpos - Vector3(0, 0, 2), 0.0)
-	check(ws.mold_dry_rate(mold) > 1.0, "Ventilator beschleunigt Trocknung (x%.2f)" % ws.mold_dry_rate(mold))
-	# Trichter füllt Formen
-	var h := ws.add_object("hopper", mpos + Vector3(1.5, 0, 0), 0.0)
+	check(ws.rack_ready_count(rack) == 0, "Nach halber Zeit noch nicht trocken")
+	ws.objects[rack].blow_until = ws.play_time + 100.0
+	ws.objects[rack].blow_mult = Cfg.BLOW_MULT
+	ws.tick(Cfg.DRY_TIME * 0.5 / Cfg.BLOW_MULT + 0.05)
+	check(ws.rack_ready_count(rack) == 1, "Pusten beschleunigt die Trocknung (x%d)" % int(Cfg.BLOW_MULT))
+	var rpos: Vector3 = ws.objects[rack].pos
+	ws.add_object("fan", rpos - Vector3(0, 0, 3), 0.0)
+	ws.objects[rack].blow_until = 0.0
+	check(is_equal_approx(ws.rack_rate(rack), 2.0), "Standventilator: Trocknung x2 (%.2f)" % ws.rack_rate(rack))
+	ws.team["sonnentrocknung"] = 1
+	check(is_equal_approx(ws.rack_rate(rack), 2.4), "Sonnentrocknungs-Wissen I: +20 %")
+	ws.blessings["obelisk"] = true
+	check(is_equal_approx(ws.rack_rate(rack), 3.0), "Segen des Ra: weitere +25 %")
+	# Tontrichter füllt Formen
+	var h := ws.add_object("hopper", rpos + Vector3(2.5, 0, 0), 0.0)
 	ws.objects[h].clay = 5000
-	ws.objects[mold].state = WorldState.MOLD_EMPTY
-	ws.objects[mold].clay = 0
-	for i in 10:
+	for m in ws.objects[rack].molds:
+		m.state = WorldState.MOLD_EMPTY
+		m.clay = 0
+	for i in 20:
 		ws.tick(0.5)
-	check(int(ws.objects[mold].state) != WorldState.MOLD_EMPTY, "Lehmtrichter hat Form automatisch gefüllt")
+	check(int(ws.objects[h].clay) == 5000 - 2400, "Tontrichter hat alle 4 Formen gefüllt")
+	# Upgrades und Training
+	check(ws.place_reach("Anna") == 6.0 and ws.bricks_per_click("Anna") == 1, "Startwerte: 6 m Reichweite, 1 Ziegel pro Klick")
+	ws.ensure_player("Anna").upgrades = {"lange_arme": 1, "zus_haende": 1, "amphore": 2}
+	check(ws.place_reach("Anna") == 10.0 and ws.bricks_per_click("Anna") == 2, "Lange Arme I: 10 m · Zusätzliche Hände I: 2 Ziegel")
+	check(int(ws.bowl_level("Anna")[0]) == 8000, "Amphore Stufe 2: 8 kg")
+	check(Cfg.xp_needed(1) == 122, "Stärke Lv 1 braucht 122 XP")
+	var leveled := ws.add_xp("Anna", "strength", 100)
+	check(leveled and int(ws.ensure_player("Anna").strength) == 1 and ws.stack_cap("Anna") == 6, "100 XP → Stärke Lv 1, 6 Ziegel pro Stapel")
+	ws.blessings["anubis"] = true
+	check(is_equal_approx(ws.move_mult("Anna"), 1.12), "Statue des Anubis: Laufen +12 %")
+	# Polierstein und Karren
+	var ps := ws.add_object("polierstein", Vector3(30, 0, -80), 0.0)
+	ws.objects[ps].brick = Cfg.MAT_PLAIN
+	check(not ws.add_polish(ps, 0.6) and ws.add_polish(ps, 0.5) and int(ws.objects[ps].brick) == Cfg.MAT_POLISHED, "Polierstein: Lehmziegel wird zu poliertem Ziegel")
+	check(ws.apply_place(c.cell_id(0, 5, 5), Cfg.MAT_POLISHED) == 2, "Polierter Ziegel zahlt doppelt")
+	var kr := ws.add_object("karren", Vector3(-30, 0, -80), 0.0)
+	ws.objects[kr].pusher = "Anna"
+	check(ws.pushed_trolley("Anna") == kr and ws.pushed_trolley("Bob") == -1, "Karren kennt seinen Schieber")
+	var ws3 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(ws3.pushed_trolley("Anna") == -1 and int(ws3.objects[ps].brick) == Cfg.MAT_POLISHED, "Nach dem Laden schiebt niemand, Polierstein behält Ziegel")
+	ws.objects[kr].pusher = ""
 	# Serialisierung
 	ws.ensure_player("Anna").stack = [1, 1]
 	ws.loose[99] = {"mat": 1, "pos": Vector3(1, 2, 3), "rot": Vector3.ZERO}
 	var json := JSON.stringify(ws.to_dict())
 	var ws2 := WorldState.from_dict(JSON.parse_string(json))
 	check(ws2.state_hash() == ws.state_hash(), "JSON-Roundtrip erhält Zustand")
-	check((ws2.players["Anna"].stack as Array).size() == 2, "Inventar bleibt erhalten")
-	check(ws2.placed_count == ws.placed_count and ws2.layer_counts[1] == 1, "Ebenenzähler korrekt rekonstruiert")
+	check((ws2.players["Anna"].stack as Array).size() == 2 and ws2.pers_lvl("Anna", "zus_haende") == 1, "Inventar und Upgrades bleiben erhalten")
+	check(ws2.placed_count == ws.placed_count and ws2.layer_counts[1] == 1 and ws2.blessings.has("obelisk"), "Zähler und Segen rekonstruiert")
+	# Migration v0.1-Spielstand
+	var old := {"save_version": 1, "world_name": "alt", "layers": 26, "placed": Marshalls.raw_to_base64(PackedByteArray([0]).compress(FileAccess.COMPRESSION_DEFLATE)), "placed_size": 1,
+		"coins": 7, "next_id": 5, "objects": {"2": {"type": "mold", "pos": [0, 0, -50], "rot": 0, "t": 0, "clay": 0, "state": 0, "t_left": 0}, "3": {"type": "training", "pos": [-12, 0, -44], "rot": 0, "t": 0}},
+		"players": {"Bob": {"pos": [0, 1, -40], "bowl": 0, "stack": [1], "strength": 2, "speed": 0}}, "loose": {}}
+	var mig := WorldState.from_dict(SaveSystem.migrate(old))
+	var types := []
+	for o in mig.objects.values():
+		types.append(o.type)
+	check("rack" in types and "hantelbank" in types and "basar" in types and int(mig.players["Bob"].strength) == 2, "Spielstand v1 wird migriert %s" % str(types))
 	# Join-Codes
 	var code := JoinCode.encode("203.0.113.77", 24680)
 	var dec := JoinCode.decode(code)
@@ -89,5 +134,314 @@ func _initialize() -> void:
 	var d := full.to_dict()
 	var size := JSON.stringify(d).length()
 	check(size < 200000, "Spielstand kompakt (%d Bytes, %d ms)" % [size, Time.get_ticks_msec() - t0])
+	_shabti_tests()
+	_belt_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+func _bsim(ws: WorldState, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		ws.tick(0.05)
+		BeltSim.tick(ws, 0.05, true)
+		t += 0.05
+
+func _items(ws: WorldState, k: int) -> int:
+	return (ws.belt_items.get(k, []) as Array).size()
+
+func _belt_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Band")
+	var z0 := -30   # Rasterzeile weit vor der Pyramide (Weltz = -75)
+	var a := BeltSim.key(-20, z0, 0)
+	var b := BeltSim.key(-16, z0, 0)
+	var keys := BeltSim.line(a, b)
+	check(keys.size() == 5 and BeltSim.line_dir(a, b, 0) == 1, "Linie ziehen: 5 Felder Richtung +x")
+	for k in keys:
+		BeltSim.add_tile(ws, k, "schilfband", 1)
+	check(BeltSim.check_tile(ws, a, "schilfband", 1) != "", "Belegtes Feld wird abgelehnt")
+	for i in 3:
+		BeltSim.put(ws, a, 1)
+		_bsim(ws, 1.0)
+	_bsim(ws, 12.0)
+	check(_items(ws, b) == 2 and _items(ws, BeltSim.key(-17, z0, 0)) == 1, "Ziegel fahren bis ans Bandende und stauen sich (2 pro Feld)")
+	# Band in eine Kiste
+	var cr := ws.add_object("crate", BeltSim.tile_center(ws, BeltSim.key(-15, z0, 0)), 0.0)
+	_bsim(ws, 6.0)
+	check((ws.objects[cr].bricks as Array).size() == 3 and BeltSim.item_count(ws) == 0, "Band füllt die Kiste (%d)" % (ws.objects[cr].bricks as Array).size())
+	# Kiste leert sich auf ein wegführendes Band
+	var out := BeltSim.key(-15, z0 + 1, 0)
+	BeltSim.add_tile(ws, out, "schilfband", 0)
+	BeltSim.add_tile(ws, BeltSim.key(-15, z0 + 2, 0), "schilfband", 0)
+	check((ws.obj_out.get(cr, []) as Array).has(out), "Wegführendes Band ist Ausgang der Kiste")
+	_bsim(ws, 8.0)
+	check((ws.objects[cr].bricks as Array).is_empty() and BeltSim.item_count(ws) == 3, "Kiste leert sich auf das Band")
+	# Splitter
+	var ws2 := WorldState.new()
+	ws2.setup_new_world("Split")
+	var sp := BeltSim.key(0, z0, 0)
+	BeltSim.add_tile(ws2, BeltSim.key(0, z0 - 1, 0), "schilfband", 0)
+	BeltSim.add_tile(ws2, sp, "splitter", 0)
+	var fr := BeltSim.key(0, z0 + 1, 0)
+	var le := BeltSim.key(1, z0, 0)
+	var ri := BeltSim.key(-1, z0, 0)
+	BeltSim.add_tile(ws2, fr, "schilfband", 0)
+	BeltSim.add_tile(ws2, le, "schilfband", 1)
+	BeltSim.add_tile(ws2, ri, "schilfband", 3)
+	for i in 3:
+		BeltSim.put(ws2, BeltSim.key(0, z0 - 1, 0), 1)
+		_bsim(ws2, 1.0)
+	_bsim(ws2, 4.0)
+	check(_items(ws2, fr) == 1 and _items(ws2, le) == 1 and _items(ws2, ri) == 1, "Splitter verteilt reihum nach vorne, links, rechts")
+	# Sortierer
+	var ws3 := WorldState.new()
+	ws3.setup_new_world("Sort")
+	var so := BeltSim.key(0, z0, 0)
+	BeltSim.add_tile(ws3, BeltSim.key(0, z0 - 1, 0), "schilfband", 0)
+	BeltSim.add_tile(ws3, so, "sortierer", 0)
+	BeltSim.add_tile(ws3, fr, "schilfband", 0)
+	BeltSim.add_tile(ws3, le, "schilfband", 1)
+	ws3.belts[so].rule[str(Cfg.MAT_POLISHED)] = 1
+	for m in [1, 2, 1, 2]:
+		BeltSim.put(ws3, BeltSim.key(0, z0 - 1, 0), m)
+		_bsim(ws3, 1.0)
+	_bsim(ws3, 4.0)
+	var lm: Array = []
+	for it in ws3.belt_items[le]:
+		lm.append(int(it[1]))
+	var fm: Array = []
+	for it in ws3.belt_items[fr]:
+		fm.append(int(it[1]))
+	check(lm == [2, 2] and fm == [1, 1], "Sortierer schickt polierte Ziegel nach links, Lehmziegel geradeaus %s %s" % [str(lm), str(fm)])
+	# Merger
+	var ws4 := WorldState.new()
+	ws4.setup_new_world("Merge")
+	var mg := BeltSim.key(0, z0, 0)
+	BeltSim.add_tile(ws4, mg, "merger", 0)
+	var back := BeltSim.key(0, z0 - 1, 0)
+	var side := BeltSim.key(1, z0, 0)
+	BeltSim.add_tile(ws4, back, "schilfband", 0)
+	BeltSim.add_tile(ws4, side, "schilfband", 3)
+	for k in [BeltSim.key(0, z0 + 1, 0), BeltSim.key(0, z0 + 2, 0), BeltSim.key(0, z0 + 3, 0), BeltSim.key(0, z0 + 4, 0)]:
+		BeltSim.add_tile(ws4, k, "schilfband", 0)
+	BeltSim.put(ws4, back, 1)
+	BeltSim.put(ws4, side, 2)
+	_bsim(ws4, 1.0)
+	BeltSim.put(ws4, back, 1)
+	BeltSim.put(ws4, side, 2)
+	_bsim(ws4, 10.0)
+	var order := []
+	for k in [BeltSim.key(0, z0 + 4, 0), BeltSim.key(0, z0 + 3, 0)]:
+		for it in ws4.belt_items[k]:
+			order.append(int(it[1]))
+	check(order.size() == 4 and order[0] != order[1] and order[1] != order[2], "Merger nimmt abwechselnd von hinten und von der Seite %s" % str(order))
+	# Seitliches Einspeisen in ein normales Band wird nicht angenommen
+	var ws5 := WorldState.new()
+	ws5.setup_new_world("Seite")
+	BeltSim.add_tile(ws5, BeltSim.key(0, z0, 0), "schilfband", 0)
+	BeltSim.add_tile(ws5, BeltSim.key(1, z0, 0), "schilfband", 3)
+	BeltSim.put(ws5, BeltSim.key(1, z0, 0), 1)
+	_bsim(ws5, 4.0)
+	check(_items(ws5, BeltSim.key(1, z0, 0)) == 1, "Normales Band nimmt nur von hinten auf (Merger nötig)")
+	# Rampe auf die erste Pyramidenstufe
+	var ws6 := WorldState.new()
+	ws6.setup_new_world("Rampe")
+	var lay := ws6.layout
+	for x in lay.side(0):
+		ws6.apply_place(lay.cell_id(0, x, 0), 1)
+	var edge_j := int(round((lay.cell_center(0, 0, 0).z - lay.center.z) / Cfg.BRICK))
+	var rk := BeltSim.key(0, edge_j - 1, 0)
+	check(BeltSim.ramp_up(ws6, rk, 0) == 1, "Rampe vor der Stufe zeigt hinauf")
+	BeltSim.add_tile(ws6, BeltSim.key(0, edge_j - 2, 0), "schilfband", 0)
+	BeltSim.add_tile(ws6, rk, "rampe", 0)
+	var top := BeltSim.key(0, edge_j, 1)
+	check(BeltSim.check_tile(ws6, top, "schilfband", 0) == "", "Band auf der Stufe erlaubt")
+	BeltSim.add_tile(ws6, top, "schilfband", 0)
+	check(BeltSim.check_tile(ws6, BeltSim.key(0, edge_j + 1, 1), "schilfband", 0) != "", "Band in der Luft abgelehnt")
+	BeltSim.put(ws6, BeltSim.key(0, edge_j - 2, 0), 1)
+	_bsim(ws6, 8.0)
+	check(_items(ws6, top) == 1, "Rampe trägt den Ziegel eine Stufe hinauf")
+	var lager := ws6.add_object("lager", BeltSim.tile_center(ws6, BeltSim.key(0, edge_j + 2, 1)), 0.0)
+	check(ws6.blocked.size() >= 9 and not ws6.can_place(lay.world_to_cell(BeltSim.tile_center(ws6, BeltSim.key(0, edge_j + 2, 1)) + Vector3(0, 1.0, 0))),
+		"Lager auf der Pyramide blockiert die Ziegel darunter (%d Zellen)" % ws6.blocked.size())
+	check(ws6.blocked_in_layer(1) >= 9, "Warnzeile zählt blockierte Ziegel der Schicht")
+	# Geschmierte Rollen
+	var v0 := BeltSim.speed(ws6)
+	ws6.team["geschmierte_rollen"] = 1
+	check(absf(BeltSim.speed(ws6) / v0 - 1.25) < 0.001, "Geschmierte Rollen I: Bänder +25 %")
+	# Lager füllen über das Band und Fassungsvermögen
+	ws6.belts[top].d = 0
+	ws6.rebuild_caches()
+	BeltSim.put(ws6, BeltSim.key(0, edge_j - 2, 0), 2)
+	_bsim(ws6, 12.0)
+	check((ws6.objects[lager].bricks as Array).size() == 2 and BeltSim.capacity("lager") == 400, "Band füllt das Lager (400 Plätze)")
+	# Speichern/Laden
+	var back_ws := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(back_ws.belts.size() == ws.belts.size() and BeltSim.item_count(back_ws) == BeltSim.item_count(ws) and back_ws.state_hash() == ws.state_hash(),
+		"Bänder und Ziegel darauf werden gespeichert und geladen")
+	var pk := BeltSim.pack_items(ws)
+	var cl := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	for k in cl.belt_items:
+		(cl.belt_items[k] as Array).clear()
+	BeltSim.unpack_items(cl, pk)
+	check(BeltSim.item_count(cl) == BeltSim.item_count(ws), "Netzwerkpaket der Bandziegel überträgt alle Ziegel")
+	# Formen neben einer Kiste werfen fertige Ziegel hinein [V]
+	var ws7 := WorldState.new()
+	ws7.setup_new_world("Kiste")
+	var rack := -1
+	for oid in ws7.objects:
+		if ws7.objects[oid].type == "rack":
+			rack = oid
+	var c7 := ws7.add_object("crate", (ws7.objects[rack].pos as Vector3) + Vector3(2.8, 0, 0), 0.0)
+	ws7.pour_into_rack(rack, 1200)
+	_bsim(ws7, Cfg.DRY_TIME + 1.0)
+	check((ws7.objects[c7].bricks as Array).size() == 2 and ws7.rack_ready_count(rack) == 0, "Fertige Formen daneben werfen ihre Ziegel in die Kiste")
+	# Shabti baut aus dem Lager
+	var ws8 := WorldState.new()
+	ws8.setup_new_world("LagerBau")
+	ws8.coins = 10000
+	var edge := ws8.layout.center.z - ws8.layout.base_side * Cfg.BRICK * 0.5
+	var p8 := ws8.add_object("arbeitsposten", Vector3(10, 0, edge - 2.0), 0.0)
+	ws8.objects[p8].mode = "bauen"
+	var l8 := ws8.add_object("lager", Vector3(14, 0, edge - 6.0), 0.0)
+	ws8.objects[l8].bricks = [1, 1, 1, 1, 1]
+	ws8.offers = [{"name": "Kha", "tier": 1, "str": 5, "spd": 5, "sta": 5, "skl": 5, "traits": [], "price": 800}]
+	var s8 := ShabtiSim.buy(ws8, 0, Vector3(10, 0, edge - 3.0))
+	ws8.shabti[s8].job = p8
+	var pc8 := ws8.placed_count
+	_sim(ws8, 30.0)
+	check(ws8.placed_count - pc8 == 5, "Shabti baut mit Ziegeln aus dem Lager (%d)" % (ws8.placed_count - pc8))
+
+func _sim(ws: WorldState, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		ws.tick(0.1)
+		ShabtiSim.tick(ws, 0.1)
+		t += 0.1
+
+func _shabti_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Shabti")
+	ShabtiSim.refresh_offers(ws)
+	check(ws.offers.size() == 3, "Schabti-Markt hat 3 Angebote")
+	var prices_ok := true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 200:
+		var o := ShabtiSim.gen_offer(ws, rng)
+		var pr := int(o.price)
+		if (int(o.tier) == 0 and (pr < 80 or pr > 140)) or (int(o.tier) == 1 and (pr < 800 or pr > 1300)) or (int(o.tier) == 2 and (pr < 1200 or pr > 1900)):
+			prices_ok = false
+	check(prices_ok, "Angebotspreise im Rahmen Ton ~120 / Faience / Lapis")
+	# Kauf
+	ws.offers[0] = {"name": "Iti", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 120}
+	var sid := ShabtiSim.buy(ws, 0, Vector3(4, 0, WorldState.CAMP_Z))
+	check(ws.shabti.has(sid) and int(ws.shabti[sid].job) == -1 and ws.offers.size() == 3, "Kauf erzeugt Shabti ohne Job, Angebot wird ersetzt")
+	ShabtiSim.tick(ws, 0.1)
+	check(str(ws.shabti[sid].status).begins_with("Noch kein Job"), "Ohne Job: 'Noch kein Job …'")
+	# Schlammen + Schleppen [V]: Lehm → Formen, fertige Ziegel → Kiste
+	var post := ws.add_object("arbeitsposten", Vector3(0, 0, WorldState.CAMP_Z - 2.0), 0.0)
+	check(str(ws.objects[post].mode) == "schleppen", "Arbeitsposten startet mit 'schleppen'")
+	var post_mud := ws.add_object("arbeitsposten", Vector3(-1, 0, WorldState.CAMP_Z - 6.0), 0.0)
+	ws.objects[post_mud].mode = "schlammen"
+	ws.shabti[sid].job = post_mud
+	ws.offers[0] = {"name": "Ipi", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 120}
+	var sid_h := ShabtiSim.buy(ws, 0, Vector3(4, 0, WorldState.CAMP_Z))
+	ws.shabti[sid_h].job = post
+	ws.coins = 100000
+	var crate := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "crate":
+			crate = oid
+	_sim(ws, 150.0)
+	var in_crate := (ws.objects[crate].bricks as Array).size()
+	check(in_crate >= 2, "Schlammen + Schleppen: zwei Shabti füllen Formen und bringen Ziegel in die Kiste (%d)" % in_crate)
+	check(int(ws.shabti[sid].sta) + int(ws.shabti[sid].skl) > 6 or int(ws.shabti[sid].wxp) > 0, "Arbeit bringt Ausdauer/Fähigkeit-Erfahrung")
+	# Bauen: Kiste → Pyramide
+	var ws2 := WorldState.new()
+	ws2.setup_new_world("Bau")
+	ws2.coins = 100000
+	var edge := ws2.layout.center.z - ws2.layout.base_side * Cfg.BRICK * 0.5
+	var post2 := ws2.add_object("arbeitsposten", Vector3(0, 0, edge - 2.0), 0.0)
+	ws2.objects[post2].mode = "bauen"
+	var cr2 := ws2.add_object("crate", Vector3(4, 0, edge - 4.0), 0.0)
+	ws2.objects[cr2].bricks = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+	ws2.offers = [{"name": "Kha", "tier": 1, "str": 5, "spd": 5, "sta": 5, "skl": 5, "traits": [], "price": 800}]
+	var s2 := ShabtiSim.buy(ws2, 0, Vector3(0, 0, edge - 3.0))
+	ws2.shabti[s2].job = post2
+	var before := ws2.placed_count
+	var coins_before := ws2.coins
+	_sim(ws2, 40.0)
+	check(ws2.placed_count - before == 10 and (ws2.objects[cr2].bricks as Array).is_empty(), "Bauen: Shabti setzt alle 10 Ziegel aus der Kiste (%d)" % (ws2.placed_count - before))
+	check(ws2.coins > coins_before - 100, "Gesetzte Shabti-Ziegel bringen Münzen")
+	# Lohn und Streik
+	ws2.coins = 0
+	ws2.wage_t = 59.95
+	ShabtiSim.tick(ws2, 0.1)
+	check(bool(ws2.shabti[s2].strike), "Leere Teamkasse → Streik")
+	ws2.objects[cr2].bricks = [1]
+	var pc := ws2.placed_count
+	_sim(ws2, 5.0)
+	check(ws2.placed_count == pc, "Streikende Shabti arbeiten nicht")
+	ws2.coins = 1000
+	ws2.wage_t = 59.95
+	ShabtiSim.tick(ws2, 0.1)
+	check(not bool(ws2.shabti[s2].strike) and ws2.coins == 1000 - ShabtiSim.wage(ws2.shabti[s2]), "Lohn bezahlt → Streik endet (Lohn %d)" % ShabtiSim.wage(ws2.shabti[s2]))
+	# Eigenschaften
+	var a := {"tier": 2, "traits": ["brotbauch"]}
+	check(ShabtiSim.wage(a) == 8, "Brotbauch: +30 % Lohn (Lapis 6 → 8)")
+	var sp0 := ShabtiSim.speed(ws2, ws2.shabti[s2])
+	ws2.team["shabti_zauber"] = 1
+	check(absf(ShabtiSim.speed(ws2, ws2.shabti[s2]) / sp0 - 1.25) < 0.01, "Shabti-Zauber I: +25 % Tempo")
+	ws2.shabti[s2].traits = ["vorsaenger"]
+	var s3 := ShabtiSim.buy(ws2, 0, Vector3.ZERO)
+	ws2.shabti[s3].job = post2
+	ws2.shabti[s3].traits = []
+	check(absf(ShabtiSim.work_mult(ws2, s3) / (1.0 + 0.05 * int(ws2.shabti[s3].skl)) - 1.1) < 0.01, "Arbeitslied-Vorsänger: +10 % für andere am selben Posten")
+	check(ShabtiSim.aptitudes(ws2.shabti[s2]).size() == 4, "Profil 'AM BESTEN IN' berechnet")
+	# Polieren mit Nachschub aus Kiste
+	var ws3 := WorldState.new()
+	ws3.setup_new_world("Pol")
+	var pol := ws3.add_object("polierstein", Vector3(4, 0, WorldState.CAMP_Z - 8.0), 0.0)
+	var c3 := -1
+	for oid in ws3.objects:
+		if ws3.objects[oid].type == "crate":
+			c3 = oid
+	ws3.objects[c3].bricks = [1, 1, 1]
+	ws3.offers = [{"name": "Nefer", "tier": 0, "str": 2, "spd": 2, "sta": 2, "skl": 4, "traits": ["feine_haende"], "price": 120}]
+	var s4 := ShabtiSim.buy(ws3, 0, ws3.objects[pol].pos)
+	ws3.shabti[s4].job = pol
+	ws3.coins = 10000
+	_sim(ws3, 30.0)
+	var pols := 0
+	for b in ws3.objects[c3].bricks:
+		if int(b) == Cfg.MAT_POLISHED:
+			pols += 1
+	check(pols >= 2, "Polierstein-Shabti poliert selbstständig (%d polierte Ziegel in der Kiste)" % pols)
+	# Training
+	var bench := -1
+	for oid in ws3.objects:
+		if ws3.objects[oid].type == "hantelbank":
+			bench = oid
+	ws3.shabti[s4].job = bench
+	var str0 := int(ws3.shabti[s4].str)
+	_sim(ws3, 200.0)
+	check(int(ws3.shabti[s4].str) > str0, "Shabti trainiert Stärke an der Hantelbank (%d → %d)" % [str0, int(ws3.shabti[s4].str)])
+	# Speichern / Laden
+	ws3.shabti[s4].carried_by = "Anna"
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws3.to_dict())))
+	check(back.shabti.size() == 1 and back.shabti.has(s4) and str(back.shabti[s4].name) == "Nefer" and str(back.shabti[s4].carried_by) == "" \
+		and back.offers.size() == ws3.offers.size() and back.shabti[s4].pos is Vector3, "Shabti und Angebote werden gespeichert und geladen")
+	# Migration v2 → v3
+	var old := ws.to_dict()
+	old.save_version = 2
+	var oobj: Dictionary = old.objects
+	for k in oobj.keys():
+		if oobj[k].type == "schabti_markt":
+			oobj.erase(k)
+	var mig := SaveSystem.migrate(old)
+	var has_market := false
+	for k in mig.objects:
+		if mig.objects[k].type == "schabti_markt":
+			has_market = true
+	check(has_market and int(mig.save_version) == 3, "Migration v2 → v3 ergänzt den Schabti-Markt")
 	quit(1 if fails > 0 else 0)
