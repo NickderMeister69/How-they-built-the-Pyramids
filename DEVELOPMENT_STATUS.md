@@ -1,5 +1,18 @@
 # Entwicklungsstand
 
+**Version 0.8.9 · 02.12.2026 · Spaß und Chaos: Horn des Pharaos, Bastet, Palmenschleuder; Peitschen-Protest**
+
+## Neu in 0.8.9 (getestet)
+
+Grundlage: Bauplan-Seiten aus v5 (0:25:00, 0:54:06, 2:25:54), vollständig in `docs/REFERENZ_VIDEOS.md` abgeschrieben. Dabei kam heraus, dass dem Nachbau zwei ganze Reiter fehlen: **Pyramide** (6 Karten) und **Spaß und Chaos** (9 Karten). Die ersten drei sind jetzt drin:
+- **Horn des Pharaos** (350 [V]): „Ein Stoß: Das ganze Team trocknet und läuft schneller.“ E bläst hinein: 1 Minute Formen +25 % und Laufen +15 % für alle, danach 3 Minuten Pause [Werte A]. Messinghorn auf einem Gestell, eigener Hornklang.
+- **Bastet, die Tempelkatze** (150 [V]): „Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller.“ E streichelt: 30 s Schnurren, Formen in 6 m +50 % [Werte A]. Schwarze Katze mit Goldhalsband auf rotem Kissen, schnurrt sichtbar und hörbar.
+- **Palmenschleuder** (120 [V]): „Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern.“ E: Die gespannte Palme schnellt vor und wirft dich auf einer Wurfparabel auf die oberste fertige Stufe auf deiner Seite. Was du trägst, fliegt mit.
+- **Peitsche, echte Regel** [V „Lass sie über einer Crew knallen: +50 % Arbeit. Übertreib es: Sie protestieren.“]: +50 % stimmte schon. Neu: Wer in 30 s 4-mal getroffen wird, protestiert 20 s lang („Genug gepeitscht!“) und arbeitet nicht [Zahlen A]. Damit ist der offene Punkt „Peitsche: Wirkung klären“ erledigt.
+- Sonnensegel-Text wie im Original („Schatten auf vier Pfosten: Stell dich drunter und kühl dich ab.“).
+- Hilfe ergänzt. Protokoll 15.
+- **OpenCode:** A-011 abgenommen (Inhalt neu geschrieben), neue Aufgabe A-012 (Bauplan-Liste).
+
 **Version 0.8.8 · 01.12.2026 · Spielende Teil 2: Mutterschiff, Lager abbauen, Abflug**
 
 ## Neu in 0.8.8 (getestet)
@@ -362,7 +375,9 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
-7. Peitsche: tatsächliche Wirkung im Original klären (in den 6 Videos nicht erklärt).
+7. **Reiter „Pyramide“** [V v5 0:25:00]: Steinrampe (25), Maurermeißel (150), Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800), Ziegeltribok (frei ab 1.200).
+8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Conga-Trommel (60), Sänfte des Pharaos (250), Tonkatapult (700), Ziegeltribok (1.400), Taubenschlag (frei ab 3.000).
+9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) und Garderobe (150, Schuhe und Handschuhe anprobieren).
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -384,7 +399,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 246/246 Logik-Tests
-- 93/93 Netzwerk-Checks (Client), Prüfsummen identisch
+- 259/259 Logik-Tests
+- 97/97 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

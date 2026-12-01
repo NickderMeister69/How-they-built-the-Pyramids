@@ -473,6 +473,11 @@ func _interact(w: World) -> void:
 		"crate": w.req_collect.rpc_id(1, target_oid)
 		"basar": w.ui_request.emit("basar", target_oid)
 		"hantelbank", "laufband": w.ui_request.emit("train", target_oid)
+		"horn": w.req_horn.rpc_id(1, target_oid)
+		"bastet": w.req_pet.rpc_id(1, target_oid)
+		"palmenschleuder":
+			w.req_palm.rpc_id(1, target_oid)
+			player.launch(w.palm_target(w.views[target_oid].global_position))
 		"schattenhuette": w.req_station.rpc_id(1, target_oid)
 		"nilkai": w.ui_request.emit("trader", target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)

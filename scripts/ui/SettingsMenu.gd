@@ -246,11 +246,13 @@ static func help_text() -> String:
 	t += h.call("Shabti – eure Helfer")
 	t += "Ab 400 Ziegeln öffnet der [b]Schabti-Markt[/b]. Gekaufte Shabti hebst du mit %s auf und setzt sie mit %s an einen Arbeitsplatz (Arbeitsposten, Polierstein, Maschinen …). Sie bekommen Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie. %s zeigt das Profil eines Shabti.\n" % [_k("primary"), _k("primary"), _k("inspect")]
 	t += "Jeder Shabti im Markt kann eine Sache [b]besonders gut[/b] (★), z. B. Lehm doppelt so schnell schöpfen oder Ziegel schneller verbauen. Passt nichts, würfelst du die drei Angebote für [b]100 Münzen[/b] neu.\n"
-	t += "[b]Peitsche des Aufsehers[/b] %s: %s knallt – Shabti vor dir arbeiten 8 Sekunden lang 50 %% schneller. %s ruft dem Team etwas zu.\n" % [_k("tool_whip"), _k("primary"), _k("secondary")]
+	t += "[b]Peitsche des Aufsehers[/b] %s: %s knallt – Shabti vor dir arbeiten 8 Sekunden lang 50 %% schneller. Übertreib es nicht: Wer in kurzer Zeit zu oft getroffen wird, [b]protestiert[/b] und legt die Arbeit kurz nieder. %s ruft dem Team etwas zu.\n" % [_k("tool_whip"), _k("primary"), _k("secondary")]
 	t += h.call("Förderbänder und Antrieb")
 	t += "Bänder legst du mit dem Hammer: %s gedrückt halten und ziehen. Rampen führen eine Stufe hoch, Splitter verteilen, Merger führen zusammen, Sortierer trennen nach Ziegelsorte. Maschinen mit Zahnrad brauchen [b]Antrieb[/b]: Handkurbel, Tretrad oder Wasserrad, verbunden über Wellen. Jede Maschine braucht Kraft – reicht sie nicht, steht alles still. [b]Ton[/b] fährt als Klumpen (1 kg) auf Bändern: Lehmhaufen oder Tonschöpfer → Band → Tontrichter. Tonklumpen von einem Band landen in deiner Lehmschale.\n" % _k("primary")
 	t += h.call("Bessere Ziegel")
 	t += "Polieren ×2 Münzen, Schnitzen ×3, Glasieren ×5, Vergolden ×30. Gold wäschst du an der Siebschale aus Ton (im Takt drücken) und schmilzt es im Goldschmiedetiegel – heiß halten mit %s.\n" % _k("secondary")
+	t += h.call("Spaß und Chaos")
+	t += "Im Bauplan-Reiter „Spaß und Chaos“: Das [b]Horn des Pharaos[/b] (%s) treibt eine Minute lang das ganze Team an – Formen trocknen und alle laufen schneller. [b]Bastet[/b] (%s streicheln) schnurrt und lässt Formen in der Nähe schneller trocknen. Die [b]Palmenschleuder[/b] (%s) schießt dich samt deinen Ziegeln hoch auf die Pyramide.\n" % [_k("interact"), _k("interact"), _k("interact")]
 	t += h.call("Nil-Kai und Händler")
 	t += "Ab 2.000 Ziegeln legt alle paar Minuten ein [b]Händlerboot[/b] am Nil-Kai an und bleibt 4 Minuten. Am Kai %s öffnest du sein Angebot: Nimm eine Karte an (Münzen sofort), dann bring die Waren von Hand (%s am Kai) oder per Förderband hin. Belohnungen: Vergoldete Handschuhe (4 Ziegel pro Klick), Ras Almanach (schneller trocknen) oder der Bauplan für den Sonnenobelisken.\n" % [_k("interact"), _k("primary")]
 	t += h.call("Die Spitze krönen")

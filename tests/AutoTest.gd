@@ -237,6 +237,7 @@ func _client_run() -> void:
 	await _station_run()
 	await _trader_run()
 	await _reroll_run()
+	await _fun_run()
 	await _crown_run()
 	await _pack_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
@@ -659,6 +660,29 @@ func _reroll_run() -> void:
 		spec_ok = spec_ok and n == 1
 	check(world.state.coins == c0 - Cfg.SHABTI_REROLL_COST and str(world.state.offers) != before and spec_ok,
 		"Schabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
+
+func _fun_run() -> void:
+	await goto(Vector3(-31.5, 0.1, -86.0))
+	world.req_build.rpc_id(1, "horn", Vector3(-30, 0, -90), 0.0)
+	world.req_build.rpc_id(1, "bastet", Vector3(-33, 0, -90), 0.0)
+	await wait(0.6)
+	var horn := _first("horn")
+	var cat := _first("bastet")
+	check(horn >= 0 and cat >= 0, "Horn des Pharaos und Bastet gebaut")
+	if horn < 0 or cat < 0:
+		return
+	await goto(Vector3(-30, 0.1, -88.0))
+	world.req_horn.rpc_id(1, horn)
+	await wait(0.5)
+	var until := world.state.horn_until
+	check(until > world.state.play_time and float(world.state.objects[horn].get("ready_at", 0.0)) > world.state.play_time, "Ins Horn geblasen: Team angetrieben (Client)")
+	world.req_horn.rpc_id(1, horn)
+	await wait(0.4)
+	check(is_equal_approx(world.state.horn_until, until), "Zweiter Stoß erst nach der Pause")
+	await goto(Vector3(-33, 0.1, -88.0))
+	world.req_pet.rpc_id(1, cat)
+	await wait(0.5)
+	check(float(world.state.objects[cat].get("purr_until", 0.0)) > world.state.play_time, "Bastet gestreichelt: sie schnurrt (Client)")
 
 func _crown_run() -> void:
 	var banners := [0]

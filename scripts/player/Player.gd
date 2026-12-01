@@ -35,6 +35,7 @@ var _step_t := 0.0
 var heat := 0.0
 var in_shade := false
 var rested_t := 0.0
+var _flight_t := 0.0        # Palmenschleuder: Restflugzeit
 var drink_cd := 0.0         # Sekunden bis zum nächsten Schluck aus dem Wasserkrug
 var collapsed_t := 0.0
 var _shade_t := 0.0
@@ -145,6 +146,18 @@ func _physics_process(delta: float) -> void:
 	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
 		velocity.y = Cfg.CLIMB_SPEED * mult
 	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
+	# Palmenschleuder: Flugbahn ohne Lenkung, bis man landet
+	if _flight_t > 0.0:
+		_flight_t -= delta
+		velocity.y -= Cfg.GRAVITY * delta
+		move_and_slide()
+		if is_on_floor() and _flight_t < Cfg.PALM_FLIGHT - 0.3:
+			_flight_t = 0.0
+		_send_t += delta
+		if _send_t >= 0.05:
+			_send_t = 0.0
+			world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, (inv.get("stack", []) as Array).size())
+		return
 	var accel := 12.0 if is_on_floor() else 4.0
 	velocity.x = move_toward(velocity.x, dir.x * speed, accel * speed * delta)
 	velocity.z = move_toward(velocity.z, dir.z * speed, accel * speed * delta)
@@ -176,6 +189,14 @@ func _physics_process(delta: float) -> void:
 		_send_t = 0.0
 		var n := (inv.get("stack", []) as Array).size()
 		world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, n)
+
+## Schleudert die Figur auf einer Wurfparabel in PALM_FLIGHT Sekunden zum Ziel.
+func launch(target: Vector3) -> void:
+	var t := Cfg.PALM_FLIGHT
+	var d := target - global_position
+	velocity = Vector3(d.x / t, (d.y + 0.5 * Cfg.GRAVITY * t * t) / t, d.z / t)
+	_flight_t = t
+	global_position.y += 0.3
 
 func _update_heat(delta: float, working: bool) -> void:
 	_shade_t -= delta

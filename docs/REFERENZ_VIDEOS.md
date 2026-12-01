@@ -123,3 +123,44 @@ Reiter **Transportieren** (8):
 - **Zahnradhand**, 1.800: „Eine angetriebene Klaue, die Ziegel aus den Formen vor ihr pflückt.“
 
 Optik: Bänder aus Holzbohlen auf Böcken mit blauer Seitenleiste und Pfeilen, Ziegel fahren in voller Größe darauf; Splitter, Merger und Sorter sind Holzkästen mit roten Pfeilen.
+
+## Bauplan-Seiten „Pyramide“, „Spaß und Chaos“, „Ausruhen & Trainieren“ (v5, ausgewertet für 0.8.9)
+
+Einzelbilder in voller Auflösung: v5 0:25:00, 0:54:06, 2:25:54. Kategorienleiste im Original: Kürzlich, Ton und Formen 9, Transportieren 8, Förderbänder 5, Antrieb 7, Veredeln 5, Gold 4, **Pyramide 6**, Monumente 5, Ausruhen & Trainieren 7–9, **Spaß und Chaos 9**.
+
+**Pyramide** (0:25:00):
+| Karte | Preis / frei ab | Kurztext |
+|---|---|---|
+| Steinrampe | 25 | „Eine Rampe um eine Stufe nach oben. Wagen willkommen!“ – lang: „Ein geneigter Steinweg, eine Stufe hoch, drei Blöcke lang. Lauf oder schieb einen Wagen hinauf und roll vom Absatz auf die nächste Stufe; leg sie im Zickzack, um zu klettern.“ |
+| Maurermeißel | 150 | „Schlag einen Ziegel wieder heraus, kostenlos. Der Ziegel ist verloren.“ |
+| Gerüstplattform | 40 | „Eine Holzplattform auf einer Pyramidenstufe zum Weiterbauen.“ |
+| Breite Gerüstplattform | 70 | „Ein doppelt breites Stufendeck für größere Gebäude.“ |
+| Schlittenaufzug | frei ab 800 | „Ein Käfig, der dich und ein Gebäude eine Pyramidenseite hinaufhievt.“ |
+| Ziegeltribok | frei ab 1.200 (später 1.400 Münzen) | „Schleudert Ziegelsalven direkt auf die Pyramide.“ |
+
+**Spaß und Chaos** (0:54:06):
+| Karte | Preis / frei ab | Kurztext |
+|---|---|---|
+| Peitsche des Aufsehers | (im Besitz: 3) | „Lass sie über einer Crew knallen: +50 % Arbeit. Übertreib es: Sie protestieren.“ |
+| Conga-Trommel | 60 | „Schlag die Trommel, und die Shabti tanzen in einer Polonaise hinter dir her.“ – lang: „Eine Darbuka. Heb sie mit [E] auf und spiel sie mit [LMB]: Shabti in der Nähe lassen alles fallen und tanzen Polonaise hinter dir. Nochmal [LMB], und sie bleiben stehen.“ |
+| Bastet, die Tempelkatze | 150 | „Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller.“ |
+| Sänfte des Pharaos | 250 | „Vier Shabti tragen dich; lass die Geißel knallen, um sie anzutreiben.“ |
+| Horn des Pharaos | 350 | „Ein Stoß: Das ganze Team trocknet und läuft schneller.“ |
+| Palmenschleuder | 120 | „Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern.“ |
+| Tonkatapult | 700 | „Klatscht Ton auf einen Schwung leerer Formen auf einmal – oder in ein Sieb, da…“ (abgeschnitten) |
+| Ziegeltribok | 1.400 | „Schleudert Ziegelsalven direkt auf die Pyramide.“ |
+| Taubenschlag | frei ab 3.000 (Preis 2.800) | „Tauben fliegen Ziegel einzeln auf die Pyramide.“ |
+
+**Ausruhen & Trainieren** (2:25:54, Preise mit Mehrfachkäufen):
+| Karte | Preis | Kurztext |
+|---|---|---|
+| Laufband | 60 | „Halt mit dem rasenden Band mit, um Tempo zu trainieren: Lauf schneller (oh…“ |
+| Hantelbank | 50 | „Heb im Takt der Nadel, um Stärke zu trainieren: Du trägst mehr (ohne Limit).“ |
+| Sonnensegel | 60 | „Schatten auf vier Pfosten: Stell dich drunter und kühl dich ab.“ |
+| Wasserkrug | 90 | „Tipp [E] für einen kühlen Schluck: Die Hitze ist sofort weg.“ (im Nachbau auf Wunsch −20 % alle 2 Min.) |
+| Mittagsherd | 150 | „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“ – lang: „Eine Feuerstelle mit doppelter türkischer Teekanne. Tipp [E], um aus zwei Zutaten ein Getränk zu brauen, und bring das Tablett herum: Jedes Glas ist ein Segen (mit Nebenwirkung).“ |
+| Garderobe | 150 | „Probier deine Schuhe und Handschuhe an einem Bronzespiegel an.“ |
+| Schilfliege | 140 | „Hinlegen, Himmel schauen, schnell abkühlen. Zzz.“ |
+
+Außerdem: Der Königliche Wagen heißt in v5 „Königlicher Wagen“ („Schieb 30 Ziegel mit Stil durch die Gegend“, „Ziegel 12 / 30“, Taste „Glocke“); in v2 (ältere Version) „Royal Trolley“ mit 90 Ziegeln.
+Shabti-Eigenschaften aus dem Profil (v5 0:24:12, 1:09:18, Texte nur teilweise lesbar): „… am Siebtablett und an der Wiegenschaukel; trägt weniger Schlamm“, „… an der Wiegenschaukel 20 % mehr Goldsplitter“, „… betreut das Wasserrad 15 % schneller“.

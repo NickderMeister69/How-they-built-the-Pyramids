@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 02.12.2026 (Version 0.8.9)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 259/259. Neu: 3 Hiebe treiben an, der 4. löst Protest aus, Protestierende arbeiten nicht, Protest endet nach 20 s, alte Hiebe verjähren; Horn: Formen +25 %, Laufen +15 %; Bastet nur schnurrend und nur in 6 m; drei Baupläne im Reiter „Spaß und Chaos“ |
+| 2-Instanzen-Netzwerktest | ✅ 97/97 Client, Prüfsummen identisch. Neu: Horn und Bastet gebaut, Horn geblasen (Wirkung beim Gast), zweiter Stoß in der Pause abgelehnt, Bastet gestreichelt (Schnurren beim Gast) |
+| Rendering | ✅ `docs/screenshots/v089_spass.png` (Horn, Bastet, Palmenschleuder im Lager) |
+| Nicht automatisch getestet | Flug mit der Palmenschleuder von Hand (Landepunkt je Seite), Hornklang und Schnurren anhören |
+
 ## Testbericht – 01.12.2026 (Version 0.8.8)
 
 | Test | Ergebnis |

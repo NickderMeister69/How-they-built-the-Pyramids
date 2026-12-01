@@ -1967,13 +1967,17 @@ func req_whip(origin: Vector3, dir: Vector3) -> void:
 	origin = p.global_position + Vector3(0, 1.6, 0)   # nicht dem Client glauben
 	var hit := ShabtiSim.whip(state, origin, dir)
 	var replies := []
+	var kinds := []
 	for sid in hit:
-		var pool: Array = Cfg.STRIKE_LINES if bool(state.shabti[sid].strike) else Cfg.WHIP_LINES
-		replies.append(randi() % pool.size())
-	ev_whip.rpc(s, hit, replies)
+		var k := ShabtiSim.whip_kind(state, state.shabti[sid])
+		kinds.append(k)
+		replies.append(randi() % 12)
+		if k == 2:
+			ev_shabti.rpc(sid, state.shabti[sid])
+	ev_whip.rpc(s, hit, replies, kinds)
 
 @rpc("authority", "call_local", "reliable")
-func ev_whip(peer: int, sids: Array, replies: Array) -> void:
+func ev_whip(peer: int, sids: Array, replies: Array, kinds: Array = []) -> void:
 	var p := player_node(peer)
 	if p:
 		Sfx.play_at("whip", p.global_position + Vector3(0, 1.4, 0), self)
@@ -1983,9 +1987,10 @@ func ev_whip(peer: int, sids: Array, replies: Array) -> void:
 		var sid := int(sids[i])
 		if not shabti_views.has(sid) or state == null or not state.shabti.has(sid):
 			continue
-		var pool: Array = Cfg.STRIKE_LINES if bool(state.shabti[sid].strike) else Cfg.WHIP_LINES
+		var k := int(kinds[i]) if i < kinds.size() else (1 if bool(state.shabti[sid].strike) else 0)
+		var pool: Array = [Cfg.WHIP_LINES, Cfg.STRIKE_LINES, Cfg.PROTEST_LINES][k]
 		_say(shabti_views[sid], str(pool[int(replies[i]) % pool.size()]), true, 0.25 + i * 0.35)
-		if not bool(state.shabti[sid].strike):
+		if k == 0 and not is_server():
 			state.shabti[sid].whip_until = state.play_time + Cfg.WHIP_TIME
 	whipped.emit(peer, sids)
 
@@ -2063,6 +2068,72 @@ func _physics_process(delta: float) -> void:
 	if _autosave_t >= AUTOSAVE_INTERVAL:
 		_autosave_t = 0.0
 		save_now()
+
+# ============================================================== Spaß und Chaos
+## Horn des Pharaos [V]: ein Stoß treibt das ganze Team an (Trocknen und Laufen, Werte A)
+@rpc("any_peer", "call_local", "reliable")
+func req_horn(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "horn" or not _near(s, o.pos):
+		return
+	var left := float(o.get("ready_at", 0.0)) - state.play_time
+	if left > 0.0:
+		ev_toast.rpc_id(s, "Das Horn muss noch %s verschnaufen." % TraderMenu._mmss(left))
+		return
+	state.horn_until = state.play_time + Cfg.HORN_TIME
+	o.ready_at = state.play_time + Cfg.HORN_COOLDOWN
+	_send_obj(oid)
+	ev_horn.rpc(state.horn_until, o.pos)
+	ev_feed.rpc("%s bläst ins Horn des Pharaos – eine Minute lang trocknet und läuft das Team schneller!" % pname)
+
+@rpc("authority", "call_local", "reliable")
+func ev_horn(until: float, pos: Vector3) -> void:
+	state.horn_until = until
+	Sfx.play_at("horn", pos, self)
+
+## Bastet [V]: streicheln, dann schnurrt sie und Formen in der Nähe trocknen schneller
+@rpc("any_peer", "call_local", "reliable")
+func req_pet(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "bastet" or not _near(s, o.pos):
+		return
+	o.purr_until = state.play_time + Cfg.BASTET_TIME
+	_send_obj(oid)
+	ev_sfx.rpc("purr", o.pos)
+
+## Palmenschleuder [V]: der Spieler fliegt selbst (Client-Physik), alle sehen die Palme schnellen
+@rpc("any_peer", "call_local", "reliable")
+func req_palm(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	if name_of(s) == "" or state.objects[oid].type != "palmenschleuder" or not _near(s, state.objects[oid].pos):
+		return
+	ev_palm.rpc(oid)
+
+@rpc("authority", "call_local", "reliable")
+func ev_palm(oid: int) -> void:
+	if views.has(oid):
+		views[oid].palm_fire()
+		Sfx.play_at("whip", views[oid].global_position + Vector3(0, 2, 0), self)
+
+## Landepunkt der Palmenschleuder: oberste fertige Stufe der Pyramide auf der Seite der Palme
+func palm_target(from: Vector3) -> Vector3:
+	var lay := state.layout
+	var l := clampi(state.current_layer(), 1, lay.layers - 1)
+	var hw := lay.side(l - 1) * Cfg.BRICK * 0.5 - Cfg.BRICK * 0.5
+	var d := Vector2(from.x - lay.center.x, from.z - lay.center.z)
+	if d.length() < 0.1:
+		d = Vector2(0, -1)
+	d = d / maxf(absf(d.x), absf(d.y)) * hw
+	return Vector3(lay.center.x + d.x, l * Cfg.BRICK + 0.3, lay.center.z + d.y)
 
 # ============================================================== Spielende
 signal layer_done(l: int, bonus: int, top: String, top_n: int)

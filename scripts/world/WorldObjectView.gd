@@ -49,6 +49,9 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"nilkai": _build_kai()
 		"sonnenobelisk": _build_sun_obelisk()
 		"wasserkrug": _build_jug()
+		"horn": _build_horn()
+		"bastet": _build_bastet()
+		"palmenschleuder": _build_palm()
 		"schilfliege": _build_cot()
 		"obelisk", "anubis", "tempel", "sphinx", "koloss": _build_monument()
 		"polierstein": _build_polish()
@@ -397,6 +400,77 @@ func _build_jug() -> void:
 	_cyl(0.16, 0.3, 0.3, Vector3(0, 1.05, 0), Color(0.75, 0.38, 0.2))
 	_cyl(0.5, 0.5, 0.06, Vector3(0, 0.03, 0), WOOD_DARK)
 	_collider(Vector3(0.9, 1.2, 0.9), Vector3(0, 0.6, 0))
+
+## Horn des Pharaos [V Karte]: langes Messinghorn auf einem Holzgestell
+var _horn: Node3D
+func _build_horn() -> void:
+	for x in [-0.35, 0.35]:
+		_part(Vector3(0.1, 1.3, 0.1), Vector3(x, 0.65, 0), WOOD_DARK)
+	_part(Vector3(0.9, 0.1, 0.12), Vector3(0, 1.25, 0), WOOD_DARK)
+	_horn = Node3D.new()
+	_horn.position = Vector3(0, 1.4, 0)
+	add_child(_horn)
+	var brass := Color(0.85, 0.66, 0.25)
+	var tube := _cyl(0.05, 0.05, 1.6, Vector3(0, 0, 0), brass, _horn)
+	tube.rotation.z = PI * 0.5
+	var bell := _cyl(0.32, 0.06, 0.5, Vector3(1.0, 0, 0), brass, _horn)
+	bell.rotation.z = -PI * 0.5
+	_cyl(0.06, 0.04, 0.12, Vector3(-0.85, 0, 0), brass, _horn).rotation.z = PI * 0.5
+	_collider(Vector3(1.2, 1.7, 0.6), Vector3(0, 0.85, 0))
+
+## Bastet, die Tempelkatze [V Karte]: sitzende schwarze Katze mit Goldhalsband auf einem Kissen
+var _cat_head: Node3D
+var _purr_fx := 0.0
+func _build_bastet() -> void:
+	_part(Vector3(0.9, 0.15, 0.9), Vector3(0, 0.08, 0), Color(0.55, 0.12, 0.12))
+	var black := Color(0.08, 0.07, 0.07)
+	var body := _sphere_part(0.32, Vector3(0, 0.45, 0), black)
+	body.scale = Vector3(0.85, 1.25, 0.95)
+	_sphere_part(0.13, Vector3(0.12, 0.2, 0.22), black)
+	_sphere_part(0.13, Vector3(-0.12, 0.2, 0.22), black)
+	_cyl(0.2, 0.2, 0.06, Vector3(0, 0.74, 0.02), Color(0.9, 0.72, 0.2))
+	_cat_head = Node3D.new()
+	_cat_head.position = Vector3(0, 0.92, 0.04)
+	add_child(_cat_head)
+	_sphere_part(0.19, Vector3.ZERO, black).reparent(_cat_head, false)
+	for x in [-0.1, 0.1]:
+		var ear := _cyl(0.0, 0.07, 0.16, Vector3(x, 0.2, 0), black, _cat_head)
+		ear.rotation.z = -x * 2.0
+		_sphere_part(0.03, Vector3(x * 0.7, 0.03, 0.17), Color(0.95, 0.8, 0.2)).reparent(_cat_head, false)
+	_sphere_part(0.035, Vector3(0.2, 0.08, 0.0), Color(0.9, 0.72, 0.2)).reparent(_cat_head, false)
+	var tail := _cyl(0.04, 0.05, 0.6, Vector3(0, 0.25, -0.3), black)
+	tail.rotation.x = 1.2
+	_collider(Vector3(0.9, 1.1, 0.9), Vector3(0, 0.55, 0))
+
+## Palmenschleuder [V Karte]: zurückgebogene Palme mit Korb an der Spitze
+var _palm: Node3D
+func _build_palm() -> void:
+	_part(Vector3(1.4, 0.3, 1.4), Vector3(0, 0.15, 0), Color(0.6, 0.48, 0.3))
+	_palm = Node3D.new()
+	_palm.position = Vector3(0, 0.3, 0)
+	_palm.rotation.x = -0.75
+	add_child(_palm)
+	var trunk := Color(0.5, 0.36, 0.2)
+	for i in 6:
+		_cyl(0.16 - i * 0.012, 0.18 - i * 0.012, 0.5, Vector3(0, 0.25 + i * 0.5, 0), trunk, _palm)
+	var basket := _cyl(0.45, 0.32, 0.35, Vector3(0, 3.2, 0), Color(0.78, 0.62, 0.32), _palm)
+	basket.name = "Basket"
+	for a in 6:
+		var leaf := _part(Vector3(0.25, 0.04, 1.3), Vector3(sin(a * TAU / 6) * 0.6, 3.5, cos(a * TAU / 6) * 0.6), Color(0.3, 0.55, 0.2), _palm)
+		leaf.rotation.y = a * TAU / 6
+		leaf.rotation.x = 0.35
+	# Seil, das die Palme gespannt hält
+	_part(Vector3(0.05, 0.05, 1.6), Vector3(0, 0.35, 0.9), Color(0.75, 0.68, 0.5))
+	_collider(Vector3(1.4, 1.2, 1.4), Vector3(0, 0.6, 0))
+
+## Palme schnellt nach vorn und spannt sich wieder (für alle sichtbar)
+func palm_fire() -> void:
+	if _palm == null:
+		return
+	var tw := create_tween()
+	tw.tween_property(_palm, "rotation:x", 0.9, 0.15).set_trans(Tween.TRANS_BACK)
+	tw.tween_interval(0.5)
+	tw.tween_property(_palm, "rotation:x", -0.75, 1.5).set_trans(Tween.TRANS_SINE)
 
 func _build_cot() -> void:
 	_part(Vector3(1.0, 0.1, 2.2), Vector3(0, 0.45, 0), Color(0.82, 0.74, 0.45))
@@ -789,6 +863,13 @@ func rep() -> void:
 	_rep = 1.0
 
 func _process(delta: float) -> void:
+	if _cat_head and world and world.state:
+		var purring := float(data.get("purr_until", 0.0)) > world.state.play_time
+		_purr_fx += delta * (18.0 if purring else 1.2)
+		_cat_head.rotation.z = sin(_purr_fx) * (0.04 if purring else 0.08)
+		_cat_head.position.y = 0.92 + (sin(_purr_fx * 2.0) * 0.006 if purring else 0.0)
+	if _horn and world and world.state:
+		_horn.rotation.z = sin(world.state.play_time * 30.0) * 0.02 if world.state.horn_until - world.state.play_time > Cfg.HORN_TIME - 2.0 else 0.0
 	if _boat and world and world.state:
 		# Boot fährt beim Anlegen ein und beim Ablegen hinaus
 		var tr := world.state.trader
@@ -991,6 +1072,24 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 						sitting += 1
 			t.sub = "Schatten und Fächer · sitzend kühlst du doppelt so schnell ab · %d / %d Plätze belegt" % [sitting, Cfg.HUT_SEATS]
 			t.lines.append(["E", "Hinsetzen (aufstehen: E, Leertaste oder laufen)"])
+		"horn":
+			var left := float(data.get("ready_at", 0.0)) - ws.play_time
+			if ws.horn_until > ws.play_time:
+				t.sub = "Das Team ist angetrieben: noch %s · Formen +25 %%, Laufen +15 %%" % TraderMenu._mmss(ws.horn_until - ws.play_time)
+			elif left > 0.0:
+				t.sub = "Muss noch %s verschnaufen" % TraderMenu._mmss(left)
+			else:
+				t.sub = "Ein Stoß: Das ganze Team trocknet und läuft schneller."
+				t.lines.append(["E", "Ins Horn blasen"])
+		"bastet":
+			if float(data.get("purr_until", 0.0)) > ws.play_time:
+				t.sub = "Schnurrt … Formen in %s m trocknen 50 %% schneller (%s)" % [PowerSim._n(Cfg.BASTET_RANGE), TraderMenu._mmss(float(data.purr_until) - ws.play_time)]
+			else:
+				t.sub = "Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller."
+			t.lines.append(["E", "Streicheln"])
+		"palmenschleuder":
+			t.sub = "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern."
+			t.lines.append(["E", "Einsteigen und abheben"])
 		"wasserkrug":
 			var lp: Player = world.local_player if world else null
 			if lp and lp.drink_cd > 0.0:

@@ -148,6 +148,7 @@ func _initialize() -> void:
 	_trader_tests()
 	_spec_tests()
 	_ending_tests()
+	_fun_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1189,3 +1190,46 @@ func _ending_tests() -> void:
 	var back2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pk.to_dict())))
 	check(back2.packup_active() and int(back2.crowned.things0) == n0, "Lagerabbau-Stand wird gespeichert")
 	check(Prestige.roll_name(RandomNumberGenerator.new(), "Nick") != "", "Namensvorschlag für die Pyramide")
+
+# ============================================================== Spaß und Chaos: Peitschen-Protest, Horn, Bastet
+func _fun_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Spass")
+	ws.offers = [{"name": "Kha", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 0}]
+	var sid := ShabtiSim.buy(ws, 0, Vector3(0, 0, -70))
+	var org := Vector3(0, 0, -72)
+	var dir := Vector3(0, 0, 1)
+	for i in Cfg.WHIP_PROTEST_COUNT - 1:
+		ShabtiSim.whip(ws, org, dir)
+		ws.play_time += 1.0
+	check(ShabtiSim.whip_kind(ws, ws.shabti[sid]) == 0 and float(ws.shabti[sid].whip_until) > ws.play_time, "%d Hiebe: Shabti arbeitet angetrieben (+50 %%)" % (Cfg.WHIP_PROTEST_COUNT - 1))
+	ShabtiSim.whip(ws, org, dir)
+	check(ShabtiSim.whip_kind(ws, ws.shabti[sid]) == 2 and float(ws.shabti[sid].whip_until) <= ws.play_time, "Zu oft gepeitscht: Shabti protestiert [V „Übertreib es: Sie protestieren“]")
+	ShabtiSim.tick(ws, 0.1)
+	check(str(ws.shabti[sid].status) == "Protestiert gegen die Peitsche", "Protestierender Shabti arbeitet nicht")
+	ws.play_time += Cfg.WHIP_PROTEST_TIME + 1.0
+	ShabtiSim.whip(ws, org, dir)
+	check(ShabtiSim.whip_kind(ws, ws.shabti[sid]) == 0, "Nach %d s ist der Protest vorbei" % int(Cfg.WHIP_PROTEST_TIME))
+	ws.play_time += Cfg.WHIP_PROTEST_WINDOW + 1.0
+	ShabtiSim.whip(ws, org, dir)
+	check((ws.shabti[sid].whip_log as Array).size() == 1, "Alte Hiebe verjähren nach %d s" % int(Cfg.WHIP_PROTEST_WINDOW))
+	# Horn des Pharaos: Formen und Laufen schneller
+	var rack := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "rack":
+			rack = oid
+	ws.ensure_player("Nick")
+	var r0 := ws.rack_rate(rack)
+	var m0 := ws.move_mult("Nick")
+	ws.horn_until = ws.play_time + Cfg.HORN_TIME
+	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.HORN_DRY_MULT) and is_equal_approx(ws.move_mult("Nick"), m0 * Cfg.HORN_WALK_MULT), "Horn des Pharaos: Formen +25 %, Laufen +15 %")
+	ws.horn_until = 0.0
+	# Bastet: nur schnurrend und nur in der Nähe
+	var cat := ws.add_object("bastet", (ws.objects[rack].pos as Vector3) + Vector3(3, 0, 0), 0.0)
+	check(is_equal_approx(ws.rack_rate(rack), r0), "Bastet ohne Streicheln: keine Wirkung")
+	ws.objects[cat].purr_until = ws.play_time + Cfg.BASTET_TIME
+	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.BASTET_MULT), "Bastet schnurrt: Formen in 6 m trocknen 50 % schneller")
+	ws.objects[cat].pos = (ws.objects[rack].pos as Vector3) + Vector3(Cfg.BASTET_RANGE + 2.0, 0, 0)
+	check(is_equal_approx(ws.rack_rate(rack), r0), "Bastet zu weit weg: keine Wirkung")
+	for id in ["horn", "bastet", "palmenschleuder"]:
+		check(Cfg.PLANS.has(id) and Cfg.PLANS[id].cat == "spass", "Bauplan %s im Reiter „Spaß und Chaos“ [V]" % Cfg.PLANS[id].name)

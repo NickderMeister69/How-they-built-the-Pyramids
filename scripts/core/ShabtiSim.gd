@@ -306,6 +306,11 @@ static func tick(ws: WorldState, dt: float) -> Array:
 		var sh: Dictionary = ws.shabti[sid]
 		if str(sh.carried_by) != "" or bool(sh.strike):
 			continue
+		if float(sh.get("protest_until", 0.0)) > ws.play_time:
+			if str(sh.status) != "Protestiert gegen die Peitsche":
+				sh.status = "Protestiert gegen die Peitsche"
+				ev.append(["shabti", sid])
+			continue
 		var before := str(sh.status) + str(sh.load) + str(sh.clay)
 		var whipped := float(sh.get("whip_until", 0.0)) > ws.play_time
 		_tick_one(ws, sid, sh, dt * (Cfg.WHIP_BOOST if whipped else 1.0), ev)
@@ -326,9 +331,28 @@ static func whip(ws: WorldState, origin: Vector3, dir: Vector3) -> Array:
 		if to.length() > Cfg.WHIP_REACH or (to.length() > 1.2 and d.dot(to.normalized()) < 0.55):
 			continue
 		hit.append(sid)
-		if not bool(sh.strike):
+		if bool(sh.strike) or float(sh.get("protest_until", 0.0)) > ws.play_time:
+			continue
+		# Übertreib es: Sie protestieren [V]
+		var log: Array = []
+		for t in sh.get("whip_log", []):
+			if ws.play_time - float(t) < Cfg.WHIP_PROTEST_WINDOW:
+				log.append(float(t))
+		log.append(ws.play_time)
+		if log.size() >= Cfg.WHIP_PROTEST_COUNT:
+			sh.protest_until = ws.play_time + Cfg.WHIP_PROTEST_TIME
+			sh.whip_until = 0.0
+			log = []
+		else:
 			sh.whip_until = ws.play_time + Cfg.WHIP_TIME
+		sh.whip_log = log
 	return hit
+
+## Antwort-Art eines Shabti auf die Peitsche: 0 angetrieben, 1 Streik, 2 Protest
+static func whip_kind(ws: WorldState, sh: Dictionary) -> int:
+	if bool(sh.strike):
+		return 1
+	return 2 if float(sh.get("protest_until", 0.0)) > ws.play_time else 0
 
 static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
 	var job := int(sh.job)

@@ -25,3 +25,4 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-009 | Maschinen-Upgrades für Spieler (`docs/MASCHINEN.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (2 Runden, Form von Claude korrigiert) |
 | A-010 | Bauplan-Liste auf Stand 0.8.5 (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Tabellenformat von Claude korrigiert) |
 | A-011 | Shabti-Übersicht: Spezialgebiete und Neu würfeln (`docs/SHABTI.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Werte erfunden, Inhalt von Claude neu geschrieben) |
+| A-012 | Bauplan-Liste: „Spaß und Chaos“ und Sonnensegel (`docs/BAUPLAENE.md`) | OpenCode | OFFEN |

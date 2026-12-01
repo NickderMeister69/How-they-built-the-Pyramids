@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.8"
+const GAME_VERSION := "0.8.9"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 14
+const NET_PROTOCOL := 15
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -126,6 +126,20 @@ const WHIP_REACH := 8.0              # [A] m
 const WHIP_TIME := 8.0               # [A] s angetrieben
 const WHIP_BOOST := 1.5              # [A] Shabti arbeiten und laufen 50 % schneller
 const WHIP_COOLDOWN := 0.8           # [A] s
+## [V v5 0:54 „Übertreib es: Sie protestieren.“] – ab so vielen Hieben in kurzer Zeit legen sie die Arbeit nieder
+const WHIP_PROTEST_COUNT := 4         # [A]
+const WHIP_PROTEST_WINDOW := 30.0     # [A] s
+const WHIP_PROTEST_TIME := 20.0       # [A] s Protest
+const PROTEST_LINES := ["Genug gepeitscht!", "Wir protestieren!", "So nicht, Aufseher!", "Das reicht jetzt!"]
+## Spaß und Chaos [V v5 0:54]: Horn des Pharaos, Bastet, Palmenschleuder – Wirkung und Dauer [A]
+const HORN_TIME := 60.0               # [A] s Wirkung für das ganze Team
+const HORN_COOLDOWN := 180.0          # [A] s bis zum nächsten Stoß
+const HORN_DRY_MULT := 1.25           # [A] Formen trocknen schneller
+const HORN_WALK_MULT := 1.15          # [A] alle laufen schneller
+const BASTET_TIME := 30.0             # [A] s Schnurren nach dem Streicheln
+const BASTET_RANGE := 6.0             # [A] m
+const BASTET_MULT := 1.5              # [A] Formen in der Nähe trocknen schneller
+const PALM_FLIGHT := 2.4              # [A] s Flugzeit bis auf die Pyramide
 # Zurufe des Aufsehers (Rechtsklick mit der Peitsche) und Antworten der Shabti [eigene Texte]
 const SHOUT_LINES := ["Weiter so!", "Hopp, hopp, Ziegel für Pharao!", "Gute Arbeit, Leute!", "Pause ist vorbei!",
 	"Die Pyramide baut sich nicht von allein!", "Noch eine Schicht, dann gibt's Brot!", "Für Ra und für die Rente!", "Wer trödelt, schleppt doppelt!"]
@@ -267,11 +281,21 @@ const PLANS := {
 	"laufband": {"name": "Laufband", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Trainiert Tempo.", "desc": "E: Kombo-Training. Tempo erhöht deine Laufgeschwindigkeit."},
 	"sonnensegel": {"name": "Sonnensegel", "cat": "ausruhen", "cost": 30, "step": 10, "unlock": 0,
-		"short": "Spendet Schatten.", "desc": "Darunter kühlst du ab. Arbeiten in der Sonne heizt dich auf."},
+		"short": "Schatten auf vier Pfosten: Stell dich drunter und kühl dich ab.", "desc": "Darunter kühlst du ab. Arbeiten in der Sonne heizt dich auf."},
 	"wasserkrug": {"name": "Wasserkrug", "cat": "ausruhen", "cost": 25, "step": 10, "unlock": 0,
 		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
 	"schilfliege": {"name": "Schilfliege", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
 		"short": "E: Nickerchen – ausgeruht.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
+	# --- Spaß und Chaos [V v5 0:54: Name, Preis, Kurztext] -----------------------------------
+	"horn": {"name": "Horn des Pharaos", "cat": "spass", "cost": 350, "step": 100, "unlock": 0,
+		"short": "Ein Stoß: Das ganze Team trocknet und läuft schneller.",
+		"desc": "E: hineinblasen. Eine Minute lang trocknen alle Formen 25 % schneller und alle laufen 15 % schneller; danach braucht das Horn 3 Minuten Pause (Werte geschätzt)."},
+	"bastet": {"name": "Bastet, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 0,
+		"short": "Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller.",
+		"desc": "E: streicheln. 30 Sekunden lang schnurrt sie, und Formen in 6 m trocknen 50 % schneller (Werte geschätzt)."},
+	"palmenschleuder": {"name": "Palmenschleuder", "cat": "spass", "cost": 120, "step": 40, "unlock": 0,
+		"short": "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern.",
+		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
 	# Eigene Ergänzung auf Spielerwunsch (nicht im Original belegt)
 	"nilkai": {"name": "Nil-Kai", "cat": "transport", "cost": 0, "step": 0, "unlock": 0, "unique": true, "hidden": true,
 		"short": "Hier legen die Händlerboote an.", "desc": "Anlegestelle am Nil: Alle paar Minuten kommt ein Händler mit drei Angeboten. Nimm eine Karte an und bring die Waren per Förderband oder von Hand zum Kai. Das Boot wartet nicht!"},

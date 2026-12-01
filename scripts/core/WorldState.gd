@@ -241,6 +241,8 @@ func fan_hand_mult(pname: String) -> float:
 func move_mult(pname: String) -> float:
 	var m := 1.0 + Cfg.SPEED_PER_LEVEL * float(ensure_player(pname).speed)
 	m *= 1.0 + blessing_value("anubis") / 100.0
+	if horn_until > play_time:
+		m *= Cfg.HORN_WALK_MULT
 	return m
 
 func xp_mult() -> int:
@@ -299,6 +301,7 @@ var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
 ## got: bereits gelieferte Waren der aktiven Karte.
 var trader := {"here": false, "t": Cfg.TRADER_AWAY, "name": "", "offers": [], "active": -1, "got": {}, "visits": 0}
 var gloves := false          # Vergoldete Handschuhe (fürs Team)
+var horn_until := 0.0       # Horn des Pharaos: bis wann das Team schneller ist
 var trader_dirty := false    # Server: Bänder haben geliefert → Fortschritt senden
 var blueprints := {}         # vom Händler gekaufte Baupläne
 
@@ -562,6 +565,15 @@ func rack_rate(rack_id: int) -> float:
 			break
 	if float(r.get("blow_until", 0.0)) > play_time:
 		rate *= float(r.get("blow_mult", 1.0))
+	# Horn des Pharaos [V]: ganzes Team; Bastet [V]: Formen in der Nähe der schnurrenden Katze
+	if horn_until > play_time:
+		rate *= Cfg.HORN_DRY_MULT
+	for oid in objects:
+		var bo: Dictionary = objects[oid]
+		if bo.type == "bastet" and float(bo.get("purr_until", 0.0)) > play_time \
+				and Vector2(bo.pos.x - r.pos.x, bo.pos.z - r.pos.z).length() <= Cfg.BASTET_RANGE:
+			rate *= Cfg.BASTET_MULT
+			break
 	return rate
 
 ## Gießt Lehm in die erste nicht volle Form. Gibt die verbrauchte Menge zurück.
@@ -691,6 +703,7 @@ func to_dict() -> Dictionary:
 		"offers": offers.duplicate(true),
 		"wage_t": wage_t,
 		"offer_t": offer_t,
+		"horn_until": horn_until,
 		"layer_by": _layer_by_out(),
 		"shabti_placed": shabti_placed,
 		"crowned": crowned.duplicate(true),
@@ -838,6 +851,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 			o[key] = int(o[key])
 	ws.wage_t = float(d.get("wage_t", 0.0))
 	ws.offer_t = float(d.get("offer_t", 0.0))
+	ws.horn_until = float(d.get("horn_until", 0.0))
 	for l in d.get("layer_by", {}):
 		var lb := {}
 		for n in d.layer_by[l]:

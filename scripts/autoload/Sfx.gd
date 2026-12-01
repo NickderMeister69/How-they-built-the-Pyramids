@@ -24,6 +24,9 @@ func _ready() -> void:
 	_streams["ready"] = _make(0.25, func(t, d): return sin(TAU * 520.0 * t) * exp(-t * 10.0) * 0.4)
 	# Peitschenknall: kurzer, scharfer Rauschimpuls mit Pfeifen davor
 	_streams["whip"] = _make(0.32, func(t, d): return _whip(t) * _fade(t, d, 0.05))
+	# Horn des Pharaos: tiefer Blechton mit Vibrato; Bastet: Schnurren (tiefes, pulsierendes Rauschen)
+	_streams["horn"] = _make(1.6, func(t, d): return _horn(t) * _env(t, d, 0.12) * _fade(t, d, 0.35))
+	_streams["purr"] = _make(1.2, func(t, d): return (sin(TAU * 26.0 * t) * 0.5 + 0.5) * (_noise() * 0.35 + sin(TAU * 55.0 * t) * 0.3) * _fade(t, d, 0.2))
 	# Brabbel-Silben für Zurufe (tiefer = Aufseher, höher = Shabti)
 	for k in 6:
 		_streams["syl%d" % k] = _make(0.11, func(t, d): return _syl(t, d, k))
@@ -31,6 +34,13 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_pool.append(p)
+
+func _horn(t: float) -> float:
+	var f := 110.0 * (1.0 + 0.012 * sin(TAU * 5.5 * t))
+	var v := 0.0
+	for h in range(1, 7):
+		v += sin(TAU * f * h * t) / h
+	return clampf(v * 0.45, -0.8, 0.8)
 
 func _noise() -> float:
 	return randf() * 2.0 - 1.0
