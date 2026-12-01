@@ -683,6 +683,39 @@ func _fun_run() -> void:
 	world.req_pet.rpc_id(1, cat)
 	await wait(0.5)
 	check(float(world.state.objects[cat].get("purr_until", 0.0)) > world.state.play_time, "Bastet gestreichelt: sie schnurrt (Client)")
+	# Conga-Trommel: aufheben, Shabti tanzen Polonaise, wieder anhalten
+	world.req_build.rpc_id(1, "conga", Vector3(-36, 0, -90), 0.0)
+	await wait(0.6)
+	var drum := _first("conga")
+	var sid0 := -1
+	for sid in world.state.shabti:
+		if str(world.state.shabti[sid].carried_by) == "":
+			sid0 = sid
+			break
+	check(drum >= 0 and sid0 >= 0, "Conga-Trommel gebaut, ein Shabti zum Tanzen da")
+	if drum >= 0 and sid0 >= 0:
+		await goto(Vector3(-36, 0.1, -88.0))
+		world.req_conga_take.rpc_id(1, drum)
+		await wait(0.5)
+		check(str(world.state.objects[drum].by) == "Gast", "Trommel aufgehoben (Client)")
+		await goto((world.state.shabti[sid0].pos as Vector3) + Vector3(2.0, 0.1, 0))
+		world.req_conga_play.rpc_id(1)
+		await wait(0.6)
+		check(str(world.state.shabti[sid0].get("conga", "")) == "Gast" and (world.state.shabti[sid0].load as Array).is_empty(), "Trommeln: Shabti lässt alles fallen und tanzt Polonaise (Client)")
+		var p0: Vector3 = world.state.shabti[sid0].pos
+		await goto(me().global_position + Vector3(6.0, 0, 0))
+		await wait(1.5)
+		check((world.state.shabti[sid0].pos as Vector3).distance_to(p0) > 1.0, "Der Tänzer folgt dem Trommler")
+		world.req_conga_play.rpc_id(1)
+		await wait(0.5)
+		check(str(world.state.shabti[sid0].get("conga", "")) == "" and int(world.state.shabti[sid0].job) == -1, "Nochmal trommeln: Shabti bleibt stehen")
+		world.req_conga_take.rpc_id(1, drum)
+		await wait(0.4)
+		check(str(world.state.objects[drum].by) == "", "Trommel abgestellt")
+	# Garderobe
+	world.req_look.rpc_id(1, 2, 3)
+	await wait(0.4)
+	check(world.state.ensure_player("Gast").look == {"g": 2, "s": 3}, "Garderobe: Lapis-Handschuhe und Goldschuhe (Client)")
 	# Ziegeltribok: von Hand befüllen, Salve landet beim Gast auf der Pyramide
 	var edge := world.state.layout.center.z - world.state.layout.base_side * Cfg.BRICK * 0.5
 	await goto(Vector3(22, 0.1, edge - 4.0))

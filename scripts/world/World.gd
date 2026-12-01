@@ -227,6 +227,7 @@ func _sync_player_nodes() -> void:
 		players_root.add_child(p)
 		if id == multiplayer.get_unique_id():
 			local_player = p
+	_apply_looks.call_deferred()
 
 func player_node(id: int) -> Node3D:
 	return players_root.get_node_or_null(str(id))
@@ -1823,6 +1824,7 @@ func ev_inv(pname: String, inv: Dictionary) -> void:
 		return
 	if not is_server():
 		state.players[pname] = inv
+	_apply_looks()
 	inventory_changed.emit()
 
 @rpc("any_peer", "call_local", "reliable")
@@ -2059,6 +2061,7 @@ func _physics_process(delta: float) -> void:
 				ev_sfx.rpc("ready", state.objects[oid].pos)
 	_move_trolleys(delta)
 	_tick_shabti(delta)
+	_tick_conga(delta)
 	_tick_summit(delta)
 	_loose_t += delta
 	if _loose_t >= LOOSE_SYNC_INTERVAL:
@@ -2119,6 +2122,151 @@ func ev_unplaced(cell: int) -> void:
 	pyramid_changed.emit()
 	Sfx.play_at("thud", state.layout.id_center(cell), self)
 	Fx.dust(self, state.layout.id_center(cell) - Vector3(0, Cfg.BRICK * 0.45, 0))
+
+# ============================================================== Conga-Trommel und Garderobe
+var _conga_trail := {}   # Spielername -> Spur [Vector3] für die Polonaise
+var _conga_t := 0.0
+
+## Conga-Trommel [V]: [E] aufheben / abstellen
+@rpc("any_peer", "call_local", "reliable")
+func req_conga_take(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	var p := player_node(s)
+	if pname == "" or o.type != "conga" or p == null:
+		return
+	if str(o.by) == "" and _near(s, o.pos):
+		for other in state.objects.values():
+			if other.type == "conga" and str(other.by) == pname:
+				return
+		o.by = pname
+		ev_sfx.rpc("drum", o.pos)
+	elif str(o.by) == pname:
+		o.by = ""
+		o.pos = Vector3(p.global_position.x, 0.0, p.global_position.z) - p.global_transform.basis.z * 1.0
+		_conga_stop(pname)
+	_send_obj(oid)
+
+func _held_drum(pname: String) -> int:
+	for oid in state.objects:
+		if state.objects[oid].type == "conga" and str(state.objects[oid].by) == pname:
+			return oid
+	return -1
+
+## [LMB] mit der Trommel: Polonaise starten oder anhalten [V]
+@rpc("any_peer", "call_local", "reliable")
+func req_conga_play() -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var p := player_node(s)
+	if pname == "" or p == null or _held_drum(pname) < 0:
+		return
+	ev_sfx.rpc("drum", p.global_position)
+	for sid in state.shabti:
+		if str(state.shabti[sid].get("conga", "")) == pname:
+			_conga_stop(pname)
+			return
+	var n := 0
+	for sid in state.shabti:
+		var sh: Dictionary = state.shabti[sid]
+		if str(sh.carried_by) != "" or Vector2(sh.pos.x - p.global_position.x, sh.pos.z - p.global_position.z).length() > Cfg.CONGA_RANGE:
+			continue
+		# lassen alles fallen [V]
+		for m in sh.load:
+			var lid := state.new_id()
+			var ld := {"mat": int(m), "pos": (sh.pos as Vector3) + Vector3(randf_range(-0.4, 0.4), 0.8, randf_range(-0.4, 0.4)), "rot": Vector3.ZERO}
+			state.loose[lid] = ld
+			ev_loose_add.rpc(lid, ld)
+		sh.load = []
+		sh.clay = 0
+		sh.job = -1
+		sh.conga = pname
+		sh.status = "Tanzt Polonaise hinter %s" % pname
+		ev_shabti.rpc(sid, sh)
+		n += 1
+	_conga_trail[pname] = [p.global_position]
+	if n > 0:
+		ev_feed.rpc("%d Shabti tanzen Polonaise hinter %s her!" % [n, pname])
+
+func _conga_stop(pname: String) -> void:
+	for sid in state.shabti:
+		var sh: Dictionary = state.shabti[sid]
+		if str(sh.get("conga", "")) == pname:
+			sh.conga = ""
+			sh.status = "Bleibt stehen – noch etwas außer Atem"
+			ev_shabti.rpc(sid, sh)
+	_conga_trail.erase(pname)
+
+## Trommel folgt ihrem Träger, Tänzer folgen seiner Spur (nur Server)
+func _tick_conga(delta: float) -> void:
+	_conga_t += delta
+	var send := _conga_t >= 0.1
+	if send:
+		_conga_t = 0.0
+	for oid in state.objects:
+		var o: Dictionary = state.objects[oid]
+		if o.type != "conga" or str(o.by) == "":
+			continue
+		var holder := -1
+		for id in roster:
+			if str(roster[id].name) == str(o.by):
+				holder = id
+		var p := player_node(holder) if holder >= 0 else null
+		if p == null:
+			_conga_stop(str(o.by))
+			o.by = ""
+			_send_obj(oid)
+			continue
+		o.pos = p.global_position + Vector3(0, 0.9, 0) - p.global_transform.basis.z * 0.5
+		if send:
+			_send_obj(oid)
+		var trail: Array = _conga_trail.get(str(o.by), [])
+		if trail.is_empty() or (trail[-1] as Vector3).distance_to(p.global_position) > 0.5:
+			trail.append(p.global_position)
+			if trail.size() > 80:
+				trail.pop_front()
+		_conga_trail[str(o.by)] = trail
+	var i := {}
+	for sid in state.shabti:
+		var sh: Dictionary = state.shabti[sid]
+		var lead := str(sh.get("conga", ""))
+		if lead == "" or not _conga_trail.has(lead):
+			continue
+		var trail: Array = _conga_trail[lead]
+		var k := int(i.get(lead, 0)) + 1
+		i[lead] = k
+		var idx := maxi(0, trail.size() - 1 - k * int(round(Cfg.CONGA_GAP / 0.5)))
+		var tgt: Vector3 = trail[idx]
+		var to := tgt - (sh.pos as Vector3)
+		to.y = 0.0
+		if to.length() > 0.3:
+			sh.pos = (sh.pos as Vector3) + to.normalized() * minf(to.length(), Cfg.CONGA_SPEED * delta)
+			sh.pos.y = tgt.y
+
+## Garderobe [V]: Handschuh- und Schuhfarbe
+@rpc("any_peer", "call_local", "reliable")
+func req_look(g: int, sh: int) -> void:
+	if not is_server():
+		return
+	var pname := name_of(_sender())
+	if pname == "":
+		return
+	state.ensure_player(pname).look = {"g": clampi(g, 0, Cfg.GLOVE_COLORS.size() - 1), "s": clampi(sh, 0, Cfg.SHOE_COLORS.size() - 1)}
+	_send_inv(pname)
+
+func _apply_looks() -> void:
+	for id in roster:
+		var pl := player_node(id)
+		if pl and pl.avatar and state:
+			pl.avatar.apply_look(state.ensure_player(str(roster[id].name)).get("look", {}))
+	if local_player and local_player.viewmodel and state:
+		var lk: Dictionary = state.ensure_player(my_name()).get("look", {})
+		local_player.viewmodel.set_glove(Cfg.GLOVE_COLORS[int(lk.get("g", 0))][1])
 
 # ============================================================== Spaß und Chaos
 ## Horn des Pharaos [V]: ein Stoß treibt das ganze Team an (Trocknen und Laufen, Werte A)

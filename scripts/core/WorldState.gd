@@ -92,6 +92,8 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["bricks"] = []
 		"hopper", "lehmhaufen":
 			o["clay"] = 0
+		"conga":
+			o["by"] = ""
 		"tonkatapult":
 			o["clay"] = 0
 			o["fired"] = 0.0
@@ -217,7 +219,7 @@ static func is_monument(type: String) -> bool:
 func ensure_player(pname: String) -> Dictionary:
 	if not players.has(pname):
 		players[pname] = {"bowl": 0, "stack": [], "strength": 0, "speed": 0, "str_xp": 0, "spd_xp": 0,
-			"upgrades": {}, "tut": 0, "placed": 0, "carried": [], "gold": 0, "st": {},
+			"upgrades": {}, "tut": 0, "placed": 0, "carried": [], "gold": 0, "st": {}, "look": {"g": 0, "s": 0},
 			"pos": Vector3(randf_range(-4, 4), 1.0, CAMP_Z + 6.0)}
 	return players[pname]
 
@@ -913,6 +915,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 		for k in p.get("st", {}):
 			st[str(k)] = int(p.st[k])
 		p.st = st
+		var lk: Dictionary = p.get("look", {})
+		p.look = {"g": int(lk.get("g", 0)), "s": int(lk.get("s", 0))}
 		ws.players[pn] = p
 	for k in d.get("loose", {}):
 		var b: Dictionary = d.loose[k]

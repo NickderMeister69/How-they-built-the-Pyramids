@@ -3,6 +3,12 @@ extends Node3D
 ## Ego-Ansicht: schwebende Hände, Lehmschale, Baumeisterhammer und getragener Ziegelstapel.
 
 var _hands: Node3D
+var _skin: StandardMaterial3D
+
+## Garderobe: Farbe der eigenen Handschuhe in der Ego-Ansicht
+func set_glove(c: Color) -> void:
+	if _skin:
+		_skin.albedo_color = c
 var _bowl: Node3D
 var _bowl_fill: MeshInstance3D
 var _hammer: Node3D
@@ -15,6 +21,7 @@ var _swing := 0.0
 
 func _ready() -> void:
 	var skin := WorldBuilder.mat(Color(0.72, 0.52, 0.36))
+	_skin = skin
 	_hands = Node3D.new()
 	add_child(_hands)
 	skin.roughness = 0.75

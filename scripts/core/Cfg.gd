@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.0"
+const GAME_VERSION := "0.9.1"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 16
+const NET_PROTOCOL := 17
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -151,7 +151,15 @@ const TAUBEN_CAP := 20                # [A] Ziegel im Schlag
 const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
 const TAUBEN_RANGE := 45.0            # [A] m
 const THROW_FLIGHT := 0.8             # s Flugzeit (nur Anzeige)
-const PALM_FLIGHT := 2.4              # [A] s Flugzeit bis auf die Pyramide
+const PALM_FLIGHT := 2.4
+const CONGA_RANGE := 10.0             # [A] m: so weit hören die Shabti die Trommel
+const CONGA_GAP := 1.5                # [A] m Abstand in der Polonaise
+const CONGA_SPEED := 5.0              # [A] m/s
+## Garderobe [V „Probier deine Schuhe und Handschuhe an einem Bronzespiegel an.“] – Farben [A]
+const GLOVE_COLORS := [["Lehm", Color(0.72, 0.52, 0.36)], ["Gold", Color(0.92, 0.72, 0.25)], ["Lapis", Color(0.18, 0.3, 0.75)],
+	["Karneol", Color(0.75, 0.2, 0.15)], ["Leinen", Color(0.95, 0.93, 0.86)], ["Ebenholz", Color(0.12, 0.1, 0.09)]]
+const SHOE_COLORS := [["Barfuß", Color(0, 0, 0, 0)], ["Schilf", Color(0.85, 0.75, 0.45)], ["Leder", Color(0.45, 0.28, 0.15)],
+	["Gold", Color(0.92, 0.72, 0.25)], ["Karneol", Color(0.75, 0.2, 0.15)], ["Lapis", Color(0.18, 0.3, 0.75)]]              # [A] s Flugzeit bis auf die Pyramide
 # Zurufe des Aufsehers (Rechtsklick mit der Peitsche) und Antworten der Shabti [eigene Texte]
 const SHOUT_LINES := ["Weiter so!", "Hopp, hopp, Ziegel für Pharao!", "Gute Arbeit, Leute!", "Pause ist vorbei!",
 	"Die Pyramide baut sich nicht von allein!", "Noch eine Schicht, dann gibt's Brot!", "Für Ra und für die Rente!", "Wer trödelt, schleppt doppelt!"]
@@ -298,6 +306,9 @@ const PLANS := {
 		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
 	"schilfliege": {"name": "Schilfliege", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
 		"short": "E: Nickerchen – ausgeruht.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
+	"garderobe": {"name": "Garderobe", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
+		"short": "Probier deine Schuhe und Handschuhe an einem Bronzespiegel an.",
+		"desc": "E: Vor den Bronzespiegel treten und Handschuh- und Schuhfarbe wählen. Alle sehen, was du trägst."},
 	# --- Spaß und Chaos [V v5 0:54: Name, Preis, Kurztext] -----------------------------------
 	"horn": {"name": "Horn des Pharaos", "cat": "spass", "cost": 350, "step": 100, "unlock": 0,
 		"short": "Ein Stoß: Das ganze Team trocknet und läuft schneller.",
@@ -308,6 +319,9 @@ const PLANS := {
 	"palmenschleuder": {"name": "Palmenschleuder", "cat": "spass", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern.",
 		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
+	"conga": {"name": "Conga-Trommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 0,
+		"short": "Schlag die Trommel, und die Shabti tanzen in einer Polonaise hinter dir her.",
+		"desc": "Eine Darbuka. Heb sie mit [E] auf und spiel sie mit [LMB]: Shabti in der Nähe lassen alles fallen und tanzen Polonaise hinter dir. Nochmal [LMB], und sie bleiben stehen."},
 	"tonkatapult": {"name": "Tonkatapult", "cat": "spass", "cost": 700, "step": 200, "unlock": 0,
 		"short": "Klatscht Ton auf einen Schwung leerer Formen auf einmal – oder in ein Sieb.",
 		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt es auf einen Schlag alle leeren Formen in 10 m – findet es keine, wirft es den Ton in eine Siebschale oder ein Wiegesieb (Werte geschätzt)."},

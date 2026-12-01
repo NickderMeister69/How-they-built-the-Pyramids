@@ -12,6 +12,8 @@ var _body_root: Node3D
 var _stack_root: Node3D
 var _head: Node3D
 var _hands: Array[Node3D] = []
+var _glove_mat: StandardMaterial3D
+var _shoes: Array[MeshInstance3D] = []
 var _tool_node: MeshInstance3D
 var _label: Label3D
 var _stack_n := -1
@@ -51,6 +53,16 @@ static func _sphere(r: float) -> SphereMesh:
 	sm.radius = r
 	sm.height = r * 2.0
 	return sm
+
+## Garderobe: Handschuh- und Schuhfarbe {g, s}
+func apply_look(look: Dictionary) -> void:
+	if _glove_mat == null:
+		return
+	_glove_mat.albedo_color = Cfg.GLOVE_COLORS[clampi(int(look.get("g", 0)), 0, Cfg.GLOVE_COLORS.size() - 1)][1]
+	var si := clampi(int(look.get("s", 0)), 0, Cfg.SHOE_COLORS.size() - 1)
+	for sh in _shoes:
+		sh.visible = si > 0
+		(sh.material_override as StandardMaterial3D).albedo_color = Cfg.SHOE_COLORS[si][1]
 
 func setup(pname: String, color: Color) -> void:
 	var skin := WorldBuilder.mat(SKIN)
@@ -123,14 +135,20 @@ func setup(pname: String, color: Color) -> void:
 	tail.bottom_radius = 0.05
 	tail.height = 0.22
 	_mesh(_head, tail, gold, Vector3(0, -0.36, 0.17))
-	# Schwebende Fausthandschuh-Hände [V]
+	# Schwebende Fausthandschuh-Hände [V]; Farbe aus der Garderobe
+	_glove_mat = (skin as StandardMaterial3D).duplicate()
 	for x in [-1, 1]:
 		var h := Node3D.new()
 		h.position = Vector3(x * 0.48, 0.95, -0.25)
 		_body_root.add_child(h)
-		_mesh(h, _sphere(0.14), skin, Vector3.ZERO, Vector3(0.9, 1.0, 1.2))
-		_mesh(h, _sphere(0.06), skin, Vector3(-x * 0.1, 0.05, -0.06), Vector3(1, 1.4, 1))
+		_mesh(h, _sphere(0.14), _glove_mat, Vector3.ZERO, Vector3(0.9, 1.0, 1.2))
+		_mesh(h, _sphere(0.06), _glove_mat, Vector3(-x * 0.1, 0.05, -0.06), Vector3(1, 1.4, 1))
 		_hands.append(h)
+	# Schuhe (Garderobe), barfuß unsichtbar
+	for x in [-1, 1]:
+		var shoe := _mesh(_body_root, _sphere(0.1), WorldBuilder.flat_mat(Color(0.45, 0.28, 0.15)), Vector3(x * 0.17, 0.05, -0.04), Vector3(1.0, 0.6, 1.6))
+		shoe.visible = false
+		_shoes.append(shoe)
 	_label = Label3D.new()
 	_label.text = pname
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

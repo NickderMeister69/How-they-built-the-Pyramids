@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 02.12.2026 (Version 0.9.1)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 271/271. Neu: Aussehen wird gespeichert (neue Spieler: Lehm-Handschuhe, barfuß); Polonaise-Tänzer arbeiten nicht; Garderobe im richtigen Reiter |
+| 2-Instanzen-Netzwerktest | ✅ 109/109 Client, Prüfsummen identisch. Neu: Trommel aufheben, trommeln → Shabti lässt alles fallen und tanzt, folgt dem Trommler, nochmal → bleibt stehen, Trommel abstellen; Garderobe-Farben beim Gast |
+| Rendering | ✅ `docs/screenshots/v091_garderobe.png` (Garderoben-Menü, Trommel, Schrank mit Bronzespiegel) |
+| Nicht automatisch getestet | Polonaise mit vielen Shabti anschauen; Handschuh- und Schuhfarben an der Figur in Third-Person |
+
 ## Testbericht – 02.12.2026 (Version 0.9.0)
 
 | Test | Ergebnis |

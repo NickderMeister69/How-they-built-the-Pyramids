@@ -1,5 +1,16 @@
 # Entwicklungsstand
 
+**Version 0.9.1 · 02.12.2026 · Conga-Trommel und Garderobe**
+
+## Neu in 0.9.1 (getestet)
+
+- **Conga-Trommel** (Spaß und Chaos, 60 [V]): „Eine Darbuka. Heb sie mit [E] auf und spiel sie mit [LMB]: Shabti in der Nähe lassen alles fallen und tanzen Polonaise hinter dir. Nochmal [LMB], und sie bleiben stehen.“ [V]
+  - E hebt die Trommel auf (sie schwebt vor dir), E stellt sie wieder ab.
+  - Linksklick trommelt: Alle Shabti in 10 m [A] lassen fallen, was sie tragen (Ziegel landen auf dem Boden), und folgen deiner Spur im Abstand von 1,5 m [A]. Nochmal Linksklick: Sie bleiben stehen und haben keinen Job mehr.
+  - Eigener Trommelklang, rote Kelchtrommel mit Goldbändern.
+- **Garderobe** (Ausruhen & Trainieren, 150 [V]): „Probier deine Schuhe und Handschuhe an einem Bronzespiegel an.“ E öffnet die Auswahl: 6 Handschuhfarben, 6 Schuhe (oder barfuß) [Farben A]. Alle Spieler sehen deine Wahl an deiner Figur, die Ego-Hände wechseln mit. Wird im Spielstand gespeichert.
+- Hilfe ergänzt. Protokoll 17.
+
 **Version 0.9.0 · 02.12.2026 · Wurfmaschinen und Maurermeißel: Ziegeltribok, Taubenschlag, Tonkatapult**
 
 ## Neu in 0.9.0 (getestet)
@@ -389,8 +400,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. **Reiter „Pyramide“** [V v5 0:25:00]: Steinrampe (25), Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800). Maurermeißel und Ziegeltribok sind drin (0.9.0).
-8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Conga-Trommel (60), Sänfte des Pharaos (250).
-9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) und Garderobe (150, Schuhe und Handschuhe anprobieren).
+8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Sänfte des Pharaos (250).
+9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) – welche Zutaten und Segen es gibt, zeigt das Video nicht.
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -412,7 +423,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 267/267 Logik-Tests
-- 102/102 Netzwerk-Checks (Client), Prüfsummen identisch
+- 271/271 Logik-Tests
+- 109/109 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

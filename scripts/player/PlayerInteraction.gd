@@ -472,6 +472,10 @@ func _beam_target(w: World) -> Array:
 	return []
 
 func _interact(w: World) -> void:
+	var drum := w._held_drum(player.player_name)
+	if drum >= 0 and not (target_kind == "object" and target_oid == drum):
+		w.req_conga_take.rpc_id(1, drum)   # Trommel abstellen
+		return
 	if place_cell >= 0 and place_cell == w.state.capstone_id() and w.state.capstone_ready():
 		w.ui_request.emit("crown", -1)
 		return
@@ -495,6 +499,8 @@ func _interact(w: World) -> void:
 		"basar": w.ui_request.emit("basar", target_oid)
 		"hantelbank", "laufband": w.ui_request.emit("train", target_oid)
 		"horn": w.req_horn.rpc_id(1, target_oid)
+		"conga": w.req_conga_take.rpc_id(1, target_oid)
+		"garderobe": w.ui_request.emit("garderobe", target_oid)
 		"bastet": w.req_pet.rpc_id(1, target_oid)
 		"palmenschleuder":
 			w.req_palm.rpc_id(1, target_oid)
@@ -548,6 +554,10 @@ func _primary(w: World, stack_n: int) -> void:
 			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "tonkatapult", "siebschale", "wiegesieb"]:
 				w.req_pour.rpc_id(1, target_oid)
 		Player.TOOL_HANDS:
+			if w._held_drum(player.player_name) >= 0:
+				player.viewmodel.blow()
+				w.req_conga_play.rpc_id(1)
+				return
 			if target_kind == "shabti" and target_sid >= 0:
 				w.req_shabti_pick.rpc_id(1, target_sid)
 				return

@@ -1232,8 +1232,17 @@ func _fun_tests() -> void:
 	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.BASTET_MULT), "Bastet schnurrt: Formen in 6 m trocknen 50 % schneller")
 	ws.objects[cat].pos = (ws.objects[rack].pos as Vector3) + Vector3(Cfg.BASTET_RANGE + 2.0, 0, 0)
 	check(is_equal_approx(ws.rack_rate(rack), r0), "Bastet zu weit weg: keine Wirkung")
-	for id in ["horn", "bastet", "palmenschleuder"]:
+	# Garderobe: Aussehen wird gespeichert; Polonaise-Tänzer machen keine Arbeit
+	ws.ensure_player("Nick").look = {"g": 2, "s": 3}
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(back.ensure_player("Nick").look == {"g": 2, "s": 3} and back.ensure_player("Neu").look == {"g": 0, "s": 0}, "Garderobe: Handschuhe und Schuhe werden gespeichert")
+	ws.shabti[sid].conga = "Nick"
+	ws.shabti[sid].status = "Tanzt"
+	ShabtiSim.tick(ws, 0.5)
+	check(str(ws.shabti[sid].status) == "Tanzt", "Shabti in der Polonaise arbeiten nicht")
+	for id in ["horn", "bastet", "palmenschleuder", "conga"]:
 		check(Cfg.PLANS.has(id) and Cfg.PLANS[id].cat == "spass", "Bauplan %s im Reiter „Spaß und Chaos“ [V]" % Cfg.PLANS[id].name)
+	check(Cfg.PLANS.garderobe.cat == "ausruhen", "Garderobe im Reiter „Ausruhen & Trainieren“ [V]")
 
 # ============================================================== Wurfmaschinen und Maurermeißel
 func _throw_tests() -> void:

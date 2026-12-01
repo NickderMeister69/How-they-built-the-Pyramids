@@ -26,6 +26,7 @@ func _ready() -> void:
 	_streams["whip"] = _make(0.32, func(t, d): return _whip(t) * _fade(t, d, 0.05))
 	# Horn des Pharaos: tiefer Blechton mit Vibrato; Bastet: Schnurren (tiefes, pulsierendes Rauschen)
 	_streams["horn"] = _make(1.6, func(t, d): return _horn(t) * _env(t, d, 0.12) * _fade(t, d, 0.35))
+	_streams["drum"] = _make(0.5, func(t, d): return (sin(TAU * (180.0 - 120.0 * t) * t) * exp(-t * 9.0) + sin(TAU * 95.0 * maxf(0.0, t - 0.18)) * exp(-maxf(0.0, t - 0.18) * 14.0) * float(t > 0.18)) * 0.6)
 	_streams["purr"] = _make(1.2, func(t, d): return (sin(TAU * 26.0 * t) * 0.5 + 0.5) * (_noise() * 0.35 + sin(TAU * 55.0 * t) * 0.3) * _fade(t, d, 0.2))
 	# Brabbel-Silben für Zurufe (tiefer = Aufseher, höher = Shabti)
 	for k in 6:

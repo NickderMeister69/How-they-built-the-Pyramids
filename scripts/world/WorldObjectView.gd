@@ -53,6 +53,8 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"bastet": _build_bastet()
 		"palmenschleuder": _build_palm()
 		"ziegeltribok": _build_tribok()
+		"conga": _build_conga()
+		"garderobe": _build_wardrobe()
 		"tonkatapult": _build_catapult()
 		"taubenschlag": _build_dovecote()
 		"schilfliege": _build_cot()
@@ -465,6 +467,28 @@ func _build_palm() -> void:
 	# Seil, das die Palme gespannt hält
 	_part(Vector3(0.05, 0.05, 1.6), Vector3(0, 0.35, 0.9), Color(0.75, 0.68, 0.5))
 	_collider(Vector3(1.4, 1.2, 1.4), Vector3(0, 0.6, 0))
+
+## Conga-Trommel [V Karte „Darbuka“]: rote Kelchtrommel mit Goldbändern
+func _build_conga() -> void:
+	var red := Color(0.7, 0.2, 0.12)
+	_cyl(0.28, 0.16, 0.45, Vector3(0, 0.55, 0), red)
+	_cyl(0.13, 0.22, 0.3, Vector3(0, 0.2, 0), red)
+	_cyl(0.3, 0.3, 0.04, Vector3(0, 0.79, 0), Color(0.93, 0.88, 0.75))
+	for y in [0.42, 0.68]:
+		_cyl(0.27 if y > 0.5 else 0.2, 0.27 if y > 0.5 else 0.2, 0.04, Vector3(0, y, 0), Color(0.9, 0.72, 0.25))
+	_collider(Vector3(0.6, 0.8, 0.6), Vector3(0, 0.4, 0))
+
+## Garderobe [V Karte]: blauer Schrank mit Bronzespiegel
+func _build_wardrobe() -> void:
+	_part(Vector3(1.4, 2.0, 0.6), Vector3(0, 1.0, 0), Color(0.2, 0.32, 0.6))
+	_part(Vector3(1.5, 0.12, 0.7), Vector3(0, 2.05, 0), Color(0.85, 0.66, 0.25))
+	_part(Vector3(0.05, 1.8, 0.02), Vector3(0, 1.0, 0.31), Color(0.85, 0.66, 0.25))
+	var mirror := _cyl(0.32, 0.32, 0.04, Vector3(0.95, 1.4, 0), Color(0.8, 0.6, 0.32))
+	mirror.rotation.z = PI * 0.5
+	(mirror.material_override as StandardMaterial3D).metallic = 0.9
+	(mirror.material_override as StandardMaterial3D).roughness = 0.2
+	_part(Vector3(0.06, 1.4, 0.06), Vector3(0.95, 0.7, 0), WOOD_DARK)
+	_collider(Vector3(1.6, 2.1, 0.7), Vector3(0, 1.05, 0))
 
 ## Ziegeltribok [V Karte]: A-Gestell, langer Wurfarm mit Gegengewicht und Schlinge
 var _arm: Node3D
@@ -1166,6 +1190,18 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "%s / %s kg Ton · klatscht alle 6 s Ton in alle leeren Formen in 10 m" % [PowerSim._n(int(data.clay) / 1000.0), PowerSim._n(Cfg.TONKATAPULT_CAP_G / 1000.0)]
 			if tool == Player.TOOL_BOWL:
 				t.lines.append(["Linksklick", "Ton hineingießen"])
+		"conga":
+			if str(data.get("by", "")) == pname:
+				t.sub = "Du hältst die Darbuka. Linksklick: trommeln – Shabti in der Nähe tanzen Polonaise, nochmal: sie bleiben stehen."
+				t.lines.append(["E", "Abstellen"])
+			elif str(data.get("by", "")) != "":
+				t.sub = "%s trommelt gerade" % str(data.by)
+			else:
+				t.sub = "Schlag die Trommel, und die Shabti tanzen in einer Polonaise hinter dir her."
+				t.lines.append(["E", "Aufheben"])
+		"garderobe":
+			t.sub = "Probier deine Schuhe und Handschuhe an einem Bronzespiegel an."
+			t.lines.append(["E", "Vor den Spiegel treten"])
 		"palmenschleuder":
 			t.sub = "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern."
 			t.lines.append(["E", "Einsteigen und abheben"])

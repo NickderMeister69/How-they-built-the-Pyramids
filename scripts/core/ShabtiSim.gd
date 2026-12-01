@@ -304,7 +304,7 @@ static func tick(ws: WorldState, dt: float) -> Array:
 		refresh_offers(ws)
 	for sid in ws.shabti:
 		var sh: Dictionary = ws.shabti[sid]
-		if str(sh.carried_by) != "" or bool(sh.strike):
+		if str(sh.carried_by) != "" or bool(sh.strike) or str(sh.get("conga", "")) != "":
 			continue
 		if float(sh.get("protest_until", 0.0)) > ws.play_time:
 			if str(sh.status) != "Protestiert gegen die Peitsche":
