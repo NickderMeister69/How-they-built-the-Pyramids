@@ -19,6 +19,14 @@ func _ready() -> void:
 	if world.is_server():
 		_v.add_child(Ui.button("Freunde einladen", _show_invite, 440))
 		_v.add_child(Ui.button("Speichern", func(): world.save_now(), 440))
+	if not world.state.crowned.is_empty():
+		_v.add_child(Ui.button("Prestige-Tafel", func():
+			close()
+			var ev := EndingView.new()
+			ev.world = world
+			ev.hud = hud
+			ev.instant = true
+			hud.add_child(ev), 440))
 	_v.add_child(Ui.button("Einstellungen", func():
 		var s := SettingsMenu.new()
 		add_child(s), 440))

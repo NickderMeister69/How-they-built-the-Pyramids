@@ -1,0 +1,167 @@
+class_name Prestige
+## Prestige-Wertung der fertigen Pyramide (Tafel „DIE PYRAMIDE VON …“) [V v2 73:30–74:20].
+## Posten, Auszeichnungen, Multiplikatoren und Endsumme wie im Original:
+##   Summe aller Posten × Handarbeit × Flotte Dynastie = Prestige (Video: 2.386.956 × 1,15 × 1,25 = 3.431.249).
+## Werte mit [V] stehen so im Video, [A] sind Schätzungen, wo das Video nur das Ergebnis zeigt.
+
+const MASONRY := {Cfg.MAT_PLAIN: 10, Cfg.MAT_POLISHED: 20, Cfg.MAT_GLAZED: 50, Cfg.MAT_CARVED: 20, Cfg.MAT_GOLD: 10}   # [A ≈ Video ±3 %]
+const GOLD_EACH := 300            # [V] 1.616 goldene Ziegel → +484.800
+const RING_EACH := 48             # [A ≈ Video] je Ziegel eines lückenlos veredelten Außenrings
+const CARVING_EACH := 270         # [A] Video: 3 × Qualität je Schnitzerei (Ø 93); unsere Schnitzereien haben keine Qualität → 3 × 90
+const GILDED_CAP := 7500          # [V] goldener Schlussstein
+const HANDMADE_SHARE := 0.9       # [V] „90 % von Hand gesetzt“
+const HANDMADE_MULT := 1.15       # [V]
+const BRISK_HOURS := 12.0         # [A] Video: 9 h 11 min ergab ×1,25
+const BRISK_MULT := 1.25          # [V]
+
+## Auszeichnungen für einzelne Spieler [V Name + Wert, Beschreibung teils A]: [Schlüssel, Name, Wert, Statistik, Text]
+const AWARDS := [
+	["architekt", "Chefarchitekt", 2500, "hand", "%s Ziegel von Hand gesetzt. Der Rücken tut weh."],
+	["midas", "Midas", 2500, "gold", "%s goldene Ziegel gesetzt. Alles, was er anfasst …"],
+	["schreiber", "Der Schreiber", 2000, "carved", "%s geschnitzte Ziegel verbaut."],
+	["schlamm", "Schlammschleuderer", 1500, "clay_kg", "%s kg Lehm geschöpft."],
+	["manager", "Mittleres Management", 1500, "hired", "%s Shabti angeheuert. Alles delegiert."],
+	["basar", "Basar-Tycoon", 1000, "bazaar", "%s Münzen im Ziegelbasar ausgegeben."],
+	["karren", "Karrenkapitän", 1000, "trolley", "%s Ziegel direkt aus dem Karren gesetzt."],
+]
+
+## Rang nach Prestige [S und Titel V, übrige Stufen A]
+const RANKS := [
+	[3000000, "S", "Buchstäblich aus dem All sichtbar"],
+	[1500000, "A", "Ein Weltwunder"],
+	[600000, "B", "Der Stolz des Pharaos"],
+	[200000, "C", "Ein solides Grabmal"],
+	[0, "D", "Ein Haufen Ziegel"],
+]
+
+## Berechnet die Tafel. Ergebnis: {items: [{key, name, who, value, mult, desc}], sum, prestige, rank, title, stats}
+static func compute(ws: WorldState) -> Dictionary:
+	var count := {}
+	for m in [Cfg.MAT_PLAIN, Cfg.MAT_POLISHED, Cfg.MAT_GLAZED, Cfg.MAT_GOLD, Cfg.MAT_CARVED]:
+		count[m] = 0
+	for id in ws.layout.total:
+		var m := int(ws.placed[id])
+		if m != 0:
+			count[m] = int(count.get(m, 0)) + 1
+	var items := []
+	var masonry := 0
+	for m in count:
+		masonry += int(count[m]) * int(MASONRY.get(m, 10))
+	items.append(_item("mauerwerk", "Mauerwerk", "", masonry, 1.0, "%s Blöcke · %s poliert · %s glasiert" % [
+		fmt(ws.placed_count), fmt(int(count[Cfg.MAT_POLISHED])), fmt(int(count[Cfg.MAT_GLAZED]))]))
+	if int(count[Cfg.MAT_GOLD]) > 0:
+		items.append(_item("gold", "Gold in den Mauern", "", int(count[Cfg.MAT_GOLD]) * GOLD_EACH, 1.0,
+			"%s goldene Ziegel, die in der Sonne glänzen" % fmt(int(count[Cfg.MAT_GOLD]))))
+	var rings := dressed_rings(ws)
+	if rings[0] > 0:
+		items.append(_item("ringe", "Verkleidete Ringe ×%d" % rings[0], "", int(rings[1]) * RING_EACH, 1.0,
+			"Schichten, deren Außenring ganz aus veredelten Ziegeln besteht"))
+	if int(ws.placed[ws.capstone_id()]) == Cfg.MAT_GOLD:
+		items.append(_item("spitze", "Goldene Spitze", "", GILDED_CAP, 1.0, "Ein goldener Schlussstein, wie es die Tradition verlangt"))
+	if int(count[Cfg.MAT_CARVED]) > 0:
+		items.append(_item("galerie", "Hieroglyphen-Galerie", "", int(count[Cfg.MAT_CARVED]) * CARVING_EACH, 1.0,
+			"%s Schnitzereien in den Mauern" % fmt(int(count[Cfg.MAT_CARVED]))))
+	for a in AWARDS:
+		var best := _best(ws, str(a[3]))
+		if best[0] != "":
+			items.append(_item(str(a[0]), str(a[1]), str(best[0]), int(a[2]), 1.0, str(a[4]) % fmt(int(best[1]))))
+	var sum := 0
+	for it in items:
+		sum += int(it.value)
+	var hand := 0
+	for pn in ws.players:
+		hand += ws.stat(pn, "hand") + ws.stat(pn, "trolley")
+	var built := hand + ws.shabti_placed
+	var mult := 1.0
+	if built > 0 and float(hand) / built >= HANDMADE_SHARE:
+		mult *= HANDMADE_MULT
+		items.append(_item("handarbeit", "Handarbeit", "", 0, HANDMADE_MULT, "%d %% von Hand gesetzt. Kunsthandwerk." % int(floor(100.0 * hand / built))))
+	if ws.play_time <= BRISK_HOURS * 3600.0:
+		mult *= BRISK_MULT
+		items.append(_item("flott", "Flotte Dynastie", "", 0, BRISK_MULT, "Gebaut in %s" % duration(ws.play_time)))
+	var prestige := int(round(sum * mult))
+	var rank: Array = RANKS[RANKS.size() - 1]
+	for r in RANKS:
+		if prestige >= int(r[0]):
+			rank = r
+			break
+	var crew := ws.players.keys()
+	crew.sort()
+	return {"items": items, "sum": sum, "prestige": prestige, "rank": rank[1], "title": rank[2],
+		"stats": {"time": ws.play_time, "bricks": ws.placed_count, "golden": int(count[Cfg.MAT_GOLD]),
+			"carved": int(count[Cfg.MAT_CARVED]), "shabti": ws.shabti_placed}, "crew": crew}
+
+static func _item(key: String, name: String, who: String, value: int, mult: float, desc: String) -> Dictionary:
+	return {"key": key, "name": name, "who": who, "value": value, "mult": mult, "desc": desc}
+
+## Bester Spieler einer Statistik: [Name, Wert] (bei Gleichstand alphabetisch der erste)
+static func _best(ws: WorldState, key: String) -> Array:
+	var names := ws.players.keys()
+	names.sort()
+	var best := ["", 0]
+	for pn in names:
+		var v := ws.stat(pn, "clay_g") / 1000 if key == "clay_kg" else ws.stat(pn, key)
+		if v > int(best[1]):
+			best = [str(pn), v]
+	return best
+
+## [Anzahl Ringe, Ziegel in diesen Ringen]: Schichten (ohne Spitze), deren Außenring nur veredelte Ziegel hat
+static func dressed_rings(ws: WorldState) -> Array:
+	var n := 0
+	var bricks := 0
+	for l in ws.layout.layers - 1:
+		var s := ws.layout.side(l)
+		var ok := true
+		var ring := 0
+		for z in s:
+			for x in s:
+				if x != 0 and z != 0 and x != s - 1 and z != s - 1:
+					continue
+				ring += 1
+				var m := int(ws.placed[ws.layout.cell_id(l, x, z)])
+				if m == 0 or m == Cfg.MAT_PLAIN:
+					ok = false
+					break
+			if not ok:
+				break
+		if ok:
+			n += 1
+			bricks += ring
+	return [n, bricks]
+
+static func duration(sec: float) -> String:
+	var m := int(sec / 60.0)
+	return "%d Std. %d Min." % [m / 60, m % 60] if m >= 60 else "%d Min." % m
+
+## Krönungsdaten aus JSON (Zahlen kommen als float zurück)
+static func crowned_from(d: Dictionary) -> Dictionary:
+	if d.is_empty():
+		return {}
+	var c := d.duplicate(true)
+	c.cap = int(c.get("cap", 0))
+	c.time = float(c.get("time", 0.0))
+	var p: Dictionary = c.get("prestige", {})
+	if not p.is_empty():
+		p.sum = int(p.sum)
+		p.prestige = int(p.prestige)
+		for it in p.get("items", []):
+			it.value = int(it.value)
+			it.mult = float(it.mult)
+		var st: Dictionary = p.get("stats", {})
+		for k in st:
+			st[k] = float(st[k]) if k == "time" else int(st[k])
+	return c
+
+## Zahl mit Tausendertrennung wie im HUD (ohne Ui, damit die Logik-Tests ohne Autoloads laufen)
+static func fmt(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "," + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+## Zufälliger Name für die Pyramide; „%s“ im Vorschlag wird durch den Spielernamen ersetzt.
+static func roll_name(rng: RandomNumberGenerator, player: String) -> String:
+	var n: String = Cfg.PYRAMID_NAMES[rng.randi() % Cfg.PYRAMID_NAMES.size()]
+	return n % player if "%s" in n else n

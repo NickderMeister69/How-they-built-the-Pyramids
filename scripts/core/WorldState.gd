@@ -210,7 +210,7 @@ static func is_monument(type: String) -> bool:
 func ensure_player(pname: String) -> Dictionary:
 	if not players.has(pname):
 		players[pname] = {"bowl": 0, "stack": [], "strength": 0, "speed": 0, "str_xp": 0, "spd_xp": 0,
-			"upgrades": {}, "tut": 0, "placed": 0, "carried": [], "gold": 0,
+			"upgrades": {}, "tut": 0, "placed": 0, "carried": [], "gold": 0, "st": {},
 			"pos": Vector3(randf_range(-4, 4), 1.0, CAMP_Z + 6.0)}
 	return players[pname]
 
@@ -288,7 +288,7 @@ func add_xp(pname: String, stat: String, amount: int) -> bool:
 func can_place(id: int, need_support := false) -> bool:
 	if id < 0 or id >= layout.total:
 		return false
-	if placed[id] != 0 or blocked.has(id):
+	if placed[id] != 0 or blocked.has(id) or id == capstone_id():
 		return false
 	return not need_support or layout.is_supported(placed, id)
 
@@ -398,11 +398,20 @@ func trader_complete() -> String:
 	trader.got = {}
 	return id
 
-func apply_place(id: int, mat: int) -> int:
+## by: Spielername (von Hand oder aus dem Karren) – zählt für „Fleißigste Bauer“ der Schicht.
+func apply_place(id: int, mat: int, by := "") -> int:
 	placed[id] = mat
 	placed_count += 1
 	var l := layout.decode(id).x
 	layer_counts[l] += 1
+	if by != "":
+		var lb: Dictionary = layer_by.get(l, {})
+		lb[by] = int(lb.get(by, 0)) + 1
+		layer_by[l] = lb
+	if layer_complete(l) and l < layout.layers - 1:
+		var bonus := layer_bonus(l)
+		coins += bonus
+		pending_layers.append([l, bonus])
 	var reward := Cfg.layer_value(l, layout.layers) * int(Cfg.MAT_COIN_MULT.get(mat, 1))
 	if blessings.has("sphinx"):
 		# Bruchteile sammeln, damit auch 1-Münzen-Ziegel auf Dauer +15 % bringen
@@ -444,6 +453,44 @@ func current_layer() -> int:
 
 func is_finished() -> bool:
 	return placed_count >= layout.total
+
+# --- Spielende: Schicht-Bonus, Schlussstein, Krönung --------------------------------
+var layer_by := {}        # Schicht -> {Spielername: gesetzte Ziegel}
+var shabti_placed := 0    # von Shabti gesetzte Pyramidenziegel
+var crowned := {}         # leer bis zur Krönung: {name, by, date, time, cap, prestige}
+var pending_layers := []  # Server: frisch fertige Schichten [schicht, bonus] → Banner
+
+## Bonus für eine fertige Schicht [V]: 80 % ihres Ziegelwerts.
+func layer_bonus(l: int) -> int:
+	return int(round(Cfg.LAYER_BONUS_SHARE * layout.layer_size(l) * Cfg.layer_value(l, layout.layers)))
+
+func capstone_id() -> int:
+	return layout.cell_id(layout.layers - 1, 0, 0)
+
+## Nur noch der Schlussstein fehlt – er wird nicht normal gesetzt, sondern beim Krönen.
+func capstone_ready() -> bool:
+	return crowned.is_empty() and placed[capstone_id()] == 0 and placed_count >= layout.total - 1
+
+## Fleißigster Bauer einer Schicht: [Name, Anzahl] oder ["", 0]
+func layer_top(l: int) -> Array:
+	var best := ["", 0]
+	var lb: Dictionary = layer_by.get(l, {})
+	var names := lb.keys()
+	names.sort()
+	for n in names:
+		if int(lb[n]) > int(best[1]):
+			best = [str(n), int(lb[n])]
+	return best
+
+## Zähler je Spieler für die Prestige-Auszeichnungen (hand, trolley, gold, carved, clay_g, hired, bazaar)
+func stat_add(pname: String, key: String, n: int) -> void:
+	var p := ensure_player(pname)
+	var st: Dictionary = p.get("st", {})
+	st[key] = int(st.get(key, 0)) + n
+	p.st = st
+
+func stat(pname: String, key: String) -> int:
+	return int(ensure_player(pname).get("st", {}).get(key, 0))
 
 # --- Formen ------------------------------------------------------------------
 ## Trocknung durch Ventilatoren, Topfblasebälge und Brennöfen. Mehrere Quellen addieren sich
@@ -617,9 +664,18 @@ func to_dict() -> Dictionary:
 		"offers": offers.duplicate(true),
 		"wage_t": wage_t,
 		"offer_t": offer_t,
+		"layer_by": _layer_by_out(),
+		"shabti_placed": shabti_placed,
+		"crowned": crowned.duplicate(true),
 		"belts": _belts_out(),
 		"shafts": _shafts_out(),
 	}
+
+func _layer_by_out() -> Dictionary:
+	var out := {}
+	for l in layer_by:
+		out[str(l)] = (layer_by[l] as Dictionary).duplicate()
+	return out
 
 func _shafts_out() -> Dictionary:
 	var out := {}
@@ -715,6 +771,10 @@ static func from_dict(d: Dictionary) -> WorldState:
 		for u in p.get("upgrades", {}):
 			ups[u] = int(p.upgrades[u])
 		p.upgrades = ups
+		var st := {}
+		for k in p.get("st", {}):
+			st[str(k)] = int(p.st[k])
+		p.st = st
 		ws.players[pn] = p
 	for k in d.get("loose", {}):
 		var b: Dictionary = d.loose[k]
@@ -751,6 +811,19 @@ static func from_dict(d: Dictionary) -> WorldState:
 			o[key] = int(o[key])
 	ws.wage_t = float(d.get("wage_t", 0.0))
 	ws.offer_t = float(d.get("offer_t", 0.0))
+	for l in d.get("layer_by", {}):
+		var lb := {}
+		for n in d.layer_by[l]:
+			lb[str(n)] = int(d.layer_by[l][n])
+		ws.layer_by[int(l)] = lb
+	ws.shabti_placed = int(d.get("shabti_placed", 0))
+	ws.crowned = Prestige.crowned_from(d.get("crowned", {}))
+	# Bis 0.8.6 ließ sich die Spitze frei setzen: ohne Krönung wieder herausnehmen, damit man krönen kann
+	var cap := ws.capstone_id()
+	if ws.crowned.is_empty() and int(ws.placed[cap]) != 0:
+		ws.placed[cap] = 0
+		ws.placed_count -= 1
+		ws.layer_counts[ws.layout.layers - 1] -= 1
 	for pn in ws.players:
 		ws.players[pn].carried = []
 	for k in d.get("belts", {}):

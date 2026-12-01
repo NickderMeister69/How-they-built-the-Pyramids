@@ -179,6 +179,41 @@ func _run() -> void:
 		rng.seed = 3
 		world.state.trader_tick(Cfg.TRADER_AWAY + 1.0, rng)
 		world.ev_trader.rpc(world.state.trader)
+	if (args.has("finish") or args.has("ending")) and world.is_server():
+		# Pyramide bis auf die Spitze füllen (glasiert, Außenringe golden), Statistik für die Tafel
+		var ws := world.state
+		for id in ws.layout.total:
+			if int(ws.placed[id]) == 0 and id != ws.capstone_id():
+				var c := ws.layout.decode(id)
+				var s2 := ws.layout.side(c.x)
+				var edge := c.y == 0 or c.z == 0 or c.y == s2 - 1 or c.z == s2 - 1
+				ws.apply_place(id, Cfg.MAT_GOLD if edge and c.x % 5 == 2 else (Cfg.MAT_CARVED if id % 11 == 0 else Cfg.MAT_GLAZED))
+		ws.pending_layers.clear()
+		ws.play_time = 9 * 3600.0 + 660.0
+		var me := world.my_name()
+		ws.stat_add(me, "hand", 21000)
+		ws.stat_add(me, "gold", 900)
+		ws.stat_add(me, "hired", 23)
+		ws.stat_add("Sterzik", "clay_g", 420000)
+		ws.stat_add("Sterzik", "trolley", 1800)
+		ws.stat_add("Sterzik", "bazaar", 12500)
+		ws.shabti_placed = 600
+		ws.ensure_player(me).stack = [Cfg.MAT_GOLD]
+		world._apply_full_state()
+		if args.has("ending"):
+			var cap := ws.capstone_id()
+			ws.apply_place(cap, Cfg.MAT_GOLD, me)
+			ws.crowned = {"name": str(args.get("pname", "Schlammberg")), "by": me, "date": "2026-12-01", "time": ws.play_time, "cap": Cfg.MAT_GOLD}
+			ws.crowned.prestige = Prestige.compute(ws)
+			world._apply_full_state()
+			world.ev_crowned.rpc(ws.crowned)
+			if args.has("instant"):
+				await get_tree().process_frame
+				for c in get_parent().hud.get_children():
+					if c is EndingView:
+						c._show_final()
+	if args.has("banner"):
+		get_parent().hud._on_layer_done(22, 314, "Nick", 49)
 	if args.has("avatar"):
 		# Vorschau der Spielerfigur: stehend, mit Ziegeln, auf der Hantelbank, auf dem Laufband
 		var cols := [Color(0.16, 0.30, 0.70), Color(0.7, 0.2, 0.2), Color(0.2, 0.55, 0.3), Color(0.55, 0.3, 0.7)]
@@ -241,6 +276,11 @@ func _run() -> void:
 			for m in get_parent().hud.get_children():
 				if m is PlansMenu:
 					m._set_cat(str(args.tab))
+	if args.has("crown"):
+		world.summit = [world.my_name()]
+		world.summit_total = 1
+		get_parent().hud._on_summit()
+		world.ui_request.emit("crown", -1)
 	if args.has("settings"):
 		var sm := SettingsMenu.new()
 		sm.open_tab = str(args.settings)

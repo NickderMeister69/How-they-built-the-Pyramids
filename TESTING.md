@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.7)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 242/242. Neu:<br>• Schicht-Bonus 678 · 314 · 72 wie im Video, Banner-Meldung, fleißigster Bauer<br>• Spitze nie normal setzbar, „wartet aufs Krönen“ erst, wenn alles andere steht<br>• Goldene Spitze, Gold in den Mauern, alle Außenringe verkleidet<br>• Auszeichnungen an die Besten<br>• Handarbeit und Flotte Dynastie nur unter den Bedingungen<br>• Rechenweg 2.386.956 × 1,15 × 1,25 = 3.431.249<br>• Krönung, Prestige und Spielerstatistik gespeichert<br>• alter Spielstand mit frei gesetzter Spitze wird repariert |
+| 2-Instanzen-Netzwerktest | ✅ 89/89 Client, Prüfsummen identisch. Neu: 24 Schicht-Banner beim Gast, Linksklick auf die Spitze abgelehnt, „ZUM GIPFEL 2 / 2“, Krönung „Testberg“ mit goldener Spitze und Prestige beim Gast |
+| Rendering | ✅ `docs/screenshots/v087_banner.png`, `v087_crown.png` (Dialog und Gipfel-Anzeige), `v087_tally.png` (Tafel beim Hochzählen), `v087_final.png` (Rang-Karte) |
+| Nicht automatisch getestet | Kamerafahrt flüssig auf echter Grafikkarte; F10 „Karte speichern“; Krönen von Hand mit zwei Spielern |
+
 ## Testbericht – 01.12.2026 (Version 0.8.6)
 
 | Test | Ergebnis |

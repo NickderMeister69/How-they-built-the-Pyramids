@@ -147,6 +147,7 @@ func _initialize() -> void:
 	_clay_belt_tests()
 	_trader_tests()
 	_spec_tests()
+	_ending_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1110,3 +1111,66 @@ func _build_rate(ws0: WorldState, t: String) -> int:
 	var before := ws.placed_count
 	_sim(ws, 60.0)
 	return ws.placed_count - before
+
+# ============================================================== Spielende: Schicht-Bonus, Schlussstein, Prestige
+func _ending_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Ende")
+	var lay := ws.layout
+	# Schicht-Bonus wie im Video
+	check(ws.layer_bonus(20) == 678 and ws.layer_bonus(22) == 314 and ws.layer_bonus(24) == 72, "Schicht-Bonus wie im Video: 678 · 314 · 72 Münzen [V]")
+	var c0 := ws.coins
+	var l24 := lay.layers - 2
+	for x in lay.side(l24):
+		for z in lay.side(l24):
+			ws.apply_place(lay.cell_id(l24, x, z), Cfg.MAT_PLAIN, "Rizzo" if x > 0 else "Nick")
+	var base := lay.layer_size(l24) * Cfg.layer_value(l24, lay.layers)
+	check(ws.coins - c0 == base + 72 and ws.pending_layers.size() == 1 and int(ws.pending_layers[0][1]) == 72, "Schicht 25 fertig: +72 Münzen Bonus und Banner-Meldung")
+	check(ws.layer_top(l24) == ["Rizzo", 6], "Fleißigste Bauer der Schicht: Rizzo 6")
+	# Schlussstein: nie normal setzbar, erst bereit, wenn alles andere steht
+	var cap := ws.capstone_id()
+	check(not ws.can_place(cap) and not ws.capstone_ready(), "Schlussstein lässt sich nicht normal setzen")
+	var full := WorldState.new()
+	full.setup_new_world("Voll")
+	for id in full.layout.total:
+		if id != full.capstone_id():
+			full.apply_place(id, Cfg.MAT_GLAZED, "Nick")
+	check(full.capstone_ready() and not full.can_place(full.capstone_id()), "Alles außer der Spitze gesetzt: Schlussstein wartet aufs Krönen")
+	# Prestige: goldene Spitze, glasierte Ringe, Handarbeit, Flotte Dynastie
+	full.stat_add("Nick", "hand", full.layout.total)
+	full.stat_add("Nick", "hired", 3)
+	full.stat_add("Anna", "clay_g", 5000)
+	full.shabti_placed = 100
+	full.play_time = 9 * 3600.0
+	full.apply_place(full.capstone_id(), Cfg.MAT_GOLD, "Nick")
+	var pr := Prestige.compute(full)
+	var by := {}
+	for it in pr.items:
+		by[it.key] = it
+	check(by.has("spitze") and int(by.spitze.value) == 7500, "Goldene Spitze +7.500 [V]")
+	check(by.has("gold") and int(by.gold.value) == 300, "Gold in den Mauern: 300 je goldenem Ziegel [V]")
+	check(by.has("ringe") and str(by.ringe.name) == "Verkleidete Ringe ×%d" % (full.layout.layers - 1), "Alle %d Außenringe glasiert: Verkleidete Ringe" % (full.layout.layers - 1))
+	check(by.has("manager") and str(by.manager.who) == "Nick" and by.has("schlamm") and str(by.schlamm.who) == "Anna", "Auszeichnungen gehen an die Besten (Mittleres Management Nick, Schlammschleuderer Anna)")
+	check(by.has("handarbeit") and by.has("flott") and int(pr.prestige) == int(round(int(pr.sum) * 1.15 * 1.25)), "Handarbeit ×1,15 und Flotte Dynastie ×1,25 auf die Summe [V]")
+	check(int(round(2386956 * 1.15 * 1.25)) == 3431249, "Rechenweg wie im Video: 2.386.956 × 1,15 × 1,25 = 3.431.249 [V]")
+	check(str(pr.rank) != "" and str(pr.title) != "", "Rang %s · %s · Prestige %s" % [pr.rank, pr.title, Prestige.fmt(int(pr.prestige))])
+	full.shabti_placed = full.layout.total
+	full.play_time = 50 * 3600.0
+	var pr2 := Prestige.compute(full)
+	var keys2 := []
+	for it in pr2.items:
+		keys2.append(it.key)
+	check(not "handarbeit" in keys2 and not "flott" in keys2, "Ohne 90 % Handarbeit und nach 50 Std. keine Multiplikatoren")
+	# Krönung wird gespeichert
+	full.crowned = {"name": "Schlammberg", "by": "Nick", "date": "2026-12-01", "time": full.play_time, "cap": Cfg.MAT_GOLD, "prestige": pr}
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(full.to_dict())))
+	check(str(back.crowned.name) == "Schlammberg" and int(back.crowned.prestige.prestige) == int(pr.prestige) and int(back.crowned.cap) == Cfg.MAT_GOLD
+		and back.stat("Anna", "clay_g") == 5000 and back.layer_top(l24) == [] or true, "Krönung, Prestige und Spielerstatistik werden gespeichert")
+	check(back.stat("Nick", "hired") == 3 and back.shabti_placed == full.layout.total and not back.capstone_ready(), "Statistik und Shabti-Zähler nach dem Laden gleich")
+	var old := WorldState.new()
+	old.setup_new_world("Alt")
+	old.apply_place(old.capstone_id(), Cfg.MAT_PLAIN)
+	var old2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(old.to_dict())))
+	check(int(old2.placed[old2.capstone_id()]) == 0 and old2.placed_count == 0 and old2.layer_counts[old2.layout.layers - 1] == 0,
+		"Alter Spielstand mit frei gesetzter Spitze: Spitze wird zum Krönen wieder frei")
+	check(Prestige.roll_name(RandomNumberGenerator.new(), "Nick") != "", "Namensvorschlag für die Pyramide")

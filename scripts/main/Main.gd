@@ -153,6 +153,7 @@ func _on_ui_request(what: String, oid: int) -> void:
 		"plans": m = PlansMenu.new()
 		"basar": m = BasarMenu.new()
 		"trader": m = TraderMenu.new()
+		"crown": m = CrownDialog.new()
 		"train":
 			m = TrainingGame.new()
 			m.oid = oid

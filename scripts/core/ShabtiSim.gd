@@ -507,6 +507,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid) / (1.5 if has_trait(sh, "meistermaurer") else 1.0)
 	var mat: int = load.pop_back()
 	ws.apply_place(cell, mat)
+	ws.shabti_placed += 1
 	work_done(sh, ev, sid)
 	sh.tgt = -1
 	ev.append(["placed", cell, mat])

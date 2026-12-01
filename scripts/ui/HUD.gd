@@ -34,6 +34,13 @@ var _bowl_slot_label: Label
 var _tip: PanelContainer
 var _tip_box: VBoxContainer
 var _big: Label
+var _banner: VBoxContainer
+var _banner_title: Label
+var _banner_sub: Label
+var _banner_tw: Tween
+var _summit_panel: PanelContainer
+var _summit_label: Label
+var _summit_names: Label
 var _heat_vignette: ColorRect
 var _fade: ColorRect
 var _players_box: VBoxContainer
@@ -151,6 +158,9 @@ func _ready() -> void:
 	world.feed.connect(_on_feed)
 	world.roster_changed.connect(_on_roster)
 	world.blessings_changed.connect(_on_blessings)
+	world.layer_done.connect(_on_layer_done)
+	world.summit_changed.connect(_on_summit)
+	world.crowned_now.connect(_on_crowned)
 	# Baufortschritt der Monumente kommt über Objekt-Updates; einmal pro Sekunde auffrischen
 	var bt := Timer.new()
 	bt.wait_time = 1.0
@@ -228,6 +238,19 @@ func _build_top() -> void:
 	sh.add_child(sicon)
 	_shade_label = Ui.label("IM SCHATTEN", 15)
 	sh.add_child(_shade_label)
+	# „TO THE SUMMIT · 1 / 1“ [V v2 73:15]: wer schon oben steht, grün darunter
+	_summit_panel = _panel(right)
+	_summit_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_summit_panel.custom_minimum_size = Vector2(240, 0)
+	var sv := VBoxContainer.new()
+	_summit_panel.add_child(sv)
+	_summit_label = Ui.label("ZUM GIPFEL · 0 / 1", 16)
+	_summit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sv.add_child(_summit_label)
+	_summit_names = Ui.label("", 13, Color(0.3, 0.7, 0.3))
+	_summit_names.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sv.add_child(_summit_names)
+	_summit_panel.visible = false
 	_players_box = VBoxContainer.new()
 	right.add_child(_players_box)
 
@@ -300,6 +323,22 @@ func _build_center() -> void:
 	_big.custom_minimum_size = Vector2(1000, 0)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_big)
+	# „LAYER 21 / 26 COMPLETE!“ [V v2 72:30] mit Bonus, neuem Ziegelwert und fleißigstem Bauer
+	_banner = VBoxContainer.new()
+	_banner.add_theme_constant_override("separation", 0)
+	Ui.anchor(_banner, 0.5, 0, Vector2(-600, 190))
+	_banner.custom_minimum_size = Vector2(1200, 0)
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_banner)
+	_banner_title = Ui.outlined("", 60)
+	_banner_title.add_theme_color_override("font_color", Color(1.0, 0.6, 0.18))
+	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.add_child(_banner_title)
+	_banner_sub = Ui.outlined("", 22)
+	_banner_sub.add_theme_color_override("font_color", Color(1.0, 0.9, 0.7))
+	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.add_child(_banner_sub)
+	_banner.modulate.a = 0.0
 
 func _build_bottom() -> void:
 	var bottom := VBoxContainer.new()
@@ -534,6 +573,12 @@ func _on_pyramid() -> void:
 	_total_label.text = "%s / %s Ziegel · %s%%" % [Ui.fmt(st.placed_count), Ui.fmt(st.layout.total), ("%.1f" % pct) if pct < 10.0 else str(int(pct))]
 	_total_bar.max_value = st.layout.total
 	_total_bar.value = st.placed_count
+	_summit_panel.visible = st.capstone_ready()
+	if not st.crowned.is_empty():
+		_layer_label.text = "DIE GROSSE PYRAMIDE IST FERTIG! · „%s“" % str(st.crowned.get("name", ""))
+		_layer_bar.max_value = 1
+		_layer_bar.value = 1
+		return
 	var cl := mini(st.current_layer(), st.layout.layers - 1)
 	var height := "Bodenebene" if cl == 0 else ("%.1f m up" % (cl * Cfg.BRICK))
 	_layer_label.text = "Schicht %d von %d · %s / %s · Ziegel im Wert von %d · %s" % [cl + 1, st.layout.layers,
@@ -644,6 +689,38 @@ func _on_roster() -> void:
 		_players_box.add_child(l)
 
 ## Meldungen: Großbuchstaben-Texte als großer Schriftzug (z. B. "SCHICHT 4 / 26 FERTIG!"), sonst rote Warnzeile.
+## Schicht fertig [V]: „SCHICHT 21 / 26 FERTIG!“, „+678 Münzen fürs Team“, „ZIEGEL SIND JETZT 9 WERT!“, „Fleißigste Bauer: …“
+func _on_layer_done(l: int, bonus: int, top: String, top_n: int) -> void:
+	var st := world.state
+	_banner_title.text = "SCHICHT %d / %d FERTIG!" % [l + 1, st.layout.layers]
+	var lines := ["+%s Münzen fürs Team" % Ui.fmt(bonus)]
+	var nv := Cfg.layer_value(l + 1, st.layout.layers)
+	if l + 1 < st.layout.layers and nv > Cfg.layer_value(l, st.layout.layers):
+		lines.append("ZIEGEL SIND JETZT %d WERT!" % nv)
+	if top != "":
+		lines.append("Fleißigste Bauer: %s %d" % [top, top_n])
+	_banner_sub.text = "\n".join(lines)
+	if _banner_tw:
+		_banner_tw.kill()
+	_banner.modulate.a = 1.0
+	_banner_tw = create_tween()
+	_banner_tw.tween_interval(4.5)
+	_banner_tw.tween_property(_banner, "modulate:a", 0.0, 1.0)
+
+func _on_summit() -> void:
+	var total := maxi(1, world.summit_total)
+	_summit_label.text = "ZUM GIPFEL · %d / %d" % [world.summit.size(), total]
+	_summit_names.text = " · ".join(world.summit)
+	_summit_panel.visible = world.state.capstone_ready()
+
+func _on_crowned() -> void:
+	_summit_panel.visible = false
+	_on_pyramid()
+	var ev := EndingView.new()
+	ev.world = world
+	ev.hud = self
+	add_child(ev)
+
 func toast(text: String) -> void:
 	var target := _big if text == text.to_upper() else _warn
 	target.text = text

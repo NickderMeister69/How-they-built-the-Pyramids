@@ -1,6 +1,28 @@
 # Entwicklungsstand
 
-**Version 0.8.6 · 01.12.2026 · Nil-Kai mit Händlern, Shabti-Spezialgebiete und Neu würfeln, Trinken mit Pause, „Erste Schritte“ sicher gespeichert**
+**Version 0.8.7 · 01.12.2026 · Spielende: Schicht-Bonus, Schlussstein krönen, Prestige-Tafel**
+
+## Neu in 0.8.7 (getestet)
+
+Grundlage: englisches Video v2 (HMlOe4Uk3bA) 72:30–74:20, Einzelbilder in voller Auflösung ausgewertet.
+
+- **Schicht fertig** [V]: großes Banner „SCHICHT 21 / 26 FERTIG!“ mit „+678 Münzen fürs Team“, bei steigendem Wert „ZIEGEL SIND JETZT 9 WERT!“ und „Fleißigste Bauer: Name Anzahl“.
+  - Bonus = 80 % des Ziegelwerts der Schicht. Die Formel passt exakt auf alle drei Video-Werte (121 × 7 × 0,8 = 678, 49 × 8 → 314, 9 × 10 → 72).
+- **Schlussstein** [V]:
+  - Die Spitze lässt sich nicht mehr normal setzen. Fehlt nur noch sie: Meldung „Der Schlussstein wartet – alle auf den Gipfel!“ und Anzeige „ZUM GIPFEL · 1 / 2“ mit den Namen derer, die oben stehen.
+  - Auf die Spitze zeigen, **E**: Dialog „Benenne eure Pyramide · Alle werden den Namen sehen. Für immer. Wähl weise.“ mit Namensvorschlag, WÜRFELN, „Noch nicht“ und „KRÖNEN!“.
+  - Krönen geht erst, wenn **alle** auf dem Gipfel stehen [A, Anzeige „1 / 1“ im Video]. Der oberste Ziegel in den Händen wird zum Schlussstein.
+  - Alte Spielstände, in denen die Spitze schon frei gesetzt wurde, bekommen sie beim Laden wieder frei.
+- **Prestige-Tafel** [V]: Kamerafahrt um die fertige Pyramide, HUD ausgeblendet, rechts „DIE PYRAMIDE VON … · PRESTIGE“.
+  - Die Posten erscheinen nacheinander, der aktuelle groß im dunklen Kasten, Prestige zählt hoch. Leertaste beschleunigt.
+  - Posten: Mauerwerk, Gold in den Mauern (300 je goldenem Ziegel [V]), Verkleidete Ringe, Goldene Spitze (+7.500 [V]), Hieroglyphen-Galerie.
+  - Auszeichnungen für Spieler [Name und Wert V]: Chefarchitekt 2.500, Midas 2.500, Der Schreiber 2.000, Schlammschleuderer 1.500, Mittleres Management 1.500, Basar-Tycoon 1.000, Karrenkapitän 1.000. Dafür zählt das Spiel jetzt je Spieler mit: von Hand gesetzt, aus dem Karren, goldene und geschnitzte Ziegel, geschöpfter Lehm, angeheuerte Shabti, Basar-Ausgaben.
+  - Multiplikatoren [V]: Handarbeit ×1,15 (ab 90 % von Hand), Flotte Dynastie ×1,25. Rechenweg wie im Video: Summe × 1,15 × 1,25.
+  - Rang-Karte mit Buchstabe und Titel, Prestige, Bauzeit, Ziegeln, Schnitzereien, „Gekrönt von / am“ und der Crew. **F10** speichert die Karte als Bild, **Esc** geht zurück ins Spiel. Später wieder über Esc → „Prestige-Tafel“.
+  - Geschätzt [A]: Punkte fürs Mauerwerk je Ziegelsorte (≈ Video ±3 %), Punkte je verkleidetem Ring, je Schnitzerei (unsere Schnitzereien haben keine Qualität), die Zeitgrenze von 12 Std. für „Flotte Dynastie“ und die Ränge A–D (nur S „Buchstäblich aus dem All sichtbar“ ist belegt).
+  - Nicht übernommen: „Friesmeister“ (es gibt keine Friesziegel), „Combos“ und die Weltrangliste „#59 in the world“ samt Globus – die brauchen einen Online-Dienst (0-€-Budget).
+- **EXE im Hauptordner:** `PyramidCoop.exe` liegt jetzt direkt im Projektordner. In `.gitignore` steht dafür eine neue Zeile `/PyramidCoop.exe`, damit die 110-MB-Datei nicht im Commit landet.
+- Hilfe um „Die Spitze krönen“ ergänzt. Protokoll 13.
 
 ## Neu in 0.8.6 (getestet)
 
@@ -324,7 +346,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Upgrade-Menüs für Siebschale und Wiegesieb: Die Namen der Werte waren im Video nicht zu sehen.
    - Ton und Goldsplitter auf Bändern.
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
-5. Prestige-Wertung und Endsequenz.
+5. **Spielende Teil 2** [V v2 74:25–75:30]: Nach der Tafel „DIE GROSSE PYRAMIDE IST FERTIG!“, ein Mutterschiff beamt das Lager weg („LAGER ABBAUEN · 329 Dinge übrig · Das Mutterschiff mag keine Unordnung“, alle helfen mit), danach Abflug und „And that is how they built the pyramids.“
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. Peitsche: tatsächliche Wirkung im Original klären (in den 6 Videos nicht erklärt).
 
@@ -348,7 +370,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 225/225 Logik-Tests
-- 84/84 Netzwerk-Checks (Client), Prüfsummen identisch
+- 242/242 Logik-Tests
+- 89/89 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

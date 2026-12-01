@@ -253,6 +253,8 @@ static func help_text() -> String:
 	t += "Polieren ×2 Münzen, Schnitzen ×3, Glasieren ×5, Vergolden ×30. Gold wäschst du an der Siebschale aus Ton (im Takt drücken) und schmilzt es im Goldschmiedetiegel – heiß halten mit %s.\n" % _k("secondary")
 	t += h.call("Nil-Kai und Händler")
 	t += "Ab 2.000 Ziegeln legt alle paar Minuten ein [b]Händlerboot[/b] am Nil-Kai an und bleibt 4 Minuten. Am Kai %s öffnest du sein Angebot: Nimm eine Karte an (Münzen sofort), dann bring die Waren von Hand (%s am Kai) oder per Förderband hin. Belohnungen: Vergoldete Handschuhe (4 Ziegel pro Klick), Ras Almanach (schneller trocknen) oder der Bauplan für den Sonnenobelisken.\n" % [_k("interact"), _k("primary")]
+	t += h.call("Die Spitze krönen")
+	t += "Jede fertige Schicht bringt einen [b]Bonus[/b] fürs Team (80 %% ihres Ziegelwerts). Der [b]Schlussstein[/b] kommt ganz zum Schluss: Wenn alles andere steht, steigen [b]alle[/b] auf den Gipfel (oben rechts: „ZUM GIPFEL 1 / 2“). Wer einen Ziegel in den Händen hat, zeigt auf die Spitze und drückt %s, gibt der Pyramide einen Namen und krönt sie. Ein goldener Schlussstein gibt extra Prestige. Danach zeigt die [b]Prestige-Tafel[/b], was ihr gebaut habt – später wieder über Esc → Prestige-Tafel.\n" % _k("interact")
 	t += h.call("Monumente")
 	t += "Obelisk, Anubis, Tempel, Sphinx und Koloss gibt es je einmal pro Team. Füllt sie mit Ziegeln – ist eines voll, gilt sein [b]Segen für immer[/b] (z. B. schneller trocknen, mehr Münzen, mehr tragen). Bessere Ziegel geben einen stärkeren Segen.\n"
 	t += h.call("Zusammen spielen")

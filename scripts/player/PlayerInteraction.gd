@@ -208,7 +208,16 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		if cell >= 0 and w.state.placed[cell] == 0:
 			place_cell = cell
 			place_ok = w.state.can_place(cell)
-	w.pyramid.show_ghost(place_cell, place_ok)
+	var crown_here := place_cell >= 0 and place_cell == w.state.capstone_id()
+	w.pyramid.show_ghost(place_cell, place_ok or (crown_here and w.state.capstone_ready()))
+	if crown_here:
+		if w.state.capstone_ready():
+			tip = {"title": "Schlussstein · Pyramide krönen",
+				"sub": "Auf dem Gipfel: %d / %d · alle müssen oben stehen · dein oberster Ziegel wird zur Spitze" % [w.summit.size(), maxi(1, w.summit_total)],
+				"lines": [["E", "Pyramide krönen"]]}
+		else:
+			tip = {"title": "Schlussstein", "sub": "Kommt ganz zum Schluss – erst muss der Rest der Pyramide stehen", "lines": []}
+		return
 	if place_cell >= 0:
 		var mat: int = stack[-1]
 		var l := w.state.layout.decode(place_cell).x
@@ -412,6 +421,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _interact(w: World) -> void:
+	if place_cell >= 0 and place_cell == w.state.capstone_id() and w.state.capstone_ready():
+		w.ui_request.emit("crown", -1)
+		return
 	if w.state.pushed_trolley(player.player_name) >= 0:
 		w.req_trolley_grab.rpc_id(1, -1)
 		return

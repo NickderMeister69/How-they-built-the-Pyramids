@@ -237,6 +237,7 @@ func _client_run() -> void:
 	await _station_run()
 	await _trader_run()
 	await _reroll_run()
+	await _crown_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -325,6 +326,19 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		var tp := world.state.ensure_player(sender)
 		tp.stack = [Cfg.MAT_GOLD, Cfg.MAT_GOLD]
 		world._send_inv(sender)
+	elif text == "TEST_FINISH":
+		# Alles außer der Spitze setzen (auch unter Gebäuden), Host-Spieler auf den Gipfel stellen
+		var ws := world.state
+		for id in ws.layout.total:
+			if int(ws.placed[id]) == 0 and id != ws.capstone_id():
+				ws.apply_place(id, Cfg.MAT_GLAZED)
+		var fp := ws.ensure_player(sender)
+		fp.stack = [Cfg.MAT_GOLD]
+		var hp := world.player_node(1)
+		if hp:
+			hp.global_position = ws.layout.id_center(ws.capstone_id()) + Vector3(2.5, -Cfg.BRICK * 0.5 + 0.2, 0)
+		world.pyramid.setup(ws.layout, ws.placed, ws.layer_counts)
+		world.ev_snapshot.rpc(ws.to_dict(), world.roster)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
@@ -637,6 +651,33 @@ func _reroll_run() -> void:
 		spec_ok = spec_ok and n == 1
 	check(world.state.coins == c0 - Cfg.SHABTI_REROLL_COST and str(world.state.offers) != before and spec_ok,
 		"Schabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
+
+func _crown_run() -> void:
+	var banners := [0]
+	world.layer_done.connect(func(_l, _b, _t, _n): banners[0] += 1)
+	world.req_chat.rpc_id(1, "TEST_FINISH")
+	for i in 80:
+		await wait(0.25)
+		if world.state.capstone_ready():
+			break
+	check(world.state.capstone_ready() and not world.state.can_place(world.state.capstone_id()), "Nur noch der Schlussstein fehlt – normal setzen geht nicht")
+	await wait(1.0)
+	check(banners[0] >= 1, "Schicht-Banner auf dem Client angekommen (%d)" % banners[0])
+	var cap := world.state.capstone_id()
+	world.req_place.rpc_id(1, cap)
+	await wait(0.4)
+	check(int(world.state.placed[cap]) == 0, "Schlussstein per Linksklick abgelehnt")
+	await goto(world.state.layout.id_center(cap) + Vector3(-2.5, -Cfg.BRICK * 0.5 + 0.2, 0))
+	for i in 20:
+		await wait(0.25)
+		if world.summit_total == 2 and world.summit.size() == 2:
+			break
+	check(world.summit_total == 2 and world.summit.size() == 2, "ZUM GIPFEL 2 / 2 auf dem Client (%d / %d)" % [world.summit.size(), world.summit_total])
+	world.req_crown.rpc_id(1, "Testberg")
+	await wait(1.0)
+	var c: Dictionary = world.state.crowned
+	check(not c.is_empty() and str(c.name) == "Testberg" and world.state.is_finished() and int(world.state.placed[cap]) == Cfg.MAT_GOLD
+		and int(c.prestige.prestige) > 0, "Pyramide gekrönt: „Testberg“, goldene Spitze, Prestige %s" % Prestige.fmt(int(c.get("prestige", {}).get("prestige", 0))))
 
 func _station_run() -> void:
 	var hb := _first("hantelbank")

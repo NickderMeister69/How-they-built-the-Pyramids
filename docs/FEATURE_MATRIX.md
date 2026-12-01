@@ -34,6 +34,7 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Shabti | Anheuerbare kleine Helfer für langweilige Arbeiten, müssen „glücklich“ gehalten werden | S | ✅ 0.4: Markt ab 400, Ton/Faience/Lapis, Profil, tragen/zuweisen, Arbeitsposten, Polierstein, Training, Lohn/Streik, Shabti-Zauber |
 | Nil-Kai / Nilhändler | Boot legt am Kai an, 4 Min. Handelszeit, „DER NILHÄNDLER“ mit 3 Karten (Vergoldete Handschuhe, Ras Almanach, Sonnenobelisk), ANNEHMEN/VERWERFEN, Waren per Band oder von Hand | Video v5 2:26–2:28 | ✅ 0.8.6; Freischaltung 2.000 Ziegel, Preisschwankung ±20 % und keine Erstattung sind [A] |
 | Shabti-Spezialgebiete, Neu würfeln | – (nicht im Original gesehen) | Spielerwunsch | ✅ 0.8.6 als **eigene Ergänzung**: 8 Spezialgebiete (★), Neu würfeln für 100 Münzen |
+| Spielende | Schicht-Banner mit Bonus, Schlussstein „TO THE SUMMIT“, „Name your pyramid“, Prestige-Tafel mit Posten, Auszeichnungen, Multiplikatoren und Rang; danach Mutterschiff „PACK UP THE CAMP“ und Globus mit Weltrangliste | Video v2 72:30–75:55 | 🟡 0.8.7: Banner, Krönung, Prestige-Tafel ✅; Mutterschiff/Abbau offen; Globus/Weltrangliste nicht machbar ohne Online-Dienst |
 | Automatisierung | Produktion bauen, verbinden, automatisieren | S | 🟡 Lehmtrichter, Formen → Kiste daneben, Förderbänder, Lager, Shabti-Jobs; Antrieb offen |
 | Nach der Pyramide | Monumente errichten, Segnungen erhalten | S | ⬜ Phase 8 |
 | Münzen | Platzierter Ziegel zahlt Ebenenwert × Material (1/2/5/30) | G | ✅ (Ebenenwert-Formel s. unverifiziert) |

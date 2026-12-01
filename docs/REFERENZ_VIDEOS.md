@@ -96,6 +96,13 @@ Bekannte Einträge: Formenregal ×4, Tontrichter, Standventilator, Ton-&-Formen-
 
 Kamerafahrt um die fertige Pyramide, Tafel „THE PYRAMID OF Mud Mountain · PRESTIGE 1,201,230 · Masonry +1,201,230 (23,426 Blöcke · … poliert · … glasiert)“, danach Abflug-Sequenz.
 
+Genauer ausgewertet (Einzelbilder 72:30–75:55, Stand 0.8.7):
+- **Schicht fertig:** „LAYER 21 / 26 COMPLETE! · +678 coins for the team · Top builders: Rizzo 121“, „LAYER 23 / 26 COMPLETE! · +314 coins · BRICKS NOW WORTH 9! · Top builders: Rizzo 49“, „LAYER 25 / 26 COMPLETE! · +72 coins · BRICKS NOW WORTH 100!“. Bonus = 0,8 × Ziegel der Schicht × Ziegelwert.
+- **Schlussstein:** Feed „The capstone waits — everyone to the summit!“, Kasten „TO THE SUMMIT · 1 / 1“ mit Spielernamen; Tooltip „Crown the pyramid“; Dialog „Name your pyramid · Everyone will see it. Forever. Choose wisely.“ mit Namensfeld (Vorschläge „The Leaning Tower of Giza“, „The Great Pyramid of Rizzo“), ROLL, „Not yet“, „CROWN IT!“. Erfolg „Capstone – Crown the finished pyramid“.
+- **Prestige-Tafel** („[Space] faster“): Masonry +1,201,230 (23,426 blocks · 2,602 polished · 18,882 glazed), Gold in the Walls +484,800 (1,616 golden bricks, shining in the sun), Dressed Rings ×24 +114,240, Gilded Cap +7,500 (A golden capstone, as tradition demands), Hieroglyph Gallery +559,686 (2,010 carvings · average quality 93), Frieze Master +7,500 (20 frieze bricks in a row on layer 6), Chief Architect +2,500 (… bricks laid by hand. Their back hurts.), Midas +2,500, The Scribe +2,000 (best carving on the pyramid: quality 100), Mudslinger +1,500, Middle Manager +1,500 (Hired 23 Shabti. Delegated everything.), Bazaar Tycoon +1,000, Trolley Captain +1,000; Hand-Made ×1.15 (90 % laid by hand. Artisanal.), Brisk Dynasty ×1.25 (Built in 9h 11m). Summe 2,386,956 × 1,15 × 1,25 = 3,431,249.
+- **Rang-Karte:** „S · Literally Visible From Space · PRESTIGE 3,431,249“, Built in 9h 11m, Bricks 23,426 (1,616 golden), Combos 4, Carvings 2,010, Crowned by, Crowned on 14 Nov 2026, THE CREW, „#59 in the world · #650 fastest“, „[F10] Save card“.
+- **Danach:** „THE GREAT PYRAMID IS COMPLETE!“; Feed „The Mothership starts beaming up the camp — help it!“; Kasten „PACK UP THE CAMP · 329 things left · The Mothership doesn't do mess.“ mit grünen Strahlen; Abflug des Schiffs, Schlusssatz „And that is how they built the pyramids.“; Globus „WHERE DOES IT STAND? · PLACE IT HERE“ mit Weltrangliste (online).
+
 ## Förderbänder und Transportieren (v4 1:00:20, v5 1:19:50)
 
 Bauplan-Reiter **Belts / Förderbänder** (5):

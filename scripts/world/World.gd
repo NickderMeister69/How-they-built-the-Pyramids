@@ -302,7 +302,9 @@ func req_scoop(pile_pos: Vector3) -> void:
 	if int(p.bowl) >= int(lvl[0]):
 		ev_toast.rpc_id(s, "Deine Lehmschale ist voll – gieß sie in eine Form.")
 		return
+	var before := int(p.bowl)
 	p.bowl = mini(int(lvl[0]), int(p.bowl) + int(lvl[1]))
+	state.stat_add(pname, "clay_g", int(p.bowl) - before)
 	_tut(pname, WorldState.TUT_SCOOP)
 	_send_inv(pname)
 	ev_sfx.rpc("scoop", pile_pos)
@@ -476,6 +478,9 @@ func req_place(cell: int) -> void:
 		return
 	if not _near(s, state.layout.id_center(cell), state.place_reach(pname)):
 		return
+	if cell == state.capstone_id():
+		ev_toast.rpc_id(s, "Der Schlussstein kommt zum Schluss: Wenn alles andere steht, krönt ihr die Pyramide oben auf dem Gipfel.")
+		return
 	if not state.can_place(cell):
 		# Gleichzeitige Platzierung: die erste Anfrage gewinnt.
 		ev_toast.rpc_id(s, "Hier kann gerade kein Ziegel liegen.")
@@ -484,17 +489,21 @@ func req_place(cell: int) -> void:
 	var extra := state.bricks_per_click(pname) - 1
 	if extra > 0:
 		cells.append_array(_neighbour_cells(cell, mini(extra, source.size() - 1)))
+	var from_trolley: bool = tid >= 0 and source == state.objects[tid].bricks
 	for c in cells:
 		var mat: int = source.pop_back()
-		var reward := state.apply_place(c, mat)
+		var reward := state.apply_place(c, mat, pname)
 		p.placed = int(p.placed) + 1
+		state.stat_add(pname, "trolley" if from_trolley else "hand", 1)
+		if mat == Cfg.MAT_GOLD:
+			state.stat_add(pname, "gold", 1)
+		elif mat == Cfg.MAT_CARVED:
+			state.stat_add(pname, "carved", 1)
 		ev_placed.rpc(c, mat, state.coins, reward)
 	_tut(pname, WorldState.TUT_PLACE)
 	_send_inv(pname)
 	if tid >= 0:
 		_send_obj(tid)
-	if state.is_finished():
-		ev_chat.rpc("", "Die Pyramide ist vollendet! %s Ziegel gesetzt." % Ui.fmt(state.layout.total), Color(1, 0.85, 0.3))
 
 func _neighbour_cells(cell: int, count: int) -> Array:
 	var c := state.layout.decode(cell)
@@ -526,8 +535,6 @@ func ev_placed(cell: int, mat: int, coins: int, _reward: int) -> void:
 	pyramid_changed.emit()
 	Sfx.play_at("place", state.layout.id_center(cell), self)
 	Fx.dust(self, state.layout.id_center(cell) - Vector3(0, Cfg.BRICK * 0.45, 0))
-	if state.layer_complete(l):
-		notify.emit("SCHICHT %d / %d FERTIG!" % [l + 1, state.layout.layers])
 
 # ============================================================== Monumente
 @rpc("any_peer", "call_local", "reliable")
@@ -1481,6 +1488,7 @@ func req_shabti_buy(idx: int) -> void:
 		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
 		return
 	state.coins -= price
+	state.stat_add(pname, "hired", 1)
 	var mpos: Vector3 = state.objects[market].pos
 	var sid := ShabtiSim.buy(state, idx, mpos + Vector3(randf_range(-2, 2), 0, -3.5))
 	ev_shabti_add.rpc(sid, state.shabti[sid], state.coins, state.offers)
@@ -1781,6 +1789,7 @@ func req_buy_upgrade(kind: String, id: String) -> void:
 		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(cost - state.coins))
 		return
 	state.coins -= cost
+	state.stat_add(pname, "bazaar", cost)
 	if kind == "team":
 		state.team[id] = lvl + 1
 		ev_team.rpc(state.team, state.coins)
@@ -2043,6 +2052,7 @@ func _physics_process(delta: float) -> void:
 				ev_sfx.rpc("ready", state.objects[oid].pos)
 	_move_trolleys(delta)
 	_tick_shabti(delta)
+	_tick_summit(delta)
 	_loose_t += delta
 	if _loose_t >= LOOSE_SYNC_INTERVAL:
 		_loose_t = 0.0
@@ -2051,6 +2061,106 @@ func _physics_process(delta: float) -> void:
 	if _autosave_t >= AUTOSAVE_INTERVAL:
 		_autosave_t = 0.0
 		save_now()
+
+# ============================================================== Spielende
+signal layer_done(l: int, bonus: int, top: String, top_n: int)
+signal summit_changed
+signal crowned_now
+
+var summit := []            # Namen der Spieler auf dem Gipfel (für die Anzeige „ZUM GIPFEL“)
+var summit_total := 0
+var _summit_t := 0.0
+var _cap_announced := false
+
+## Fertige Schichten melden, Gipfel zählen, Schlussstein ankündigen (nur Server).
+func _tick_summit(delta: float) -> void:
+	while not state.pending_layers.is_empty():
+		var e: Array = state.pending_layers.pop_front()
+		var top := state.layer_top(int(e[0]))
+		ev_coins.rpc(state.coins)
+		ev_layer_done.rpc(int(e[0]), int(e[1]), str(top[0]), int(top[1]))
+	if not state.capstone_ready():
+		return
+	if not _cap_announced:
+		_cap_announced = true
+		ev_feed.rpc("Der Schlussstein wartet – alle auf den Gipfel!")
+	_summit_t += delta
+	if _summit_t < 0.5:
+		return
+	_summit_t = 0.0
+	var up := []
+	for id in roster:
+		if _at_summit(id):
+			up.append(str(roster[id].name))
+	up.sort()
+	if up != summit or roster.size() != summit_total:
+		ev_summit.rpc(up, roster.size())
+
+## Steht der Spieler oben auf der Pyramide (vorletzte Schicht) nahe der Spitze?
+func _at_summit(id: int) -> bool:
+	var p := player_node(id)
+	if p == null:
+		return false
+	var top := state.layout.id_center(state.capstone_id())
+	var flat := Vector2(p.global_position.x - top.x, p.global_position.z - top.z).length()
+	return flat <= Cfg.SUMMIT_RADIUS and p.global_position.y >= top.y - Cfg.BRICK * 1.6
+
+@rpc("authority", "call_local", "reliable")
+func ev_layer_done(l: int, bonus: int, top: String, top_n: int) -> void:
+	layer_done.emit(l, bonus, top, top_n)
+	Sfx.play("buy")
+
+@rpc("authority", "call_local", "reliable")
+func ev_summit(up: Array, total: int) -> void:
+	summit = up
+	summit_total = total
+	summit_changed.emit()
+
+## Krönen [V]: alle auf dem Gipfel, Name wählen, KRÖNEN! – der oberste Ziegel des Stapels wird zum Schlussstein.
+@rpc("any_peer", "call_local", "reliable")
+func req_crown(pyr_name: String) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "" or not state.capstone_ready():
+		return
+	if not _at_summit(s):
+		ev_toast.rpc_id(s, "Zum Krönen musst du ganz oben stehen.")
+		return
+	var up := 0
+	for id in roster:
+		if _at_summit(id):
+			up += 1
+	if up < roster.size():
+		ev_toast.rpc_id(s, "Noch nicht alle auf dem Gipfel (%d / %d)." % [up, roster.size()])
+		return
+	var p := state.ensure_player(pname)
+	if (p.stack as Array).is_empty():
+		ev_toast.rpc_id(s, "Du brauchst einen Ziegel in den Händen – er wird zum Schlussstein.")
+		return
+	var n := pyr_name.strip_edges().left(40)
+	if n == "":
+		n = Cfg.PYRAMID_NAMES[2]
+	var mat: int = (p.stack as Array).pop_back()
+	var cap := state.capstone_id()
+	var reward := state.apply_place(cap, mat, pname)
+	state.stat_add(pname, "hand", 1)
+	if mat == Cfg.MAT_GOLD:
+		state.stat_add(pname, "gold", 1)
+	state.crowned = {"name": n, "by": pname, "date": Time.get_date_string_from_system(), "time": state.play_time, "cap": mat}
+	state.crowned.prestige = Prestige.compute(state)
+	_send_inv(pname)
+	ev_placed.rpc(cap, mat, state.coins, reward)
+	ev_crowned.rpc(state.crowned)
+	ev_feed.rpc("%s krönt die Pyramide „%s“!" % [pname, n])
+	save_now()
+
+@rpc("authority", "call_local", "reliable")
+func ev_crowned(c: Dictionary) -> void:
+	if not is_server():
+		state.crowned = Prestige.crowned_from(c)
+	crowned_now.emit()
 
 func _broadcast_loose() -> void:
 	var ids := PackedInt32Array()

@@ -7,7 +7,7 @@ Dies ist ein lokaler Nachbau von *How They Built the Pyramids* mit eigenem Code 
 
 ## 🎮 Spiel starten
 
-Alle Spieler brauchen **dieselbe Version** der Datei `build/windows/PyramidCoop.exe` (dieselbe Build-Version).  
+Alle Spieler brauchen **dieselbe Version** der Datei `PyramidCoop.exe` aus dem Hauptordner (dieselbe Build-Version).  
 Startet sie, wählt im Hauptmenü:
 
 - als Host: **„Neue Welt erstellen"**

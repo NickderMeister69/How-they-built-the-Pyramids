@@ -4,7 +4,7 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 
 ## Spielen (Windows)
 
-1. `build/windows/PyramidCoop.exe` starten (keine Installation, keine Godot-Installation nötig).
+1. `PyramidCoop.exe` im Hauptordner starten (keine Installation, keine Godot-Installation nötig).
 2. **Neue Welt erstellen** → du bist Host.
 3. Freunde einladen: **Esc → Freunde einladen** → Code weitergeben. Freund: **Spiel beitreten** → Code eingeben.
 
@@ -60,6 +60,6 @@ Die Windows-Firewall fragt beim ersten Hosten nach – **Zugriff erlauben**. Kos
 
 - Godot **4.7.2** (Standard-Version, kein .NET) öffnen → `project.godot` importieren → F5.
 - Tests: siehe [TESTING.md](TESTING.md). Architektur: [ARCHITECTURE.md](ARCHITECTURE.md). Stand: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Referenzanalyse: [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
-- Windows-Build: `godot --headless --export-release "Windows Desktop" build/windows/PyramidCoop.exe` (Exportvorlagen 4.7.2 nötig).
+- Windows-Build: `godot --headless --export-release "Windows Desktop" PyramidCoop.exe` (landet im Hauptordner, per `.gitignore` vom Commit ausgenommen) (Exportvorlagen 4.7.2 nötig).
 
 Spielstände: `%APPDATA%\Godot\app_userdata\PyramidCoop\saves\` (mit automatischem `.bak`).
