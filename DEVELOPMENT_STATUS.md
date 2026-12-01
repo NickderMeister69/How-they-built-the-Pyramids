@@ -1,6 +1,31 @@
 # Entwicklungsstand
 
-**Version 0.8.2 · 01.12.2026 · Alle fünf Monumente, Peitsche, Third-Person, Schattenhütte, neue Übersicht**
+**Version 0.8.3 · 01.12.2026 · Erste Schritte neu, Hilfe-Seite, Tasten frei belegen, Third-Person von vorne**
+
+## Neu in 0.8.3 (getestet)
+
+- **„Erste Schritte“ statt „Ab ins Fitnessstudio“** (unten links; eigene Ergänzung auf Wunsch, das Original heißt anders):
+  - Oben steht der Fortschritt „2 / 6“ mit Balken.
+  - Erledigte Schritte sind grün abgehakt, der aktuelle ist hervorgehoben, die nächsten sind gedimmt.
+  - Darunter erklärt ein Satz den aktuellen Schritt mit den eigenen Tasten, z. B. „Geh zur großen Pyramide in der Mitte. Zeig auf ein freies Feld … und setz ihn mit [Linksklick]“.
+- **Hilfe-Seite:** Einstellungen → Reiter „Hilfe“. Dort steht alles zum Nachlesen:
+  - Ziel des Spiels, wie ein Ziegel entsteht, Pyramide bauen, Hitze und Schatten.
+  - Training, Münzen und Baupläne, Shabti und Peitsche, Bänder und Antrieb.
+  - Bessere Ziegel, Monumente, Mehrspieler und alle Tasten.
+  - Alle Tasten stehen in der eigenen Belegung da.
+- **Tasten frei belegen:** Einstellungen → Reiter „Steuerung“.
+  - 22 Aktionen, jede auf eine beliebige Taste oder Maustaste. Doppelt belegte Tasten werden angezeigt („auch: …“).
+  - „Alle Tasten auf Standard zurücksetzen“. Standard ist die bisherige Belegung.
+  - Tooltips, Gegenstandsleiste, Erste Schritte und Hilfe zeigen die eigene Taste.
+- **Third-Person von vorne:** V schaltet jetzt durch Ego → Third-Person von hinten → Third-Person von vorne (auch in Einstellungen → Spiel).
+  - Von vorne zielt man weiter in Blickrichtung der Figur.
+  - An Hantelbank, Laufband und in der Schattenhütte sieht man sich in Third-Person aus einer festen Kamera schräg von vorne.
+- **Third-Person ruckelt nicht mehr:**
+  - Kamera und eigene Figur werden zwischen den Physik-Schritten geglättet (60 Hz Physik bei 165 Hz Bildschirm).
+  - Die Blickrichtung folgt der Maus jedes Bild.
+- **Spielerfigur von hinten:** gerundeter Kopftuch-Behang mit goldenem Zopf statt Kasten; die Laschen fallen vor die Schultern.
+- **Hitze noch langsamer:** Arbeit in der Sonne +0,2 %/s (≈ 8 min bis zum Umkippen), Stillstehen +0,06 %/s [A].
+- **OpenCode:** A-007 (`docs/MONUMENTE.md`) ist inhaltlich fehlerfrei und abgenommen; die Aufgabendatei hat Claude bereinigt.
 
 ## Neu in 0.8.2 (getestet)
 
@@ -45,6 +70,13 @@
 - **Übersicht (Tab) neu aufgebaut:**
   - Oben vier Kacheln: Teamkasse, Pyramide mit Balken, Schicht mit Balken, Spielzeit.
   - Darunter zwei Spalten mit Karten: Spieler, Produktion, Gebaut (alphabetisch, 3 Spalten), Shabti, Segen, Verbesserungen.
+- **Grafik-Einstellungen** (Einstellungen → Grafik):
+  - **Grafikqualität „Realistisch“** (Standard): indirektes Licht im Bildraum (SSIL), Spiegelungen (SSR), Volumennebel mit Sonnenstrahlen, AgX-Tonemapping, feinere und weichere Schatten (8K-Schattenatlas), höhere Umgebungsverdeckung. „Standard“ schaltet zurück auf den bisherigen Look.
+  - **Globale Beleuchtung (SDFGI)** zum Zuschalten, kostet FPS.
+  - **Hochskalierung:** AMD FSR 1.0 oder **FSR 2.2**. DLSS gibt es in Godot nicht (das NVIDIA-SDK ist nicht eingebaut); FSR 2.2 ist das Gegenstück und läuft auch auf der RTX 4060. Bei FSR 2.2 wird die Renderauflösung auf 77 % („Qualität“) gesetzt.
+  - **Kantenglättung:** Aus, FXAA, TAA oder MSAA 4×. Bei FSR 2.2 glättet FSR selbst.
+  - **Third-Person** lässt sich auch hier ein- und ausschalten.
+  - Alles wird sofort angewendet und gespeichert. Die Wirkung auf die FPS ist nur auf Nicks PC messbar (der Testrechner hat keine GPU).
 - **OpenCode:** A-006 (Shabti-Übersicht) ist abgenommen; Formfehler hat Claude korrigiert.
 - Protokoll 10.
 
@@ -242,8 +274,9 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Upgrade-Menüs für Siebschale und Wiegesieb: Die Namen der Werte waren im Video nicht zu sehen.
    - Ton und Goldsplitter auf Bändern.
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
-5. Tempel des Ptah, Große Sphinx, Koloss; Prestige-Wertung und Endsequenz.
+5. Prestige-Wertung und Endsequenz.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
+7. Peitsche: tatsächliche Wirkung im Original klären (in den 6 Videos nicht erklärt).
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -251,6 +284,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Online über zwei reale Netzwerke noch nicht erprobt.
 - Werte mit [A] in `scripts/core/Cfg.gd` sind geschätzt (u. a. Trocknungszeit, spätere Stufenpreise, Hitze-Raten).
 - Hitze wird lokal je Spieler berechnet (nicht serverseitig).
+- Baukosten von Sphinx (2.500) und Koloss (4.000) sind geschätzt [A]; Tempel 1.500 ist belegt.
+- Third-Person-Kamera (auch von vorne und an Stationen), Sitzen in der Schattenhütte und das Umbelegen per Maus/Tastatur sind nur in Screenshots und Logik-Tests geprüft, nicht von Hand.
 - Bauplan-Menü zeigt nur Kategorien mit funktionierenden Bauplänen (keine leeren Reiter).
 - Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
@@ -263,7 +298,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 158/158 Logik-Tests
-- 74/74 + 3/3 Netzwerk-Checks
+- 184/184 Logik-Tests
+- 80/80 + 3/3 Netzwerk-Checks
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

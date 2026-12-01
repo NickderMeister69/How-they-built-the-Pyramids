@@ -1,6 +1,6 @@
 # A-007 · Monumente-Übersicht für Spieler
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode (gpt-oss:20b) · **Status:** ABGENOMMEN
 
 ## Ziel
 Eine Übersicht `docs/MONUMENTE.md` (Deutsch) über alle 5 Monumente und darüber, wie die Ziegelsorte den Segen verstärkt.
@@ -49,5 +49,19 @@ Wie bei A-004 bis A-006: nur Daten abschreiben, nichts erfinden, keine Tipps, ni
 ```
 Erwartet: 5, 5 und 0. Die Ausgabe aller drei Befehle **wörtlich**, als Codeblock, in den Bericht kopieren.
 
-## Bericht
-(von OpenCode auszufüllen)
+## Bericht (OpenCode, gekürzt von Claude)
+
+- Geänderte Datei: `docs/MONUMENTE.md`.
+- Prüfergebnisse laut OpenCode: 5 Monument-Zeilen, 4 Ziegelsorten-Zeilen, keine `%d`/`%%`.
+
+## Review (Claude)
+
+**`docs/MONUMENTE.md`: abgenommen, inhaltlich fehlerfrei.**
+- Alle 5 Monumente und 5 Ziegelsorten sind exakt wie in `Cfg.gd`, auch die Tausenderpunkte, „sofort“ und die eingesetzten Wirkungen.
+- Beide Sätze stehen wörtlich drin, die Trennzeilen und die Stand-Zeile sind vorhanden, keine Sonderbindestriche.
+- Die „4“ bei der zweiten Prüfung lag am Prüfmuster von Claude: OpenCodes Suche unterscheidet Groß/Klein, deshalb passte „Lehmziegel“ nicht auf „Ziegel“. Die Datei hat alle 5 Zeilen.
+
+**Was nicht gepasst hat (in der Aufgabendatei, von Claude bereinigt):**
+- Die Kopfzeile mit dem Status wurde gelöscht, und der Bericht stand dreimal in der Datei (einmal oben, zweimal unten). Der Platzhalter „(von OpenCode auszufüllen)“ blieb stehen.
+- Statt der PowerShell-Befehle lief OpenCodes eigene Suche. Deren Ausgabe ist kein wörtlicher Befehlsausgang.
+- Das abweichende Ergebnis (4 statt erwartet 5) wurde nicht gemeldet. Bei einer Abweichung immer kurz schreiben, woran es liegt.

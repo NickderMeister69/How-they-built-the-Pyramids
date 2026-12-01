@@ -105,14 +105,24 @@ func setup(pname: String, color: Color) -> void:
 	band.bottom_radius = 0.335
 	band.height = 0.05
 	_mesh(_head, band, gold, Vector3(0, 0.13, 0.02), Vector3(1.04, 1, 1.04))
+	# Laschen: weich gerundet, fallen seitlich vor den Schultern herab
 	for x in [-1, 1]:
-		var flap := BoxMesh.new()
-		flap.size = Vector3(0.12, 0.5, 0.3)
-		var f := _mesh(_head, flap, stripe, Vector3(x * 0.31, -0.12, 0.06))
-		f.rotation.z = x * 0.12
-	var back := BoxMesh.new()
-	back.size = Vector3(0.5, 0.42, 0.1)
-	_mesh(_head, back, stripe, Vector3(0, -0.12, 0.27))
+		var flap := CapsuleMesh.new()
+		flap.radius = 0.1
+		flap.height = 0.56
+		var f := _mesh(_head, flap, stripe, Vector3(x * 0.3, -0.2, -0.02), Vector3(0.7, 1.0, 1.25))
+		f.rotation.z = x * 0.1
+	# Rückseite: gerundeter Behang, der sich nach unten verjüngt und in einem kleinen Zopf endet
+	var back := CylinderMesh.new()
+	back.top_radius = 0.3
+	back.bottom_radius = 0.2
+	back.height = 0.36
+	_mesh(_head, back, stripe, Vector3(0, -0.1, 0.1), Vector3(1.0, 1.0, 0.85))
+	var tail := CylinderMesh.new()
+	tail.top_radius = 0.08
+	tail.bottom_radius = 0.05
+	tail.height = 0.22
+	_mesh(_head, tail, gold, Vector3(0, -0.36, 0.17))
 	# Schwebende Fausthandschuh-Hände [V]
 	for x in [-1, 1]:
 		var h := Node3D.new()

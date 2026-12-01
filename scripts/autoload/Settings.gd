@@ -15,7 +15,7 @@ var shadows := 2          # 0 aus, 1 mittel, 2 hoch
 var max_fps := 165
 var render_scale := 1.0
 var last_join := ""
-var third_person := false   # Kamera hinter der Figur (Taste V)
+var view_mode := 0          # 0 Ego, 1 Third-Person hinten, 2 Third-Person vorne (Taste V)
 # Grafik: Hochskalierung (DLSS gibt es in Godot nicht – FSR 2.2 ist das Gegenstück und läuft auf jeder GPU)
 var upscaler := 0          # 0 aus, 1 FSR 1.0, 2 FSR 2.2
 var antialias := 3         # 0 aus, 1 FXAA, 2 TAA, 3 MSAA 4×
@@ -27,27 +27,129 @@ func _ready() -> void:
 	load_settings()
 	apply()
 
+# --- Tastenbelegung ----------------------------------------------------------------
+## Eine Belegung ist ein int: Taste = physischer Keycode (> 0), Maustaste = −Button-Index (< 0).
+const DEFAULT_KEYS := {
+	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
+	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "primary": -MOUSE_BUTTON_LEFT, "secondary": -MOUSE_BUTTON_RIGHT,
+	"interact": KEY_E, "inspect": KEY_F, "drop": KEY_G, "rotate": KEY_R, "demolish": KEY_Q,
+	"tool_hands": KEY_1, "tool_bowl": KEY_2, "tool_hammer": KEY_3, "tool_whip": KEY_4, "hammer_b": KEY_B,
+	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE,
+	"tab_switch": KEY_Q, "lock": KEY_SPACE,
+}
+## Was im Menü „Steuerung“ einstellbar ist, mit deutscher Bezeichnung (Reihenfolge = Anzeige).
+## tab_switch und lock folgen automatisch demolish bzw. jump (gleiche Taste wie im Original).
+const BINDABLE := [
+	["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
+	["jump", "Springen / Klettern"], ["sprint", "Rennen"],
+	["primary", "Hauptaktion (nehmen, gießen, setzen, bauen)"], ["secondary", "Zweitaktion (pusten, werfen, Baupläne)"],
+	["interact", "Benutzen"], ["inspect", "Upgrades / Profil"], ["drop", "Fallen lassen"],
+	["rotate", "Drehen"], ["demolish", "Abreißen / Shabti absetzen (halten)"],
+	["tool_hands", "Hände"], ["tool_bowl", "Lehmschale"], ["tool_hammer", "Baumeisterhammer"], ["hammer_b", "Baumeisterhammer (2. Taste)"],
+	["tool_whip", "Peitsche"], ["view_toggle", "Ansicht wechseln (Ego / Third-Person)"],
+	["players", "Übersicht (halten)"], ["chat", "Chat"], ["pause", "Pausemenü"],
+]
+const LINKED := {"tab_switch": "demolish", "lock": "jump"}
+var keys := {}   # action -> int (nur Abweichungen vom Standard werden gespeichert)
+
 func _setup_input() -> void:
-	var keys := {
-		"move_forward": [KEY_W], "move_back": [KEY_S], "move_left": [KEY_A], "move_right": [KEY_D],
-		"jump": [KEY_SPACE], "sprint": [KEY_SHIFT], "interact": [KEY_E], "inspect": [KEY_F],
-		"tool_hands": [KEY_1], "tool_bowl": [KEY_2], "tool_hammer": [KEY_3], "tool_whip": [KEY_4],
-		"rotate": [KEY_R], "tab_switch": [KEY_Q], "drop": [KEY_G], "chat": [KEY_ENTER], "view_toggle": [KEY_V],
-		"pause": [KEY_ESCAPE], "players": [KEY_TAB], "demolish": [KEY_Q], "hammer_b": [KEY_B], "lock": [KEY_SPACE],
-	}
-	for action in keys:
+	for action in DEFAULT_KEYS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
-		for k in keys[action]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = k
-			InputMap.action_add_event(action, ev)
-	for pair in [["primary", MOUSE_BUTTON_LEFT], ["secondary", MOUSE_BUTTON_RIGHT]]:
-		if not InputMap.has_action(pair[0]):
-			InputMap.add_action(pair[0])
+	_apply_keys()
+
+func binding(action: String) -> int:
+	if LINKED.has(action):
+		return binding(LINKED[action])
+	return int(keys.get(action, DEFAULT_KEYS.get(action, 0)))
+
+func _apply_keys() -> void:
+	for action in DEFAULT_KEYS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_erase_events(action)
+		InputMap.action_add_event(action, _event(binding(action)))
+
+static func _event(code: int) -> InputEvent:
+	if code < 0:
 		var mb := InputEventMouseButton.new()
-		mb.button_index = pair[1]
-		InputMap.action_add_event(pair[0], mb)
+		mb.button_index = -code
+		return mb
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	return ev
+
+## Neue Belegung setzen (wird sofort aktiv und gespeichert).
+func rebind(action: String, code: int) -> void:
+	if code == int(DEFAULT_KEYS.get(action, 0)):
+		keys.erase(action)
+	else:
+		keys[action] = code
+	_apply_keys()
+	save_settings()
+	changed.emit()
+
+func reset_keys() -> void:
+	keys.clear()
+	_apply_keys()
+	save_settings()
+	changed.emit()
+
+## Aktionen (außer `action`), die dieselbe Taste benutzen – für den Hinweis im Menü.
+func conflicts(action: String) -> Array:
+	var out := []
+	for pair in BINDABLE:
+		if pair[0] != action and binding(pair[0]) == binding(action):
+			out.append(pair[1])
+	return out
+
+## Lesbarer Name, z. B. „E“, „Leertaste“, „Linksklick“.
+static func code_name(code: int) -> String:
+	if code < 0:
+		match -code:
+			MOUSE_BUTTON_LEFT: return "Linksklick"
+			MOUSE_BUTTON_RIGHT: return "Rechtsklick"
+			MOUSE_BUTTON_MIDDLE: return "Mausrad-Klick"
+			MOUSE_BUTTON_WHEEL_UP: return "Mausrad hoch"
+			MOUSE_BUTTON_WHEEL_DOWN: return "Mausrad runter"
+			MOUSE_BUTTON_XBUTTON1: return "Maustaste 4"
+			MOUSE_BUTTON_XBUTTON2: return "Maustaste 5"
+		return "Maustaste %d" % -code
+	match code:
+		KEY_SPACE: return "Leertaste"
+		KEY_SHIFT: return "Shift"
+		KEY_CTRL: return "Strg"
+		KEY_ALT: return "Alt"
+		KEY_ENTER: return "Enter"
+		KEY_ESCAPE: return "Esc"
+		KEY_TAB: return "Tab"
+		KEY_BACKSPACE: return "Rücktaste"
+		KEY_CAPSLOCK: return "Feststell"
+	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(code) if DisplayServer.get_name() != "headless" else code)
+
+func key_name(action: String) -> String:
+	return code_name(binding(action))
+
+## Feste Tastennamen in Texten und Tooltips auf die eigene Belegung umstellen.
+const LABEL_ACTION := {"E": "interact", "F": "inspect", "Q": "demolish", "R": "rotate", "G": "drop", "B": "hammer_b", "V": "view_toggle",
+	"Linksklick": "primary", "Linke Maustaste": "primary", "Rechtsklick": "secondary", "Rechte Maustaste": "secondary",
+	"Leertaste": "jump", "Space": "jump", "Tab": "players", "Esc": "pause"}
+
+func remap_key(label: String) -> String:
+	if keys.is_empty() or not LABEL_ACTION.has(label):
+		return label
+	var a: String = LABEL_ACTION[label]
+	return key_name(a) if keys.has(a) else label
+
+## Ersetzt „[E]“, „[Linksklick]“ … in einem Text durch die eigene Belegung.
+func remap_text(text: String) -> String:
+	if keys.is_empty():
+		return text
+	for lab in LABEL_ACTION:
+		var a: String = LABEL_ACTION[lab]
+		if keys.has(a):
+			text = text.replace("[%s]" % lab, "[%s]" % key_name(a))
+	return text
 
 func load_settings() -> void:
 	var cf := ConfigFile.new()
@@ -64,7 +166,13 @@ func load_settings() -> void:
 	max_fps = cf.get_value("video", "max_fps", max_fps)
 	render_scale = cf.get_value("video", "render_scale", render_scale)
 	master_volume = cf.get_value("audio", "master", master_volume)
-	third_person = cf.get_value("video", "third_person", third_person)
+	view_mode = int(cf.get_value("video", "view_mode", 1 if bool(cf.get_value("video", "third_person", false)) else 0))
+	keys = {}
+	if cf.has_section("keys"):
+		for a in cf.get_section_keys("keys"):
+			if DEFAULT_KEYS.has(a):
+				keys[a] = int(cf.get_value("keys", a))
+	_apply_keys()
 	upscaler = cf.get_value("video", "upscaler", upscaler)
 	antialias = cf.get_value("video", "antialias", antialias)
 	quality = cf.get_value("video", "quality", quality)
@@ -82,7 +190,9 @@ func save_settings() -> void:
 	cf.set_value("video", "max_fps", max_fps)
 	cf.set_value("video", "render_scale", render_scale)
 	cf.set_value("audio", "master", master_volume)
-	cf.set_value("video", "third_person", third_person)
+	cf.set_value("video", "view_mode", view_mode)
+	for a in keys:
+		cf.set_value("keys", a, keys[a])
 	cf.set_value("video", "upscaler", upscaler)
 	cf.set_value("video", "antialias", antialias)
 	cf.set_value("video", "quality", quality)

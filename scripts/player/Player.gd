@@ -75,8 +75,8 @@ func _ready() -> void:
 		add_child(interaction)
 		avatar.visible = false
 		Settings.changed.connect(func(): camera.fov = Settings.fov)
-		if Settings.third_person:
-			set_third_person.call_deferred(true)
+		if Settings.view_mode > 0:
+			set_view_mode.call_deferred(Settings.view_mode)
 		_yaw = rotation.y
 	_target_pos = global_position
 
@@ -104,7 +104,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_yaw -= event.relative.x * s
 		_pitch = clampf(_pitch - event.relative.y * s, deg_to_rad(-89), deg_to_rad(89))
 	if event.is_action_pressed("view_toggle") and camera:
-		set_third_person(not third_person)
+		set_view_mode((view_mode + 1) % 3)
 	if event.is_action_pressed("tool_hands"):
 		set_tool(TOOL_HANDS)
 	elif event.is_action_pressed("tool_bowl"):
@@ -205,42 +205,95 @@ func _update_heat(delta: float, working: bool) -> void:
 			world.notify.emit("Du bist in der Hitze umgekippt!")
 
 ## Training an Hantelbank/Laufband: die Figur liegt bzw. läuft wirklich an der Station [V].
-## Kamera hinter der Figur (Taste V). Zielen und Reichweite bleiben wie in der Ego-Ansicht.
+## Ansicht (Taste V schaltet durch): 0 Ego, 1 Third-Person von hinten, 2 Third-Person von vorne.
+## Zielen, Reichweite und Aktionen bleiben immer an Kopf und Blickrichtung der Figur.
+var view_mode := 0
 var third_person := false
-const TP_OFFSET := Vector3(0.7, 0.45, 3.6)
+const TP_OFFSET := Vector3(0.7, 0.45, 3.6)      # hinter der Figur, über der Schulter
+const TP_FRONT := Vector3(0.0, 0.15, -3.2)      # vor der Figur, Blick aufs Gesicht
 
-func set_third_person(on: bool) -> void:
-	third_person = on
-	if Settings.third_person != on:
-		Settings.third_person = on
+func set_view_mode(m: int) -> void:
+	view_mode = clampi(m, 0, 2)
+	third_person = view_mode > 0
+	if Settings.view_mode != view_mode:
+		Settings.view_mode = view_mode
 		Settings.save_settings()
 	if avatar:
-		avatar.visible = on
+		avatar.visible = third_person
 		avatar.show_label(false)   # eigener Name nicht über dem eigenen Kopf
 	if viewmodel:
-		viewmodel.visible = not on and _station_kind != "bench"
-	if not on and camera:
+		viewmodel.visible = not third_person and _station_kind != "bench"
+	if camera:
 		camera.position = Vector3.ZERO
+		camera.rotation = Vector3.ZERO
+	if world:
+		world.notify.emit(["EGO-ANSICHT", "THIRD-PERSON · VON HINTEN", "THIRD-PERSON · VON VORNE"][view_mode])
+
+func set_third_person(on: bool) -> void:
+	set_view_mode(1 if on else 0)
+
+## Blickrichtung und Startpunkt für Zielen/Werfen/Pusten (unabhängig von der Kameraposition).
+func aim_dir() -> Vector3:
+	return -head.global_transform.basis.z
 
 func _update_tp_camera() -> void:
 	if not third_person or camera == null:
 		return
+	if _station_kind != "":
+		# An Hantelbank, Laufband und in der Hütte: feste Kamera schräg vor der Station, Blick auf die eigene Figur
+		var so := Vector3(0.0, 1.9, -3.8) if _station_kind == "sit" else Vector3(2.9, 2.3, 1.0)
+		if view_mode == 2:
+			so = Vector3(1.2, 1.6, -3.2) if _station_kind == "sit" else Vector3(-2.9, 2.3, -1.0)
+		camera.global_position = _station_pos + so.rotated(Vector3.UP, _station_rot)
+		camera.look_at(_station_pos + Vector3(0, 0.9 if _station_kind != "bench" else 1.0, 0), Vector3.UP)
+		return
+	var off := TP_FRONT if view_mode == 2 else TP_OFFSET
 	# Kamera nicht durch Wände/Pyramide schieben
-	var want := head.global_transform * TP_OFFSET
+	var want := head.global_transform * off
 	var q := PhysicsRayQueryParameters3D.create(head.global_position, want, WorldBuilder.L_WORLD | WorldBuilder.L_PYRAMID)
 	q.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	var f := 1.0
 	if not hit.is_empty():
-		f = clampf(head.global_position.distance_to(hit.position) / TP_OFFSET.length() - 0.08, 0.1, 1.0)
-	camera.position = TP_OFFSET * f
+		f = clampf(head.global_position.distance_to(hit.position) / off.length() - 0.08, 0.1, 1.0)
+	camera.position = off * f
+	# von vorne: Kamera dreht sich um und schaut die Figur an
+	if view_mode == 2:
+		camera.look_at(head.global_position - Vector3(0, 0.15, 0), Vector3.UP)
+	else:
+		camera.rotation = Vector3.ZERO
 	if avatar:
 		avatar.set_pitch(_pitch)
 		avatar.set_carry((inventory().get("stack", []) as Array).size(), tool)
 
+## Glättung: Die Figur bewegt sich im Physik-Takt (60 Hz), der Bildschirm läuft schneller (z. B. 165 Hz).
+## Damit Kamera und eigene Figur nicht ruckeln, wird zwischen den letzten zwei Physik-Positionen gemittelt
+## und die Blickrichtung jedes Bild nachgeführt.
+var _prev_pos := Vector3.ZERO
+var _cur_pos := Vector3.ZERO
+var _last_pf := -1
+
 func _process(_delta: float) -> void:
-	if is_multiplayer_authority():
-		_update_tp_camera()
+	if not is_multiplayer_authority() or camera == null:
+		return
+	var pf := Engine.get_physics_frames()
+	if pf != _last_pf:
+		_prev_pos = _cur_pos if _last_pf >= 0 and _cur_pos.distance_to(global_position) < 4.0 else global_position
+		_cur_pos = global_position
+		_last_pf = pf
+	var smooth := _prev_pos.lerp(_cur_pos, Engine.get_physics_interpolation_fraction()) - global_position
+	if _station_kind == "":
+		rotation.y = _yaw
+		head.rotation.x = _pitch
+	else:
+		smooth = Vector3.ZERO
+	if not third_person:
+		camera.position = Vector3.ZERO
+	_update_tp_camera()
+	if _station_kind == "" or not third_person:
+		camera.global_position += smooth
+	if avatar:
+		avatar.position = smooth.rotated(Vector3.UP, -rotation.y)
 
 var _seat := 0
 

@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.3)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 184/184. Neu sind 6 Tasten-Tests: Standard wie bisher, Umlegen sofort aktiv, Hinweistexte mit eigener Taste, verknüpfte Tasten, Standard wird nicht extra gespeichert, alles zurücksetzen |
+| 2-Instanzen-Netzwerktest | ✅ 80/80 Client + 3/3 Host, Prüfsummen identisch |
+| Rendering | ✅ Sichtgeprüft (`docs/screenshots/v083_*.png`): Erste Schritte, Steuerung, Hilfe, Third-Person von hinten und von vorne |
+| A-007 (OpenCode) | ✅ `docs/MONUMENTE.md` mit allen Zahlen gegen `Cfg.gd` verglichen |
+
 ## Testbericht – 01.12.2026 (Version 0.8.2)
 
 | Test | Ergebnis |

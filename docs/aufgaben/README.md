@@ -20,4 +20,4 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-004 | Bauplan-Liste für Spieler (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (2 Runden) |
 | A-005 | Upgrade-Liste für Spieler (`docs/UPGRADES.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Form von Claude korrigiert) |
 | A-006 | Shabti-Übersicht für Spieler (`docs/SHABTI.md`) | OpenCode | ABGENOMMEN (mit Korrekturen) |
-| A-007 | Monumente-Übersicht für Spieler (`docs/MONUMENTE.md`) | OpenCode | OFFEN |
+| A-007 | Monumente-Übersicht für Spieler (`docs/MONUMENTE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Aufgabendatei von Claude bereinigt) |

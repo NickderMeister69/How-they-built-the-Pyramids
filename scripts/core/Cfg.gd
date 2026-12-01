@@ -3,7 +3,7 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.2"
+const GAME_VERSION := "0.8.3"
 const SAVE_VERSION := 3
 const NET_PROTOCOL := 10
 
@@ -80,8 +80,8 @@ static func xp_needed(level: int) -> int:
 	return int(round(100.0 * pow(1.22, level)))   # [V] Lv 1 → 122 XP
 
 # --- Hitze --------------------------------------------------------------
-const HEAT_SUN_IDLE := 0.1           # [A] pro Sekunde (0.8.2: langsamer, Spielerwunsch)
-const HEAT_SUN_WORK := 0.35          # [A] ≈ 4–5 min Arbeit in der Sonne bis zum Umkippen
+const HEAT_SUN_IDLE := 0.06          # [A] pro Sekunde (0.8.3: noch langsamer, Spielerwunsch)
+const HEAT_SUN_WORK := 0.2           # [A] ≈ 8 min Arbeit in der Sonne bis zum Umkippen
 const HEAT_SHADE := -5.0             # [A]
 const HEAT_HUT_SIT := -10.0          # [A] sitzen in der Schattenhütte (Ventilator)
 const HUT_SEATS := 3

@@ -196,7 +196,7 @@ func _run() -> void:
 			p.rotation.y = p._yaw
 			p.head.rotation.x = p._pitch
 	if args.has("tp") and world.local_player:
-		world.local_player.set_third_person(true)
+		world.local_player.set_view_mode(int(args.tp))
 		await get_tree().create_timer(0.3).timeout
 	if args.has("tool") and world.local_player:
 		world.local_player.set_tool(int(args.tool))
@@ -218,6 +218,11 @@ func _run() -> void:
 			for m in get_parent().hud.get_children():
 				if m is PlansMenu:
 					m._set_cat(str(args.tab))
+	if args.has("settings"):
+		var sm := SettingsMenu.new()
+		sm.open_tab = str(args.settings)
+		get_parent().hud.add_child(sm)
+		await get_tree().process_frame
 	if args.has("pause"):
 		var ev := InputEventAction.new()
 		ev.action = "pause"

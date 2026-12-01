@@ -14,6 +14,8 @@ Die deutschen Begriffe stammen aus der offiziellen deutschen Lokalisierung (v3) 
 | Erster Ziegel | „Lehmziegel · 1 Münze“ | v3 1:50 |
 | Lehmschale Start | zeigt 950 g in der Werkzeugleiste | v3 1:50 |
 | Formenregal ×4 | 65 Münzen, danach 70 (+5) | v3 10:50 |
+| Ton und Formen (OCR v5 0:04:54) | Formenregal ×4 „Vier Formen auf einem Rahmen: vier Ziegel pro Füllung“, frei bei 60 Ziegeln · Tontrichter „Schluckt 20 kg Ton und schleudert ihn in nahe Formen“, frei bei 400 · Lehmhaufen „Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab“, frei bei 400 · Topfblasebalg „Braucht eine drehende Welle: Formen in seinem Kegel trocknen schneller“, frei bei 3.600 · Tonschöpfer „Der große Bruder des Schlammrads: antreiben und eine Fabrik füttern“, frei bei 6.000 | v5 0:04:54 |
+| Lehmhaufen-Tooltip | „Lehmhaufen · Ton 3.9 / 40 kg · 3.9 kg nehmen“, mit voller Schale „Put 3.9 kg in“; Hammer: „GEDRÜCKT HALTEN Abreißen +100 · Aufheben · F Upgrades“ | v5 0:21:30–0:25:54 |
 | Peitsche | Hotbar-Platz 4 „Peitsche des Aufsehers“ (Name beim Wechseln eingeblendet), gedrechselter Griff mit Goldkappe, lange Lederschnur; mit der Peitsche auf Maschinen zeigt der Tooltip nur „F Upgrades“. Im englischen v2 noch nicht vorhanden (nur 3 Plätze) | v5 2:22:45, 2:30:30 |
 | Monument-Text Anubis | „Fill it with 228 bricks … Walk & climb +12 % forever. Better bricks bless more – all polished +16 %, all glazed +29 %, all golden +134 %“ (gleiche Faktoren wie beim Obelisk) | v2 ≈ 29:00 |
 | Monumente | Obelisk des Ra 300 Münzen, 151 Ziegel, Trocknung +25 % (poliert +34 %, glasiert +60 %, golden +279 %), einer pro Team; Statue des Anubis 800, Team läuft und klettert schneller; Tempel des Ptah ab 3.000 Ziegeln; Große Sphinx ab 6.000; Koloss des Ramses ab 10.000 | v2 28:50 |

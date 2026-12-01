@@ -1,18 +1,26 @@
 class_name SettingsMenu
 extends Control
-## Einstellungen: Spieler, Steuerung, Grafik, Audio. Änderungen werden sofort angewendet und gespeichert.
+## Einstellungen: Spiel, Steuerung (Tasten frei belegen), Grafik, Audio, Hilfe.
+## Änderungen werden sofort angewendet und gespeichert.
 
 signal closed
+
+var open_tab := ""          # z. B. "Hilfe": mit diesem Reiter öffnen
+var _tabs: TabContainer
+var _wait_action := ""      # Aktion, für die gerade eine Taste erwartet wird
+var _key_buttons := {}      # action -> Button
+var _key_warn := {}         # action -> Label (Konflikt-Hinweis)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = Ui.theme()
 	var cc := Ui.overlay(self)
 	var v := Ui.panel(cc, "Einstellungen")
-	v.custom_minimum_size = Vector2(620, 0)
+	v.custom_minimum_size = Vector2(900, 0)
 	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(600, 380)
+	tabs.custom_minimum_size = Vector2(880, 540)
 	v.add_child(tabs)
+	_tabs = tabs
 	# --- Spiel
 	var g := _page(tabs, "Spiel")
 	var name_edit := LineEdit.new()
@@ -22,11 +30,17 @@ func _ready() -> void:
 	_row(g, "Spielername", name_edit)
 	_slider(g, "Mausempfindlichkeit", 0.02, 0.5, 0.01, Settings.mouse_sensitivity, func(x): Settings.mouse_sensitivity = x)
 	_slider(g, "Sichtfeld (FOV)", 60, 110, 1, Settings.fov, func(x): Settings.fov = x)
-	_check(g, "Third-Person-Ansicht (Taste V)", Settings.third_person, func(b):
-		Settings.third_person = b
+	var vm := OptionButton.new()
+	for t in ["Ego-Ansicht", "Third-Person von hinten", "Third-Person von vorne"]:
+		vm.add_item(t)
+	vm.selected = Settings.view_mode
+	vm.item_selected.connect(func(i):
+		Settings.view_mode = i
+		Settings.save_settings()
 		var w = get_tree().get_first_node_in_group("world")
 		if w and w.local_player:
-			w.local_player.set_third_person(b))
+			w.local_player.set_view_mode(i))
+	_row(g, "Ansicht (Taste %s schaltet durch)" % Settings.key_name("view_toggle"), vm)
 	# --- Grafik
 	var gr := _page(tabs, "Grafik")
 	_check(gr, "Vollbild", Settings.fullscreen, func(b): Settings.fullscreen = b)
@@ -72,15 +86,27 @@ func _ready() -> void:
 	# --- Audio
 	var au := _page(tabs, "Audio")
 	_slider(au, "Gesamtlautstärke", 0.0, 1.0, 0.05, Settings.master_volume, func(x): Settings.master_volume = x)
+	# --- Steuerung (Tasten belegen) und Hilfe
+	_build_controls(_page(tabs, "Steuerung"))
+	_build_help(_page(tabs, "Hilfe"))
+	if open_tab != "":
+		for i in tabs.get_tab_count():
+			if tabs.get_tab_title(i) == open_tab:
+				tabs.current_tab = i
 	v.add_child(Ui.button("Zurück", _close))
 
 func _page(tabs: TabContainer, title: String) -> VBoxContainer:
+	var sc := ScrollContainer.new()
+	sc.name = title
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(sc)
 	var m := MarginContainer.new()
-	m.name = title
+	m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.add_theme_constant_override("margin_left", 12)
-	m.add_theme_constant_override("margin_right", 12)
+	m.add_theme_constant_override("margin_right", 16)
 	m.add_theme_constant_override("margin_top", 12)
-	tabs.add_child(m)
+	m.add_theme_constant_override("margin_bottom", 12)
+	sc.add_child(m)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	m.add_child(v)
@@ -125,6 +151,114 @@ func _close() -> void:
 	Settings.apply()
 	closed.emit()
 	queue_free()
+
+# --- Steuerung ------------------------------------------------------------------------
+func _build_controls(p: VBoxContainer) -> void:
+	p.add_theme_constant_override("separation", 6)
+	p.add_child(Ui.label("Klick auf eine Taste und drück dann die neue Taste oder Maustaste. Esc bricht ab.", 14))
+	for pair in Settings.BINDABLE:
+		var action: String = pair[0]
+		var h := HBoxContainer.new()
+		var l := Ui.label(pair[1], 15)
+		l.custom_minimum_size.x = 380
+		h.add_child(l)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(170, 30)
+		b.pressed.connect(func(): _start_wait(action))
+		h.add_child(b)
+		var warn := Ui.label("", 12, Color(1.0, 0.6, 0.4))
+		h.add_child(warn)
+		p.add_child(h)
+		_key_buttons[action] = b
+		_key_warn[action] = warn
+	var reset := Ui.button("Alle Tasten auf Standard zurücksetzen", func():
+		_wait_action = ""
+		Settings.reset_keys()
+		_refresh_keys())
+	p.add_child(reset)
+	_refresh_keys()
+
+func _refresh_keys() -> void:
+	for a in _key_buttons:
+		var b: Button = _key_buttons[a]
+		b.text = "… Taste drücken …" if a == _wait_action else Settings.key_name(a)
+		var c := Settings.conflicts(a)
+		(_key_warn[a] as Label).text = ("auch: " + ", ".join(c)) if c.size() > 0 else ""
+
+func _start_wait(action: String) -> void:
+	_wait_action = action
+	_refresh_keys()
+
+func _input(event: InputEvent) -> void:
+	if _wait_action == "":
+		return
+	var code := 0
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_ESCAPE and _wait_action != "pause":
+			_wait_action = ""
+			_refresh_keys()
+			get_viewport().set_input_as_handled()
+			return
+		code = int(event.physical_keycode) if event.physical_keycode != 0 else int(event.keycode)
+	elif event is InputEventMouseButton and event.pressed:
+		code = -int(event.button_index)
+	if code == 0:
+		return
+	get_viewport().set_input_as_handled()
+	var a := _wait_action
+	_wait_action = ""
+	Settings.rebind(a, code)
+	_refresh_keys()
+
+# --- Hilfe ------------------------------------------------------------------------------
+func _build_help(p: VBoxContainer) -> void:
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.scroll_active = false
+	rt.custom_minimum_size.x = 820
+	rt.add_theme_font_size_override("normal_font_size", 15)
+	rt.add_theme_font_size_override("bold_font_size", 15)
+	rt.text = help_text()
+	p.add_child(rt)
+
+static func _k(action: String) -> String:
+	return "[color=#f3c45a][%s][/color]" % Settings.key_name(action)
+
+static func help_text() -> String:
+	var h := func(t: String) -> String: return "\n[font_size=20][color=#f5d68a]%s[/color][/font_size]\n" % t
+	var t := ""
+	t += h.call("Worum geht es?")
+	t += "Ihr baut gemeinsam eine Pyramide aus [b]23.426 Ziegeln[/b] in 26 Schichten. Jeder Ziegel, den jemand auf die Pyramide setzt, bringt [b]Münzen in die Teamkasse[/b] – höhere Schichten bringen mehr. Mit den Münzen kauft ihr Baupläne, Verbesserungen und Shabti-Helfer.\n"
+	t += h.call("So entsteht ein Ziegel")
+	t += "1. [b]Lehm holen:[/b] Lehmschale nehmen %s, am Lehmhaufen am Nil %s gedrückt halten.\n" % [_k("tool_bowl"), _k("primary")]
+	t += "2. [b]Form füllen:[/b] Am Formenregal mit %s Lehm in eine leere Form gießen.\n" % _k("primary")
+	t += "3. [b]Trocknen:[/b] Die Form trocknet von allein. Schneller geht es mit Pusten (leere Hände %s, dann %s), Ventilator, Brennofen oder dem Obelisken.\n" % [_k("tool_hands"), _k("secondary")]
+	t += "4. [b]Herausnehmen:[/b] Ist die Form hell, nimm den Ziegel mit leeren Händen und %s. Eine Ziegelkiste direkt neben dem Regal sammelt fertige Ziegel von selbst.\n" % _k("primary")
+	t += h.call("Pyramide bauen")
+	t += "Zeig mit Ziegeln in der Hand auf ein freies Feld der Pyramide – die Vorschau zeigt, wo der Ziegel landet – und drück %s. Eine neue Schicht braucht darunter schon Ziegel. Gegen eine Stufe laufen = hochklettern. %s wirft einen Ziegel (auch zu Freunden), %s lässt ihn fallen.\n" % [_k("primary"), _k("secondary"), _k("drop")]
+	t += h.call("Hitze und Schatten")
+	t += "Oben rechts steht, ob du [b]in der Sonne[/b] oder [b]im Schatten[/b] bist. In der Sonne steigt deine Hitze, bei 100 %% kippst du kurz um. Abkühlen: im Schatten stehen (Sonnensegel, Pyramide, Schattenhütte), am Wasserkrug trinken %s oder auf der Schilfliege ein Nickerchen machen. In der [b]Schattenhütte[/b] hinsetzen %s kühlt doppelt so schnell.\n" % [_k("interact"), _k("interact")]
+	t += h.call("Stärker und schneller werden")
+	t += "Im Fitnessstudio: [b]Hantelbank[/b] → Stärke (mehr Ziegel auf einmal tragen), [b]Laufband[/b] → Tempo. Mit %s starten, dann %s drücken, wenn die Nadel im goldenen Bereich ist. Treffer hintereinander geben eine Kombo und mehr XP.\n" % [_k("interact"), _k("primary")]
+	t += h.call("Münzen, Ziegelbasar und Baupläne")
+	t += "Die Teamkasse gehört allen. Am [b]Ziegelbasar[/b] %s gibt es Team-Verbesserungen (für alle) und eigene Upgrades. Mit dem Baumeisterhammer %s oder %s öffnet %s die [b]Baupläne[/b]: %s baut, %s dreht, %s gedrückt halten reißt ab. Neue Baupläne werden mit mehr gesetzten Ziegeln freigeschaltet.\n" % [_k("interact"), _k("tool_hammer"), _k("hammer_b"), _k("secondary"), _k("primary"), _k("rotate"), _k("demolish")]
+	t += h.call("Shabti – eure Helfer")
+	t += "Ab 400 Ziegeln öffnet der [b]Schabti-Markt[/b]. Gekaufte Shabti hebst du mit %s auf und setzt sie mit %s an einen Arbeitsplatz (Arbeitsposten, Polierstein, Maschinen …). Sie bekommen Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie. %s zeigt das Profil eines Shabti.\n" % [_k("primary"), _k("primary"), _k("inspect")]
+	t += "[b]Peitsche des Aufsehers[/b] %s: %s knallt – Shabti vor dir arbeiten 8 Sekunden lang 50 %% schneller. %s ruft dem Team etwas zu.\n" % [_k("tool_whip"), _k("primary"), _k("secondary")]
+	t += h.call("Förderbänder und Antrieb")
+	t += "Bänder legst du mit dem Hammer: %s gedrückt halten und ziehen. Rampen führen eine Stufe hoch, Splitter verteilen, Merger führen zusammen, Sortierer trennen nach Ziegelsorte. Maschinen mit Zahnrad brauchen [b]Antrieb[/b]: Handkurbel, Tretrad oder Wasserrad, verbunden über Wellen. Jede Maschine braucht Kraft – reicht sie nicht, steht alles still.\n" % _k("primary")
+	t += h.call("Bessere Ziegel")
+	t += "Polieren ×2 Münzen, Schnitzen ×3, Glasieren ×5, Vergolden ×30. Gold wäschst du an der Siebschale aus Ton (im Takt drücken) und schmilzt es im Goldschmiedetiegel – heiß halten mit %s.\n" % _k("secondary")
+	t += h.call("Monumente")
+	t += "Obelisk, Anubis, Tempel, Sphinx und Koloss gibt es je einmal pro Team. Füllt sie mit Ziegeln – ist eines voll, gilt sein [b]Segen für immer[/b] (z. B. schneller trocknen, mehr Münzen, mehr tragen). Bessere Ziegel geben einen stärkeren Segen.\n"
+	t += h.call("Zusammen spielen")
+	t += "Host: [b]Neue Welt[/b] erstellen, dann Esc → [b]Freunde einladen[/b] und den Code weitergeben. Freunde: [b]Spiel beitreten[/b] und den Code eingeben. Alle brauchen dieselbe Spielversion. Klappt es nicht, hilft ein VPN wie Tailscale (siehe docs/ANLEITUNG_MULTIPLAYER.md).\n"
+	t += h.call("Alle Tasten")
+	for pair in Settings.BINDABLE:
+		t += "%s  %s\n" % [_k(pair[0]), pair[1]]
+	t += "Tasten ändern: Reiter [b]Steuerung[/b].\n"
+	return t
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):

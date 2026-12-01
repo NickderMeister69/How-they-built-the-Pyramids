@@ -141,6 +141,7 @@ func _initialize() -> void:
 	_gold_tests()
 	_monument_tests()
 	_whip_tests()
+	_key_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -871,3 +872,28 @@ func _whip_tests() -> void:
 	ShabtiSim.whip(ws, Vector3(0, 1.6, 0), Vector3(0, 0, -1))
 	check(float(ws.shabti[a].whip_until) == 0.0, "Streikende Shabti lassen sich nicht antreiben")
 	check(Cfg.SHOUT_LINES.size() >= 6 and Cfg.WHIP_LINES.size() >= 4 and Cfg.CHEER_LINES.size() >= 4, "Zurufe und Antworten vorhanden")
+
+# ============================================================== Tastenbelegung
+func _key_tests() -> void:
+	var st = root.get_node_or_null("Settings")
+	if st == null:
+		check(false, "Settings-Autoload fehlt")
+		return
+	var saved: Dictionary = st.keys.duplicate()
+	st.reset_keys()
+	check(st.key_name("interact") == "E" and st.key_name("primary") == "Linksklick" and st.key_name("jump") == "Leertaste", "Standardbelegung wie bisher (E, Linksklick, Leertaste)")
+	st.rebind("interact", KEY_T)
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_T
+	ev.pressed = true
+	var evs := InputMap.action_get_events("interact")
+	check(evs.size() == 1 and evs[0] is InputEventKey and (evs[0] as InputEventKey).physical_keycode == KEY_T and st.key_name("interact") == "T", "Benutzen auf T umgelegt und sofort aktiv (%s)" % st.key_name("interact"))
+	check(st.remap_text("[E] Hinsetzen") == "[T] Hinsetzen" and st.remap_key("E") == "T", "Hinweistexte zeigen die eigene Taste")
+	st.rebind("demolish", KEY_X)
+	check(st.binding("tab_switch") == KEY_X, "Reiterwechsel folgt der Abreißen-Taste")
+	st.rebind("interact", KEY_E)
+	check(not st.keys.has("interact") and st.conflicts("demolish").is_empty(), "Zurück auf Standard wird nicht extra gespeichert")
+	st.reset_keys()
+	check(st.keys.is_empty() and st.binding("demolish") == KEY_Q, "Alle Tasten auf Standard zurückgesetzt")
+	for a in saved:
+		st.keys[a] = saved[a]

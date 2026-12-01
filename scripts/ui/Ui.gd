@@ -116,7 +116,7 @@ static func dark_box(alpha := 0.82) -> StyleBoxFlat:
 ## Zusatz „GEDRÜCKT HALTEN“ klein daneben.
 static func key_badge(key: String) -> Control:
 	var hold := key.contains("GEDRÜCKT HALTEN")
-	var k := key.replace("GEDRÜCKT HALTEN", "").strip_edges()
+	var k := Settings.remap_key(key.replace("GEDRÜCKT HALTEN", "").strip_edges())
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	var mouse := {"Linksklick": 1, "Linke Maustaste": 1, "Rechtsklick": 2, "Rechte Maustaste": 2, "Mausrad": 3}

@@ -19,6 +19,10 @@ var _feed: VBoxContainer
 var _blessings: VBoxContainer
 var _tut: PanelContainer
 var _tut_rows: Array[Label] = []
+var _tut_count: Label
+var _tut_bar: ProgressBar
+var _tut_how: Label
+var _tut_how_box: PanelContainer
 var _item_panel: PanelContainer
 var _item_tag: Label
 var _item_title: Label
@@ -38,8 +42,20 @@ var _loading: Control
 var _tip_key := ""
 var _overview: OverviewPanel
 
-const TUT_TEXT := ["Schöpf Lehm aus einem Lehmhaufen", "Gieß es in eine Form", "Puste drauf, damit es schneller trocknet",
-	"Ziegel einsammeln", "Setz ihn auf die Pyramide", "Trainier einmal im Fitnessstudio – Hantelbank oder Laufband [E]"]
+## Erste Schritte: Titel und Anleitung je Schritt. {aktion} wird durch die aktuelle Taste ersetzt.
+const TUT_STEPS := [
+	["Lehm holen", "Nimm die Lehmschale [{tool_bowl}] und halte [{primary}] am Lehmhaufen am Nilufer, bis die Schale voll ist."],
+	["Form füllen", "Geh zum Formenregal und gieß den Lehm mit [{primary}] in eine leere Form."],
+	["Schneller trocknen", "Nimm die leeren Hände [{tool_hands}] und puste mit [{secondary}] auf die nasse Form. Sie trocknet dann schneller."],
+	["Ziegel herausnehmen", "Ist die Form hell und fertig, nimm den Ziegel mit leeren Händen und [{primary}] heraus."],
+	["Ziegel verbauen", "Geh zur großen Pyramide in der Mitte. Zeig auf ein freies Feld (die Vorschau zeigt, wo der Ziegel landet) und setz ihn mit [{primary}]. Jeder Ziegel bringt Münzen."],
+	["Stärker werden", "Im Fitnessstudio neben dem Lager: an Hantelbank oder Laufband [{interact}] drücken und trainieren. Mehr Stärke = mehr Ziegel auf einmal tragen."],
+]
+
+static func _tut_text(t: String) -> String:
+	for a in Settings.DEFAULT_KEYS:
+		t = t.replace("{%s}" % a, Settings.key_name(a))
+	return t
 
 # --- kleine Zeichen-Symbole (eigene Vektorgrafik) ---------------------------------
 class Icon extends Control:
@@ -224,19 +240,45 @@ func _build_left() -> void:
 	left.add_child(_feed)
 	_blessings = VBoxContainer.new()
 	left.add_child(_blessings)
-	# Tutorial unten links
+	# Erste Schritte unten links: erledigte Schritte abgehakt, der aktuelle mit Anleitung, die nächsten gedimmt
 	_tut = _panel(_root, true)
-	Ui.anchor(_tut, 0, 1, Vector2(18, -250))
-	_tut.custom_minimum_size = Vector2(340, 0)
+	Ui.anchor(_tut, 0, 1, Vector2(18, -330))
+	_tut.custom_minimum_size = Vector2(360, 0)
 	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 3)
 	_tut.add_child(tv)
-	tv.add_child(Ui.label("AB INS FITNESSSTUDIO", 18, Color(0.95, 0.88, 0.7)))
-	for t in TUT_TEXT:
-		var l := Ui.label("☐ " + t, 13, Color(0.92, 0.9, 0.85))
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 320
+	var head := HBoxContainer.new()
+	tv.add_child(head)
+	var title := Ui.label("ERSTE SCHRITTE", 17, Color(0.95, 0.88, 0.7))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_tut_count = Ui.label("0 / 6", 15, Color(0.95, 0.8, 0.45))
+	head.add_child(_tut_count)
+	_tut_bar = ProgressBar.new()
+	_tut_bar.show_percentage = false
+	_tut_bar.custom_minimum_size = Vector2(0, 5)
+	_tut_bar.max_value = TUT_STEPS.size()
+	tv.add_child(_tut_bar)
+	for i in TUT_STEPS.size():
+		var l := Ui.label("", 14, Color(0.92, 0.9, 0.85))
 		tv.add_child(l)
 		_tut_rows.append(l)
+	_tut_how = Ui.label("", 13, Color(0.98, 0.93, 0.8))
+	_tut_how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tut_how.custom_minimum_size.x = 340
+	var hb := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.35, 0.25, 0.12, 0.75)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 5
+	hb.add_theme_stylebox_override("panel", sb)
+	hb.add_child(_tut_how)
+	tv.add_child(hb)
+	_tut_how_box = hb
+	tv.add_child(Ui.label("Alles nachlesen: Esc → Einstellungen → Hilfe", 11, Color(0.7, 0.64, 0.54)))
 
 func _build_center() -> void:
 	var cross := ColorRect.new()
@@ -466,6 +508,7 @@ func _update_item(lp: Player) -> void:
 			_item_title.text = "Peitsche des Aufsehers"
 			_item_hint.text = "[Linksklick] knallen: Shabti vor dir arbeiten %d s lang %d %% schneller · [Rechtsklick] Zuruf ans Team" % [int(Cfg.WHIP_TIME), int(round((Cfg.WHIP_BOOST - 1.0) * 100.0))]
 			_item_count.text = ""
+	_item_hint.text = Settings.remap_text(_item_hint.text)
 	icon.queue_redraw()
 
 static func _cat_name(id: String) -> String:
@@ -503,10 +546,30 @@ func _on_inventory() -> void:
 	var inv := world.state.ensure_player(world.my_name())
 	var tut := int(inv.get("tut", 0))
 	_tut.visible = tut != WorldState.TUT_ALL
+	var n_done := 0
+	var cur := -1
+	for i in TUT_STEPS.size():
+		if (tut & (1 << i)) != 0:
+			n_done += 1
+		elif cur < 0:
+			cur = i
+	_tut_count.text = "%d / %d" % [n_done, TUT_STEPS.size()]
+	_tut_bar.value = n_done
 	for i in _tut_rows.size():
 		var done := (tut & (1 << i)) != 0
-		_tut_rows[i].text = ("☑ " if done else "☐ ") + TUT_TEXT[i]
-		_tut_rows[i].add_theme_color_override("font_color", Color(0.55, 0.85, 0.45) if done else Color(0.92, 0.9, 0.85))
+		var l := _tut_rows[i]
+		if done:
+			l.text = "✓  %d. %s" % [i + 1, TUT_STEPS[i][0]]
+			l.add_theme_color_override("font_color", Color(0.55, 0.8, 0.45))
+		elif i == cur:
+			l.text = "▶  %d. %s" % [i + 1, TUT_STEPS[i][0]]
+			l.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+		else:
+			l.text = "     %d. %s" % [i + 1, TUT_STEPS[i][0]]
+			l.add_theme_color_override("font_color", Color(0.65, 0.6, 0.52))
+	_tut_how_box.visible = cur >= 0
+	if cur >= 0:
+		_tut_how.text = _tut_text(TUT_STEPS[cur][1])
 
 var _bless_key := ""
 

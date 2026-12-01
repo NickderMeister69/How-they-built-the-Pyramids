@@ -10,6 +10,8 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 
 ### Steuerung (wie im Original)
 
+Alle Tasten lassen sich unter **Einstellungen → Steuerung** ändern. Unter **Einstellungen → Hilfe** steht alles zum Nachlesen.
+
 | Taste | Aktion |
 |---|---|
 | WASD / Maus | Laufen / Umsehen · gegen eine Stufe laufen = klettern |
@@ -18,7 +20,7 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 | LMB | Lehm schöpfen (halten), in Formen gießen, Ziegel nehmen, Ziegel setzen, Bauplan bauen |
 | RMB | Hände: auf Formen pusten (bzw. fächeln) oder Ziegel werfen · Hammer: Baupläne · Peitsche: Zuruf ans Team |
 | LMB mit Peitsche | Knallen: Shabti vor dir arbeiten 8 s lang schneller |
-| V | Ego-Ansicht ↔ Third-Person (eigene Ergänzung) |
+| V | Ansicht: Ego → Third-Person von hinten → von vorne (eigene Ergänzung) |
 | E | Benutzen: Basar, Hantelbank/Laufband, Schattenhütte (hinsetzen), Wasserkrug, Schilfliege, Ziegel aus Kiste, Karren schieben/loslassen · am Polierstein halten + Maus bewegen = polieren |
 | Tab (halten) | Übersicht: Team, Spieler, Produktion, Shabti, Segen, Upgrades |
 | Q halten | Hammer: Abreißen |

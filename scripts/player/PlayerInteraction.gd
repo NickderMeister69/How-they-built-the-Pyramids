@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 		elif fan or (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
 			_blow_cd = 0.2
 			player.viewmodel.blow()
-			w.req_blow.rpc_id(1, target_oid, player.head.global_position, -player.camera.global_transform.basis.z)
+			w.req_blow.rpc_id(1, target_oid, player.head.global_position, player.aim_dir())
 	# Polieren: E halten und Maus bewegen [B]
 	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
 		and w.views[target_oid].type in ["polierstein", "schreiberbank"] and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN \
@@ -142,7 +142,11 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	var cam := player.camera
 	var fwd := -cam.global_transform.basis.z
 	var from := cam.global_position
-	if player.third_person:
+	if player.view_mode == 2:
+		# von vorne: aus dem Kopf in Blickrichtung der Figur zielen
+		fwd = player.aim_dir()
+		from = player.head.global_position
+	elif player.third_person:
 		# Third-Person: entlang der Fadenkreuz-Linie, aber erst ab Höhe der Figur zielen (gleiche Reichweite)
 		from += fwd * maxf(0.0, fwd.dot(player.head.global_position - from))
 	var dist := maxf(reach, Cfg.INTERACT_REACH) + (12.0 if build_plan != "" else 0.0)
@@ -445,7 +449,7 @@ func _primary(w: World, stack_n: int) -> void:
 	match player.tool:
 		Player.TOOL_WHIP:
 			player.viewmodel.swing()
-			w.req_whip.rpc_id(1, player.head.global_position, -player.camera.global_transform.basis.z)
+			w.req_whip.rpc_id(1, player.head.global_position, player.aim_dir())
 			return
 		Player.TOOL_HAMMER:
 			if is_belt_plan():
@@ -520,10 +524,9 @@ func _inv_stack(w: World) -> int:
 	return (w.state.ensure_player(player.player_name).stack as Array).size()
 
 func _throw(w: World, strength: float) -> void:
-	var cam := player.camera
-	var dir := -cam.global_transform.basis.z
+	var dir := player.aim_dir()
 	if strength < 0.5:
 		dir = (dir * Vector3(1, 0, 1)).normalized() * 0.5 + Vector3.DOWN * 0.2
 	else:
 		dir = (dir + Vector3.UP * 0.25).normalized()
-	w.req_throw.rpc_id(1, cam.global_position, dir, strength)
+	w.req_throw.rpc_id(1, player.head.global_position, dir, strength)
