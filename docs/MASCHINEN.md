@@ -19,11 +19,3 @@ Schau eine Maschine an und drück F. Upgrades bezahlt ihr aus der Teamkasse, sie
 | Mannschaft | Shabti-Plätze, die er bietet – jeder weitere Shabti bringt etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 1.500 / 4.000 |
 
 Stand: Version 0.8.5 (aus `GAME_VERSION` in scripts/core/Cfg.gd)
-
-## Bericht
-- geänderte Dateien: docs/MASCHINEN.md
-- Umsetzung: Überschriften, Tabellen mit Upgrades für Polierrad und Goldschmiedetiegel gemäß UPGRADES
-- Testausgabe:
-  - Anzahl Zeilen mit `| `: 12
-  - Cfg.|[|] Treffer: 0
-- Offene Fragen: keine

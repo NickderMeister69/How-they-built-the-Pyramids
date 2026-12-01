@@ -52,6 +52,8 @@ Am Ende der Aufgabendatei unter `## Bericht` eintragen:
 
 ## Bericht und Review (wichtig)
 - Abschnitte „Review (Claude)“ in einer Aufgabendatei **nie löschen oder umschreiben**. Den eigenen Bericht nur darunter ergänzen.
+- Eine Aufgabendatei **nie neu schreiben oder komplett ersetzen**. Nur zwei Stellen ändern: die Statuszeile oben und den Text unter „## Bericht“ (bzw. darunter ergänzen). Kopfzeile, Aufgabe und „Nachbesserung“ bleiben stehen.
+- Der Bericht gehört **nur** in die Aufgabendatei, nie in die Ergebnisdatei (z. B. `docs/….md`).
 - Im Bericht nur abhaken, was du **wirklich geändert und danach nachgelesen** hast. Zahlen (Zeilen, Tests) mit einem Befehl messen, nicht schätzen.
 - Die Prüfbefehle aus der Aufgabe **wirklich ausführen** und die letzten Zeilen der Ausgabe (z. B. „ERGEBNIS: 0 Fehler“) **wörtlich** in den Bericht kopieren. Ohne diese Ausgabe gilt eine Aufgabe als nicht geprüft.
 - GDScript wird **nur mit Tabs** eingerückt, nie mit Leerzeichen, auch nicht in mehrzeiligen Lambdas. Lieber eine kleine eigene Funktion schreiben als ein langes Lambda.
