@@ -149,6 +149,7 @@ func _initialize() -> void:
 	_spec_tests()
 	_ending_tests()
 	_fun_tests()
+	_throw_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1233,3 +1234,61 @@ func _fun_tests() -> void:
 	check(is_equal_approx(ws.rack_rate(rack), r0), "Bastet zu weit weg: keine Wirkung")
 	for id in ["horn", "bastet", "palmenschleuder"]:
 		check(Cfg.PLANS.has(id) and Cfg.PLANS[id].cat == "spass", "Bauplan %s im Reiter „Spaß und Chaos“ [V]" % Cfg.PLANS[id].name)
+
+# ============================================================== Wurfmaschinen und Maurermeißel
+func _throw_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Wurf")
+	# Tonkatapult: alle leeren Formen in Reichweite auf einmal
+	var rack := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "rack":
+			rack = oid
+	var r2 := ws.add_object("rack", (ws.objects[rack].pos as Vector3) + Vector3(0, 0, 4), 0.0)
+	var kat := ws.add_object("tonkatapult", (ws.objects[rack].pos as Vector3) + Vector3(5, 0, 2), 0.0)
+	ws.objects[kat].clay = Cfg.TONKATAPULT_CAP_G
+	ws.tick(Cfg.TONKATAPULT_INTERVAL - 1.0)
+	check(ws.rack_ready_count(rack) == 0 and _empty_molds(ws, rack) == Cfg.MOLDS_PER_RACK, "Tonkatapult wartet bis zum nächsten Wurf")
+	ws.tick(1.1)
+	check(_empty_molds(ws, rack) == 0 and _empty_molds(ws, r2) == 0 and int(ws.objects[kat].clay) == Cfg.TONKATAPULT_CAP_G - 2 * Cfg.MOLDS_PER_RACK * Cfg.MOLD_CLAY_G,
+		"Tonkatapult füllt auf einen Schlag alle leeren Formen in 10 m (2 Regale) [V]")
+	check(BeltSim._deposit(ws, kat, Cfg.MAT_CLAY) and not BeltSim._deposit(ws, kat, Cfg.MAT_PLAIN), "Band liefert Tonklumpen ins Tonkatapult, keine Ziegel")
+	# Ziegeltribok: Salve aus 5 Ziegeln auf die Pyramide
+	var edge := ws.layout.center.z - ws.layout.base_side * Cfg.BRICK * 0.5
+	var tri := ws.add_object("ziegeltribok", Vector3(0, 0, edge - 6.0), 0.0)
+	for i in 12:
+		BeltSim._deposit(ws, tri, Cfg.MAT_PLAIN)
+	var c0 := ws.coins
+	ws.tick(Cfg.TRIBOK_INTERVAL + 0.1)
+	check(ws.placed_count == Cfg.TRIBOK_SALVO and ws.machine_placed == Cfg.TRIBOK_SALVO and (ws.objects[tri].bricks as Array).size() == 12 - Cfg.TRIBOK_SALVO
+		and ws.pending_throws.size() == Cfg.TRIBOK_SALVO and ws.coins > c0, "Ziegeltribok schleudert eine Salve aus 5 Ziegeln auf die Pyramide, Münzen fürs Team [V]")
+	var near := true
+	for th in ws.pending_throws:
+		var cc := ws.layout.id_center(int(th[1]))
+		near = near and Vector2(cc.x, cc.z - (edge - 6.0)).length() <= Cfg.TRIBOK_RANGE
+	check(near, "Salve landet in 30 m Reichweite")
+	# Taubenschlag: ein Ziegel pro Taube
+	var tb := ws.add_object("taubenschlag", Vector3(20, 0, edge - 6.0), 0.0)
+	ws.objects[tb].bricks = [1, 1, 1]
+	var p0 := ws.placed_count
+	ws.objects[tri].bricks = []
+	ws.tick(Cfg.TAUBEN_INTERVAL + 0.1)
+	check(ws.placed_count == p0 + 1 and (ws.objects[tb].bricks as Array).size() == 2, "Taubenschlag: eine Taube trägt einen Ziegel auf die Pyramide [V]")
+	# Maurermeißel: nur freie obere Ziegel
+	var lay := ws.layout
+	var full := WorldState.new()
+	full.setup_new_world("Meissel")
+	var a := lay.cell_id(0, 5, 5)
+	var above := lay.cell_id(1, 4, 4)
+	full.apply_place(a, Cfg.MAT_PLAIN)
+	full.apply_place(above, Cfg.MAT_PLAIN)
+	check(not full.can_chisel(a) and full.can_chisel(above), "Meißel: nur Ziegel, auf denen nichts liegt")
+	check(full.chisel(above) and full.chisel(a) and full.placed_count == 0 and full.layer_counts[0] == 0, "Meißel schlägt Ziegel heraus, der Ziegel ist weg [V]")
+	check(Cfg.PLANS.ziegeltribok.cat == "pyramide" and Cfg.PLANS.ziegeltribok.also == "spass" and Cfg.PLANS.meissel.cat == "pyramide", "Tribok in „Pyramide“ und „Spaß und Chaos“, Meißel in „Pyramide“ [V]")
+
+func _empty_molds(ws: WorldState, rack: int) -> int:
+	var n := 0
+	for m in ws.objects[rack].molds:
+		if int(m.state) == WorldState.MOLD_EMPTY and int(m.clay) == 0:
+			n += 1
+	return n

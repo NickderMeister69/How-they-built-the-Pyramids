@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 02.12.2026 (Version 0.9.0)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 267/267. Neu: Tonkatapult wartet bis zum Wurf und füllt dann alle leeren Formen in 10 m auf einmal, Band liefert Ton (keine Ziegel); Tribok-Salve aus 5 Ziegeln mit Münzen, nur in 30 m; Taubenschlag: ein Ziegel pro Taube; Meißel nur bei freien Ziegeln, Ziegel weg; Tribok in zwei Reitern |
+| 2-Instanzen-Netzwerktest | ✅ 102/102 Client, Prüfsummen identisch. Neu: Tribok gebaut und von Hand befüllt, Salve kommt beim Gast an; Meißel gekauft und Ziegel herausgeschlagen. Dabei gefunden und behoben: Der Wurftakt nutzte das Bauzeit-Feld `t` (Tribok warf sofort, Abriss-Erstattung wäre falsch gewesen) |
+| Rendering | ✅ `docs/screenshots/v090_wurf.png` (Tribok, Tonkatapult, Taubenschlag) |
+| Nicht automatisch getestet | Flugbahn der Ziegel und Tauben anschauen; Meißel-Ziel von Hand treffen |
+
 ## Testbericht – 02.12.2026 (Version 0.8.9)
 
 | Test | Ergebnis |

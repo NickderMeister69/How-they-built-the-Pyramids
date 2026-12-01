@@ -293,6 +293,8 @@ static func capacity(type: String) -> int:
 	match type:
 		"crate": return Cfg.CRATE_CAP
 		"lager": return Cfg.LAGER_CAP
+		"ziegeltribok": return Cfg.TRIBOK_CAP
+		"taubenschlag": return Cfg.TAUBEN_CAP
 	return 0
 
 static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
@@ -308,12 +310,12 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		return true
 	if mat == Cfg.MAT_CLAY:
 		# Tonklumpen gehen nur in Lehmhaufen und Tontrichter
-		var cap := Cfg.LEHMHAUFEN_CAP_G if o.type == "lehmhaufen" else (Cfg.HOPPER_CAP_G if o.type == "hopper" else 0)
+		var cap := Cfg.LEHMHAUFEN_CAP_G if o.type == "lehmhaufen" else (Cfg.HOPPER_CAP_G if o.type == "hopper" else (Cfg.TONKATAPULT_CAP_G if o.type == "tonkatapult" else 0))
 		if cap == 0 or int(o.clay) + Cfg.CLAY_LUMP_G > cap:
 			return false
 		o.clay = int(o.clay) + Cfg.CLAY_LUMP_G
 		return true
-	if o.type in ["lehmhaufen", "hopper"]:
+	if o.type in ["lehmhaufen", "hopper", "tonkatapult"]:
 		return false
 	if MachineSim.MACHINES.has(o.type):
 		return MachineSim.put(o, mat)

@@ -92,6 +92,12 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["bricks"] = []
 		"hopper", "lehmhaufen":
 			o["clay"] = 0
+		"tonkatapult":
+			o["clay"] = 0
+			o["fired"] = 0.0
+		"ziegeltribok", "taubenschlag":
+			o["bricks"] = []
+			o["fired"] = 0.0
 		"tonschoepfer":
 			o["acc"] = 0.0
 		"obelisk", "anubis", "tempel", "sphinx", "koloss":
@@ -140,6 +146,7 @@ static func footprint(type: String) -> float:
 		"lehmhaufen": return 2.0
 		"basar", "sonnensegel", "schabti_markt", "schattenhuette", "nilkai": return 3.0
 		"sonnenobelisk": return 1.5
+		"ziegeltribok", "tonkatapult", "taubenschlag": return 2.4
 		"rack": return 2.2
 	return 1.6
 
@@ -459,6 +466,8 @@ func is_finished() -> bool:
 
 # --- Spielende: Schicht-Bonus, Schlussstein, Krönung --------------------------------
 var layer_by := {}        # Schicht -> {Spielername: gesetzte Ziegel}
+var machine_placed := 0   # von Tribok und Taubenschlag gesetzte Ziegel
+var pending_throws := []  # Server: [maschine, zelle, material] → Flug-Anzeige und ev_placed
 var shabti_placed := 0    # von Shabti gesetzte Pyramidenziegel
 var crowned := {}         # leer bis zur Krönung: {name, by, date, time, cap, prestige}
 var pending_layers := []  # Server: frisch fertige Schichten [schicht, bonus] → Banner
@@ -489,6 +498,50 @@ func packup_next() -> Array:
 		if not is_monument(str(objects[oid].type)):
 			return ["object", oid]
 	return []
+
+## Bis zu n freie, gestützte Zellen in Reichweite, nächste zuerst (unterste Schichten zuerst).
+func throw_targets(from: Vector3, rng: float, n: int) -> Array:
+	var out := []
+	var start := current_layer()
+	for l in range(start, layout.layers - 1):
+		var found := []
+		var s := layout.side(l)
+		for z in s:
+			for x in s:
+				var id := layout.cell_id(l, x, z)
+				if placed[id] != 0 or not can_place(id, true):
+					continue
+				var c := layout.cell_center(l, x, z)
+				var dd := Vector2(c.x - from.x, c.z - from.z).length()
+				if dd <= rng:
+					found.append([dd, id])
+		found.sort_custom(func(a, b): return a[0] < b[0])
+		for f in found:
+			if out.size() >= n:
+				return out
+			out.append(int(f[1]))
+		if not out.is_empty():
+			return out
+	return out
+
+## Maurermeißel [V]: schlägt einen Ziegel heraus (verloren). Nur, wenn nichts darauf liegt.
+func can_chisel(id: int) -> bool:
+	if id < 0 or id >= layout.total or placed[id] == 0:
+		return false
+	if id == capstone_id() and not crowned.is_empty():
+		return false
+	var c := layout.decode(id)
+	if c.x + 1 < layout.layers and layout.is_valid(c.x + 1, c.y - 1, c.z - 1) and placed[layout.cell_id(c.x + 1, c.y - 1, c.z - 1)] != 0:
+		return false
+	return true
+
+func chisel(id: int) -> bool:
+	if not can_chisel(id):
+		return false
+	placed[id] = 0
+	placed_count -= 1
+	layer_counts[layout.decode(id).x] -= 1
+	return true
 
 ## Bonus für eine fertige Schicht [V]: 80 % ihres Ziegelwerts.
 func layer_bonus(l: int) -> int:
@@ -639,6 +692,50 @@ func tick(dt: float) -> Array:
 							for x in [oid, cid]:
 								if not changed.has(x):
 									changed.append(x)
+		elif o.type == "tonkatapult" and int(o.clay) > 0:
+			# Klatscht Ton auf einen Schwung leerer Formen auf einmal – oder in ein Sieb [V]
+			o.wt = float(o.get("wt", 0.0)) + dt
+			if float(o.wt) >= Cfg.TONKATAPULT_INTERVAL:
+				o.wt = 0.0
+				var hit := false
+				for rid in objects:
+					var r: Dictionary = objects[rid]
+					if int(o.clay) <= 0 or r.type != "rack" or (r.pos as Vector3).distance_to(o.pos) > Cfg.TONKATAPULT_RANGE:
+						continue
+					var used := pour_into_rack(rid, int(o.clay))
+					if used > 0:
+						o.clay = int(o.clay) - used
+						hit = true
+						changed.append(rid)
+				if not hit:
+					for sid in objects:
+						var sv: Dictionary = objects[sid]
+						if sv.type in GoldSim.SIEVES and (sv.pos as Vector3).distance_to(o.pos) <= Cfg.TONKATAPULT_RANGE:
+							var used2 := GoldSim.pour(sv, int(o.clay))
+							if used2 > 0:
+								o.clay = int(o.clay) - used2
+								hit = true
+								changed.append(sid)
+								break
+				if hit:
+					o.fired = play_time
+					changed.append(oid)
+		elif o.type in ["ziegeltribok", "taubenschlag"] and not (o.bricks as Array).is_empty():
+			# Tribok: Salven auf die Pyramide; Taubenschlag: einzelne Ziegel [V]
+			var tribok: bool = o.type == "ziegeltribok"
+			o.wt = float(o.get("wt", 0.0)) + dt
+			if float(o.wt) >= (Cfg.TRIBOK_INTERVAL if tribok else Cfg.TAUBEN_INTERVAL):
+				o.wt = 0.0
+				var n := mini((o.bricks as Array).size(), Cfg.TRIBOK_SALVO if tribok else 1)
+				var cells := throw_targets(o.pos, Cfg.TRIBOK_RANGE if tribok else Cfg.TAUBEN_RANGE, n)
+				for cell in cells:
+					var mat: int = (o.bricks as Array).pop_back()
+					apply_place(cell, mat)
+					machine_placed += 1
+					pending_throws.append([oid, cell, mat])
+				if not cells.is_empty():
+					o.fired = play_time
+					changed.append(oid)
 		elif o.type == "hopper" and int(o.clay) > 0:
 			var budget := int(Cfg.HOPPER_FEED_G_PER_S * dt + 0.5)
 			for rid in objects:
@@ -706,6 +803,7 @@ func to_dict() -> Dictionary:
 		"horn_until": horn_until,
 		"layer_by": _layer_by_out(),
 		"shabti_placed": shabti_placed,
+		"machine_placed": machine_placed,
 		"crowned": crowned.duplicate(true),
 		"belts": _belts_out(),
 		"shafts": _shafts_out(),
@@ -858,6 +956,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 			lb[str(n)] = int(d.layer_by[l][n])
 		ws.layer_by[int(l)] = lb
 	ws.shabti_placed = int(d.get("shabti_placed", 0))
+	ws.machine_placed = int(d.get("machine_placed", 0))
 	ws.crowned = Prestige.crowned_from(d.get("crowned", {}))
 	# Bis 0.8.6 ließ sich die Spitze frei setzen: ohne Krönung wieder herausnehmen, damit man krönen kann
 	var cap := ws.capstone_id()

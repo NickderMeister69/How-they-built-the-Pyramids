@@ -184,6 +184,8 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	if player.tool == Player.TOOL_HAMMER:
 		if is_belt_plan():
 			_update_belt_ghost(w, hit)
+		elif build_plan == "meissel":
+			_update_chisel(w, hit, reach)
 		elif build_plan != "":
 			_update_build_ghost(w, hit)
 		elif target_kind == "object" and w.views.has(target_oid):
@@ -367,6 +369,25 @@ func _belt_commit(w: World) -> void:
 		w.req_belt_line.rpc_id(1, build_plan, a, b, d)
 	_belt_start = -1
 
+## Maurermeißel: der angezielte Pyramidenziegel
+var chisel_cell := -1
+func _update_chisel(w: World, hit: Dictionary, reach: float) -> void:
+	chisel_cell = -1
+	if hit.is_empty() or (hit.position as Vector3).distance_to(player.camera.global_position) > reach + 1.0:
+		tip = {"title": "Maurermeißel", "sub": "Zeig auf einen Ziegel der Pyramide", "lines": []}
+		return
+	var cell := w.state.layout.world_to_cell((hit.position as Vector3) - (hit.normal as Vector3) * (Cfg.BRICK * 0.5))
+	if cell < 0 or w.state.placed[cell] == 0:
+		tip = {"title": "Maurermeißel", "sub": "Zeig auf einen Ziegel der Pyramide", "lines": []}
+		return
+	chisel_cell = cell
+	var ok := w.state.can_chisel(cell)
+	w.pyramid.show_ghost(cell, ok)
+	var owned := int(w.state.plans_bought.get("meissel", 0)) > 0
+	tip = {"title": "Maurermeißel · %s" % Cfg.MAT_NAMES[int(w.state.placed[cell])],
+		"sub": ("Der Ziegel ist verloren." if owned else "Einmalig %s Münzen, danach kostenlos. Der Ziegel ist verloren." % Ui.fmt(int(Cfg.PLANS.meissel.cost))) if ok else "Darauf liegt noch ein Ziegel",
+		"lines": [["Linksklick", "Herausschlagen"]] if ok else []}
+
 func _update_build_ghost(w: World, hit: Dictionary) -> void:
 	if hit.is_empty():
 		return
@@ -509,6 +530,11 @@ func _primary(w: World, stack_n: int) -> void:
 				if not Cfg.PLANS[build_plan].get("line", false):
 					_belt_commit(w)
 				return
+			if build_plan == "meissel":
+				if chisel_cell >= 0:
+					player.viewmodel.swing()
+					w.req_chisel.rpc_id(1, chisel_cell)
+				return
 			if build_plan != "" and _build_ghost.visible:
 				player.viewmodel.swing()
 				w.req_build.rpc_id(1, build_plan, _build_pos, build_rot)
@@ -519,7 +545,7 @@ func _primary(w: World, stack_n: int) -> void:
 				w.req_kai_deliver.rpc_id(1, target_oid)
 			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "lehmhaufen":
 				w.req_heap.rpc_id(1, target_oid)
-			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "siebschale", "wiegesieb"]:
+			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "tonkatapult", "siebschale", "wiegesieb"]:
 				w.req_pour.rpc_id(1, target_oid)
 		Player.TOOL_HANDS:
 			if target_kind == "shabti" and target_sid >= 0:
@@ -574,7 +600,7 @@ func _primary(w: World, stack_n: int) -> void:
 				var t: String = w.views[target_oid].type
 				if t == "rack":
 					w.req_collect.rpc_id(1, target_oid)
-				elif t in ["crate", "lager"] and stack_n > 0:
+				elif t in ["crate", "lager", "ziegeltribok", "taubenschlag"] and stack_n > 0:
 					w.req_store.rpc_id(1, target_oid)
 				elif WorldState.is_monument(t) and stack_n > 0:
 					w.req_monument_add.rpc_id(1, target_oid)

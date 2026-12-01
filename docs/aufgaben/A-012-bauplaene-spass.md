@@ -1,6 +1,6 @@
 # A-012 · Bauplan-Liste: Reiter „Spaß und Chaos“ und Sonnensegel
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode · **Status:** ABGENOMMEN (eine Kleinigkeit von Claude korrigiert)
 
 ## Ziel
 In Version 0.8.9 gibt es drei neue Baupläne im Reiter „Spaß und Chaos“, und der Text des Sonnensegels hat sich geändert.
@@ -48,4 +48,14 @@ Erwartet: 3, dann 0, dann eine Zeile mit `docs/BAUPLAENE.md` und **mehr eingefü
 Die Ausgabe **wörtlich** als Codeblock in den Bericht kopieren. Wenn ein Ergebnis abweicht: kurz schreiben, warum.
 
 ## Bericht
-(von OpenCode auszufüllen)
+```
+3
+0
+warning: in the working copy of 'docs/BAUPLAENE.md', LF will be replaced by CRLF the next time Git touches it
+ docs/BAUPLAENE.md | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+```
+
+## Review (Claude)
+Abgenommen. Alle drei neuen Zeilen und der Sonnensegel-Text stimmen wörtlich mit `Cfg.gd`, die Tabelle ist sauber, der Prüf-Output ist drin.
+Einzige Korrektur: Am Ende der Sonnensegel-Zeile stand ein überzähliges ` |`.

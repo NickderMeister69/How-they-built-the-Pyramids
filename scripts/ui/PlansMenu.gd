@@ -107,7 +107,7 @@ func _items_in(cat: String) -> Array[String]:
 			out.append(r)
 		return out
 	for id in Cfg.PLANS:
-		if Cfg.PLANS[id].cat == cat and _visible(id):
+		if (Cfg.PLANS[id].cat == cat or Cfg.PLANS[id].get("also", "") == cat) and _visible(id):
 			out.append(id)
 	return out
 
@@ -198,7 +198,7 @@ func _card(i: int, id: String) -> PanelContainer:
 
 func _choose(id: String) -> void:
 	var p: Dictionary = Cfg.PLANS[id]
-	if world.state.placed_count < int(p.unlock) or (p.get("unique", false) and int(world.state.plans_bought.get(id, 0)) > 0):
+	if world.state.placed_count < int(p.unlock) or (p.get("unique", false) and not p.get("tool", false) and int(world.state.plans_bought.get(id, 0)) > 0):
 		Sfx.play("error")
 		return
 	recent.erase(id)

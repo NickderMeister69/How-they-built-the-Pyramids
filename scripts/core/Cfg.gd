@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.9"
+const GAME_VERSION := "0.9.0"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 15
+const NET_PROTOCOL := 16
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -139,6 +139,18 @@ const HORN_WALK_MULT := 1.15          # [A] alle laufen schneller
 const BASTET_TIME := 30.0             # [A] s Schnurren nach dem Streicheln
 const BASTET_RANGE := 6.0             # [A] m
 const BASTET_MULT := 1.5              # [A] Formen in der Nähe trocknen schneller
+## Wurfmaschinen [V Kartentexte v5 0:25/0:54; Werte A]
+const TONKATAPULT_CAP_G := 40000      # [A] fasst 40 kg Ton
+const TONKATAPULT_INTERVAL := 6.0     # [A] s zwischen zwei Würfen
+const TONKATAPULT_RANGE := 10.0       # [A] m
+const TRIBOK_CAP := 20                # [A] Ziegel im Korb
+const TRIBOK_INTERVAL := 5.0          # [A] s zwischen zwei Salven
+const TRIBOK_SALVO := 5               # [A] Ziegel pro Salve
+const TRIBOK_RANGE := 30.0            # [A] m
+const TAUBEN_CAP := 20                # [A] Ziegel im Schlag
+const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
+const TAUBEN_RANGE := 45.0            # [A] m
+const THROW_FLIGHT := 0.8             # s Flugzeit (nur Anzeige)
 const PALM_FLIGHT := 2.4              # [A] s Flugzeit bis auf die Pyramide
 # Zurufe des Aufsehers (Rechtsklick mit der Peitsche) und Antworten der Shabti [eigene Texte]
 const SHOUT_LINES := ["Weiter so!", "Hopp, hopp, Ziegel für Pharao!", "Gute Arbeit, Leute!", "Pause ist vorbei!",
@@ -296,6 +308,19 @@ const PLANS := {
 	"palmenschleuder": {"name": "Palmenschleuder", "cat": "spass", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern.",
 		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
+	"tonkatapult": {"name": "Tonkatapult", "cat": "spass", "cost": 700, "step": 200, "unlock": 0,
+		"short": "Klatscht Ton auf einen Schwung leerer Formen auf einmal – oder in ein Sieb.",
+		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt es auf einen Schlag alle leeren Formen in 10 m – findet es keine, wirft es den Ton in eine Siebschale oder ein Wiegesieb (Werte geschätzt)."},
+	"taubenschlag": {"name": "Taubenschlag", "cat": "spass", "cost": 2800, "step": 800, "unlock": 3000,
+		"short": "Tauben fliegen Ziegel einzeln auf die Pyramide.",
+		"desc": "Fasst 20 Ziegel (von Hand, Band oder Zahnradhand). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
+	# --- Pyramide [V v5 0:25:00] --------------------------------------------------------------
+	"ziegeltribok": {"name": "Ziegeltribok", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 400, "unlock": 1200,
+		"short": "Schleudert Ziegelsalven direkt auf die Pyramide.",
+		"desc": "Fasst 20 Ziegel (von Hand, Band oder Zahnradhand). Alle 5 s schleudert es eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
+	"meissel": {"name": "Maurermeißel", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
+		"short": "Schlag einen Ziegel wieder heraus, kostenlos. Der Ziegel ist verloren.",
+		"desc": "Einmal kaufen, dann mit dem Hammer auswählen: Linksklick auf einen Pyramidenziegel schlägt ihn heraus. Nur Ziegel, auf denen nichts liegt."},
 	# Eigene Ergänzung auf Spielerwunsch (nicht im Original belegt)
 	"nilkai": {"name": "Nil-Kai", "cat": "transport", "cost": 0, "step": 0, "unlock": 0, "unique": true, "hidden": true,
 		"short": "Hier legen die Händlerboote an.", "desc": "Anlegestelle am Nil: Alle paar Minuten kommt ein Händler mit drei Angeboten. Nimm eine Karte an und bring die Waren per Förderband oder von Hand zum Kai. Das Boot wartet nicht!"},

@@ -52,6 +52,9 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"horn": _build_horn()
 		"bastet": _build_bastet()
 		"palmenschleuder": _build_palm()
+		"ziegeltribok": _build_tribok()
+		"tonkatapult": _build_catapult()
+		"taubenschlag": _build_dovecote()
 		"schilfliege": _build_cot()
 		"obelisk", "anubis", "tempel", "sphinx", "koloss": _build_monument()
 		"polierstein": _build_polish()
@@ -463,6 +466,65 @@ func _build_palm() -> void:
 	_part(Vector3(0.05, 0.05, 1.6), Vector3(0, 0.35, 0.9), Color(0.75, 0.68, 0.5))
 	_collider(Vector3(1.4, 1.2, 1.4), Vector3(0, 0.6, 0))
 
+## Ziegeltribok [V Karte]: A-Gestell, langer Wurfarm mit Gegengewicht und Schlinge
+var _arm: Node3D
+var _load: MeshInstance3D
+func _build_tribok() -> void:
+	_part(Vector3(3.2, 0.25, 2.2), Vector3(0, 0.12, 0), WOOD_DARK)
+	for x in [-0.9, 0.9]:
+		for z in [-0.8, 0.8]:
+			var leg := _part(Vector3(0.18, 3.2, 0.18), Vector3(x * 0.55, 1.6, z), WOOD_DARK)
+			leg.rotation.z = -x * 0.18
+	_part(Vector3(0.2, 0.2, 1.9), Vector3(0, 3.1, 0), WOOD_DARK)
+	_arm = Node3D.new()
+	_arm.position = Vector3(0, 3.1, 0)
+	_arm.rotation.z = 0.9
+	add_child(_arm)
+	_part(Vector3(5.0, 0.18, 0.2), Vector3(0.9, 0, 0), Color(0.55, 0.4, 0.24), _arm)
+	_part(Vector3(0.8, 0.8, 0.8), Vector3(-1.4, -0.5, 0), Color(0.45, 0.42, 0.38), _arm)
+	_load = _part(Vector3(0.5, 0.3, 0.5), Vector3(3.3, -0.2, 0), Cfg.MAT_COLORS[1], _arm)
+	_collider(Vector3(3.2, 3.4, 2.2), Vector3(0, 1.7, 0))
+
+## Tonkatapult [V Karte]: Wurfarm mit Ton-Kelle auf Rädern
+func _build_catapult() -> void:
+	_part(Vector3(2.4, 0.25, 1.4), Vector3(0, 0.55, 0), WOOD_DARK)
+	for x in [-0.9, 0.9]:
+		for z in [-0.75, 0.75]:
+			var w := _cyl(0.4, 0.4, 0.15, Vector3(x, 0.4, z), Color(0.45, 0.32, 0.18))
+			w.rotation.x = PI * 0.5
+	_part(Vector3(0.2, 1.0, 1.2), Vector3(-0.3, 1.1, 0), WOOD_DARK)
+	_arm = Node3D.new()
+	_arm.position = Vector3(-0.3, 1.5, 0)
+	_arm.rotation.z = 0.25
+	add_child(_arm)
+	_part(Vector3(2.0, 0.15, 0.15), Vector3(0.9, 0, 0), Color(0.55, 0.4, 0.24), _arm)
+	_cyl(0.35, 0.25, 0.25, Vector3(1.9, 0.12, 0), Color(0.5, 0.36, 0.2), _arm)
+	_load = _sphere_part(0.3, Vector3(1.9, 0.3, 0), CLAY_WET)
+	_load.reparent(_arm, false)
+	_collider(Vector3(2.4, 1.6, 1.6), Vector3(0, 0.8, 0))
+
+## Taubenschlag [V Karte]: Turm aus Lehm mit Fluglöchern und Tauben
+func _build_dovecote() -> void:
+	_cyl(1.1, 1.3, 4.0, Vector3(0, 2.0, 0), Color(0.82, 0.7, 0.5))
+	_cyl(0.0, 1.5, 1.2, Vector3(0, 4.6, 0), Color(0.72, 0.58, 0.38))
+	for i in 8:
+		var a := TAU * i / 8.0
+		_part(Vector3(0.22, 0.3, 0.1), Vector3(sin(a) * 1.18, 2.4 + (i % 2) * 0.9, cos(a) * 1.18), Color(0.2, 0.15, 0.1)).rotation.y = a
+	for i in 3:
+		var a := TAU * i / 3.0 + 0.4
+		_sphere_part(0.22, Vector3(sin(a) * 1.0, 5.3 - i * 0.2, cos(a) * 1.0), Color(0.92, 0.92, 0.95))
+	_collider(Vector3(2.6, 5.0, 2.6), Vector3(0, 2.5, 0))
+
+## Wurfarm schnellt hoch und senkt sich wieder (Tribok und Tonkatapult)
+func fire() -> void:
+	if _arm == null:
+		return
+	var rest := _arm.rotation.z
+	var tw := create_tween()
+	tw.tween_property(_arm, "rotation:z", rest - 1.9, 0.25).set_trans(Tween.TRANS_BACK)
+	tw.tween_interval(0.4)
+	tw.tween_property(_arm, "rotation:z", rest, 1.2).set_trans(Tween.TRANS_SINE)
+
 ## Palme schnellt nach vorn und spannt sich wieder (für alle sichtbar)
 func palm_fire() -> void:
 	if _palm == null:
@@ -813,6 +875,11 @@ func apply(d: Dictionary) -> void:
 				f.scale.y = maxf(fill, 0.05) if st == WorldState.MOLD_EMPTY else 1.0
 				f.position.y = float(f.get_meta("base", 0.2)) + 0.3 * f.scale.y
 				(f.material_override as StandardMaterial3D).albedo_color = Cfg.MAT_COLORS[1] if st == WorldState.MOLD_READY else CLAY_WET
+		"ziegeltribok", "tonkatapult":
+			if _load:
+				_load.visible = (type == "tonkatapult" and int(d.get("clay", 0)) > 0) or (type == "ziegeltribok" and not (d.get("bricks", []) as Array).is_empty())
+			if type == "tonkatapult" and world and world.state and float(d.get("fired", 0.0)) > world.state.play_time - 0.2:
+				fire()
 		"lehmhaufen":
 			var lf := clampf(float(data.clay) / Cfg.LEHMHAUFEN_CAP_G, 0.0, 1.0)
 			_heap_body.visible = lf > 0.0
@@ -1087,6 +1154,18 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			else:
 				t.sub = "Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller."
 			t.lines.append(["E", "Streicheln"])
+		"ziegeltribok", "taubenschlag":
+			var nb := (data.bricks as Array).size()
+			var tri: bool = type == "ziegeltribok"
+			t.sub = "%d / %d Ziegel · %s in %s m" % [nb, BeltSim.capacity(type), "Salve aus 5 alle 5 s" if tri else "eine Taube alle 2 s", PowerSim._n(Cfg.TRIBOK_RANGE if tri else Cfg.TAUBEN_RANGE)]
+			if nb == 0:
+				t.sub += " · Braucht Ziegel"
+			if stack_n > 0 and tool == Player.TOOL_HANDS:
+				t.lines.append(["Linksklick", "Ziegel hineinlegen"])
+		"tonkatapult":
+			t.sub = "%s / %s kg Ton · klatscht alle 6 s Ton in alle leeren Formen in 10 m" % [PowerSim._n(int(data.clay) / 1000.0), PowerSim._n(Cfg.TONKATAPULT_CAP_G / 1000.0)]
+			if tool == Player.TOOL_BOWL:
+				t.lines.append(["Linksklick", "Ton hineingießen"])
 		"palmenschleuder":
 			t.sub = "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern."
 			t.lines.append(["E", "Einsteigen und abheben"])

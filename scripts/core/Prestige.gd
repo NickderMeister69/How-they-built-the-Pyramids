@@ -71,7 +71,7 @@ static func compute(ws: WorldState) -> Dictionary:
 	var hand := 0
 	for pn in ws.players:
 		hand += ws.stat(pn, "hand") + ws.stat(pn, "trolley")
-	var built := hand + ws.shabti_placed
+	var built := hand + ws.shabti_placed + ws.machine_placed
 	var mult := 1.0
 	if built > 0 and float(hand) / built >= HANDMADE_SHARE:
 		mult *= HANDMADE_MULT

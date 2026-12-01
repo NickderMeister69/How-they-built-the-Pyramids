@@ -327,8 +327,8 @@ func req_pour(oid: int) -> void:
 	var used := 0
 	if o.type == "rack":
 		used = state.pour_into_rack(oid, int(p.bowl))
-	elif o.type == "hopper":
-		used = mini(int(p.bowl), Cfg.HOPPER_CAP_G - int(o.clay))
+	elif o.type in ["hopper", "tonkatapult"]:
+		used = mini(int(p.bowl), (Cfg.HOPPER_CAP_G if o.type == "hopper" else Cfg.TONKATAPULT_CAP_G) - int(o.clay))
 		o.clay = int(o.clay) + used
 	elif o.type in GoldSim.SIEVES:
 		used = GoldSim.pour(o, int(p.bowl))
@@ -453,7 +453,7 @@ func req_store(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or not o.type in ["crate", "lager"] or not _near(s, o.pos):
+	if pname == "" or not o.type in ["crate", "lager", "ziegeltribok", "taubenschlag"] or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
 	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < BeltSim.capacity(o.type):
@@ -2069,6 +2069,57 @@ func _physics_process(delta: float) -> void:
 		_autosave_t = 0.0
 		save_now()
 
+# ============================================================== Wurfmaschinen, Maurermeißel
+## Flug eines Ziegels von der Maschine zur Zelle (nur Anzeige)
+@rpc("authority", "call_local", "unreliable")
+func ev_throw(oid: int, cell: int, mat: int) -> void:
+	if not views.has(oid) or state == null:
+		return
+	var v: WorldObjectView = views[oid]
+	v.fire()
+	Fx.fly_brick(self, v.global_position + Vector3(0, 4.0, 0), state.layout.id_center(cell), mat, Cfg.THROW_FLIGHT, v.type == "taubenschlag")
+
+## Maurermeißel [V]: einmal 150 Münzen, danach kostenlos; der Ziegel ist verloren
+@rpc("any_peer", "call_local", "reliable")
+func req_chisel(cell: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "" or cell < 0 or cell >= state.layout.total or not _near(s, state.layout.id_center(cell), state.place_reach(pname)):
+		return
+	if not state.can_chisel(cell):
+		ev_toast.rpc_id(s, "Dieser Ziegel trägt einen anderen – erst den oberen herausschlagen.")
+		return
+	if int(state.plans_bought.get("meissel", 0)) == 0:
+		var price := int(Cfg.PLANS.meissel.cost)
+		if state.coins < price:
+			ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
+			return
+		state.coins -= price
+		state.plans_bought["meissel"] = 1
+		ev_bought.rpc(state.plans_bought, state.coins)
+	state.chisel(cell)
+	ev_unplaced.rpc(cell)
+
+@rpc("authority", "call_local", "reliable")
+func ev_bought(bought: Dictionary, coins: int) -> void:
+	state.plans_bought = bought
+	state.coins = coins
+	coins_changed.emit(coins)
+
+@rpc("authority", "call_local", "reliable")
+func ev_unplaced(cell: int) -> void:
+	if not synced:
+		return
+	if not is_server():
+		state.chisel(cell)
+	var l := state.layout.decode(cell).x
+	pyramid.set_cell(cell, 0, state.layer_complete(l), state.placed)
+	pyramid_changed.emit()
+	Sfx.play_at("thud", state.layout.id_center(cell), self)
+	Fx.dust(self, state.layout.id_center(cell) - Vector3(0, Cfg.BRICK * 0.45, 0))
+
 # ============================================================== Spaß und Chaos
 ## Horn des Pharaos [V]: ein Stoß treibt das ganze Team an (Trocknen und Laufen, Werte A)
 @rpc("any_peer", "call_local", "reliable")
@@ -2150,6 +2201,16 @@ signal packed_now
 
 ## Fertige Schichten melden, Gipfel zählen, Schlussstein ankündigen (nur Server).
 func _tick_summit(delta: float) -> void:
+	# Tribok und Taubenschlag: Flug zeigen, Ziegel kommt nach der Flugzeit bei allen an
+	while not state.pending_throws.is_empty():
+		var th: Array = state.pending_throws.pop_front()
+		ev_throw.rpc(int(th[0]), int(th[1]), int(th[2]))
+		var cell := int(th[1])
+		var mat := int(th[2])
+		get_tree().create_timer(Cfg.THROW_FLIGHT).timeout.connect(func():
+			if state and int(state.placed[cell]) == mat:
+				ev_placed.rpc(cell, mat, state.coins, 0)
+				ev_coins.rpc(state.coins))
 	while not state.pending_layers.is_empty():
 		var e: Array = state.pending_layers.pop_front()
 		var top := state.layer_top(int(e[0]))

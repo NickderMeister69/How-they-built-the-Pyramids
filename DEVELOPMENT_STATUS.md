@@ -1,5 +1,18 @@
 # Entwicklungsstand
 
+**Version 0.9.0 · 02.12.2026 · Wurfmaschinen und Maurermeißel: Ziegeltribok, Taubenschlag, Tonkatapult**
+
+## Neu in 0.9.0 (getestet)
+
+Vier weitere Karten aus den Original-Reitern (Name, Preis, Freischaltung und Kurztext [V], Werte [A]):
+- **Ziegeltribok** (Reiter „Pyramide“ und „Spaß und Chaos“, 1.400, frei ab 1.200): „Schleudert Ziegelsalven direkt auf die Pyramide.“ Fasst 20 Ziegel (von Hand, Band oder Zahnradhand). Alle 5 s fliegt eine Salve aus 5 Ziegeln auf die nächsten freien, gestützten Stellen in 30 m; die Ziegel fliegen sichtbar im Bogen, Münzen gehen in die Teamkasse.
+- **Taubenschlag** (Spaß und Chaos, 2.800, frei ab 3.000): „Tauben fliegen Ziegel einzeln auf die Pyramide.“ Fasst 20 Ziegel, alle 2 s trägt eine Taube einen Ziegel bis 45 m weit.
+- **Tonkatapult** (Spaß und Chaos, 700): „Klatscht Ton auf einen Schwung leerer Formen auf einmal – oder in ein Sieb.“ Fasst 40 kg Ton (Lehmschale oder Band). Alle 6 s füllt es auf einen Schlag alle leeren Formen in 10 m; findet es keine, wirft es den Ton in eine Siebschale oder ein Wiegesieb.
+- **Maurermeißel** (Pyramide, 150): „Schlag einen Ziegel wieder heraus, kostenlos. Der Ziegel ist verloren.“ Einmal kaufen (beim ersten Schlag), dann mit dem Hammer auswählen: Linksklick schlägt den Ziegel heraus, nur wenn nichts darauf liegt. Keine Rückerstattung.
+- Maschinen-Ziegel zählen bei „Handarbeit“ im Prestige nicht als von Hand gesetzt.
+- Hilfe ergänzt. Protokoll 16.
+- **OpenCode:** A-012 abgenommen (eine Kleinigkeit korrigiert – deutlich besser als A-011). Neue Aufgabe A-013.
+
 **Version 0.8.9 · 02.12.2026 · Spaß und Chaos: Horn des Pharaos, Bastet, Palmenschleuder; Peitschen-Protest**
 
 ## Neu in 0.8.9 (getestet)
@@ -375,8 +388,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
-7. **Reiter „Pyramide“** [V v5 0:25:00]: Steinrampe (25), Maurermeißel (150), Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800), Ziegeltribok (frei ab 1.200).
-8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Conga-Trommel (60), Sänfte des Pharaos (250), Tonkatapult (700), Ziegeltribok (1.400), Taubenschlag (frei ab 3.000).
+7. **Reiter „Pyramide“** [V v5 0:25:00]: Steinrampe (25), Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800). Maurermeißel und Ziegeltribok sind drin (0.9.0).
+8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Conga-Trommel (60), Sänfte des Pharaos (250).
 9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) und Garderobe (150, Schuhe und Handschuhe anprobieren).
 
 ## Bekannte Probleme / Einschränkungen
@@ -399,7 +412,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 259/259 Logik-Tests
-- 97/97 Netzwerk-Checks (Client), Prüfsummen identisch
+- 267/267 Logik-Tests
+- 102/102 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

@@ -683,6 +683,39 @@ func _fun_run() -> void:
 	world.req_pet.rpc_id(1, cat)
 	await wait(0.5)
 	check(float(world.state.objects[cat].get("purr_until", 0.0)) > world.state.play_time, "Bastet gestreichelt: sie schnurrt (Client)")
+	# Ziegeltribok: von Hand befüllen, Salve landet beim Gast auf der Pyramide
+	var edge := world.state.layout.center.z - world.state.layout.base_side * Cfg.BRICK * 0.5
+	await goto(Vector3(22, 0.1, edge - 4.0))
+	world.req_build.rpc_id(1, "ziegeltribok", Vector3(20, 0, edge - 7.0), 0.0)
+	await wait(0.6)
+	var tri := _first("ziegeltribok")
+	check(tri >= 0, "Ziegeltribok gebaut")
+	if tri >= 0:
+		world.req_chat.rpc_id(1, "TEST_REFINE")
+		await wait(0.4)
+		await goto(Vector3(20, 0.1, edge - 5.2))
+		var p0 := world.state.placed_count
+		world.req_store.rpc_id(1, tri)
+		await wait(0.4)
+		check((world.state.objects[tri].bricks as Array).size() == 4, "4 Ziegel in den Tribok gelegt (Client) [%d im Tribok, %d im Stapel, Abstand %.1f]" % [(world.state.objects[tri].bricks as Array).size(), (inv().stack as Array).size(), (me().global_position + Vector3(0, 1.6, 0)).distance_to(world.state.objects[tri].pos)])
+		await wait(Cfg.TRIBOK_INTERVAL + Cfg.THROW_FLIGHT + 1.0)
+		check(world.state.placed_count >= p0 + 4 and (world.state.objects[tri].bricks as Array).is_empty(), "Tribok-Salve beim Gast auf der Pyramide (+%d)" % (world.state.placed_count - p0))
+	# Maurermeißel: obersten Ziegel herausschlagen
+	var top := -1
+	var lay := world.state.layout
+	for id in lay.total:
+		if int(world.state.placed[id]) != 0 and world.state.can_chisel(id) and Vector2(lay.id_center(id).x - 20, lay.id_center(id).z - (edge - 4.0)).length() < 6.0:
+			top = id
+			break
+	check(top >= 0, "Ziegel für den Meißel gefunden")
+	if top >= 0:
+		await goto(Vector3(lay.id_center(top).x, lay.id_center(top).y + Cfg.BRICK, lay.id_center(top).z - 2.0))
+		var c0 := world.state.coins
+		var n0 := world.state.placed_count
+		world.req_chisel.rpc_id(1, top)
+		await wait(0.5)
+		check(int(world.state.placed[top]) == 0 and world.state.coins <= c0 - int(Cfg.PLANS.meissel.cost)
+			and int(world.state.plans_bought.get("meissel", 0)) == 1, "Meißel gekauft (150) und Ziegel herausgeschlagen (Client)")
 
 func _crown_run() -> void:
 	var banners := [0]

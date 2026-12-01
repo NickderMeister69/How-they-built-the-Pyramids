@@ -42,6 +42,47 @@ static func _fade_ramp(a0: float) -> Gradient:
 	return g
 
 ## Staubwolke, z. B. beim Setzen eines Ziegels. Räumt sich selbst auf.
+## Ziegel fliegt auf einer Wurfparabel (Tribok); mit Taube darüber, wenn pigeon (Taubenschlag)
+static func fly_brick(parent: Node, from: Vector3, to: Vector3, mat: int, t: float, pigeon := false) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var n := Node3D.new()
+	parent.add_child(n)
+	n.global_position = from
+	var b := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3.ONE * Cfg.BRICK * 0.55
+	b.mesh = bm
+	b.material_override = WorldBuilder.brick_material(mat)
+	n.add_child(b)
+	if pigeon:
+		var bird := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.35
+		sm.height = 0.5
+		bird.mesh = sm
+		var wm := StandardMaterial3D.new()
+		wm.albedo_color = Color(0.92, 0.92, 0.95)
+		bird.material_override = wm
+		bird.position.y = 1.1
+		n.add_child(bird)
+		for side in [-1.0, 1.0]:
+			var wing := MeshInstance3D.new()
+			var wb := BoxMesh.new()
+			wb.size = Vector3(0.7, 0.05, 0.3)
+			wing.mesh = wb
+			wing.material_override = wm
+			wing.position = Vector3(side * 0.45, 1.15, 0)
+			n.add_child(wing)
+	var peak := maxf(from.y, to.y) + (3.0 if pigeon else 8.0)
+	var tw := n.create_tween()
+	tw.tween_method(func(k: float):
+		var p := from.lerp(to, k)
+		p.y = lerpf(lerpf(from.y, peak, k), lerpf(peak, to.y, k), k)
+		n.global_position = p
+		b.rotation.x = k * TAU * (0.2 if pigeon else 1.5), 0.0, 1.0, t)
+	tw.tween_callback(n.queue_free)
+
 static func dust(parent: Node, pos: Vector3, color := Color(0.86, 0.76, 0.58)) -> void:
 	if DisplayServer.get_name() == "headless":
 		return

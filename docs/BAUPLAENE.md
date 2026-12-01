@@ -76,9 +76,16 @@ Jedes Monument gibt es einmal pro Team. Der Segen hängt von der Qualität der e
 |---|---|---|---|---|
 | Hantelbank | 120 | +40 | sofort | Trainiert Stärke. |
 | Laufband | 120 | +40 | sofort | Trainiert Tempo. |
-| Sonnensegel | 30 | +10 | sofort | Spendet Schatten. |
+| Sonnensegel | 30 | +10 | sofort | Schatten auf vier Pfosten: Stell dich drunter und kühl dich ab. |
 | Wasserkrug | 25 | +10 | sofort | E: Ein Schluck senkt die Hitze um 20 %. |
 | Schilfliege | 45 | +15 | sofort | E: Nickerchen – ausgeruht. |
 | Schattenhütte | 90 | +30 | sofort | E: Hinsetzen – Schatten und Ventilator. |
 
-Stand: Version 0.8.6 (aus GAME_VERSION in Cfg.gd)
+## Spaß und Chaos
+| Name | Preis | jedes weitere | frei ab | Beschreibung |
+|---|---|---|---|---|
+| Horn des Pharaos | 350 | +100 | sofort | Ein Stoß: Das ganze Team trocknet und läuft schneller. |
+| Bastet, die Tempelkatze | 150 | +50 | sofort | Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller. |
+| Palmenschleuder | 120 | +40 | sofort | Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern. |
+
+Stand: Version 0.8.9 (aus GAME_VERSION in Cfg.gd)
