@@ -1,0 +1,48 @@
+# Regeln für KI-Agenten in diesem Projekt (OpenCode / lokales Modell)
+
+Dieses Projekt ist ein Godot-4.7-Nachbau von „How They Built the Pyramids“ mit Koop-Multiplayer.
+Zwei KIs arbeiten daran: **Claude** (Architektur, Netzwerk, Simulationen, Integration, Builds, Review)
+und **OpenCode mit lokalem Modell** (klar abgegrenzte Einzelaufgaben aus `docs/aufgaben/`).
+
+## Grundregeln
+
+1. **Arbeite nur an einer Aufgabe aus `docs/aufgaben/`**, deren Status `OFFEN` ist und die dir zugewiesen ist (`Bearbeiter: OpenCode`).
+   Setz den Status beim Start auf `IN ARBEIT` und am Ende auf `FERTIG – WARTET AUF REVIEW`.
+2. **Ändere nur die Dateien, die in der Aufgabe unter „Erlaubte Dateien“ stehen.** Alle anderen Dateien sind tabu.
+3. **Niemals ändern** (gehören Claude, sonst entstehen Konflikte):
+   - `scripts/core/*` (WorldState, Cfg, BeltSim, PowerSim, ShabtiSim, SaveSystem, PyramidLayout, JoinCode)
+   - `scripts/world/World.gd` (Netzwerk)
+   - `tests/run_tests.gd`, `tests/AutoTest.gd`
+   - `project.godot`, `export_presets.cfg`, `.gitignore`
+4. **Keine Git-Commits, kein Push.** Commit und Push macht ausschließlich Nick.
+5. **Originaltreue:** Das Original ist die Referenz (`docs/REFERENZ_VIDEOS.md`, `docs/FEATURE_MATRIX.md`).
+   Keine eigenen Spielsysteme erfinden. Unbekannte Werte als `[A]` (Annahme) kennzeichnen.
+6. **Keine Platzhalter als fertig melden.** Was nicht funktioniert, steht ehrlich im Bericht.
+7. **Kein Code oder Assets aus dem Originalspiel kopieren.** Eigene, prozedurale Modelle und Sounds.
+8. Sprache im Spiel: **Deutsch**. Maustasten heißen „Linksklick“, „Rechtsklick“, „Mausrad“ (nie LMB/RMB).
+
+## Code-Stil (GDScript, Godot 4.7)
+
+- Tabs, statische Typen (`var n: int`, `-> void`). Warnungen gelten als Fehler: keine untypisierten Variablen aus Arrays/Dictionaries ohne Typangabe.
+- Kleine Funktionen, deutsche Kommentare mit `##` über öffentlichen Funktionen.
+- Farben/Materialien über `WorldBuilder.mat(Color)`; keine externen Dateien laden.
+- Keine neuen Autoloads, keine neuen Abhängigkeiten.
+
+## Prüfen, bevor du „fertig“ meldest
+
+Im Projektordner (Godot 4.7.2 muss installiert und als `godot` aufrufbar sein):
+
+```
+godot --headless --path . --editor --quit          # muss ohne „SCRIPT ERROR“/„Parse Error“ durchlaufen
+godot --headless --path . -s tests/run_tests.gd     # Ergebnis muss „ERGEBNIS: 0 Fehler“ sein
+```
+
+Falls die Aufgabe eigene Tests hat, auch diese ausführen. Trag die Ausgabe (letzte Zeilen) in den Bericht der Aufgabe ein.
+
+## Bericht
+
+Am Ende der Aufgabendatei unter `## Bericht` eintragen:
+- geänderte Dateien
+- was umgesetzt wurde, was nicht
+- Testausgabe
+- offene Fragen

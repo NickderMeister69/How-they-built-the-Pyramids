@@ -65,7 +65,7 @@ func _ready() -> void:
 	_bar.game = self
 	_bar.custom_minimum_size = Vector2(580, 34)
 	v.add_child(_bar)
-	var hint := Ui.label("[LMB] wenn die Nadel im Gold ist · [Space] einrasten", 14, Color(0.4, 0.3, 0.2))
+	var hint := Ui.label("[Linksklick] wenn die Nadel im Gold ist · [Space] einrasten", 14, Color(0.4, 0.3, 0.2))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(hint)
 	var foot := HBoxContainer.new()

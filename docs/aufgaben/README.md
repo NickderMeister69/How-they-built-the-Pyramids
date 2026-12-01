@@ -1,0 +1,19 @@
+# Aufgaben für OpenCode
+
+Jede Datei `A-xxx-….md` ist eine abgeschlossene Aufgabe. Ablauf:
+
+1. **Claude** schreibt die Aufgabe (Ziel, erlaubte Dateien, Abnahmekriterien, Prüfbefehle). Status `OFFEN`.
+2. **Nick** startet OpenCode im Projektordner und schreibt: `Bearbeite docs/aufgaben/A-001-….md nach AGENTS.md`.
+3. **OpenCode** setzt um, prüft mit den Befehlen aus der Aufgabe, schreibt den Bericht, Status `FERTIG – WARTET AUF REVIEW`.
+4. **Nick** sagt Claude Bescheid. **Claude** prüft den Diff, lässt alle Tests laufen, schaut sich das Ergebnis an
+   (Screenshots) und setzt `ABGENOMMEN` oder schreibt unter `## Nachbesserung`, was fehlt.
+5. Erst nach `ABGENOMMEN` committet Nick.
+
+Regel gegen Konflikte: Eine Datei gehört immer nur einer KI gleichzeitig. Was OpenCode gerade bearbeitet,
+steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien so lange nicht an.
+
+| Aufgabe | Thema | Bearbeiter | Status |
+|---|---|---|---|
+| A-001 | Multiplayer-Anleitung für Freunde | OpenCode | OFFEN |
+| A-002 | Neue Soundeffekte für Antrieb und Bänder | OpenCode | OFFEN |
+| A-003 | Schöneres Modell: Ziegelkiste und Formenregal | OpenCode | OFFEN |

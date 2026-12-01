@@ -157,6 +157,9 @@ func _on_ui_request(what: String, oid: int) -> void:
 			m.oid = oid
 		"schabti_markt":
 			m = ShabtiMenu.new()
+		"gear":
+			m = GearMenu.new()
+			m.key = oid
 		"shabti_profile":
 			m = ShabtiMenu.new()
 			m.mode = "profile"

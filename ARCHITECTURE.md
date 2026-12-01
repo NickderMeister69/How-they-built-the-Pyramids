@@ -24,13 +24,15 @@ scripts/core/            reine Logik ohne Nodes (testbar)
   WorldState.gd          kompletter Spielzustand + Regeln + Serialisierung
   SaveSystem.gd          atomisches Speichern, Backup, Migration
   BeltSim.gd             Förderbänder: 2,5-m-Raster mit Stufenhöhe, Bewegung, Splitter/Merger/Sortierer, Kisten/Lager-Ein- und Ausgabe
+  PowerSim.gd            Antrieb: Wellennetz, Drehzahl/Übersetzung, Belastung, Überlast, angetriebene Maschinen
   ShabtiSim.gd           Shabti-Helfer: Markt, Lohn/Streik, Jobs (Sammeln, Bauen, Polieren, Training), Bewegung
   JoinCode.gd            IP:Port ↔ Beitrittscode
 scripts/autoload/        Settings (Einstellungen + Tastenbelegung), Net (ENet/UPnP), Sfx (prozedurale Sounds)
 scripts/world/           World (Server-Autorität, RPCs), WorldBuilder (Umgebung),
                          PyramidRenderer (Instancing/Kollision), WorldObjectView (Formen, Kisten …),
                          ShabtiView (Shabti-Figur, geglättete Position),
-                         BeltRenderer (Bandfelder + alle fahrenden Ziegel als ein MultiMesh)
+                         BeltRenderer (Bandfelder + alle fahrenden Ziegel als ein MultiMesh),
+                         PowerRenderer (Wellen, Getriebe, Zahnräder, drehend)
 scripts/player/          Player (Bewegung, Pose-Sync), PlayerInteraction (Zielen/Aktionen),
                          ViewModel (Ego-Hände/Werkzeuge), Avatar (fremde Spieler)
 scripts/ui/              HUD, MainMenu, PauseMenu, PlansMenu, BasarMenu, TrainingGame, ShabtiMenu (Markt + Profil),

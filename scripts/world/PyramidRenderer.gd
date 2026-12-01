@@ -27,7 +27,7 @@ func setup(p_layout: PyramidLayout, placed: PackedByteArray, layer_counts: Packe
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
 	m.roughness = 0.95
-	m.albedo_texture = WorldBuilder.brick_texture()
+	WorldBuilder.apply_brick_look(m)
 	mesh.material = m
 	for l in layout.layers:
 		var mm := MultiMesh.new()

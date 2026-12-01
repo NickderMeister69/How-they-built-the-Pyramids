@@ -352,6 +352,16 @@ func _update_tip(lp: Player) -> void:
 	_tip_box.add_child(Ui.label(str(t.title), 18, Color(0.98, 0.92, 0.78)))
 	if str(t.get("sub", "")) != "":
 		_tip_box.add_child(Ui.label("◦ " + str(t.sub), 14, Color(0.98, 0.72, 0.3)))
+	for note in t.get("notes", []):
+		var nc := Color(0.95, 0.93, 0.88)
+		if str(note).begins_with("Überlastet") or str(note).begins_with("Steht still") or str(note).begins_with("Noch kein Antrieb"):
+			nc = Color(1.0, 0.45, 0.35)
+		elif str(note).begins_with("Erzeugt") or str(note).begins_with("Dreht"):
+			nc = Color(0.55, 0.92, 0.55)
+		var nl := Ui.label("◦ " + str(note), 14, nc)
+		nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nl.custom_minimum_size = Vector2(300, 0)
+		_tip_box.add_child(nl)
 	for line in t.get("lines", []):
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
@@ -381,14 +391,14 @@ func _update_item(lp: Player) -> void:
 				icon.kind = "shabti"
 				_item_tag.text = "SHABTI"
 				_item_title.text = "Shabti · %s (next) 1/%d" % [world.state.shabti[int(carried[0])].name, carried.size()]
-				_item_hint.text = "[LMB] an die Arbeit · [Q] absetzen · [Mausrad] nächster · [F] Profil"
+				_item_hint.text = "[Linksklick] an die Arbeit · [Q] absetzen · [Mausrad] nächster · [F] Profil"
 				_item_count.text = "%d" % carried.size()
 			elif tid >= 0:
 				icon.kind = "brick"
 				var tn := (world.state.objects[tid].bricks as Array).size()
 				_item_tag.text = "TRANSPORTIEREN"
 				_item_title.text = "Schieben · Königlicher Karren"
-				_item_hint.text = "[LMB] aus dem Karren setzen · eingesammelte Ziegel landen im Karren · [E] loslassen"
+				_item_hint.text = "[Linksklick] aus dem Karren setzen · eingesammelte Ziegel landen im Karren · [E] loslassen"
 				_item_count.text = "%d / %d" % [tn, Cfg.TROLLEY_CAP]
 			elif n > 0:
 				icon.kind = "brick"
@@ -397,17 +407,17 @@ func _update_item(lp: Player) -> void:
 					if int(b) == Cfg.MAT_POLISHED:
 						pol += 1
 				_item_title.text = "Ziegel · %d" % n + (" · %d poliert" % pol if pol > 0 else "")
-				_item_hint.text = "[LMB] auf die Pyramide · [RMB] werfen · [G] fallen lassen"
+				_item_hint.text = "[Linksklick] auf die Pyramide · [Rechtsklick] werfen · [G] fallen lassen"
 				_item_count.text = "%d / %d" % [n, world.state.stack_cap(world.my_name())]
 			else:
 				icon.kind = "hand"
 				_item_title.text = "Hände leer"
-				_item_hint.text = "[LMB] Ziegel aus Formen nehmen · [RMB] auf Formen pusten"
+				_item_hint.text = "[Linksklick] Ziegel aus Formen nehmen · [Rechtsklick] auf Formen pusten"
 				_item_count.text = ""
 		Player.TOOL_BOWL:
 			icon.kind = "bowl"
 			_item_title.text = ("Amphore" if world.state.pers_lvl(world.my_name(), "amphore") > 0 else "Lehmschale") + " · " + _fmt_g(int(inv.bowl))
-			_item_hint.text = "[LMB] am Lehmhaufen halten zum Schöpfen · [LMB] auf eine Form gießen"
+			_item_hint.text = "[Linke Maustaste halten] am Lehmhaufen: schöpfen · [Linksklick] auf eine Form gießen"
 			_item_count.text = "%s / %s" % [_fmt_g(int(inv.bowl)), _fmt_g(int(lvl[0]))]
 		Player.TOOL_HAMMER:
 			icon.kind = "hammer"
@@ -417,14 +427,14 @@ func _update_item(lp: Player) -> void:
 				_item_tag.text = _cat_name(str(p.cat)).to_upper()
 				_item_title.text = str(p.name)
 				if plan in Cfg.BELT_KINDS:
-					_item_hint.text = ("LMB ziehen zum Verlegen" if p.get("line", false) else "LMB bauen") + " · R Pfeil · Strg umkehren · Q gedrückt halten entfernen"
+					_item_hint.text = ("Linke Maustaste halten und ziehen zum Verlegen" if p.get("line", false) else "Linksklick bauen") + " · R Pfeil · Strg umkehren · Q gedrückt halten entfernen"
 					_item_count.text = "%s pro Stück" % Ui.fmt(int(p.cost))
 				else:
-					_item_hint.text = "LMB bauen · R drehen · RMB Baupläne · Esc abbrechen"
+					_item_hint.text = "Linksklick bauen · R drehen · Rechtsklick Baupläne · Esc abbrechen"
 					_item_count.text = Ui.fmt(Cfg.plan_price(plan, int(world.state.plans_bought.get(plan, 0))))
 			else:
 				_item_title.text = "Baumeisterhammer"
-				_item_hint.text = "RMB Baupläne · Q halten zum Abreißen"
+				_item_hint.text = "Rechtsklick Baupläne · Q halten zum Abreißen"
 				_item_count.text = ""
 	icon.queue_redraw()
 

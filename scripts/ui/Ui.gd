@@ -112,16 +112,60 @@ static func dark_box(alpha := 0.82) -> StyleBoxFlat:
 	s.content_margin_bottom = 6
 	return s
 
-static func key_badge(key: String) -> PanelContainer:
-	var pc := PanelContainer.new()
-	var sb := _box(Color(0.92, 0.86, 0.72), 3, Color(0.4, 0.3, 0.2), 1)
-	sb.content_margin_left = 5
-	sb.content_margin_right = 5
-	sb.content_margin_top = 0
-	sb.content_margin_bottom = 0
-	pc.add_theme_stylebox_override("panel", sb)
-	pc.add_child(label(key, 13, INK))
-	return pc
+## Tastensymbol wie im Original: Taste im Kästchen, Maustasten als Maus mit markierter Taste,
+## Zusatz „GEDRÜCKT HALTEN“ klein daneben.
+static func key_badge(key: String) -> Control:
+	var hold := key.contains("GEDRÜCKT HALTEN")
+	var k := key.replace("GEDRÜCKT HALTEN", "").strip_edges()
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	var mouse := {"Linksklick": 1, "Linke Maustaste": 1, "Rechtsklick": 2, "Rechte Maustaste": 2, "Mausrad": 3}
+	if mouse.has(k):
+		var mi := MouseIcon.new()
+		mi.button = mouse[k]
+		box.add_child(mi)
+	else:
+		var pc := PanelContainer.new()
+		var sb := _box(Color(0.92, 0.86, 0.72), 3, Color(0.4, 0.3, 0.2), 1)
+		sb.content_margin_left = 5
+		sb.content_margin_right = 5
+		sb.content_margin_top = 0
+		sb.content_margin_bottom = 0
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.add_child(label(k, 13, INK))
+		box.add_child(pc)
+	if hold:
+		var l := label("GEDRÜCKT HALTEN", 10, Color(0.85, 0.80, 0.70))
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		box.add_child(l)
+	return box
+
+## Kleine Maus: 1 linke Taste, 2 rechte Taste, 3 Mausrad markiert.
+class MouseIcon extends Control:
+	var button := 1
+	func _init() -> void:
+		custom_minimum_size = Vector2(16, 22)
+	func _draw() -> void:
+		var w := 14.0
+		var h := 20.0
+		var o := Vector2(1, 1)
+		var body := Color(0.92, 0.86, 0.72)
+		var line := Color(0.35, 0.26, 0.18)
+		var hi := Color(0.96, 0.72, 0.25)
+		draw_rect(Rect2(o + Vector2(0, h * 0.35), Vector2(w, h * 0.65)), body)
+		draw_circle(o + Vector2(w * 0.5, h * 0.35), w * 0.5, body)
+		if button == 1:
+			draw_rect(Rect2(o + Vector2(0.5, h * 0.12), Vector2(w * 0.5 - 1, h * 0.3)), hi)
+		elif button == 2:
+			draw_rect(Rect2(o + Vector2(w * 0.5 + 0.5, h * 0.12), Vector2(w * 0.5 - 1, h * 0.3)), hi)
+		draw_arc(o + Vector2(w * 0.5, h * 0.35), w * 0.5, PI, TAU, 16, line, 1.2)
+		draw_line(o + Vector2(0, h * 0.35), o + Vector2(0, h), line, 1.2)
+		draw_line(o + Vector2(w, h * 0.35), o + Vector2(w, h), line, 1.2)
+		draw_line(o + Vector2(0, h), o + Vector2(w, h), line, 1.2)
+		draw_line(o + Vector2(0, h * 0.45), o + Vector2(w, h * 0.45), line, 1.0)
+		draw_line(o + Vector2(w * 0.5, h * 0.05), o + Vector2(w * 0.5, h * 0.45), line, 1.0)
+		if button == 3:
+			draw_rect(Rect2(o + Vector2(w * 0.5 - 2, h * 0.12), Vector2(4, h * 0.22)), hi)
 
 static func overlay(parent: Node, dim := true) -> CenterContainer:
 	var root := Control.new()

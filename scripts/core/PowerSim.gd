@@ -1,0 +1,326 @@
+class_name PowerSim
+## Antrieb [V]: Wellen übertragen Drehbewegung von Quellen (Handkurbel, Tretrad, Nil-Wasserrad) zu Maschinen.
+## Quellen liefern U/min und Belastbarkeit; jede Maschine braucht Belastung je Umdrehung
+## („schnellere Welle = schnellere Maschine, mehr Belastung“). Braucht die Leitung mehr als sie liefert,
+## steht alles still („Überlastet … → gestoppt“). Tempo-Zahnräder ändern die Drehzahl um ihr Verhältnis
+## und holen sich die Kraft von dem Ende, an dem sie ankommt.
+##
+## Wellenstücke liegen im selben 2,5-m-Raster wie die Bänder: WorldState.shafts {key: {t, d, r?, st?, t0}}.
+## Ergebnis (nicht gespeichert): WorldState.power = {"s": {key: rpm}, "o": {oid: [rpm, need, cap, over]}}.
+
+const B := Cfg.BRICK
+
+# --- Raster und Anschlüsse ----------------------------------------------------------
+## Anschlüsse eines Stücks: [richtung, höhenversatz]
+static func ports(t: Dictionary) -> Array:
+	var d := int(t.d)
+	match str(t.t):
+		"getriebe":
+			return [[0, 0], [1, 0], [2, 0], [3, 0]]
+		"wellenaufsatz":
+			return [[(d + 2) % 4, 0], [d, 1]]
+	return [[d, 0], [(d + 2) % 4, 0]]
+
+static func port_tile(k: int, port: Array) -> int:
+	return BeltSim.neighbor(k, int(port[0]), int(port[1]))
+
+## Felder, die ein Stück belegt (der Wellenaufsatz reicht eine Stufe hinauf).
+static func piece_tiles(ws: WorldState, k: int) -> Array:
+	var t: Dictionary = ws.shafts[k]
+	if t.t == "wellenaufsatz":
+		var c := BeltSim.unkey(k)
+		return [k, BeltSim.key(c.x, c.y, c.z + 1)]
+	return [k]
+
+static func check_tile(ws: WorldState, k: int, kind: String, d: int) -> String:
+	var c := BeltSim.unkey(k)
+	if ws.shafts.has(k) or ws.shaft_alias.has(k):
+		return "Hier liegt schon eine Welle."
+	if ws.belts.has(k):
+		return "Hier liegt ein Band."
+	if ws.obj_tiles.has(k):
+		return "Hier steht etwas."
+	if BeltSim.solid(ws, c.x, c.y, c.z):
+		return "Hier ist ein Ziegel im Weg."
+	if c.z > 0 and not BeltSim.solid(ws, c.x, c.y, c.z - 1):
+		return "Eine Welle braucht festen Boden."
+	if c.z == 0 and ws.layout.center.z + c.y * B < WorldBuilder_BANK_Z - 1.0:
+		return "Nicht im Nil."
+	if kind == "wellenaufsatz" and BeltSim.ramp_up(ws, k, d) != 1:
+		return "Ein Wellenaufsatz gehört direkt vor eine Pyramidenstufe, Pfeil zur Stufe."
+	return ""
+
+const WorldBuilder_BANK_Z := -103.0
+
+static func add_piece(ws: WorldState, k: int, kind: String, d: int) -> void:
+	var t := {"t": kind, "d": d, "t0": ws.play_time}
+	if kind == "tempo":
+		t.r = 2.0
+		t.st = 0
+	ws.shafts[k] = t
+	ws.rebuild_caches()
+
+static func remove_piece(ws: WorldState, k: int) -> void:
+	ws.shafts.erase(k)
+	ws.rebuild_caches()
+
+## Nachbarn eines Stücks: [[art ("s"/"o"), id, über welchen eigenen Anschluss], …]
+static func _neighbors(ws: WorldState, k: int) -> Array:
+	var out := []
+	var t: Dictionary = ws.shafts[k]
+	var mine := piece_tiles(ws, k)
+	var pl := ports(t)
+	for pi in pl.size():
+		var tt := port_tile(k, pl[pi])
+		var nk := -1
+		if ws.shafts.has(tt):
+			nk = tt
+		elif ws.shaft_alias.has(tt):
+			nk = int(ws.shaft_alias[tt])
+		if nk >= 0 and nk != k:
+			for np in ports(ws.shafts[nk]):
+				if mine.has(port_tile(nk, np)):
+					out.append(["s", nk, pi])
+					break
+			continue
+		var oid := int(ws.obj_tiles.get(tt, -1))
+		if oid >= 0 and Cfg.PLANS.get(ws.objects[oid].type, {}).get("power", false):
+			out.append(["o", oid, pi])
+	return out
+
+# --- Quellen -----------------------------------------------------------------------
+static func _shabti_at(ws: WorldState, oid: int) -> Array:
+	var out := []
+	for sid in ws.shabti:
+		var sh: Dictionary = ws.shabti[sid]
+		if int(sh.job) == oid and not bool(sh.get("strike", false)) and str(sh.carried_by) == "" \
+				and Vector2(sh.pos.x - ws.objects[oid].pos.x, sh.pos.z - ws.objects[oid].pos.z).length() < 3.5:
+			out.append(sh)
+	return out
+
+## [rpm, Belastbarkeit] einer Quelle, [0, 0] wenn sie gerade nicht dreht.
+static func source_output(ws: WorldState, oid: int) -> Array:
+	var o: Dictionary = ws.objects[oid]
+	match str(o.type):
+		"handkurbel":
+			var on := float(o.get("crank_until", 0.0)) > ws.play_time or _shabti_at(ws, oid).size() > 0
+			return [8.0, 64.0] if on else [0.0, 0.0]
+		"tretrad":
+			var rpm := 0.0
+			if float(o.get("crank_until", 0.0)) > ws.play_time:
+				rpm = float(o.get("run_rpm", 6.0))
+			for sh in _shabti_at(ws, oid):
+				rpm = maxf(rpm, tretrad_rpm(int(sh.spd)))
+			return [rpm, rpm * float(Cfg.POWER_SOURCES.tretrad.cap_per_rpm)]
+		"wasserrad":
+			var bonus := 1.0 + Cfg.WASSERRAD_PFLEGER_BONUS * mini(2, _shabti_at(ws, oid).size())
+			return [8.0 * bonus, 256.0 * bonus]
+	return [0.0, 0.0]
+
+## Tempo des Läufers (Spieler-Tempostufe bzw. Shabti-Tempo) → U/min, 6–28 [V-Spanne, A-Formel].
+static func tretrad_rpm(speed_lvl: int) -> float:
+	return clampf(6.0 + 2.0 * speed_lvl, 6.0, float(Cfg.POWER_SOURCES.tretrad.rpm_max))
+
+static func is_source(type: String) -> bool:
+	return Cfg.POWER_SOURCES.has(type)
+
+# --- Netz lösen -----------------------------------------------------------------------
+## Berechnet Drehzahlen und Belastung aller Netze neu.
+static func solve(ws: WorldState) -> Dictionary:
+	var res := {"s": {}, "o": {}}
+	var seen := {}
+	# alle Knoten: Wellenstücke und angeschlossene Antriebsobjekte
+	var nodes := []
+	for k in ws.shafts:
+		nodes.append(["s", k])
+	for oid in ws.objects:
+		if Cfg.PLANS.get(ws.objects[oid].type, {}).get("power", false):
+			nodes.append(["o", oid])
+	for start in nodes:
+		var sid := "%s%d" % start
+		if seen.has(sid):
+			continue
+		# Komponente sammeln (ohne Übersetzung), mit relativer Drehzahl je Knoten
+		var comp := _component(ws, start, seen)
+		var scale: Dictionary = comp.scale
+		var best_rpm := 0.0
+		var cap := 0.0
+		for n in comp.nodes:
+			if n[0] == "o" and is_source(ws.objects[n[1]].type):
+				var out := source_output(ws, n[1])
+				cap += float(out[1])
+				var s: float = scale.get("%s%d" % n, 1.0)
+				if float(out[0]) > 0.0 and float(out[0]) / s > best_rpm:
+					best_rpm = float(out[0]) / s
+		var need := 0.0
+		for n in comp.nodes:
+			if n[0] == "o" and Cfg.POWER_USE.has(ws.objects[n[1]].type):
+				need += float(Cfg.POWER_USE[ws.objects[n[1]].type]) * best_rpm * float(scale.get("%s%d" % n, 1.0))
+		var over := need > cap + 0.001
+		var base := 0.0 if over else best_rpm
+		for n in comp.nodes:
+			var rpm := base * float(scale.get("%s%d" % n, 1.0))
+			if n[0] == "s":
+				res.s[n[1]] = rpm
+			else:
+				res.o[n[1]] = [rpm, need, cap, 1 if over else 0]
+	ws.power = res
+	return res
+
+## Breitensuche über ein Netz; Tempo-Zahnräder multiplizieren beim Durchqueren mit ihrem Verhältnis.
+static func _component(ws: WorldState, start: Array, seen: Dictionary) -> Dictionary:
+	var scale := {}
+	var nodes := []
+	var queue := [[start, 1.0, -1]]   # [knoten, maßstab, über welchen anschluss betreten (nur Wellen)]
+	while not queue.is_empty():
+		var item: Array = queue.pop_front()
+		var n: Array = item[0]
+		var id := "%s%d" % n
+		if seen.has(id):
+			continue
+		seen[id] = true
+		scale[id] = float(item[1])
+		nodes.append(n)
+		if n[0] == "s":
+			var t: Dictionary = ws.shafts[n[1]]
+			for nb in _neighbors(ws, n[1]):
+				var f := float(item[1])
+				if t.t == "tempo":
+					# betreten über den einen Anschluss → auf der anderen Seite ×r
+					var entered := int(item[2])
+					if entered >= 0 and int(nb[2]) != entered:
+						f *= float(t.r)
+				var nid := "%s%d" % [nb[0], nb[1]]
+				if not seen.has(nid):
+					queue.append([[nb[0], nb[1]], f, _entry_port(ws, nb, n)])
+		else:
+			# Objekt: alle Wellen, die an seine Felder grenzen
+			for k in ws.shafts:
+				for nb in _neighbors(ws, k):
+					if nb[0] == "o" and int(nb[1]) == int(n[1]):
+						var sid := "s%d" % k
+						if not seen.has(sid):
+							queue.append([["s", k], float(item[1]), int(nb[2])])
+	# Tempo-Zahnräder, die zuerst betreten wurden, ohne Seite: Maßstab bleibt
+	return {"nodes": nodes, "scale": scale}
+
+## Über welchen Anschluss betritt man Knoten nb, wenn man von n kommt (nur für Wellen relevant).
+static func _entry_port(ws: WorldState, nb: Array, from: Array) -> int:
+	if nb[0] != "s":
+		return -1
+	for x in _neighbors(ws, nb[1]):
+		if x[0] == from[0] and int(x[1]) == int(from[1]):
+			return int(x[2])
+	return -1
+
+static func rpm_of(ws: WorldState, oid: int) -> float:
+	var p: Array = ws.power.get("o", {}).get(oid, [0.0, 0.0, 0.0, 0])
+	return float(p[0])
+
+# --- Maschinen ----------------------------------------------------------------------
+## Server: Maschinen arbeiten. Gibt geänderte Objekt-IDs zurück.
+static func tick(ws: WorldState, dt: float) -> Array:
+	var changed := []
+	for oid in ws.objects:
+		var o: Dictionary = ws.objects[oid]
+		var rpm := rpm_of(ws, oid)
+		if rpm <= 0.0:
+			continue
+		match str(o.type):
+			"schlammrad":
+				if not near_bank(o.pos, Cfg.SCHLAMMRAD_BANK):
+					continue
+				o.acc = minf(float(o.get("acc", 0.0)) + Cfg.SCHLAMMRAD_G_PER_REV * rpm / 60.0 * dt, 2400.0)
+				if float(o.acc) >= 100.0:
+					for rid in ws.objects:
+						var r: Dictionary = ws.objects[rid]
+						if r.type != "rack" or Vector2(r.pos.x - o.pos.x, r.pos.z - o.pos.z).length() > Cfg.SCHLAMMRAD_RANGE + 1.5:
+							continue
+						var used := ws.pour_into_rack(rid, int(o.acc))
+						if used > 0:
+							o.acc = float(o.acc) - used
+							if not changed.has(rid):
+								changed.append(rid)
+						if float(o.acc) < 100.0:
+							break
+			"zahnradhand":
+				o.acc = minf(float(o.get("acc", 0.0)) + rpm / 60.0 * dt / Cfg.ZAHNRADHAND_REVS_PER_BRICK, 2.0)
+				if float(o.acc) >= 1.0 and _claw(ws, oid, changed):
+					o.acc = float(o.acc) - 1.0
+	return changed
+
+static func near_bank(p: Vector3, dist: float) -> bool:
+	return absf(p.z - WorldBuilder_BANK_Z) <= dist
+
+static func forward(o: Dictionary) -> Vector3:
+	return Vector3(sin(float(o.rot)), 0, cos(float(o.rot)))
+
+## Zahnradhand: fertigen Ziegel aus dem Formenregal vorne nehmen und hinten ablegen.
+static func _claw(ws: WorldState, oid: int, changed: Array) -> bool:
+	var o: Dictionary = ws.objects[oid]
+	var fwd := forward(o)
+	var rack := -1
+	for rid in ws.objects:
+		var r: Dictionary = ws.objects[rid]
+		if r.type != "rack" or ws.rack_ready_count(rid) == 0:
+			continue
+		var to: Vector3 = r.pos - o.pos
+		to.y = 0
+		if to.length() < 4.2 and fwd.dot(to.normalized()) > 0.5:
+			rack = rid
+			break
+	if rack < 0:
+		return false
+	var back := BeltSim.world_to_tile(ws, (o.pos as Vector3) - fwd * B + Vector3(0, 0.3, 0))
+	var placed := false
+	if ws.belts.has(back):
+		placed = BeltSim.put(ws, back, Cfg.MAT_PLAIN)
+	elif ws.obj_tiles.has(back):
+		var cid: int = ws.obj_tiles[back]
+		var c: Dictionary = ws.objects[cid]
+		if c.has("bricks") and (c.bricks as Array).size() < BeltSim.capacity(c.type):
+			(c.bricks as Array).append(Cfg.MAT_PLAIN)
+			placed = true
+			if not changed.has(cid):
+				changed.append(cid)
+	if not placed:
+		return false
+	for m in ws.objects[rack].molds:
+		if int(m.state) == WorldState.MOLD_READY:
+			m.state = WorldState.MOLD_EMPTY
+			m.clay = 0
+			break
+	if not changed.has(rack):
+		changed.append(rack)
+	return true
+
+## Text für den Tooltip [V „Erzeugt 8 U/min · 64 Belastung“, „Leitung braucht 63 von 64 Belastung“,
+## „Überlastet: braucht 144 Belastung, die Leitung liefert 64 → gestoppt“].
+static func status_lines(ws: WorldState, oid: int) -> Array:
+	var o: Dictionary = ws.objects[oid]
+	var p: Array = ws.power.get("o", {}).get(oid, [0.0, 0.0, 0.0, 0])
+	var lines := []
+	if is_source(o.type):
+		var out := source_output(ws, oid)
+		if float(out[0]) > 0.0:
+			lines.append("Erzeugt %s U/min · %s Belastung" % [_n(out[0]), _n(out[1])])
+		else:
+			lines.append({"handkurbel": "Steht still – kurble, oder setz einen Shabti dran", "tretrad": "Steht still – lauf drin, oder setz einen Shabti hinein"}.get(o.type, "Steht still"))
+	elif float(p[0]) > 0.0:
+		lines.append("Dreht mit %s U/min · braucht %s Belastung" % [_n(p[0]), _n(float(Cfg.POWER_USE.get(o.type, 0.0)) * float(p[0]))])
+	else:
+		lines.append("Noch kein Antrieb – leg eine Welle zu einer Kurbel oder einem Rad")
+	if int(p[3]) == 1:
+		lines.append("Überlastet: braucht %s Belastung, die Leitung liefert %s → gestoppt" % [_n(p[1]), _n(p[2])])
+	elif float(p[2]) > 0.0:
+		lines.append("Leitung braucht %s von %s Belastung" % [_n(p[1]), _n(p[2])])
+	return lines
+
+static func _n(v) -> String:
+	var f := float(v)
+	return str(int(round(f))) if absf(f - round(f)) < 0.05 else str(snappedf(f, 0.1)).replace(".", ",")
+
+static func ratio_text(r: float) -> String:
+	if r >= 1.0:
+		return "×%s" % _n(r)
+	return "÷%s" % _n(1.0 / r)

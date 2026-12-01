@@ -26,7 +26,7 @@ func setup(p_world: World) -> void:
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
 	m.roughness = 0.9
-	m.albedo_texture = WorldBuilder.brick_texture()
+	WorldBuilder.apply_brick_look(m)
 	bm.material = m
 	_mm.mesh = bm
 	_mm.instance_count = 0

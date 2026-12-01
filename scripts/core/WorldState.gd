@@ -37,6 +37,9 @@ var wage_t := 0.0
 var offer_t := 0.0
 var belts := {}         # Feldschlüssel -> {t, d, u?, rule?, rr, t0} (siehe BeltSim)
 var belt_items := {}    # Feldschlüssel -> [[p, mat], …]
+var shafts := {}        # Feldschlüssel -> {t, d, r?, st?, t0} (siehe PowerSim)
+var shaft_alias := {}   # oberes Feld eines Wellenaufsatzes -> Feldschlüssel
+var power := {"s": {}, "o": {}}   # Ergebnis von PowerSim.solve (nicht gespeichert)
 # abgeleitete Caches (nicht gespeichert): Felder → Objekt, Objekt → Ausgangsbänder, blockierte Pyramidenzellen
 var obj_tiles := {}
 var obj_out := {}
@@ -104,7 +107,8 @@ func remove_object(oid: int) -> void:
 static func footprint(type: String) -> float:
 	match type:
 		"obelisk", "anubis": return 4.0
-		"lager": return 3.8
+		"lager", "wasserrad": return 3.8
+		"tretrad", "schlammrad": return 2.2
 		"basar", "sonnensegel", "schabti_markt": return 3.0
 		"rack": return 2.2
 	return 1.6
@@ -130,9 +134,16 @@ func rebuild_caches() -> void:
 	obj_out.clear()
 	blocked.clear()
 	for oid in objects:
+		if objects[oid].type == "karren":
+			continue
 		for k in object_tiles(objects[oid]):
 			obj_tiles[k] = oid
-	for k in belts:
+	shaft_alias.clear()
+	for k in shafts:
+		if shafts[k].t == "wellenaufsatz":
+			var ca := BeltSim.unkey(k)
+			shaft_alias[BeltSim.key(ca.x, ca.y, ca.z + 1)] = k
+	for k in belts.keys() + shafts.keys():
 		var c := BeltSim.unkey(k)
 		var cell := BeltSim.pyramid_cell(self, c.x, c.y, c.z)
 		if cell >= 0:
@@ -274,20 +285,35 @@ func is_finished() -> bool:
 	return placed_count >= layout.total
 
 # --- Formen ------------------------------------------------------------------
+## Trocknung durch Ventilatoren, Topfblasebälge und Brennöfen. Mehrere Quellen addieren sich
+## „je weniger“ [V Brennofen]: die stärkste voll, jede weitere halb so stark wie die vorige.
 func rack_fan_rate(rack_id: int) -> float:
 	var r: Dictionary = objects[rack_id]
-	var rate := 1.0
+	var bonuses := []
 	for oid in objects:
 		var o: Dictionary = objects[oid]
-		if o.type != "fan":
-			continue
 		var to: Vector3 = r.pos - o.pos
 		to.y = 0
-		if to.length() > Cfg.FAN_RANGE:
-			continue
-		var fwd := Vector3(sin(o.rot), 0, cos(o.rot))
-		if to.length() < 0.5 or fwd.dot(to.normalized()) > 0.5:
-			rate += Cfg.FAN_DRY_BONUS
+		match str(o.type):
+			"fan", "blasebalg":
+				if to.length() > Cfg.FAN_RANGE:
+					continue
+				var fwd := Vector3(sin(o.rot), 0, cos(o.rot))
+				if to.length() < 0.5 or fwd.dot(to.normalized()) > 0.5:
+					if o.type == "fan":
+						bonuses.append(Cfg.FAN_DRY_BONUS)
+					else:
+						var rpm := PowerSim.rpm_of(self, oid)
+						if rpm > 0.0:
+							bonuses.append(Cfg.BLASEBALG_BONUS_PER_RPM * rpm)
+			"brennofen":
+				if to.length() <= Cfg.BRENNOFEN_RANGE + 1.2:
+					bonuses.append(Cfg.BRENNOFEN_BONUS)
+	bonuses.sort()
+	bonuses.reverse()
+	var rate := 1.0
+	for i in bonuses.size():
+		rate += float(bonuses[i]) * pow(0.5, i)
 	return rate
 
 func rack_rate(rack_id: int) -> float:
@@ -421,7 +447,14 @@ func to_dict() -> Dictionary:
 		"offers": offers.duplicate(true),
 		"wage_t": wage_t,
 		"belts": _belts_out(),
+		"shafts": _shafts_out(),
 	}
+
+func _shafts_out() -> Dictionary:
+	var out := {}
+	for k in shafts:
+		out[str(k)] = shafts[k].duplicate(true)
+	return out
 
 func _belts_out() -> Dictionary:
 	var out := {}
@@ -535,9 +568,18 @@ static func from_dict(d: Dictionary) -> WorldState:
 		ws.belts[int(k)] = t
 		if t.t != "rollsteig":
 			ws.belt_items[int(k)] = items
+	for k in d.get("shafts", {}):
+		var t: Dictionary = d.shafts[k].duplicate(true)
+		t.d = int(t.d)
+		if t.has("st"):
+			t.st = int(t.st)
+		if t.has("r"):
+			t.r = float(t.r)
+		ws.shafts[int(k)] = t
 	ws.rebuild_caches()
+	PowerSim.solve(ws)
 	return ws
 
 ## Prüfsumme für Synchronisations-Tests.
 func state_hash() -> int:
-	return hash([hash(placed), coins, placed_count, objects.size(), loose.size(), team, blessings.keys(), shabti.size(), belts.size(), BeltSim.item_count(self)])
+	return hash([hash(placed), coins, placed_count, objects.size(), loose.size(), team, blessings.keys(), shabti.size(), belts.size(), BeltSim.item_count(self), shafts.size()])

@@ -135,7 +135,8 @@ static func job_count(ws: WorldState, oid: int) -> int:
 static func job_slots(type: String) -> int:
 	match type:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
-		"polierstein", "hantelbank", "laufband": return 1
+		"polierstein", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
+		"wasserrad": return 2
 	return 0
 
 ## Pyramidenoberfläche (Höhe), damit Shabti die Stufen hinauflaufen.
@@ -278,6 +279,12 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				_: _job_haul(ws, sid, sh, o, dt, ev)
 		"polierstein":
 			_job_polish(ws, sid, sh, job, o, dt, ev)
+		"handkurbel", "tretrad", "wasserrad":
+			if not _move(ws, sh, o.pos, dt):
+				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
+				return
+			sh.status = {"handkurbel": "Kurbelt", "tretrad": "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.tretrad_rpm(int(sh.spd))),
+				"wasserrad": "Pflegt das Nil-Wasserrad"}[o.type]
 		"hantelbank", "laufband":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum Training"

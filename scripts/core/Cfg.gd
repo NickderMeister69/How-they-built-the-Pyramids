@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.5.0"
+const GAME_VERSION := "0.6.0"
 const SAVE_VERSION := 3
-const NET_PROTOCOL := 5
+const NET_PROTOCOL := 6
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -94,7 +94,7 @@ const CATEGORIES := [
 
 const PLANS := {
 	"rack":   {"name": "Formenregal ×4", "cat": "ton", "cost": 65, "step": 5, "unlock": 0,
-		"short": "Vier Formen für je einen Ziegel.", "desc": "Gieß 600 g Lehm in jede Form. Puste drauf (RMB), damit sie schneller trocknet."},
+		"short": "Vier Formen für je einen Ziegel.", "desc": "Gieß 600 g Lehm in jede Form. Puste drauf (Rechtsklick), damit sie schneller trocknet."},
 	"fan":    {"name": "Standventilator", "cat": "ton", "cost": 150, "step": 50, "unlock": 50,
 		"short": "Trocknung +100 % vor ihm.", "desc": "Ein Windrad mit Papyrusflügeln. Formen vor ihm trocknen doppelt so schnell."},
 	"hopper": {"name": "Tontrichter", "cat": "ton", "cost": 400, "step": 150, "unlock": 300,
@@ -102,19 +102,54 @@ const PLANS := {
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 40, "unlock": 300,
 		"short": "Poliert Lehmziegel von Hand: ×2 wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
 	"karren": {"name": "Königlicher Karren", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
-		"short": "Schieb 90 Ziegel auf einmal.", "desc": "E schiebt den Karren. Lade Ziegel hinein (LMB) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
+		"short": "Schieb 90 Ziegel auf einmal.", "desc": "E schiebt den Karren. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 260, "step": 40, "unlock": 400,
 		"short": "Gib deinen Shabti einen Job: schleppen, schlammen oder bauen – sogar oben auf der Pyramide.",
 		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
 	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 4, "unlock": 0, "grid": true,
-		"short": "Lagert 40 Ziegel; fertige Formen daneben werfen ihre rein.", "desc": "LMB legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
+		"short": "Lagert 40 Ziegel; fertige Formen daneben werfen ihre rein.", "desc": "Linksklick legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
 	"lager": {"name": "Lagerhaus", "cat": "transport", "cost": 400, "step": 20, "unlock": 1000, "grid": true,
 		"short": "Ein Speicher für 400 Ziegel, den Förderbänder füllen und leeren.",
-		"desc": "Bänder, die hineinzeigen, füllen es; Bänder, die von ihm wegführen, leeren es. LMB legt Ziegel ab, E nimmt sie. Darf auf der Pyramide stehen – blockiert dort aber die Ziegel darunter."},
+		"desc": "Bänder, die hineinzeigen, füllen es; Bänder, die von ihm wegführen, leeren es. Linksklick legt Ziegel ab, E nimmt sie. Darf auf der Pyramide stehen – blockiert dort aber die Ziegel darunter."},
 	"rollsteig": {"name": "Königlicher Rollsteig", "cat": "transport", "cost": 20, "step": 0, "unlock": 200, "line": true,
-		"short": "Ein Laufband: Tritt drauf und gleite in Pfeilrichtung davon.", "desc": "Zieh eine Linie (LMB gedrückt halten). Wer draufsteht, gleitet in Pfeilrichtung. R dreht den Pfeil, Strg kehrt ihn um."},
+		"short": "Ein Laufband: Tritt drauf und gleite in Pfeilrichtung davon.", "desc": "Zieh eine Linie (linke Maustaste gedrückt halten und ziehen). Wer draufsteht, gleitet in Pfeilrichtung. R dreht den Pfeil, Strg kehrt ihn um."},
+	# --- Antrieb [V v5 1:06:20 / 1:31:50] ---------------------------------------
+	"welle": {"name": "Welle", "cat": "antrieb", "cost": 4, "step": 0, "unlock": 1500, "line": true, "shaft": true,
+		"short": "Leg sie von einer Kurbel oder einem Rad zum Kasten einer Maschine.",
+		"desc": "Linke Maustaste halten und ziehen zum Verlegen · R dreht · Q gedrückt halten entfernt. Wellen übertragen Drehbewegungen auf Maschinen."},
+	"getriebe": {"name": "Getriebe", "cat": "antrieb", "cost": 30, "step": 0, "unlock": 1500, "shaft": true,
+		"short": "Lenkt eine Welle um die Ecke oder verzweigt sie.",
+		"desc": "Lenkt eine Wellenleitung um die Ecke oder verzweigt sie (alle vier Seiten). Wellen übertragen Drehbewegungen auf Maschinen."},
+	"handkurbel": {"name": "Handkurbel", "cat": "antrieb", "cost": 120, "step": 12, "unlock": 1500, "grid": true, "power": true,
+		"short": "Kurble los: Dreht eine Welle mit 8 U/min bei 64 Belastung.",
+		"desc": "Linke Maustaste gedrückt halten zum Kurbeln (oder ein Shabti kurbelt). Erzeugt 8 U/min und 64 Belastung, solange jemand kurbelt."},
+	"tretrad": {"name": "Tretrad", "cat": "antrieb", "cost": 700, "step": 100, "unlock": 2500, "grid": true, "power": true,
+		"short": "Lauf drin: dreht eine Welle mit 6–28 rpm, bis zu 560 Stress.",
+		"desc": "Linke Maustaste gedrückt halten zum Laufen – oder setz einen Shabti hinein. Je mehr Tempo der Läufer hat, desto schneller dreht es (6–28 U/min, 20 Belastung je U/min)."},
+	"wellenaufsatz": {"name": "Wellenaufsatz", "cat": "antrieb", "cost": 40, "step": 0, "unlock": 1500, "shaft": true,
+		"short": "Trägt Wellenkraft hinauf zu den Pyramidenstufen.",
+		"desc": "Vor eine Pyramidenstufe setzen, mit R zur Stufe drehen: Die Welle läuft eine Stufe hinauf."},
+	"tempo": {"name": "Tempo-Zahnräder", "cat": "antrieb", "cost": 80, "step": 0, "unlock": 2000, "shaft": true,
+		"short": "×2 Tempo, ÷2 Kraft; mit [F] verschiebst du die Übersetzung (×8 aufgerüstet).",
+		"desc": "Sie holen sich Kraft von dem Ende, an dem sie ankommt. F öffnet die DREHZAHLRÄDER: Übersetzung von ÷2 bis ×3, mit Verbesserungen bis ×8."},
+	"wasserrad": {"name": "Nil-Wasserrad", "cat": "antrieb", "cost": 1600, "step": 400, "unlock": 3500, "grid": true, "power": true,
+		"short": "Am Flussufer: dreht eine Welle mit 8 rpm, 256 Stress.",
+		"desc": "Gratis-Strom, Tag und Nacht: Bau es am Flussufer, und es liefert 256 Stress bei 8 rpm. Zwei Shabti-Pfleger bringen bis zu 40 % mehr."},
+	# Maschinen, die Antrieb brauchen
+	"schlammrad": {"name": "Nil-Schlammrad", "cat": "ton", "cost": 977, "step": 200, "unlock": 2000, "grid": true, "power": true,
+		"short": "Schöpft Grubenlehm von allein und schleudert ihn in Formen.",
+		"desc": "Am Flussufer bauen und per Welle antreiben: schleudert Lehm in Formen im Umkreis von 3,5 m. Braucht 6 Belastung je U/min – schnellere Welle, schnelleres Rad."},
+	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 2500, "grid": true, "power": true,
+		"short": "Braucht eine drehende Welle: Formen in seinem Kegel trocknen schneller.",
+		"desc": "Per Welle antreiben. Formen in seinem Kegel (5 m) trocknen schneller – bei 8 U/min doppelt so schnell. 4 Belastung je U/min."},
+	"brennofen": {"name": "Brennofen", "cat": "ton", "cost": 1200, "step": 200, "unlock": 2000, "grid": true,
+		"short": "Formen im Umkreis von 2,4 m trocknen 4× so schnell.",
+		"desc": "Ein bollernder kleiner Ofen: Formen im Umkreis von 2,4 m trocknen 4× so schnell. Addiert sich mit Fächern (je weniger)."},
+	"zahnradhand": {"name": "Zahnradhand", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3000, "grid": true, "power": true,
+		"short": "Eine angetriebene Klaue, die Ziegel aus den Formen vor ihr pflückt.",
+		"desc": "Per Welle antreiben. Pflückt fertige Ziegel aus dem Formenregal vor ihr und legt sie hinter sich ab: auf ein Band, in eine Kiste oder ein Lager. 8 Belastung je U/min."},
 	"schilfband": {"name": "Schilfband", "cat": "foerder", "cost": 3, "step": 0, "unlock": 400, "line": true,
-		"short": "Zieh eine Linie; Ziegel fahren darauf mit.", "desc": "LMB ziehen zum Verlegen · R Pfeil · Strg umkehren. Ein Band nimmt nur von hinten auf; zum Zusammenführen gibt es den Merger. Ziegel am Bandende warten, bis vorne Platz ist (Kiste, Lager oder nächstes Band)."},
+		"short": "Zieh eine Linie; Ziegel fahren darauf mit.", "desc": "Linke Maustaste halten und ziehen zum Verlegen · R Pfeil · Strg umkehren. Ein Band nimmt nur von hinten auf; zum Zusammenführen gibt es den Merger. Ziegel am Bandende warten, bis vorne Platz ist (Kiste, Lager oder nächstes Band)."},
 	"rampe": {"name": "Förderrampe", "cat": "foerder", "cost": 15, "step": 0, "unlock": 600,
 		"short": "Trägt ein Band eine Pyramidenstufe hoch oder runter.", "desc": "Vor eine Stufe setzen und mit R in Fahrtrichtung drehen: zeigt sie auf die Stufe, geht es hinauf; zeigt sie von der Stufe weg, geht es hinunter."},
 	"splitter": {"name": "Splitter", "cat": "foerder", "cost": 40, "step": 0, "unlock": 800,
@@ -162,7 +197,7 @@ const TEAM_UPGRADES := {
 }
 const PERSONAL_UPGRADES := {
 	"handfaecher": {"name": "Papyrus-Handfächer", "max": 2, "costs": [15, 150],
-		"text": "Halt RMB, um jeder trocknenden Form vor dir mit %s-fachem Tempo Luft zuzufächeln.", "vals": [0, 2.5, 4]},
+		"text": "Halte die rechte Maustaste, um jeder trocknenden Form vor dir mit %s-fachem Tempo Luft zuzufächeln.", "vals": [0, 2.5, 4]},
 	"amphore": {"name": "Amphore", "max": 6, "costs": [60, 250, 900, 2500, 6000, 15000],
 		"text": "Trag %s kg Ton.", "vals": [1, 3, 8, 12, 16, 24, 32]},
 	"lange_arme": {"name": "Lange Arme", "max": 4, "costs": [25, 200, 800, 3000],
@@ -192,6 +227,28 @@ const BELT_SPEED := 0.6        # [A] Felder (2,5 m) pro Sekunde
 const BELT_GAP := 0.5          # [A] Abstand zwischen Ziegeln (Feldanteile) → 2 Ziegel pro Feld
 const BELT_REFUND_FULL := true
 const ROLLSTEIG_SPEED := 4.0   # [A] m/s
+# --- Antrieb ---------------------------------------------------------------------
+const SHAFT_KINDS := ["welle", "getriebe", "wellenaufsatz", "tempo"]
+## Quellen: U/min und Belastbarkeit [V]
+const POWER_SOURCES := {
+	"handkurbel": {"rpm": 8.0, "cap": 64.0},
+	"wasserrad": {"rpm": 8.0, "cap": 256.0},
+	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
+}
+## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
+const POWER_USE := {"schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0}
+const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
+	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
+const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]
+const SCHLAMMRAD_G_PER_REV := 600           # [A] Lehm je Umdrehung
+const SCHLAMMRAD_RANGE := 3.5               # [V]
+const SCHLAMMRAD_BANK := 9.0                # [A] max. Abstand zum Flussufer
+const BLASEBALG_BONUS_PER_RPM := 0.125      # [A] +100 % bei 8 U/min
+const BRENNOFEN_RANGE := 2.4                # [V]
+const BRENNOFEN_BONUS := 3.0                # [V] ×4
+const ZAHNRADHAND_REVS_PER_BRICK := 1.0     # [A]
+const WASSERRAD_PFLEGER_BONUS := 0.2        # [V] zwei Pfleger bis +40 %
+const CRANK_HOLD := 0.6                     # s, solange gilt ein Kurbel-Impuls
 const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "rollsteig"]
 const SHABTI_WORK_XP := 12                          # [A] Arbeitsschritte je Ausdauer/Fähigkeit-Punkt (×Stufe)
 const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Meritaten", "Sennefer", "Hapu", "Ipi",

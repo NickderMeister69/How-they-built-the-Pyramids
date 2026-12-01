@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.6.0)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 107/107. Neu sind 22 Antriebstests: Stillstand, 8 U/min mit 48/64 Belastung, Schlammrad füllt Formen, ×2-Überlastung, ÷2, Kurbel loslassen, Shabti kurbelt, Wasserrad 256 und Getriebe-Ecke, Pfleger +40 %, Blasebalg, Brennofen ×4, „je weniger“, Wellenaufsatz, Zahnradhand, Tretrad-Spanne, Speichern/Laden |
+| 2-Instanzen-Netzwerktest | ✅ 61/61 Client + 3/3 Host, Prüfsummen identisch. Neu: Kurbel, Wellen, Schlammrad bauen; Client sieht Drehzahl und Belastung; Überlastung durch Zahnräder; Übersetzung ändern |
+| Rendering | ✅ neues Gelände, Nil, Palmen, Ziegelfugen, Hände sichtgeprüft (`docs/screenshots/v06_*.png`) |
+| Windows-EXE starten | ⬜ offen |
+
 ## Testbericht – 01.12.2026 (Version 0.5.0)
 
 | Test | Umgebung | Ergebnis |

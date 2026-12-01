@@ -18,7 +18,7 @@ func _ready() -> void:
 		Engine.time_scale = 1.0
 		multiplayer.peer_disconnected.connect(_host_on_client_left)
 		world.chat_received.connect(_host_test_hooks)
-		get_tree().create_timer(180.0, true, false, true).timeout.connect(func():
+		get_tree().create_timer(260.0, true, false, true).timeout.connect(func():
 			print("HOST TIMEOUT"); get_tree().quit(3))
 	else:
 		world.synced_changed.connect(_client_run, CONNECT_ONE_SHOT)
@@ -231,6 +231,7 @@ func _client_run() -> void:
 	check(str(world.state.objects[kr].pusher) == "", "Karren losgelassen")
 	await _shabti_run()
 	await _belt_run()
+	await _power_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -280,6 +281,17 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		world.ev_coins.rpc(world.state.coins)
 		world.state.ensure_player(sender).stack = [1, 1]
 		world._send_inv(sender)
+	elif text == "TEST_POWER":
+		world.state.coins += 8000
+		var lay3 := world.state.layout
+		for l in 2:
+			for z in lay3.side(l):
+				for x in lay3.side(l):
+					var cell := lay3.cell_id(l, x, z)
+					if world.state.placed_count < 3600 and world.state.can_place(cell):
+						world.state.apply_place(cell, 1)
+						world.ev_placed.rpc(cell, 1, world.state.coins, 0)
+		world.ev_coins.rpc(world.state.coins)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
@@ -382,6 +394,64 @@ func _belt_run() -> void:
 	world.req_build.rpc_id(1, "lager", lpos, 0.0)
 	await wait(0.5)
 	check(_first("lager") >= 0, "Lagerhaus gebaut")
+
+func _power_run() -> void:
+	world.req_chat.rpc_id(1, "TEST_POWER")
+	for i in 40:
+		await wait(0.25)
+		if world.state.placed_count >= 3600:
+			break
+	check(world.state.placed_count >= 3600, "3.600 Ziegel für die Antriebs-Freischaltungen (%d)" % world.state.placed_count)
+	var j := -40
+	var kt := BeltSim.key(-30, j, 0)
+	await goto(BeltSim.tile_center(world.state, kt) + Vector3(2.0, 0.1, 3.5))
+	world.req_build.rpc_id(1, "handkurbel", BeltSim.tile_center(world.state, kt), 0.0)
+	world.req_shaft_line.rpc_id(1, "welle", BeltSim.key(-29, j, 0), BeltSim.key(-27, j, 0), 1)
+	world.req_build.rpc_id(1, "schlammrad", BeltSim.tile_center(world.state, BeltSim.key(-26, j, 0)), 0.0)
+	world.req_build.rpc_id(1, "rack", BeltSim.tile_center(world.state, BeltSim.key(-26, j + 1, 0)) + Vector3(0, 0, 1.2), 0.0)
+	await wait(0.8)
+	var crank := -1
+	var wheel := -1
+	var rack := -1
+	for oid in world.state.objects:
+		var o: Dictionary = world.state.objects[oid]
+		match str(o.type):
+			"handkurbel": crank = oid
+			"schlammrad": wheel = oid
+			"rack":
+				if (o.pos as Vector3).distance_to(BeltSim.tile_center(world.state, BeltSim.key(-26, j + 1, 0))) < 2.0:
+					rack = oid
+	check(crank >= 0 and wheel >= 0 and rack >= 0 and world.state.shafts.size() == 3 and world.power_view.pieces.size() == 3,
+		"Handkurbel, 3 Wellen, Schlammrad und Regal gebaut, Wellen auf dem Client sichtbar [%d %d %d %d]" % [crank, wheel, rack, world.state.shafts.size()])
+	if crank < 0 or wheel < 0 or rack < 0:
+		return
+	await wait(0.5)
+	check(PowerSim.rpm_of(world.state, wheel) == 0.0, "Ohne Kurbeln steht alles still")
+	for i in 40:
+		world.req_crank.rpc_id(1, crank)
+		await wait(0.25)
+	var pw: Array = world.state.power.get("o", {}).get(wheel, [0, 0, 0, 0])
+	check(absf(float(pw[0]) - 8.0) < 0.01 and absf(float(pw[1]) - 48.0) < 0.01, "Kurbeln: Client sieht 8 U/min, 48 von 64 Belastung")
+	var poured := 0
+	for m in world.state.objects[rack].molds:
+		if int(m.state) != WorldState.MOLD_EMPTY or int(m.clay) > 0:
+			poured += 1
+	check(poured >= 1, "Schlammrad hat Lehm in die Formen geschleudert (%d)" % poured)
+	var mid := BeltSim.key(-28, j, 0)
+	world.req_shaft_remove.rpc_id(1, mid)
+	await wait(0.3)
+	world.req_shaft_line.rpc_id(1, "tempo", mid, mid, 1)
+	for i in 8:
+		world.req_crank.rpc_id(1, crank)
+		await wait(0.25)
+	pw = world.state.power.get("o", {}).get(wheel, [0, 0, 0, 0])
+	check(world.state.shafts.has(mid) and world.state.shafts[mid].t == "tempo" and int(pw[3]) == 1, "Tempo-Zahnräder ×2 → überlastet, gestoppt")
+	world.req_gear_ratio.rpc_id(1, mid, 0.5)
+	for i in 8:
+		world.req_crank.rpc_id(1, crank)
+		await wait(0.25)
+	pw = world.state.power.get("o", {}).get(wheel, [0, 0, 0, 0])
+	check(absf(float(world.state.shafts[mid].r) - 0.5) < 0.001 and absf(float(pw[0]) - 4.0) < 0.01, "Drehzahlräder auf ÷2: läuft wieder mit 4 U/min")
 
 func _host_on_client_left(_id: int) -> void:
 	await wait(0.3)

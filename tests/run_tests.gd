@@ -136,6 +136,7 @@ func _initialize() -> void:
 	check(size < 200000, "Spielstand kompakt (%d Bytes, %d ms)" % [size, Time.get_ticks_msec() - t0])
 	_shabti_tests()
 	_belt_tests()
+	_power_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -310,6 +311,127 @@ func _belt_tests() -> void:
 	var pc8 := ws8.placed_count
 	_sim(ws8, 30.0)
 	check(ws8.placed_count - pc8 == 5, "Shabti baut mit Ziegeln aus dem Lager (%d)" % (ws8.placed_count - pc8))
+
+func _psim(ws: WorldState, seconds: float, crank := -1) -> void:
+	var t := 0.0
+	while t < seconds:
+		if crank >= 0:
+			ws.objects[crank].crank_until = ws.play_time + 1.0
+		ws.tick(0.1)
+		PowerSim.solve(ws)
+		PowerSim.tick(ws, 0.1)
+		BeltSim.tick(ws, 0.1, true)
+		t += 0.1
+
+func _power_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Strom")
+	# Uferzeile: Wasserrad / Schlammrad brauchen das Flussufer
+	var j := int(round((PowerSim.WorldBuilder_BANK_Z + 3.0 - ws.layout.center.z) / Cfg.BRICK))
+	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(-20, j, 0)), 0.0)
+	for i in range(-19, -15):
+		PowerSim.add_piece(ws, BeltSim.key(i, j, 0), "welle", 1)
+	var rad := ws.add_object("schlammrad", BeltSim.tile_center(ws, BeltSim.key(-15, j, 0)), 0.0)
+	PowerSim.solve(ws)
+	check(PowerSim.rpm_of(ws, rad) == 0.0, "Ohne Kurbeln steht das Schlammrad still")
+	check(PowerSim.status_lines(ws, kurbel)[0].begins_with("Steht still"), "Kurbel-Tooltip: steht still")
+	var rack := ws.add_object("rack", BeltSim.tile_center(ws, BeltSim.key(-15, j + 1, 0)) + Vector3(0, 0, 0.5), 0.0)
+	_psim(ws, 3.0, kurbel)
+	var pw: Array = ws.power.o[rad]
+	check(absf(float(pw[0]) - 8.0) < 0.01 and absf(float(pw[1]) - 48.0) < 0.01 and absf(float(pw[2]) - 64.0) < 0.01,
+		"Handkurbel treibt Schlammrad: 8 U/min, braucht 48 von 64 Belastung [V]")
+	check(absf(float(ws.power.s[BeltSim.key(-17, j, 0)]) - 8.0) < 0.01, "Welle dreht mit 8 U/min")
+	_psim(ws, 32.0, kurbel)
+	var filled := 0
+	for m in ws.objects[rack].molds:
+		if int(m.state) != WorldState.MOLD_EMPTY:
+			filled += 1
+	check(filled == 4, "Schlammrad schleudert Lehm in alle 4 Formen (%d)" % filled)
+	# Übersetzung ×2 → 96 > 64 → überlastet, gestoppt
+	PowerSim.remove_piece(ws, BeltSim.key(-17, j, 0))
+	PowerSim.add_piece(ws, BeltSim.key(-17, j, 0), "tempo", 1)
+	_psim(ws, 0.5, kurbel)
+	pw = ws.power.o[rad]
+	check(int(pw[3]) == 1 and float(pw[0]) == 0.0 and absf(float(pw[1]) - 96.0) < 0.01, "Tempo-Zahnräder ×2: braucht 96 > 64 → überlastet, gestoppt")
+	check(PowerSim.status_lines(ws, rad)[-1].begins_with("Überlastet: braucht 96 Belastung, die Leitung liefert 64"), "Tooltip zeigt Überlastung wie im Original")
+	ws.shafts[BeltSim.key(-17, j, 0)].r = 0.5
+	_psim(ws, 0.5, kurbel)
+	check(absf(PowerSim.rpm_of(ws, rad) - 4.0) < 0.01 and absf(float(ws.power.o[rad][1]) - 24.0) < 0.01, "Übersetzung ÷2: 4 U/min, nur 24 Belastung")
+	# Kurbel loslassen → stoppt
+	_psim(ws, 1.5)
+	check(PowerSim.rpm_of(ws, rad) == 0.0, "Kurbel losgelassen → Leitung steht")
+	# Shabti kurbelt
+	ws.offers = [{"name": "Kha", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 100}]
+	var sid := ShabtiSim.buy(ws, 0, ws.objects[kurbel].pos)
+	ws.shabti[sid].job = kurbel
+	ws.coins = 10000
+	for i in 20:
+		ShabtiSim.tick(ws, 0.1)
+	PowerSim.solve(ws)
+	check(PowerSim.rpm_of(ws, rad) > 0.0 and str(ws.shabti[sid].status) == "Kurbelt", "Shabti an der Kurbel treibt die Leitung")
+	# Wasserrad: 256 Belastung, Pfleger +20 % je Shabti
+	var ws2 := WorldState.new()
+	ws2.setup_new_world("Wasser")
+	var wr := ws2.add_object("wasserrad", BeltSim.tile_center(ws2, BeltSim.key(0, j - 1, 0)), 0.0)
+	PowerSim.add_piece(ws2, BeltSim.key(2, j - 1, 0), "welle", 1)
+	PowerSim.add_piece(ws2, BeltSim.key(3, j - 1, 0), "getriebe", 0)
+	PowerSim.add_piece(ws2, BeltSim.key(3, j, 0), "welle", 0)
+	PowerSim.add_piece(ws2, BeltSim.key(3, j + 1, 0), "welle", 0)
+	var bl := ws2.add_object("blasebalg", BeltSim.tile_center(ws2, BeltSim.key(3, j + 2, 0)), 0.0)
+	PowerSim.solve(ws2)
+	check(absf(float(ws2.power.o[wr][2]) - 256.0) < 0.01 and absf(PowerSim.rpm_of(ws2, bl) - 8.0) < 0.01,
+		"Nil-Wasserrad liefert 256 Stress bei 8 U/min, Getriebe lenkt um die Ecke")
+	ws2.offers = [{"name": "A", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 1}, {"name": "B", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 1}]
+	for i in 2:
+		var s2 := ShabtiSim.buy(ws2, 0, ws2.objects[wr].pos)
+		ws2.shabti[s2].job = wr
+	PowerSim.solve(ws2)
+	check(absf(float(ws2.power.o[wr][2]) - 256.0 * 1.4) < 0.01, "Zwei Shabti-Pfleger: +40 % [V]")
+	# Topfblasebalg trocknet
+	var r2 := ws2.add_object("rack", (ws2.objects[bl].pos as Vector3) + Vector3(0, 0, 3.0), 0.0)
+	check(ws2.rack_fan_rate(r2) > 1.9, "Angetriebener Topfblasebalg: Formen im Kegel trocknen schneller (×%s)" % str(snappedf(ws2.rack_fan_rate(r2), 0.01)))
+	# Brennofen + Ventilator: addiert „je weniger“
+	var r3 := ws2.add_object("rack", Vector3(40, 0, -80), 0.0)
+	ws2.add_object("brennofen", Vector3(42, 0, -80), 0.0)
+	check(absf(ws2.rack_fan_rate(r3) - 4.0) < 0.01, "Brennofen: 4× so schnell")
+	ws2.add_object("fan", Vector3(40, 0, -83), 0.0)
+	check(absf(ws2.rack_fan_rate(r3) - 4.5) < 0.01, "Brennofen + Ventilator addieren sich je weniger (×4,5)")
+	# Wellenaufsatz trägt die Kraft eine Stufe hinauf
+	var ws3 := WorldState.new()
+	ws3.setup_new_world("Aufsatz")
+	var lay := ws3.layout
+	for x in lay.side(0):
+		ws3.apply_place(lay.cell_id(0, x, 0), 1)
+	var edge_j := int(round((lay.cell_center(0, 0, 0).z - lay.center.z) / Cfg.BRICK))
+	var k3 := ws3.add_object("handkurbel", BeltSim.tile_center(ws3, BeltSim.key(0, edge_j - 3, 0)), 0.0)
+	PowerSim.add_piece(ws3, BeltSim.key(0, edge_j - 2, 0), "welle", 0)
+	check(PowerSim.check_tile(ws3, BeltSim.key(0, edge_j - 1, 0), "wellenaufsatz", 0) == "", "Wellenaufsatz vor der Stufe erlaubt")
+	PowerSim.add_piece(ws3, BeltSim.key(0, edge_j - 1, 0), "wellenaufsatz", 0)
+	var top := BeltSim.key(0, edge_j, 1)
+	check(PowerSim.check_tile(ws3, top, "welle", 0) == "", "Welle auf der Stufe erlaubt")
+	PowerSim.add_piece(ws3, top, "welle", 0)
+	ws3.objects[k3].crank_until = 99.0
+	PowerSim.solve(ws3)
+	check(absf(float(ws3.power.s.get(top, 0.0)) - 8.0) < 0.01, "Wellenaufsatz bringt die Drehung auf die Stufe")
+	check(ws3.blocked.has(BeltSim.pyramid_cell(ws3, 0, edge_j, 1)) or BeltSim.pyramid_cell(ws3, 0, edge_j, 1) < 0, "Welle auf der Pyramide blockiert die Zelle")
+	# Zahnradhand: Regal vorne → Kiste hinten
+	var ws4 := WorldState.new()
+	ws4.setup_new_world("Klaue")
+	var kk := ws4.add_object("handkurbel", BeltSim.tile_center(ws4, BeltSim.key(20, -30, 0)), 0.0)
+	PowerSim.add_piece(ws4, BeltSim.key(21, -30, 0), "welle", 1)
+	var claw := ws4.add_object("zahnradhand", BeltSim.tile_center(ws4, BeltSim.key(22, -30, 0)), 0.0)  # rot 0 → vorne +z
+	var rk := ws4.add_object("rack", BeltSim.tile_center(ws4, BeltSim.key(22, -29, 0)) + Vector3(0, 0, 0.6), 0.0)
+	var cr := ws4.add_object("crate", BeltSim.tile_center(ws4, BeltSim.key(22, -31, 0)), 0.0)
+	for m in ws4.objects[rk].molds:
+		m.state = WorldState.MOLD_READY
+	_psim(ws4, 40.0, kk)
+	check((ws4.objects[cr].bricks as Array).size() == 4 and ws4.rack_ready_count(rk) == 0, "Zahnradhand pflückt alle fertigen Ziegel in die Kiste dahinter (%d)" % (ws4.objects[cr].bricks as Array).size())
+	# Tretrad: Drehzahl nach Tempo des Läufers
+	check(PowerSim.tretrad_rpm(0) == 6.0 and PowerSim.tretrad_rpm(20) == 28.0, "Tretrad 6–28 U/min [V]")
+	# Speichern/Laden
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(back.shafts.size() == ws.shafts.size() and back.shafts[BeltSim.key(-17, j, 0)].t == "tempo" and absf(float(back.shafts[BeltSim.key(-17, j, 0)].r) - 0.5) < 0.001,
+		"Wellen und Übersetzungen werden gespeichert und geladen")
 
 func _sim(ws: WorldState, seconds: float) -> void:
 	var t := 0.0

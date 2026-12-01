@@ -1,7 +1,7 @@
 class_name PlansMenu
 extends Control
 ## BAUPLÄNE [V]: Suchfeld und Kategorien links, Kartenraster rechts, Beschreibung und Tastenhilfe unten.
-## [1–0] Karte wählen · [Q] [E] / Pfeile wechseln Reiter · [F] suchen, [Enter] nimmt die erste · [RMB] / [Esc] schließen
+## [1–0] Karte wählen · [Q] [E] / Pfeile wechseln Reiter · [F] suchen, [Enter] nimmt die erste · [Rechtsklick] / [Esc] schließen
 
 var world: World
 var hud: HUD
@@ -87,12 +87,12 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
 	right.add_child(_grid)
-	_desc = Ui.label("Wähl einen Bauplan, dann baut [LMB] ihn dort, wo du hinzielst – bezahlt aus der Teamkasse. Fahr über eine Karte, um mehr zu lesen.", 15)
+	_desc = Ui.label("Wähl einen Bauplan, dann baut ein Linksklick ihn dort, wo du hinzielst – bezahlt aus der Teamkasse. Fahr über eine Karte, um mehr zu lesen.", 15)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_desc.custom_minimum_size = Vector2(1100, 48)
 	v.add_child(_desc)
-	var foot := Ui.label("[1–0] Karte wählen · [Q] [E] / Pfeile wechseln Reiter · [F] suchen, [Enter] nimmt die erste · [RMB] / [Esc] schließen", 12, Color(0.5, 0.4, 0.3))
+	var foot := Ui.label("[1–0] Karte wählen · [Q] [E] / Pfeile wechseln Reiter · [F] suchen, [Enter] nimmt die erste · [Rechtsklick] / [Esc] schließen", 12, Color(0.5, 0.4, 0.3))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
 	world.coins_changed.connect(func(_c): _refresh())

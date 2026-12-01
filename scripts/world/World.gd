@@ -30,6 +30,7 @@ var players_root: Node3D
 var loose_root: Node3D
 var shabti_root: Node3D
 var belts: BeltRenderer
+var power_view: PowerRenderer
 var _belt_t := 0.0
 var _belt_sync_t := 0.0
 var shabti_views := {}   # sid -> ShabtiView
@@ -56,6 +57,7 @@ func _ready() -> void:
 	loose_root = Node3D.new(); loose_root.name = "Loose"; add_child(loose_root)
 	shabti_root = Node3D.new(); shabti_root.name = "Shabti"; add_child(shabti_root)
 	belts = BeltRenderer.new(); belts.name = "Belts"; add_child(belts)
+	power_view = PowerRenderer.new(); power_view.name = "Power"; add_child(power_view)
 	_brick_mesh = BoxMesh.new()
 	_brick_mesh.size = Vector3.ONE * Cfg.BRICK * 0.98
 	_brick_shape = BoxShape3D.new()
@@ -101,6 +103,7 @@ func _apply_full_state() -> void:
 	for sid in state.shabti:
 		_spawn_shabti(sid)
 	belts.setup(self)
+	power_view.setup(self)
 	if is_server() and state.offers.size() < Cfg.SHABTI_OFFERS:
 		ShabtiSim.refresh_offers(state)
 	coins_changed.emit(state.coins)
@@ -136,6 +139,7 @@ func req_join(pname: String, protocol: int) -> void:
 		n += 1
 	_register(id, final_name)
 	ev_snapshot.rpc_id(id, state.to_dict(), roster)
+	_power_hash = 0
 	ev_roster.rpc(roster)
 	ev_chat.rpc("", "%s ist beigetreten." % final_name, Color(0.8, 0.8, 0.8))
 
@@ -636,6 +640,12 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 	if not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"]):
 		ev_toast.rpc_id(s, "Hier ist kein Platz.")
 		return
+	if plan_id == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
+		ev_toast.rpc_id(s, "Das Nil-Wasserrad gehört direkt ans Flussufer.")
+		return
+	if plan_id == "schlammrad" and not PowerSim.near_bank(pos, Cfg.SCHLAMMRAD_BANK):
+		ev_toast.rpc_id(s, "Das Nil-Schlammrad muss nah am Flussufer stehen, um Grubenlehm zu schöpfen.")
+		return
 	state.coins -= price
 	state.plans_bought[plan_id] = int(state.plans_bought.get(plan_id, 0)) + 1
 	var oid := state.add_object(plan_id, pos, rot)
@@ -652,7 +662,7 @@ func snap_to_grid(pos: Vector3) -> Vector3:
 
 func placement_free(pos: Vector3, type := "", on_pyramid_ok := false) -> bool:
 	for k in state.object_tiles({"type": type, "pos": pos}):
-		if state.belts.has(k):
+		if state.belts.has(k) or state.shafts.has(k) or state.shaft_alias.has(k):
 			return false
 		var c := BeltSim.unkey(k)
 		if BeltSim.solid(state, c.x, c.y, c.z) or (c.z > 0 and not BeltSim.solid(state, c.x, c.y, c.z - 1)):
@@ -1015,6 +1025,169 @@ func req_sorter_rule(k: int, mat: int) -> void:
 	rule[str(mat)] = (int(rule.get(str(mat), 0)) + 1) % 3
 	ev_belt.rpc(k, state.belts[k])
 
+# ============================================================== Antrieb
+var _power_t := 0.0
+var _power_hash := 0
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shaft_line(kind: String, a: int, b: int, d: int) -> void:
+	if not is_server() or not kind in Cfg.SHAFT_KINDS or d < 0 or d > 3:
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "" or not _near(s, BeltSim.tile_center(state, a), 14.0):
+		return
+	var plan: Dictionary = Cfg.PLANS[kind]
+	if state.placed_count < int(plan.unlock):
+		ev_toast.rpc_id(s, "Noch gesperrt – freigeschaltet bei %s Ziegeln." % Ui.fmt(int(plan.unlock)))
+		return
+	var keys: Array = BeltSim.line(a, b) if plan.get("line", false) else [a]
+	if keys.size() > 40:
+		keys = keys.slice(0, 40)
+	if plan.get("line", false):
+		d = BeltSim.line_dir(a, b, d)
+	var added := {}
+	var reason := ""
+	for k in keys:
+		var why := PowerSim.check_tile(state, k, kind, d)
+		if why != "":
+			reason = why
+			continue
+		if state.coins < int(plan.cost):
+			reason = "Nicht genug Münzen."
+			break
+		state.coins -= int(plan.cost)
+		PowerSim.add_piece(state, k, kind, d)
+		added[k] = state.shafts[k]
+	if added.is_empty():
+		ev_toast.rpc_id(s, reason if reason != "" else "Hier geht das nicht.")
+		return
+	state.plans_bought[kind] = int(state.plans_bought.get(kind, 0)) + added.size()
+	ev_shafts_add.rpc(added, state.coins, state.plans_bought)
+	ev_sfx.rpc("buy", BeltSim.tile_center(state, a))
+	ev_feed.rpc("%s hat %s ×%d gebaut (-%s)" % [pname, plan.name, added.size(), Ui.fmt(added.size() * int(plan.cost))])
+	_power_t = 1.0
+
+@rpc("authority", "call_local", "reliable")
+func ev_shafts_add(added: Dictionary, coins: int, bought: Dictionary) -> void:
+	if not synced:
+		return
+	if not is_server():
+		for k in added:
+			state.shafts[int(k)] = added[k]
+		state.rebuild_caches()
+		state.coins = coins
+		state.plans_bought = bought
+	for k in added:
+		power_view.add_piece(int(k))
+	coins_changed.emit(state.coins)
+	pyramid_changed.emit()
+
+@rpc("any_peer", "call_local", "reliable")
+func req_shaft_remove(k: int) -> void:
+	if not is_server() or not state.shafts.has(k):
+		return
+	var s := _sender()
+	if name_of(s) == "" or not _near(s, BeltSim.tile_center(state, k), 10.0):
+		return
+	var t: Dictionary = state.shafts[k]
+	var cost := int(Cfg.PLANS[t.t].cost)
+	state.coins += cost if state.play_time - float(t.get("t0", 0.0)) <= Cfg.SELL_FULL_REFUND_S else cost / 2
+	PowerSim.remove_piece(state, k)
+	ev_shaft_remove.rpc(k, state.coins)
+	_power_t = 1.0
+
+@rpc("authority", "call_local", "reliable")
+func ev_shaft_remove(k: int, coins: int) -> void:
+	if not synced:
+		return
+	if not is_server():
+		PowerSim.remove_piece(state, k)
+		state.coins = coins
+	power_view.remove_piece(k)
+	coins_changed.emit(state.coins)
+	pyramid_changed.emit()
+
+@rpc("authority", "call_local", "reliable")
+func ev_shaft(k: int, t: Dictionary) -> void:
+	if not synced:
+		return
+	if not is_server():
+		state.shafts[k] = t
+	power_view.add_piece(k)
+	inventory_changed.emit()
+
+## Drehzahlräder: Übersetzung wählen [V „mit [F] verschiebst du die Übersetzung“].
+@rpc("any_peer", "call_local", "reliable")
+func req_gear_ratio(k: int, ratio: float) -> void:
+	if not is_server() or not state.shafts.has(k) or state.shafts[k].t != "tempo":
+		return
+	var s := _sender()
+	if name_of(s) == "" or not _near(s, BeltSim.tile_center(state, k), 10.0):
+		return
+	var t: Dictionary = state.shafts[k]
+	var allowed: Array = Cfg.GEAR_RATIOS[int(t.get("st", 0))]
+	for r in allowed:
+		if absf(float(r) - ratio) < 0.001:
+			t.r = float(r)
+			ev_shaft.rpc(k, t)
+			_power_t = 1.0
+			return
+
+@rpc("any_peer", "call_local", "reliable")
+func req_gear_upgrade(k: int) -> void:
+	if not is_server() or not state.shafts.has(k) or state.shafts[k].t != "tempo":
+		return
+	var s := _sender()
+	var t: Dictionary = state.shafts[k]
+	var st := int(t.get("st", 0))
+	if name_of(s) == "" or st >= Cfg.GEAR_UPGRADE_COST.size() or not _near(s, BeltSim.tile_center(state, k), 10.0):
+		return
+	var cost: int = Cfg.GEAR_UPGRADE_COST[st]
+	if state.coins < cost:
+		ev_toast.rpc_id(s, "Nicht genug Münzen in der Teamkasse.")
+		return
+	state.coins -= cost
+	t.st = st + 1
+	ev_shaft.rpc(k, t)
+	ev_coins.rpc(state.coins)
+	ev_feed.rpc("%s verbesserte Drehzahlräder auf Stufe %d (-%s)" % [name_of(s), st + 2, Ui.fmt(cost)])
+
+## Kurbeln / im Tretrad laufen: gedrückt halten schickt laufend Impulse [V „GEDRÜCKT HALTEN Kurbeln“].
+@rpc("any_peer", "call_local", "unreliable")
+func req_crank(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not o.type in ["handkurbel", "tretrad"] or not _near(s, o.pos, Cfg.INTERACT_REACH + 1.0):
+		return
+	var was_on := float(o.get("crank_until", 0.0)) > state.play_time
+	o.crank_until = state.play_time + Cfg.CRANK_HOLD
+	if o.type == "tretrad":
+		o.run_rpm = PowerSim.tretrad_rpm(int(state.ensure_player(pname).speed))
+	if not was_on:
+		_power_t = 1.0
+
+@rpc("authority", "call_remote", "reliable")
+func ev_power(pw: Dictionary) -> void:
+	if state:
+		state.power = pw
+
+func _tick_power(delta: float) -> void:
+	_power_t += delta
+	if _power_t >= 0.2:
+		_power_t = 0.0
+		var pw := PowerSim.solve(state)
+		var h := hash(str(pw))
+		if h != _power_hash:
+			_power_hash = h
+			ev_power.rpc(pw)
+	for oid in PowerSim.tick(state, delta):
+		if state.objects.has(oid):
+			_send_obj(oid)
+
 # ============================================================== Shabti
 func _spawn_shabti(sid: int) -> void:
 	var v := ShabtiView.new()
@@ -1331,6 +1504,7 @@ func _physics_process(delta: float) -> void:
 	for oid in BeltSim.tick(state, delta, true):
 		if state.objects.has(oid):
 			_send_obj(oid)
+	_tick_power(delta)
 	_belt_sync_t += delta
 	if _belt_sync_t >= 0.25 and not state.belts.is_empty():
 		_belt_sync_t = 0.0

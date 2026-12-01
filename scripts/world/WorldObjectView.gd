@@ -44,6 +44,13 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"karren": _build_trolley()
 		"arbeitsposten": _build_post()
 		"schabti_markt": _build_market()
+		"handkurbel": _build_crank()
+		"tretrad": _build_treadwheel()
+		"wasserrad": _build_waterwheel()
+		"schlammrad": _build_mudwheel()
+		"blasebalg": _build_bellows()
+		"brennofen": _build_kiln()
+		"zahnradhand": _build_claw()
 	apply(d)
 
 func _part(size: Vector3, pos: Vector3, color: Color, parent: Node3D = self) -> MeshInstance3D:
@@ -332,6 +339,166 @@ func _build_market() -> void:
 		add_child(fig)
 	_collider(Vector3(4.5, 1.2, 1.4), Vector3(0, 0.6, 0.6))
 
+# --- Antrieb ------------------------------------------------------------------
+var _spin: Node3D            # dreht sich mit der Welle
+var _spin_axis := Vector3.FORWARD
+var _pump: Node3D
+
+func _torus(r_in: float, r_out: float, pos: Vector3, color: Color, parent: Node3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = r_in
+	tm.outer_radius = r_out
+	tm.rings = 32
+	tm.ring_segments = 8
+	mi.mesh = tm
+	mi.material_override = WorldBuilder.mat(color)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+## Speichenrad in der lokalen XY-Ebene (Achse Z).
+func _wheel(parent: Node3D, r: float, width: float, spokes: int, color: Color, paddles := 0, pots := false) -> void:
+	for z in [-width * 0.5, width * 0.5]:
+		var rim := _torus(r - 0.14, r, Vector3(0, 0, z), color, parent)
+		rim.rotation.x = PI * 0.5
+	for i in spokes:
+		var a := TAU * i / spokes
+		var sp := _part(Vector3(0.12, r * 2.0 - 0.2, 0.12), Vector3.ZERO, WOOD_DARK, parent)
+		sp.rotation.z = a
+	for i in paddles:
+		var a := TAU * i / paddles
+		var pd := _part(Vector3(0.1, 0.7, width), Vector3(cos(a) * (r - 0.1), sin(a) * (r - 0.1), 0), color.lightened(0.1), parent)
+		pd.rotation.z = a
+		if pots and i % 2 == 0:
+			_cyl(0.18, 0.13, 0.36, Vector3(cos(a) * (r + 0.15), sin(a) * (r + 0.15), 0), Color(0.68, 0.36, 0.20), parent)
+	var hub := _cyl(0.3, 0.3, width + 0.5, Vector3.ZERO, WOOD_DARK, parent)
+	hub.rotation.x = PI * 0.5
+
+func _band(parent: Node3D, pos: Vector3, r: float) -> void:
+	var b := _cyl(r, r, 0.12, pos, BLUE, parent)
+	b.rotation.x = PI * 0.5
+
+func _build_crank() -> void:
+	# Handkurbel [V]: Holzbock mit Speichenrad und Griff, Wellenstummel nach hinten
+	_part(Vector3(1.5, 0.25, 1.5), Vector3(0, 0.12, 0), WOOD_DARK)
+	_part(Vector3(0.35, 1.5, 0.35), Vector3(0, 0.95, 0), WOOD)
+	for x in [-0.55, 0.55]:
+		var leg := _part(Vector3(0.12, 1.4, 0.12), Vector3(x, 0.75, 0), WOOD_DARK)
+		leg.rotation.z = -x * 0.5
+	_part(Vector3(0.5, 0.5, 1.2), Vector3(0, 1.25, -0.6), WOOD_DARK)
+	_band(self, Vector3(0, 1.25, -1.15), 0.24)
+	_cyl(0.12, 0.12, 0.45, Vector3(0, 2.05, 0), Color(0.92, 0.88, 0.78))
+	_spin = Node3D.new()
+	_spin.position = Vector3(0, 1.25, 0.25)
+	add_child(_spin)
+	_wheel(_spin, 0.7, 0.12, 6, WOOD, 0)
+	var handle := _cyl(0.06, 0.06, 0.45, Vector3(0.55, 0, 0.25), Color(0.85, 0.74, 0.5), _spin)
+	handle.rotation.x = PI * 0.5
+	_spin_axis = Vector3(0, 0, 1)
+	_collider(Vector3(1.4, 2.0, 1.4), Vector3(0, 1.0, 0))
+
+func _build_treadwheel() -> void:
+	# Tretrad: großes Laufrad zwischen zwei Böcken
+	for x in [-1.3, 1.3]:
+		for z in [-1.2, 1.2]:
+			var leg := _part(Vector3(0.18, 3.0, 0.18), Vector3(x, 1.4, z * 0.6), WOOD_DARK)
+			leg.rotation.z = -signf(z) * 0.0
+			leg.rotation.x = signf(z) * 0.35
+	_part(Vector3(2.9, 0.2, 0.3), Vector3(0, 2.6, 0), WOOD_DARK)
+	_spin = Node3D.new()
+	_spin.position = Vector3(0, 2.3, 0)
+	_spin.rotation.y = PI * 0.5
+	add_child(_spin)
+	_wheel(_spin, 2.1, 1.8, 8, WOOD, 16)
+	_spin_axis = Vector3(0, 0, 1)
+	_collider(Vector3(2.2, 4.4, 4.4), Vector3(0, 2.2, 0))
+
+func _build_waterwheel() -> void:
+	# Nil-Wasserrad [V]: großes Schaufelrad mit Tonkrügen auf einem Holzgestell, taucht in den Nil
+	for x in [-1.6, 1.6]:
+		_part(Vector3(0.3, 4.6, 0.3), Vector3(x, 2.1, 0), WOOD_DARK)
+		var br := _part(Vector3(0.18, 3.8, 0.18), Vector3(x, 1.6, 1.0), WOOD_DARK)
+		br.rotation.x = 0.5
+	_part(Vector3(3.6, 0.3, 0.3), Vector3(0, 4.3, 0), WOOD_DARK)
+	_spin = Node3D.new()
+	_spin.position = Vector3(0, 3.0, -1.2)
+	_spin.rotation.y = PI * 0.5
+	add_child(_spin)
+	_wheel(_spin, 3.2, 1.4, 10, WOOD, 20, true)
+	_spin_axis = Vector3(0, 0, 1)
+	_collider(Vector3(3.6, 6.0, 4.0), Vector3(0, 3.0, -0.6))
+
+func _build_mudwheel() -> void:
+	# Nil-Schlammrad: Schöpfrad mit Eimern und Rutsche
+	_part(Vector3(2.4, 0.3, 2.4), Vector3(0, 0.15, 0), WOOD_DARK)
+	for x in [-0.9, 0.9]:
+		_part(Vector3(0.22, 2.6, 0.22), Vector3(x, 1.4, 0), WOOD_DARK)
+	var chute := _part(Vector3(0.7, 0.12, 2.0), Vector3(0, 2.0, 1.2), WOOD)
+	chute.rotation.x = 0.35
+	_part(Vector3(0.6, 0.2, 0.5), Vector3(0, 1.5, 2.2), CLAY_WET)
+	_spin = Node3D.new()
+	_spin.position = Vector3(0, 1.8, -0.2)
+	_spin.rotation.y = PI * 0.5
+	add_child(_spin)
+	_wheel(_spin, 1.5, 0.9, 6, WOOD, 10, true)
+	_spin_axis = Vector3(0, 0, 1)
+	_collider(Vector3(2.4, 3.4, 2.4), Vector3(0, 1.7, 0))
+
+func _build_bellows() -> void:
+	# Topfblasebalg: Tontopf mit Blasebalg und Düse in Blasrichtung
+	_cyl(0.55, 0.45, 0.9, Vector3(0, 0.45, 0), Color(0.70, 0.40, 0.22))
+	_pump = Node3D.new()
+	_pump.position = Vector3(0, 1.0, 0)
+	add_child(_pump)
+	_part(Vector3(0.9, 0.35, 0.9), Vector3(0, 0.18, 0), Color(0.55, 0.38, 0.24), _pump)
+	_part(Vector3(0.95, 0.08, 0.95), Vector3(0, 0.4, 0), WOOD_DARK, _pump)
+	var noz := _cyl(0.08, 0.15, 0.9, Vector3(0, 0.6, 0.7), Color(0.55, 0.45, 0.3))
+	noz.rotation.x = PI * 0.5
+	_part(Vector3(0.4, 0.4, 0.6), Vector3(0, 0.4, -0.75), WOOD_DARK)
+	_band(self, Vector3(0, 0.4, -1.1), 0.2)
+	_collider(Vector3(1.2, 1.5, 1.2), Vector3(0, 0.75, 0))
+
+func _build_kiln() -> void:
+	# Brennofen [V]: bollernder Lehmkuppelofen mit Glut
+	_cyl(1.1, 1.2, 0.5, Vector3(0, 0.25, 0), Color(0.60, 0.40, 0.26))
+	var dome := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.05
+	sm.height = 1.6
+	sm.is_hemisphere = true
+	dome.mesh = sm
+	dome.material_override = WorldBuilder.mat(Color(0.66, 0.44, 0.28))
+	dome.position.y = 0.5
+	add_child(dome)
+	_cyl(0.18, 0.22, 0.8, Vector3(0.3, 1.7, -0.2), Color(0.55, 0.36, 0.22))
+	var glow := _part(Vector3(0.6, 0.45, 0.1), Vector3(0, 0.75, 1.02), Color(1.0, 0.45, 0.1))
+	var gm := glow.material_override as StandardMaterial3D
+	gm.emission_enabled = true
+	gm.emission = Color(1.0, 0.45, 0.12)
+	gm.emission_energy_multiplier = 3.0
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.2)
+	light.light_energy = 1.6
+	light.omni_range = Cfg.BRENNOFEN_RANGE + 1.0
+	light.position = Vector3(0, 0.8, 1.4)
+	add_child(light)
+	_collider(Vector3(2.2, 1.6, 2.2), Vector3(0, 0.8, 0))
+
+func _build_claw() -> void:
+	# Zahnradhand: angetriebener Greifarm auf einem Getriebekasten
+	_part(Vector3(1.4, 0.9, 1.4), Vector3(0, 0.45, 0), WOOD_DARK)
+	_band(self, Vector3(0, 0.6, -0.75), 0.22)
+	_pump = Node3D.new()
+	_pump.position = Vector3(0, 1.0, 0)
+	add_child(_pump)
+	var arm := _part(Vector3(0.2, 0.2, 2.0), Vector3(0, 0.4, 0.7), WOOD, _pump)
+	arm.rotation.x = -0.3
+	_part(Vector3(0.5, 0.3, 0.2), Vector3(0, 0.0, 1.65), Color(0.55, 0.45, 0.3), _pump)
+	for x in [-0.2, 0.2]:
+		_part(Vector3(0.08, 0.45, 0.08), Vector3(x, -0.25, 1.7), Color(0.4, 0.35, 0.3), _pump)
+	_collider(Vector3(1.4, 1.2, 1.4), Vector3(0, 0.6, 0))
+
 # --- Zustand anzeigen --------------------------------------------------------
 func apply(d: Dictionary) -> void:
 	data = d.duplicate(true)
@@ -384,6 +551,17 @@ func apply(d: Dictionary) -> void:
 			beacon.position.y = _monument_body.position.y * 2.0 + 2.0
 
 func _process(delta: float) -> void:
+	if (_spin or _pump) and world and world.state:
+		var rpm := PowerSim.rpm_of(world.state, oid)
+		if _spin and rpm > 0.0:
+			_spin.rotate_object_local(_spin_axis, rpm / 60.0 * TAU * delta)
+		if _pump:
+			_pump.set_meta("t", float(_pump.get_meta("t", 0.0)) + rpm / 60.0 * TAU * delta)
+			var ph := float(_pump.get_meta("t"))
+			if type == "blasebalg":
+				_pump.scale.y = 1.0 + 0.35 * sin(ph) if rpm > 0.0 else 1.0
+			else:
+				_pump.rotation.y = 0.6 * sin(ph * 0.5) if rpm > 0.0 else 0.0
 	if type == "fan" and _blade:
 		_blade.rotation.z += delta * 9.0
 	elif type == "rack" and world.state and world.state.objects.has(oid):
@@ -425,21 +603,24 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			if ready > 0:
 				t.sub += " · %d fertig" % ready
 			if tool == Player.TOOL_BOWL and empty_g > 0:
-				t.lines.append(["LMB", "Lehm eingießen (%d g frei)" % empty_g])
+				t.lines.append(["Linksklick", "Lehm eingießen (%d g frei)" % empty_g])
 			if tool == Player.TOOL_HANDS:
 				if ready > 0:
-					t.lines.append(["LMB", "Ziegel einsammeln (%d)" % ready])
+					t.lines.append(["Linksklick", "Ziegel einsammeln (%d)" % ready])
 				if drying > 0:
-					t.lines.append(["RMB", "Fächeln" if ws.fan_hand_mult(pname) > 0 else "Pusten"])
+					t.lines.append(["Rechtsklick", "Fächeln" if ws.fan_hand_mult(pname) > 0 else "Pusten"])
 		"hopper":
 			t.sub = "Ton %.1f / %d kg · füllt Formen in 3,5 m" % [float(data.clay) / 1000.0, Cfg.HOPPER_CAP_G / 1000]
 			if tool == Player.TOOL_BOWL:
-				t.lines.append(["LMB", "Ton einfüllen"])
-		"crate":
-			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), Cfg.CRATE_CAP]
+				t.lines.append(["Linksklick", "Ton einfüllen"])
+		"crate", "lager":
+			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), BeltSim.capacity(type)]
+			var outs: Array = ws.obj_out.get(oid, [])
+			if outs.size() > 0:
+				t.sub += " · leert sich auf %d Band%s" % [outs.size(), "" if outs.size() == 1 else "er"]
 			if tool == Player.TOOL_HANDS:
 				if stack_n > 0:
-					t.lines.append(["LMB", "Ziegel ablegen"])
+					t.lines.append(["Linksklick", "Ziegel ablegen"])
 				if (data.bricks as Array).size() > 0:
 					t.lines.append(["E", "Ziegel nehmen"])
 		"fan":
@@ -449,14 +630,14 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				0:
 					t.sub = "Leer"
 					if tool == Player.TOOL_HANDS and stack_n > 0:
-						t.lines.append(["LMB", "Ziegel auflegen"])
+						t.lines.append(["Linksklick", "Ziegel auflegen"])
 				Cfg.MAT_PLAIN:
 					t.sub = "Polieren %d %%" % int(float(data.progress) * 100)
 					t.lines.append(["E HALTEN + MAUS", "Polieren"])
-					t.lines.append(["LMB", "Ziegel nehmen"])
+					t.lines.append(["Linksklick", "Ziegel nehmen"])
 				_:
 					t.sub = "Fertig: polierter Ziegel (×2 wert)"
-					t.lines.append(["LMB", "Ziegel nehmen"])
+					t.lines.append(["Linksklick", "Ziegel nehmen"])
 		"karren":
 			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), Cfg.TROLLEY_CAP]
 			if str(data.pusher) != "" and str(data.pusher) != pname:
@@ -464,7 +645,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			else:
 				t.lines.append(["E", "Loslassen" if str(data.pusher) == pname else "Schieben"])
 				if stack_n > 0 and tool == Player.TOOL_HANDS:
-					t.lines.append(["LMB", "Ziegel einladen"])
+					t.lines.append(["Linksklick", "Ziegel einladen"])
 		"basar":
 			t.sub = "Team-Verbesserungen und persönliche Upgrades"
 			t.lines.append(["E", "Einkaufen"])
@@ -473,6 +654,28 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "%s Lv %d · %d / %d XP" % ["Stärke" if stat == "strength" else "Tempo", int(p[stat]),
 				int(p["str_xp" if stat == "strength" else "spd_xp"]), Cfg.xp_needed(int(p[stat]))]
 			t.lines.append(["E", "Trainieren"])
+		"handkurbel", "tretrad", "wasserrad", "schlammrad", "blasebalg", "zahnradhand":
+			t.notes = PowerSim.status_lines(ws, oid)
+			match type:
+				"handkurbel":
+					if tool == Player.TOOL_HANDS:
+						t.lines.append(["Linke Maustaste GEDRÜCKT HALTEN", "Kurbeln (treibt 64 Belastung bei 8 U/min an)"])
+				"tretrad":
+					if tool == Player.TOOL_HANDS:
+						var rr := PowerSim.tretrad_rpm(int(p.speed))
+						t.lines.append(["Linke Maustaste GEDRÜCKT HALTEN", "Laufen (%s U/min, %s Belastung)" % [PowerSim._n(rr), PowerSim._n(rr * 20.0)]])
+				"wasserrad":
+					t.sub = "Gratis-Strom am Flussufer · Shabti-Pfleger %d / 2" % PowerSim._shabti_at(ws, oid).size()
+				"schlammrad":
+					t.sub = "Schleudert Ton · %s m" % PowerSim._n(Cfg.SCHLAMMRAD_RANGE)
+					if not PowerSim.near_bank(data.pos, Cfg.SCHLAMMRAD_BANK):
+						t.sub += " · zu weit vom Flussufer"
+				"blasebalg":
+					t.sub = "Formen in seinem Kegel trocknen schneller"
+				"zahnradhand":
+					t.sub = "Pflückt fertige Ziegel aus dem Regal vorne, legt sie hinten ab"
+		"brennofen":
+			t.sub = "Formen im Umkreis von %s m trocknen 4× so schnell" % PowerSim._n(Cfg.BRENNOFEN_RANGE)
 		"sonnensegel":
 			t.sub = "Im Schatten kühlst du ab"
 		"wasserkrug":
@@ -488,7 +691,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			else:
 				t.sub = "%d / %d Ziegel · vollendet: %s" % [int(data.filled), need, Cfg.PLANS[type].blessing]
 				if tool == Player.TOOL_HANDS and stack_n > 0:
-					t.lines.append(["LMB", "Ziegel einsetzen"])
+					t.lines.append(["Linksklick", "Ziegel einsetzen"])
 	var slots := ShabtiSim.job_slots(type)
 	if slots > 0:
 		var workers := []
@@ -498,7 +701,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 		if type != "arbeitsposten" and workers.size() > 0:
 			t.sub += " · Shabti: " + ", ".join(workers)
 		if tool == Player.TOOL_HANDS and (p.get("carried", []) as Array).size() > 0 and workers.size() < slots:
-			t.lines.push_front(["LMB", "Shabti an die Arbeit"])
+			t.lines.push_front(["Linksklick", "Shabti an die Arbeit"])
 	if tool == Player.TOOL_HAMMER and Cfg.PLANS.has(type) and not WorldState.is_monument(type):
 		var n := int(ws.plans_bought.get(type, 1)) - 1
 		var paid := Cfg.plan_price(type, maxi(n, 0))

@@ -61,6 +61,8 @@ static func check_tile(ws: WorldState, k: int, kind: String, d: int) -> String:
 	var c := unkey(k)
 	if ws.belts.has(k):
 		return "Hier liegt schon ein Band."
+	if ws.shafts.has(k) or ws.shaft_alias.has(k):
+		return "Hier liegt eine Welle."
 	if ws.obj_tiles.has(k):
 		return "Hier steht etwas."
 	if solid(ws, c.x, c.y, c.z):

@@ -11,6 +11,8 @@ var target_kind := ""
 var target_oid := -1
 var target_sid := -1
 var target_bkey := -1
+var target_skey := -1
+var _crank_cd := 0.0
 var belt_dir := 0
 var _belt_start := -1
 var _belt_cur := -1
@@ -45,8 +47,14 @@ func on_tool_changed() -> void:
 	if player.tool != Player.TOOL_HAMMER:
 		build_plan = ""
 
+## Pläne, die im Feldraster verlegt werden (Bänder und Wellen).
 func is_belt_plan() -> bool:
-	return build_plan in Cfg.BELT_KINDS
+	return build_plan in Cfg.BELT_KINDS or build_plan in Cfg.SHAFT_KINDS
+
+func _check(w: World, k: int, d: int) -> String:
+	if build_plan in Cfg.SHAFT_KINDS:
+		return PowerSim.check_tile(w.state, k, build_plan, d)
+	return BeltSim.check_tile(w.state, k, build_plan, d)
 
 func start_build(plan_id: String) -> void:
 	build_plan = plan_id
@@ -98,11 +106,20 @@ func _process(delta: float) -> void:
 			w.req_polish.rpc_id(1, target_oid, polish_motion * 0.0025)
 			player.viewmodel.blow()
 		polish_motion = 0.0
-	if player.tool == Player.TOOL_HAMMER and build_plan == "" and target_kind in ["object", "belt"] and Input.is_action_pressed("demolish"):
+	# Kurbeln / im Tretrad laufen: Linke Maustaste gedrückt halten [V]
+	_crank_cd = maxf(0.0, _crank_cd - delta)
+	if Input.is_action_pressed("primary") and player.tool == Player.TOOL_HANDS and target_kind == "object" \
+			and w.views.has(target_oid) and w.views[target_oid].type in ["handkurbel", "tretrad"] and _crank_cd <= 0.0:
+		_crank_cd = 0.25
+		w.req_crank.rpc_id(1, target_oid)
+		player.viewmodel.swing()
+	if player.tool == Player.TOOL_HAMMER and build_plan == "" and target_kind in ["object", "belt", "shaft"] and Input.is_action_pressed("demolish"):
 		demolish_progress += delta / DEMOLISH_HOLD
 		if demolish_progress >= 1.0:
 			demolish_progress = 0.0
-			if target_kind == "belt":
+			if target_kind == "shaft":
+				w.req_shaft_remove.rpc_id(1, target_skey)
+			elif target_kind == "belt":
 				w.req_belt_remove.rpc_id(1, target_bkey)
 			else:
 				w.req_sell.rpc_id(1, target_oid)
@@ -114,6 +131,7 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	target_oid = -1
 	target_sid = -1
 	target_bkey = -1
+	target_skey = -1
 	place_cell = -1
 	tip = {}
 	var reach := w.state.place_reach(player.player_name)
@@ -132,13 +150,14 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		target_oid = int(collider.get_meta("oid", -1))
 		target_sid = int(collider.get_meta("sid", -1))
 		target_bkey = int(collider.get_meta("bkey", -1))
+		target_skey = int(collider.get_meta("skey", -1))
 		target_pos = hit.position
 	_build_ghost.visible = false
 	w.pyramid.show_ghost(-1, false)
 	if not (player.tool == Player.TOOL_HAMMER and is_belt_plan()):
 		w.belts.show_ghosts([], false)
 	# Nicht-Pyramiden-Objekte nur in Griffweite
-	if target_kind in ["clay", "object", "loose", "shabti", "belt"] and hit_dist > Cfg.INTERACT_REACH + 0.6:
+	if target_kind in ["clay", "object", "loose", "shabti", "belt", "shaft"] and hit_dist > Cfg.INTERACT_REACH + 0.6:
 		if not (target_kind == "object" and w.views.has(target_oid) and WorldState.is_monument(w.views[target_oid].type)):
 			target_kind = ""
 	if player.tool == Player.TOOL_HAMMER:
@@ -150,6 +169,8 @@ func _update_target(w: World, inv: Dictionary) -> void:
 			tip = w.views[target_oid].tip(w.state, player.player_name, player.tool)
 		elif target_kind == "belt" and w.state.belts.has(target_bkey):
 			tip = belt_tip(w, target_bkey)
+		elif target_kind == "shaft" and w.state.shafts.has(target_skey):
+			tip = shaft_tip(w, target_skey)
 		return
 	var carried: Array = inv.get("carried", [])
 	if target_kind == "shabti" and w.state.shabti.has(target_sid):
@@ -158,7 +179,7 @@ func _update_target(w: World, inv: Dictionary) -> void:
 			"sub": ("Streik – die Teamkasse ist leer" if bool(sh.get("strike", false)) else str(sh.status)),
 			"lines": [["F", "Profil"]]}
 		if player.tool == Player.TOOL_HANDS:
-			tip.lines.push_front(["LMB", "Aufheben"])
+			tip.lines.push_front(["Linksklick", "Aufheben"])
 		return
 	if carried.size() > 0 and player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
 			and ShabtiSim.job_slots(w.views[target_oid].type) > 0:
@@ -182,21 +203,24 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		var val := Cfg.layer_value(l, w.state.layout.layers) * int(Cfg.MAT_COIN_MULT[mat])
 		tip = {"title": "%s · %s %s" % [Cfg.MAT_NAMES[mat].capitalize(), Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
 			"sub": "" if place_ok else ("Blockiert – hier steht ein Band oder Gebäude" if w.state.blocked.has(place_cell) else "Braucht einen Ziegel darunter"),
-			"lines": [["LMB", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
+			"lines": [["Linksklick", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
 		return
 	match target_kind:
 		"clay":
 			tip = {"title": "Lehmhaufen", "sub": "Nilschlamm · %d g pro Schöpfer" % int(w.state.bowl_level(player.player_name)[1]),
-				"lines": [["LMB", "Schöpfen (halten)"]] if player.tool == Player.TOOL_BOWL else [["2", "Lehmschale nehmen"]]}
+				"lines": [["Linksklick", "Schöpfen (halten)"]] if player.tool == Player.TOOL_BOWL else [["2", "Lehmschale nehmen"]]}
 		"object":
 			if w.views.has(target_oid):
 				tip = w.views[target_oid].tip(w.state, player.player_name, player.tool)
 		"belt":
 			if w.state.belts.has(target_bkey):
 				tip = belt_tip(w, target_bkey)
+		"shaft":
+			if w.state.shafts.has(target_skey):
+				tip = shaft_tip(w, target_skey)
 		"loose":
 			var lmat := int(w.state.loose.get(target_oid, {}).get("mat", 1))
-			tip = {"title": Cfg.MAT_NAMES[lmat].capitalize(), "sub": "", "lines": [["LMB", "Aufheben"]] if player.tool == Player.TOOL_HANDS else []}
+			tip = {"title": Cfg.MAT_NAMES[lmat].capitalize(), "sub": "", "lines": [["Linksklick", "Aufheben"]] if player.tool == Player.TOOL_HANDS else []}
 
 const DIR_NAMES := ["Süden", "Osten", "Norden", "Westen"]
 
@@ -223,12 +247,25 @@ func belt_tip(w: World, k: int) -> Dictionary:
 		tp.lines.append(["Q GEDRÜCKT HALTEN", "Entfernen +%s" % Ui.fmt(refund)])
 	elif player.tool == Player.TOOL_HANDS and t.t != "rollsteig":
 		if stack_n > 0:
-			tp.lines.append(["LMB", "Ziegel drauflegen"])
+			tp.lines.append(["Linksklick", "Ziegel drauflegen"])
 		if t.t == "sortierer":
 			var mat := _held_mat()
 			tp.lines.append(["E", "%s nach %s schicken" % [Cfg.MAT_NAMES[mat].capitalize(), BeltSim.SIDE_NAMES[(int(t.rule.get(str(mat), 0)) + 1) % 3]]])
 		elif items.size() > 0:
 			tp.lines.append(["E", "Ziegel nehmen"])
+	return tp
+
+func shaft_tip(w: World, k: int) -> Dictionary:
+	var t: Dictionary = w.state.shafts[k]
+	var rpm := float(w.state.power.get("s", {}).get(k, 0.0))
+	var tp := {"title": str(Cfg.PLANS[t.t].name), "sub": ("dreht mit %s U/min" % PowerSim._n(rpm)) if rpm > 0.0 else "steht still", "lines": []}
+	if t.t == "tempo":
+		tp.sub += " · %s Tempo, %s Kraft" % [PowerSim.ratio_text(float(t.r)), PowerSim.ratio_text(1.0 / float(t.r))]
+		tp.lines.append(["F", "Drehzahlräder"])
+	if player.tool == Player.TOOL_HAMMER:
+		var cost := int(Cfg.PLANS[t.t].cost)
+		var refund := cost if w.state.play_time - float(t.get("t0", 0.0)) <= Cfg.SELL_FULL_REFUND_S else cost / 2
+		tp.lines.append(["Q GEDRÜCKT HALTEN", "Entfernen +%s" % Ui.fmt(refund)])
 	return tp
 
 func _held_mat() -> int:
@@ -241,6 +278,8 @@ func _aim_tile(w: World, hit: Dictionary) -> int:
 	var p: Vector3 = hit.position + hit.normal * 0.15
 	if hit.get("collider") and hit.collider.has_meta("bkey"):
 		return int(hit.collider.get_meta("bkey"))
+	if hit.get("collider") and hit.collider.has_meta("skey"):
+		return int(hit.collider.get_meta("skey"))
 	return BeltSim.world_to_tile(w.state, p)
 
 func belt_keys() -> Array:
@@ -265,15 +304,15 @@ func _update_belt_ghost(w: World, hit: Dictionary) -> void:
 	var ok := keys.size() > 0
 	var n_ok := 0
 	for k in keys:
-		if BeltSim.check_tile(w.state, k, build_plan, d) == "":
+		if _check(w, k, d) == "":
 			n_ok += 1
 	ok = n_ok > 0 and w.state.coins >= int(Cfg.PLANS[build_plan].cost)
 	w.belts.show_ghosts(keys, ok, d)
 	var p: Dictionary = Cfg.PLANS[build_plan]
-	var why := BeltSim.check_tile(w.state, keys[0], build_plan, d) if keys.size() > 0 else ""
+	var why := _check(w, keys[0], d) if keys.size() > 0 else ""
 	tip = {"title": "%s · %d pro Stück" % [p.name, int(p.cost)],
 		"sub": ("%d Felder · %s" % [n_ok, Ui.fmt(n_ok * int(p.cost))]) if n_ok > 0 else why,
-		"lines": [["LMB", "ziehen zum Verlegen" if p.get("line", false) else "Bauen"], ["R", "Pfeil"], ["STRG", "umkehren"], ["Q GEDRÜCKT HALTEN", "entfernen"]]}
+		"lines": [["Linke Maustaste GEDRÜCKT HALTEN", "ziehen zum Verlegen"] if p.get("line", false) else ["Linksklick", "Bauen"], ["R", "Pfeil drehen"], ["STRG", "umkehren"], ["Q GEDRÜCKT HALTEN", "entfernen"]]}
 
 func _belt_commit(w: World) -> void:
 	var keys := belt_keys()
@@ -292,7 +331,10 @@ func _belt_commit(w: World) -> void:
 			b = tmp
 		d = (d + 2) % 4
 	player.viewmodel.swing()
-	w.req_belt_line.rpc_id(1, build_plan, a, b, d)
+	if build_plan in Cfg.SHAFT_KINDS:
+		w.req_shaft_line.rpc_id(1, build_plan, a, b, d)
+	else:
+		w.req_belt_line.rpc_id(1, build_plan, a, b, d)
 	_belt_start = -1
 
 func _update_build_ghost(w: World, hit: Dictionary) -> void:
@@ -331,7 +373,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and (inv.get("carried", []) as Array).size() > 1:
 		w.req_shabti_cycle.rpc_id(1)
 	elif event.is_action_pressed("inspect"):
-		if target_kind == "shabti" and target_sid >= 0:
+		if target_kind == "shaft" and w.state.shafts.has(target_skey) and w.state.shafts[target_skey].t == "tempo":
+			w.ui_request.emit("gear", target_skey)
+		elif target_kind == "shabti" and target_sid >= 0:
 			w.ui_request.emit("shabti_profile", target_sid)
 		elif (inv.get("carried", []) as Array).size() > 0:
 			w.ui_request.emit("shabti_profile", int(inv.carried[0]))

@@ -15,17 +15,36 @@ func _ready() -> void:
 	var skin := WorldBuilder.mat(Color(0.72, 0.52, 0.36))
 	_hands = Node3D.new()
 	add_child(_hands)
+	skin.roughness = 0.75
+	# Fausthandschuh-Hände wie im Original: Handrücken zur Kamera, runde Fingerkuppe, Daumen innen
 	for x in [-0.28, 0.28]:
-		var h := MeshInstance3D.new()
-		var sm := CapsuleMesh.new()
-		sm.radius = 0.022
-		sm.height = 0.1
-		h.mesh = sm
-		h.material_override = skin
-		h.rotation_degrees = Vector3(70, 0, -20 if x > 0 else 20)
-		h.position = Vector3(x * 0.75, -0.24, -0.45)
+		var h := Node3D.new()
 		h.name = "Hand%s" % ("L" if x < 0 else "R")
+		h.position = Vector3(x * 0.92, -0.3, -0.5)
+		h.scale = Vector3.ONE * 0.88
+		h.rotation_degrees = Vector3(18, -14 if x > 0 else 14, -18 if x > 0 else 18)
 		_hands.add_child(h)
+		for part in [[Vector3(0, 0, 0.02), Vector3(1.0, 0.55, 1.1), 0.05], [Vector3(0, 0.004, -0.045), Vector3(0.95, 0.55, 0.9), 0.047]]:
+			var mi := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = part[2]
+			sm.height = part[2] * 2.0
+			sm.radial_segments = 24
+			sm.rings = 12
+			mi.mesh = sm
+			mi.material_override = skin
+			mi.position = part[0]
+			mi.scale = part[1]
+			h.add_child(mi)
+		var thumb := MeshInstance3D.new()
+		var tm := CapsuleMesh.new()
+		tm.radius = 0.016
+		tm.height = 0.07
+		thumb.mesh = tm
+		thumb.material_override = skin
+		thumb.position = Vector3(-0.045 if x > 0 else 0.045, 0.006, -0.01)
+		thumb.rotation_degrees = Vector3(-75, 0, 25 if x > 0 else -25)
+		h.add_child(thumb)
 	_bowl = Node3D.new()
 	_bowl.position = Vector3(0.2, -0.24, -0.5)
 	add_child(_bowl)

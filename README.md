@@ -23,6 +23,8 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 | Shabti | LMB aufheben · LMB auf Arbeitsposten/Polierstein/Hantelbank/Laufband = an die Arbeit · Q absetzen · Mausrad nächster · F Profil |
 | E am Arbeitsposten | Job wechseln: Schleppen → Schlammen → Bauen |
 | Förderbänder (Hammer) | LMB gedrückt halten und ziehen = Linie verlegen · R Pfeil drehen · Strg umkehren · Q halten entfernen |
+| Kurbel / Tretrad | Linke Maustaste gedrückt halten |
+| F auf Tempo-Zahnräder | Drehzahlräder: Übersetzung wählen und verbessern |
 | Förderbänder (Hände) | LMB Ziegel drauflegen · E Ziegel nehmen · E am Sortierer: Ausgang umstellen |
 | R / G | Bauplan drehen / Ziegel fallen lassen |
 | Enter / Esc | Chat / Pausemenü |
@@ -36,6 +38,7 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 5. Bleib im Schatten oder trink aus dem Wasserkrug – sonst kippst du in der Hitze um.
 6. Ab 400 Ziegeln öffnet der **Schabti-Markt**: Shabti kaufen, zu einem **Arbeitsposten** tragen und sie schleppen, schlammen oder bauen lassen. Sie kosten ein wenig Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie.
 7. **Förderbänder** bringen Ziegel aus Kisten und Lagern automatisch dorthin, wo sie gebraucht werden, mit Rampen auch die Pyramidenstufen hinauf.
+8. **Antrieb:** Handkurbel, Tretrad oder Nil-Wasserrad per Welle mit Maschinen verbinden (Schlammrad, Blasebalg, Zahnradhand). Jede Maschine braucht Belastung je Umdrehung – zu viel, und alles steht.
 
 ## Online spielen ohne Kosten
 

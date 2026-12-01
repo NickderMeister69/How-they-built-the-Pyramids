@@ -1,8 +1,32 @@
 # Entwicklungsstand
 
-**Version 0.5.0 · 01.12.2026 · Förderbänder und Lager (Phase 5)**
+**Version 0.6.0 · 01.12.2026 · Antrieb, neue Grafik, Maus-Symbole**
 
-## Neu in 0.5 (getestet)
+## Neu in 0.6 (getestet)
+
+- **Antrieb** (Reiter „Antrieb“, 7 Baupläne wie im Original [V v5 1:06/1:31]):
+  - **Welle** (4 pro Stück, als Linie ziehen) und **Getriebe** (30, um die Ecke oder verzweigen).
+  - **Wellenaufsatz** (40, eine Pyramidenstufe hinauf) und **Tempo-Zahnräder** (80, ×2 Tempo / ÷2 Kraft).
+  - Quellen:
+    - **Handkurbel**: 8 U/min, 64 Belastung, solange jemand kurbelt (linke Maustaste gedrückt halten oder ein Shabti).
+    - **Tretrad**: 6–28 U/min je nach Tempo des Läufers, 20 Belastung je U/min.
+    - **Nil-Wasserrad**: am Ufer, 8 U/min, 256 Belastung, zwei Shabti-Pfleger bis +40 %.
+  - Regel wie im Original: Jede Maschine braucht Belastung je Umdrehung. Braucht die Leitung mehr, als sie liefert, steht alles still („Überlastet: braucht 96 Belastung, die Leitung liefert 64 → gestoppt“).
+  - **DREHZAHLRÄDER-Menü** (F auf Tempo-Zahnräder): Übersetzung ÷2 … ×3, Verbesserungen bis ×5 und ×8.
+- **Neue Maschinen:**
+  - **Nil-Schlammrad** (977, angetrieben): schöpft Grubenlehm und schleudert ihn in Formen in 3,5 m.
+  - **Topfblasebalg** (900, angetrieben): trocknet Formen in seinem Kegel schneller.
+  - **Zahnradhand** (1.800, angetrieben): pflückt fertige Ziegel aus dem Regal vorne und legt sie hinten auf ein Band, in eine Kiste oder ein Lager.
+  - **Brennofen** (1.200): Formen in 2,4 m trocknen 4× so schnell. Mehrere Trockner addieren sich „je weniger“ [V].
+- **Grafik:**
+  - Gelände mit Dünen, Sandrippeln und feuchtem Ufer; Nil mit animiertem Wasser.
+  - Tafelberge, Palmen mit hängenden Wedeln, Büsche, Felsen.
+  - Ziegel mit Fugen und Relief; Holz- und Materialstruktur auf allen Gebäuden.
+  - ACES-Tonemapping, weiche Schatten, Umgebungsverdeckung, Glühen, Dunst, 4× MSAA.
+  - Fausthandschuh-Hände wie im Original.
+- **Steuerungsanzeige wie im Original:** Statt „LMB/RMB“ zeigen die Tooltips ein Maus-Symbol mit markierter Taste und „GEDRÜCKT HALTEN“; in Texten steht „Linksklick“, „Rechtsklick“ und „Mausrad“.
+
+## Aus 0.5
 
 Grundlage sind die Bauplan-Menüs aus den Videos („Belts“ und „Transportieren“), Details stehen in [docs/REFERENZ_VIDEOS.md](docs/REFERENZ_VIDEOS.md).
 
@@ -84,7 +108,6 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 1. **Transport-Rest:** Lehmhaufen (Ton auf Bändern), Straßenband, Nil-Kai (Händlerboot), Zahnradhand (braucht Antrieb); Lehm und Formen auf Bändern.
 2. **Shabti-Feinheiten:** Mittagsherd/Getränke (Zufriedenheit), weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt).
-3. **Antrieb:** Wasserrad, Wellen, Getriebe, Tretrad, Handkurbel, Last/Kapazität.
 4. **Veredeln:** Polierrad (mit Shabti-Plätzen), Schreiberbank (Schnitzen), Glasurofen, Druckpresse.
 5. **Gold:** Siebschale (A/D-Minispiel „Goldfieber“), Goldschmiedetiegel, Goldtruhe, Wiegesieb; Goldziegel-Ereignis.
 6. Tempel des Ptah, Große Sphinx, Koloss; Prestige-Wertung und Endsequenz.
@@ -100,12 +123,13 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
 - Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren bisher nur Ziegel, noch kein Lehm und keine Formen.
+- Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Lager und Bänder auf der Pyramide lassen sich nur abreißen, nicht wie im Original mit „E halten“ aufheben und versetzen.
 
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 85/85 Logik-Tests
-- 54/54 + 3/3 Netzwerk-Checks, auch mit dem exportierten Spielpaket
+- 107/107 Logik-Tests
+- 61/61 + 3/3 Netzwerk-Checks
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung
