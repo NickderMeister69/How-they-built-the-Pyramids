@@ -135,6 +135,21 @@ static func migrate(d: Dictionary) -> Dictionary:
 			if str(o.get("type", "")) == "schabti_markt" and bool(o.get("starter", false)):
 				o.pos = [mp.x, mp.y, mp.z]
 		v = 6
+	if v < 7:
+		# Nil-Kai am Ufer ergänzen (Händlerboote, 0.8.6)
+		var objs7: Dictionary = d.get("objects", {})
+		var has_kai := false
+		for k in objs7:
+			has_kai = has_kai or str(objs7[k].get("type", "")) == "nilkai"
+		if not has_kai:
+			var nid7 := int(d.get("next_id", 1)) + 10
+			var kp := WorldState.KAI_POS
+			objs7[str(nid7)] = {"type": "nilkai", "pos": [kp.x, kp.y, kp.z], "rot": 0.0, "t": 0.0, "starter": true}
+			d.objects = objs7
+			d.next_id = nid7 + 1
+		# Marktangebote ohne Spezialgebiet neu würfeln (World füllt leere Angebote auf)
+		d.offers = []
+		v = 7
 	d["save_version"] = v
 	return d
 

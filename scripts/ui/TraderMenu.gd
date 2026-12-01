@@ -1,0 +1,172 @@
+class_name TraderMenu
+extends Control
+## Nilhändler am Nil-Kai [V v5 2:28]: „DER NILHÄNDLER · Händlerin Tiye“, Münzen, „fährt in 3:58 ab“,
+## drei Karten mit ANNEHMEN / VERWERFEN. Eine angenommene Karte zeigt, welche Waren noch zum Kai müssen.
+
+var world: World
+var hud: HUD
+var _title: Label
+var _coins: Label
+var _timer: Label
+var _row: HBoxContainer
+var _foot: Label
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = Ui.theme()
+	hud.set_menu(true)
+	var cc := Ui.overlay(self)
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(980, 0)
+	cc.add_child(pc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	pc.add_child(v)
+	var head := HBoxContainer.new()
+	v.add_child(head)
+	head.add_child(Ui.button("✕", close_menu, 44))
+	_title = Ui.label("DER NILHÄNDLER", 32)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_child(_title)
+	var cb := PanelContainer.new()
+	var ch := HBoxContainer.new()
+	cb.add_child(ch)
+	ch.add_child(HUD._icon("coin", 32))
+	_coins = Ui.label("0", 24)
+	ch.add_child(_coins)
+	cb.custom_minimum_size = Vector2(150, 0)
+	head.add_child(cb)
+	_timer = Ui.label("", 14, Color(0.45, 0.35, 0.25))
+	_timer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_timer)
+	_row = HBoxContainer.new()
+	_row.add_theme_constant_override("separation", 14)
+	_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(_row)
+	_foot = Ui.label("Die Preise ändern sich bei jedem Besuch – nimm eine Karte an und bring die Waren per Förderband oder von Hand zum Kai. Das Boot wartet nicht!", 13, Color(0.45, 0.35, 0.25))
+	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_foot.custom_minimum_size.x = 900
+	v.add_child(_foot)
+	world.trader_changed.connect(_refresh)
+	world.coins_changed.connect(func(_c): _refresh())
+	_refresh()
+
+func _process(_d: float) -> void:
+	if world and world.state:
+		var t := world.state.trader
+		_timer.text = "fährt in %s ab" % _mmss(float(t.t)) if bool(t.here) else "Kein Boot am Kai · nächster Händler in ca. %d Min." % ceili(float(t.t) / 60.0)
+
+static func _mmss(sec: float) -> String:
+	var s := maxi(0, int(sec))
+	return "%d:%02d" % [s / 60, s % 60]
+
+func _refresh() -> void:
+	if not is_inside_tree() or world.state == null:
+		return
+	var t := world.state.trader
+	_coins.text = Ui.fmt(world.state.coins)
+	_title.text = "DER NILHÄNDLER · %s" % str(t.name) if bool(t.here) else "NIL-KAI"
+	for c in _row.get_children():
+		c.queue_free()
+	if not bool(t.here):
+		_row.add_child(Ui.label("Gerade liegt kein Boot an.", 18))
+		return
+	if (t.offers as Array).is_empty():
+		_row.add_child(Ui.label("Heute hat der Händler nichts mehr für euch.", 18))
+	for i in (t.offers as Array).size():
+		_row.add_child(_card(i, t.offers[i], i == int(t.active)))
+
+## „75 glasierte Ziegel“, „50 Goldplättchen“, „75 kg Ton“
+static func need_text(k: String, n: int) -> String:
+	return "%s %s" % [need_amount(k, n), need_noun(k)]
+
+static func need_amount(k: String, n: int) -> String:
+	return PowerSim._n(n / 1000.0) if k == "clay" else str(n)
+
+static func need_noun(k: String) -> String:
+	if k == "gold":
+		return "Goldplättchen"
+	if k == "clay":
+		return "kg Ton"
+	return {1: "Lehmziegel", 2: "polierte Ziegel", 3: "glasierte Ziegel", 4: "goldene Ziegel", 5: "geschnitzte Ziegel"}.get(int(k.substr(1)), "Ziegel")
+
+func _card(i: int, offer: Dictionary, active: bool) -> PanelContainer:
+	var c: Dictionary = Cfg.TRADER_CARDS[offer.id]
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", Ui.dark_box(0.92))
+	pc.custom_minimum_size = Vector2(300, 360)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	pc.add_child(v)
+	var ic := _CardIcon.new()
+	ic.kind = str(c.icon)
+	ic.custom_minimum_size = Vector2(0, 70)
+	v.add_child(ic)
+	var n := Ui.label(str(c.name), 20, Color(0.98, 0.85, 0.55))
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(n)
+	var k := Ui.label(str(c.kind), 11, Color(0.45, 0.7, 1.0))
+	k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(k)
+	var d := Ui.label(str(c.desc), 13, Color(0.95, 0.93, 0.88))
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.custom_minimum_size = Vector2(280, 100)
+	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(d)
+	var parts := ["%s Münzen" % Ui.fmt(int(offer.coins))]
+	for key in offer.need:
+		parts.append(need_text(key, int(offer.need[key])))
+	var price := Ui.label(" + ".join(parts), 14, Color(0.98, 0.85, 0.55))
+	price.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	price.custom_minimum_size.x = 280
+	v.add_child(price)
+	if active:
+		var miss := world.state.trader_missing()
+		var lines := []
+		for key in offer.need:
+			lines.append("%s: %s / %s" % [need_noun(key), need_amount(key, int(world.state.trader.got.get(key, 0))), need_amount(key, int(offer.need[key]))])
+		var st := Ui.label("ANGENOMMEN · bring zum Kai:\n" + "\n".join(lines) if not miss.is_empty() else "ANGENOMMEN", 13, Color(0.6, 0.9, 0.5))
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(st)
+	else:
+		var other_active := int(world.state.trader.active) >= 0
+		var acc := Ui.button("ANNEHMEN", func(): world.req_trade.rpc_id(1, i, true), 280)
+		acc.disabled = other_active or world.state.coins < int(offer.coins)
+		v.add_child(acc)
+		v.add_child(Ui.button("VERWERFEN", func(): world.req_trade.rpc_id(1, i, false), 280))
+	return pc
+
+func close_menu() -> void:
+	hud.set_menu(false)
+	queue_free()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") or event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		close_menu()
+
+## Einfaches gezeichnetes Kartenbild: Handschuh, Buch oder Obelisk.
+class _CardIcon extends Control:
+	var kind := ""
+	func _draw() -> void:
+		var c := size * 0.5
+		var gold := Color(0.95, 0.76, 0.25)
+		var blue := Color(0.2, 0.45, 0.85)
+		match kind:
+			"gloves":
+				draw_rect(Rect2(c.x - 16, c.y - 8, 32, 34), gold)
+				draw_circle(c + Vector2(0, -12), 18, gold)
+				draw_circle(c + Vector2(20, 0), 8, gold)
+				draw_circle(c + Vector2(0, 4), 6, blue)
+			"book":
+				draw_rect(Rect2(c.x - 26, c.y - 22, 52, 44), Color(0.55, 0.3, 0.15))
+				draw_rect(Rect2(c.x - 22, c.y - 18, 44, 36), Color(0.95, 0.88, 0.7))
+				draw_circle(c, 9, gold)
+			"obelisk":
+				var pts := PackedVector2Array([c + Vector2(-8, 30), c + Vector2(8, 30), c + Vector2(5, -20), c + Vector2(0, -30), c + Vector2(-5, -20)])
+				draw_colored_polygon(pts, Color(0.86, 0.74, 0.52))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(5, -20), c + Vector2(0, -30), c + Vector2(-5, -20)]), gold)

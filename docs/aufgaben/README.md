@@ -23,4 +23,5 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-007 | Monumente-Übersicht für Spieler (`docs/MONUMENTE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Aufgabendatei von Claude bereinigt) |
 | A-008 | Tastenliste für Spieler (`docs/STEUERUNG.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (ohne Korrekturen) |
 | A-009 | Maschinen-Upgrades für Spieler (`docs/MASCHINEN.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (2 Runden, Form von Claude korrigiert) |
-| A-010 | Bauplan-Liste auf Stand 0.8.5 (`docs/BAUPLAENE.md`) | OpenCode | OFFEN |
+| A-010 | Bauplan-Liste auf Stand 0.8.5 (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Tabellenformat von Claude korrigiert) |
+| A-011 | Shabti-Übersicht: Spezialgebiete und Neu würfeln (`docs/SHABTI.md`) | OpenCode | OFFEN |

@@ -71,9 +71,11 @@ func setup_new_world(name: String) -> void:
 	add_object("wasserkrug", Vector3(8.0, 0.0, CAMP_Z - 6.0), 0.0, true)
 	add_object("schabti_markt", MARKET_POS, -PI * 0.5, true)   # links neben dem Ziegelbasar
 	add_object("schattenhuette", HUT_POS, PI * 0.5, true)   # gratis von Anfang an, rechts neben dem Ziegelbasar
+	add_object("nilkai", KAI_POS, 0.0, true)                # Anlegestelle der Händlerboote
 
 const HUT_POS := Vector3(14.0, 0.0, CAMP_Z + 8.5)       # rechts neben dem Ziegelbasar (vom Lager aus)
 const MARKET_POS := Vector3(14.0, 0.0, CAMP_Z - 4.5)    # links neben dem Ziegelbasar
+const KAI_POS := Vector3(44.0, 0.0, -101.5)              # Nil-Kai am Ufer, rechts hinter den Lehmhaufen
 
 func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int:
 	var id := new_id()
@@ -136,7 +138,8 @@ static func footprint(type: String) -> float:
 		"lager", "wasserrad": return 3.8
 		"tretrad", "schlammrad", "tonschoepfer": return 2.2
 		"lehmhaufen": return 2.0
-		"basar", "sonnensegel", "schabti_markt", "schattenhuette": return 3.0
+		"basar", "sonnensegel", "schabti_markt", "schattenhuette", "nilkai": return 3.0
+		"sonnenobelisk": return 1.5
 		"rack": return 2.2
 	return 1.6
 
@@ -230,7 +233,7 @@ func throw_speed() -> float:
 	return Cfg.THROW_SPEED + Cfg.THROW_PER_REACH_LVL * team_lvl("weite_reichweite")
 
 func bricks_per_click(pname: String) -> int:
-	return 1 + pers_lvl(pname, "zus_haende")
+	return maxi(1 + pers_lvl(pname, "zus_haende"), Cfg.GLOVES_PER_CLICK if gloves else 1)
 
 func fan_hand_mult(pname: String) -> float:
 	return float(Cfg.PERSONAL_UPGRADES.handfaecher.vals[pers_lvl(pname, "handfaecher")])
@@ -290,6 +293,110 @@ func can_place(id: int, need_support := false) -> bool:
 	return not need_support or layout.is_supported(placed, id)
 
 var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
+
+# --- Nilhändler ---------------------------------------------------------------------
+## here: liegt ein Boot an; t: Sekunden bis Ankunft bzw. Abfahrt; offers: [{id, coins, need}]; active: angenommene Karte (-1);
+## got: bereits gelieferte Waren der aktiven Karte.
+var trader := {"here": false, "t": Cfg.TRADER_AWAY, "name": "", "offers": [], "active": -1, "got": {}, "visits": 0}
+var gloves := false          # Vergoldete Handschuhe (fürs Team)
+var trader_dirty := false    # Server: Bänder haben geliefert → Fortschritt senden
+var blueprints := {}         # vom Händler gekaufte Baupläne
+
+## Händlerzustand aus JSON (Zahlen kommen als float zurück).
+static func trader_from(tr: Dictionary) -> Dictionary:
+	var offers := []
+	for o in tr.get("offers", []):
+		var need := {}
+		for k in o.need:
+			need[str(k)] = int(o.need[k])
+		offers.append({"id": str(o.id), "coins": int(o.coins), "need": need})
+	var got := {}
+	for k in tr.get("got", {}):
+		got[str(k)] = int(tr.got[k])
+	return {"here": bool(tr.here), "t": float(tr.t), "name": str(tr.get("name", "")), "offers": offers,
+		"active": int(tr.get("active", -1)), "got": got, "visits": int(tr.get("visits", 0))}
+
+func plan_available(id: String) -> bool:
+	return not Cfg.PLANS[id].get("trader", false) or blueprints.has(id)
+
+## Server: Händler kommt und geht. Gibt "arrive"/"leave"/"" zurück.
+func trader_tick(dt: float, rng: RandomNumberGenerator) -> String:
+	var has_kai := false
+	for oid in objects:
+		has_kai = has_kai or objects[oid].type == "nilkai"
+	if not has_kai or placed_count < Cfg.TRADER_UNLOCK:
+		return ""
+	trader.t = float(trader.t) - dt
+	if float(trader.t) > 0.0:
+		return ""
+	if bool(trader.here):
+		trader.here = false
+		trader.t = Cfg.TRADER_AWAY
+		trader.offers = []
+		trader.active = -1
+		trader.got = {}
+		return "leave"
+	trader.here = true
+	trader.t = Cfg.TRADER_STAY
+	trader.visits = int(trader.visits) + 1
+	trader.name = Cfg.TRADER_NAMES[int(trader.visits) % Cfg.TRADER_NAMES.size()]
+	trader.offers = trader_offers(rng)
+	trader.active = -1
+	trader.got = {}
+	return "arrive"
+
+## Drei Angebote, Preise schwanken bei jedem Besuch.
+func trader_offers(rng: RandomNumberGenerator) -> Array:
+	var out := []
+	for id in Cfg.TRADER_CARDS:
+		if id == "goldhandschuhe" and gloves:
+			continue
+		if id == "sonnenobelisk" and blueprints.has(id):
+			continue
+		if id == "ras_almanach" and team_lvl("sonnentrocknung") >= int(Cfg.TEAM_UPGRADES.sonnentrocknung.max):
+			continue
+		var c: Dictionary = Cfg.TRADER_CARDS[id]
+		var f := 1.0 + rng.randf_range(-Cfg.TRADER_PRICE_VAR, Cfg.TRADER_PRICE_VAR)
+		var need := {}
+		for k in c.need:
+			need[k] = maxi(1, int(round(float(c.need[k]) * f / (1000.0 if k == "clay" else 1.0))) * (1000 if k == "clay" else 1))
+		out.append({"id": id, "coins": int(round(float(c.coins) * f / 10.0)) * 10, "need": need})
+	return out
+
+## Was von der aktiven Karte noch fehlt (Schlüssel wie need).
+func trader_missing() -> Dictionary:
+	var out := {}
+	if int(trader.active) < 0:
+		return out
+	var need: Dictionary = trader.offers[int(trader.active)].need
+	for k in need:
+		var m := int(need[k]) - int(trader.got.get(k, 0))
+		if m > 0:
+			out[k] = m
+	return out
+
+## Ware zum Kai liefern. Gibt die angenommene Menge zurück.
+func trader_deliver(key: String, amount: int) -> int:
+	var miss := trader_missing()
+	if not miss.has(key) or amount <= 0:
+		return 0
+	var n := mini(amount, int(miss[key]))
+	trader.got[key] = int(trader.got.get(key, 0)) + n
+	return n
+
+## Belohnung der aktiven Karte vergeben, wenn alles geliefert ist. Gibt die Karten-ID zurück ("" wenn noch nicht fertig).
+func trader_complete() -> String:
+	if int(trader.active) < 0 or not trader_missing().is_empty():
+		return ""
+	var id: String = trader.offers[int(trader.active)].id
+	match id:
+		"goldhandschuhe": gloves = true
+		"ras_almanach": team["sonnentrocknung"] = mini(team_lvl("sonnentrocknung") + 1, int(Cfg.TEAM_UPGRADES.sonnentrocknung.max))
+		"sonnenobelisk": blueprints[id] = true
+	trader.offers.remove_at(int(trader.active))
+	trader.active = -1
+	trader.got = {}
+	return id
 
 func apply_place(id: int, mat: int) -> int:
 	placed[id] = mat
@@ -373,6 +480,12 @@ func rack_fan_rate(rack_id: int) -> float:
 func rack_rate(rack_id: int) -> float:
 	var r: Dictionary = objects[rack_id]
 	var rate := rack_fan_rate(rack_id) * dry_mult()
+	# Sonnenobelisk [V]: Formen im Umkreis von 7 m trocknen 60 % schneller
+	for oid in objects:
+		var so: Dictionary = objects[oid]
+		if so.type == "sonnenobelisk" and Vector2(so.pos.x - r.pos.x, so.pos.z - r.pos.z).length() <= Cfg.SONNENOBELISK_RANGE:
+			rate *= Cfg.SONNENOBELISK_MULT
+			break
 	if float(r.get("blow_until", 0.0)) > play_time:
 		rate *= float(r.get("blow_mult", 1.0))
 	return rate
@@ -496,10 +609,14 @@ func to_dict() -> Dictionary:
 		"loose": ls,
 		"plans_bought": plans_bought.duplicate(),
 		"team": team.duplicate(),
+		"trader": trader.duplicate(true),
+		"gloves": gloves,
+		"blueprints": blueprints.duplicate(),
 		"blessings": blessings,
 		"shabti": _shabti_out(),
 		"offers": offers.duplicate(true),
 		"wage_t": wage_t,
+		"offer_t": offer_t,
 		"belts": _belts_out(),
 		"shafts": _shafts_out(),
 	}
@@ -606,6 +723,12 @@ static func from_dict(d: Dictionary) -> WorldState:
 		ws.plans_bought[k] = int(d.plans_bought[k])
 	for k in d.get("team", {}):
 		ws.team[k] = int(d.team[k])
+	ws.gloves = bool(d.get("gloves", false))
+	for k in d.get("blueprints", {}):
+		ws.blueprints[str(k)] = true
+	var tr = d.get("trader", {})
+	if tr is Dictionary and tr.has("here"):
+		ws.trader = trader_from(tr)
 	var bl = d.get("blessings", {})
 	if bl is Dictionary:
 		for b in bl:
@@ -627,6 +750,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 		for key in ["tier", "str", "spd", "sta", "skl", "price"]:
 			o[key] = int(o[key])
 	ws.wage_t = float(d.get("wage_t", 0.0))
+	ws.offer_t = float(d.get("offer_t", 0.0))
 	for pn in ws.players:
 		ws.players[pn].carried = []
 	for k in d.get("belts", {}):

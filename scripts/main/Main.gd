@@ -152,6 +152,7 @@ func _on_ui_request(what: String, oid: int) -> void:
 	match what:
 		"plans": m = PlansMenu.new()
 		"basar": m = BasarMenu.new()
+		"trader": m = TraderMenu.new()
 		"train":
 			m = TrainingGame.new()
 			m.oid = oid

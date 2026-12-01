@@ -28,6 +28,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.6)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 225/225. Neu:<br>• Nil-Kai in neuen Welten, Händler erst ab 2.000 Ziegeln, Ankunft mit 3 Karten, Preis ±20 %<br>• Kai nimmt nur passende Waren, Karte erst komplett erfüllt<br>• Sonnenobelisk +60 % Trocknung, Ras Almanach +1, Handschuhe 4 Ziegel pro Klick<br>• Abfahrt nach 4 Minuten, Speichern von Händler, Handschuhen und Bauplänen<br>• jedes Marktangebot genau ein Spezialgebiet, alle 8 kommen vor<br>• Wirkung jedes Spezialgebiets (Meistermaurer: 42 statt 27 Ziegel in 60 s)<br>• alte Angebote werden beim Laden neu gewürfelt<br>• Wasserkrug −20 %, alle 2 Minuten<br>• „Erste Schritte“: lokale Sicherung wird mit dem Spielstand zusammengeführt |
+| Speichern & Laden | ✅ Welt mit 3/6 „Erste Schritte“ gespeichert, neu geladen: Panel zeigt 3/6 |
+| 2-Instanzen-Netzwerktest | ✅ 84/84 Client, Prüfsummen identisch. Neu: Händler auf dem Client, Ras Almanach angenommen, Sonnenobelisk-Karte mit 2 goldenen Ziegeln von Hand beliefert, Schabti-Markt neu gewürfelt (−100 Münzen, neue Angebote mit Spezialgebiet) |
+| Rendering | ✅ `docs/screenshots/v086_kai.png` (Kai mit angelegtem Boot), `v086_haendler.png` (Händlermenü), `v086_markt.png` (Spezialgebiete und Neu würfeln) |
+| Nicht automatisch getestet | Waren per Förderband zum Kai im echten Spiel; Trink-Pause von Hand |
+
 ## Testbericht – 01.12.2026 (Version 0.8.5)
 
 | Test | Ergebnis |

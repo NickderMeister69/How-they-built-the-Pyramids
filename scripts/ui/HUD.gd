@@ -23,6 +23,7 @@ var _tut_count: Label
 var _tut_bar: ProgressBar
 var _tut_how: Label
 var _tut_how_box: PanelContainer
+var _tut_restored := false
 var _item_panel: PanelContainer
 var _item_tag: Label
 var _item_title: Label
@@ -545,6 +546,12 @@ func _on_inventory() -> void:
 		return
 	var inv := world.state.ensure_player(world.my_name())
 	var tut := int(inv.get("tut", 0))
+	if world.synced:
+		var missing := Settings.merge_tut(world.state.world_name, tut)
+		if missing != 0 and not _tut_restored:
+			_tut_restored = true
+			world.req_tut_restore.rpc_id(1, missing)
+			tut |= missing
 	_tut.visible = tut != WorldState.TUT_ALL
 	var n_done := 0
 	var cur := -1

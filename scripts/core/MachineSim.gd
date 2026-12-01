@@ -53,6 +53,8 @@ static func shabti_factor(sh: Dictionary) -> float:
 	var f := clampf(0.55 + 0.09 * int(sh.skl), 0.4, 1.4)
 	if ShabtiSim.has_trait(sh, "feine_haende"):
 		f *= 1.3
+	if ShabtiSim.has_trait(sh, "meisterpolierer"):
+		f *= 2.0
 	return f
 
 ## Mannschaft: stärkster Shabti voll, jeder weitere weniger [V „×1, +0,6, +0,4, …“]. Ergebnis als Faktor (1,38 = +138 %).

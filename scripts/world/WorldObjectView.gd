@@ -16,6 +16,7 @@ var _hopper_fill: MeshInstance3D
 var _barbell: Node3D
 var _slats: Array[MeshInstance3D] = []
 var _hut_fan: Node3D
+var _boat: Node3D
 var _rep := 0.0
 var _smoke: CPUParticles3D
 var _glitter: CPUParticles3D
@@ -45,6 +46,8 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"laufband": _build_treadmill()
 		"sonnensegel": _build_sail()
 		"schattenhuette": _build_hut()
+		"nilkai": _build_kai()
+		"sonnenobelisk": _build_sun_obelisk()
 		"wasserkrug": _build_jug()
 		"schilfliege": _build_cot()
 		"obelisk", "anubis", "tempel", "sphinx", "koloss": _build_monument()
@@ -333,6 +336,61 @@ func _build_hut() -> void:
 		_collider(Vector3(0.25, 2.6, 3.6), Vector3(x, 1.3, 0))
 	_collider(Vector3(4.5, 0.3, 4.3), Vector3(0, 2.77, -0.25))
 	_sign("SCHATTENHÜTTE", Vector3(0, 3.25, -2.3), 56)
+
+## Nil-Kai [V]: Holzdeck mit Sonnendach und Händlertisch (Waage, Stoffe), Steg in den Nil, Händlerboot.
+## Steg zeigt nach −z (zum Fluss).
+func _build_kai() -> void:
+	_part(Vector3(6.0, 0.25, 4.5), Vector3(0, 0.12, 0), WOOD)
+	for x in [-2.7, 2.7]:
+		for z in [-2.0, 2.0]:
+			_part(Vector3(0.18, 3.0, 0.18), Vector3(x, 1.6, z), WOOD_DARK)
+	_part(Vector3(6.4, 0.12, 4.9), Vector3(0, 3.1, 0), Color(0.82, 0.72, 0.5))
+	for i in 9:
+		_part(Vector3(0.7, 0.25, 0.04), Vector3(-2.8 + i * 0.7, 2.9, -2.45), BLUE if i % 2 == 0 else Color(0.95, 0.93, 0.86))
+	# Händlertisch mit Stoffbahn, Waage und Ware
+	_part(Vector3(2.6, 0.1, 1.1), Vector3(0, 1.0, 0.6), WOOD)
+	for x in [-1.1, 1.1]:
+		_part(Vector3(0.1, 0.9, 0.9), Vector3(x, 0.55, 0.6), WOOD_DARK)
+	_part(Vector3(1.0, 0.02, 1.12), Vector3(-0.4, 1.06, 0.6), BLUE)
+	_cyl(0.03, 0.03, 0.5, Vector3(0.7, 1.3, 0.6), GOLD)
+	_part(Vector3(0.6, 0.03, 0.03), Vector3(0.7, 1.55, 0.6), GOLD)
+	for x in [0.42, 0.98]:
+		_cyl(0.12, 0.1, 0.04, Vector3(x, 1.4, 0.6), GOLD)
+	_cyl(0.22, 0.18, 0.5, Vector3(2.2, 0.5, 1.5), Color(0.72, 0.36, 0.2))
+	# Steg auf Pfählen in den Fluss
+	_part(Vector3(2.2, 0.18, 7.0), Vector3(1.6, 0.15, -5.7), WOOD)
+	for z in [-3.0, -5.5, -8.0]:
+		for x in [0.6, 2.6]:
+			_cyl(0.12, 0.12, 2.0, Vector3(x, -0.6, z), WOOD_DARK)
+	# Händlerboot (nur wenn ein Händler da ist)
+	_boat = Node3D.new()
+	_boat.position = Vector3(-1.5, 0.0, -7.0)
+	add_child(_boat)
+	var hull := _part(Vector3(2.4, 0.9, 7.0), Vector3(0, 0.1, 0), Color(0.55, 0.3, 0.15), _boat)
+	hull.scale = Vector3(1, 1, 1)
+	_part(Vector3(2.6, 0.15, 7.2), Vector3(0, 0.6, 0), Color(0.85, 0.3, 0.2), _boat)
+	_cyl(0.08, 0.08, 5.0, Vector3(0, 3.0, 0), WOOD_DARK, _boat)
+	var sail := _part(Vector3(0.05, 3.2, 3.2), Vector3(0, 3.6, 0), Color(0.95, 0.93, 0.86), _boat)
+	sail.rotation.y = PI * 0.5
+	for i in 4:
+		_part(Vector3(0.06, 0.4, 3.22), Vector3(0, 2.4 + i * 0.8, 0), BLUE if i % 2 == 0 else Color(0.85, 0.3, 0.2), _boat).rotation.y = PI * 0.5
+	for i in 3:
+		_part(Vector3(0.5, 0.4, 0.5), Vector3(-0.4 + i * 0.4, 0.9, 1.5 - i * 0.6), Color(0.7, 0.5, 0.3), _boat)
+	_boat.visible = false
+	_collider(Vector3(6.0, 0.4, 4.5), Vector3(0, 0.2, 0))
+	_collider(Vector3(2.2, 0.4, 7.0), Vector3(1.6, 0.15, -5.7))
+	_sign("NIL-KAI", Vector3(0, 3.55, -2.45), 64)
+
+## Sonnenobelisk [V]: vergoldeter schlanker Obelisk auf einem Sockel.
+func _build_sun_obelisk() -> void:
+	_part(Vector3(1.4, 0.4, 1.4), Vector3(0, 0.2, 0), Color(0.86, 0.74, 0.52))
+	var shaft := _cyl(0.22, 0.42, 4.2, Vector3(0, 2.5, 0), GOLD)
+	(shaft.mesh as CylinderMesh).radial_segments = 4
+	shaft.rotation.y = PI * 0.25
+	var tip := _cyl(0.0, 0.22, 0.5, Vector3(0, 4.85, 0), Color(1.0, 0.9, 0.5))
+	(tip.mesh as CylinderMesh).radial_segments = 4
+	tip.rotation.y = PI * 0.25
+	_collider(Vector3(1.4, 4.8, 1.4), Vector3(0, 2.4, 0))
 
 func _build_jug() -> void:
 	_cyl(0.3, 0.42, 0.9, Vector3(0, 0.45, 0), Color(0.75, 0.38, 0.2))
@@ -731,6 +789,16 @@ func rep() -> void:
 	_rep = 1.0
 
 func _process(delta: float) -> void:
+	if _boat and world and world.state:
+		# Boot fährt beim Anlegen ein und beim Ablegen hinaus
+		var tr := world.state.trader
+		var here := bool(tr.here)
+		_boat.visible = here
+		if here:
+			var since := Cfg.TRADER_STAY - float(tr.t)
+			var off := clampf(1.0 - since / 6.0, 0.0, 1.0)
+			_boat.position.x = lerpf(-1.5, -40.0, off * off)
+			_boat.position.y = sin(Time.get_ticks_msec() / 700.0) * 0.08
 	if _barbell:
 		_barbell.get_node("Grip").visible = world != null and oid in world.stations.values()
 		_rep = maxf(0.0, _rep - delta * 2.5)
@@ -897,6 +965,24 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "Formen im Umkreis von %s m trocknen 4× so schnell" % PowerSim._n(Cfg.BRENNOFEN_RANGE)
 		"sonnensegel":
 			t.sub = "Im Schatten kühlst du ab"
+		"nilkai":
+			var tr := ws.trader
+			if ws.placed_count < Cfg.TRADER_UNLOCK:
+				t.sub = "Händler kommen ab %s Ziegeln" % Ui.fmt(Cfg.TRADER_UNLOCK)
+			elif not bool(tr.here):
+				t.sub = "Nächster Händler in ca. %d Minuten" % maxi(1, ceili(float(tr.t) / 60.0))
+			else:
+				t.sub = "%s legt an · fährt in %s ab" % [tr.name, TraderMenu._mmss(float(tr.t))]
+				t.lines.append(["E", "Handeln"])
+				var miss := ws.trader_missing()
+				if not miss.is_empty():
+					var parts := []
+					for k in miss:
+						parts.append(TraderMenu.need_text(k, int(miss[k])))
+					t.notes = ["Noch bringen: " + ", ".join(parts)]
+					t.lines.append(["Linksklick", "Waren abgeben"])
+		"sonnenobelisk":
+			t.sub = "Formen im Umkreis von 7 m trocknen 60 % schneller"
 		"schattenhuette":
 			var sitting := 0
 			if world:
@@ -906,8 +992,12 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "Schatten und Fächer · sitzend kühlst du doppelt so schnell ab · %d / %d Plätze belegt" % [sitting, Cfg.HUT_SEATS]
 			t.lines.append(["E", "Hinsetzen (aufstehen: E, Leertaste oder laufen)"])
 		"wasserkrug":
-			t.sub = "Kühles Nilwasser"
-			t.lines.append(["E", "Einen Schluck trinken"])
+			var lp: Player = world.local_player if world else null
+			if lp and lp.drink_cd > 0.0:
+				t.sub = "Kühles Nilwasser · wieder trinken in %s" % TraderMenu._mmss(lp.drink_cd)
+			else:
+				t.sub = "Kühles Nilwasser · ein Schluck: Hitze −20 % (alle 2 Minuten)"
+				t.lines.append(["E", "Einen Schluck trinken"])
 		"schilfliege":
 			t.sub = "Nickerchen: ausgeruht, Hitzeaufnahme −20 %"
 			t.lines.append(["E", "Hinlegen"])

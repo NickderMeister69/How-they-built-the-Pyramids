@@ -70,6 +70,16 @@ func _build_market() -> void:
 	_body.add_child(row)
 	for i in ws.offers.size():
 		row.add_child(_offer_card(i, ws.offers[i]))
+	var rr := HBoxContainer.new()
+	rr.alignment = BoxContainer.ALIGNMENT_CENTER
+	rr.add_theme_constant_override("separation", 12)
+	_body.add_child(rr)
+	var rb := Ui.button("NEU WÜRFELN · %s Münzen" % Ui.fmt(Cfg.SHABTI_REROLL_COST), func(): world.req_shabti_reroll.rpc_id(1), 300)
+	rb.disabled = ws.coins < Cfg.SHABTI_REROLL_COST or ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK
+	rb.tooltip_text = "Drei neue Shabti mit anderen Spezialgebieten"
+	rr.add_child(rb)
+	var nx := Ui.label("Jeder Shabti kann eine Sache besonders gut (★) · neue Angebote auch alle %d Minuten von selbst" % int(Cfg.SHABTI_OFFER_REFRESH / 60.0), 13, Color(0.45, 0.35, 0.25))
+	rr.add_child(nx)
 	var team := Ui.label("Euer Team: %d Shabti · Lohn %s Münzen / Minute" % [ws.shabti.size(), Ui.fmt(ShabtiSim.wage_total(ws))], 16)
 	team.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(team)
@@ -203,8 +213,9 @@ func _stats_grid(sh: Dictionary, show_xp: bool) -> GridContainer:
 
 func _trait_line(t: String) -> Label:
 	var tr: Dictionary = Cfg.SHABTI_TRAITS.get(t, {"name": t, "good": true, "desc": ""})
-	var l := Ui.label("%s %s · %s" % ["+" if tr.good else "−", tr.name, tr.desc], 14,
-		Color(0.55, 0.9, 0.55) if tr.good else Color(1.0, 0.5, 0.4))
+	var spec := bool(tr.get("spec", false))
+	var l := Ui.label("%s %s · %s" % ["★" if spec else ("+" if tr.good else "−"), tr.name, tr.desc], 15 if spec else 14,
+		Color(1.0, 0.82, 0.35) if spec else (Color(0.55, 0.9, 0.55) if tr.good else Color(1.0, 0.5, 0.4)))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 

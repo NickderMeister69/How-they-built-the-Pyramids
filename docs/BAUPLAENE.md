@@ -5,10 +5,13 @@
 |---|---|---|---|---|
 | Formenregal ×4 | 65 | +5 | sofort | Vier Formen für je einen Ziegel. |
 | Standventilator | 150 | +50 | 50 | Trocknung +100 % vor ihm. |
-| Tontrichter | 400 | +150 | 300 | Füllt Formen in 3,5 m automatisch. |
+| Tontrichter | 400 | +150 | 300 | Schluckt 20 kg Ton und schleudert ihn in nahe Formen. |
+| Lehmhaufen | 150 | +50 | 400 | Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab. |
 | Nil-Schlammrad | 977 | +200 | 2.000 | Schöpft Grubenlehm von allein und schleudert ihn in Formen. |
+| Tonschöpfer | 2.400 | +400 | 6.000 | Der große Bruder des Schlammrads: antreiben und eine Fabrik füttern. |
 | Topfblasebalg | 900 | +150 | 2.500 | Braucht eine drehende Welle: Formen in seinem Kegel trocknen schneller. |
 | Brennofen | 1.200 | +200 | 2.000 | Formen im Umkreis von 2,4 m trocknen 4× so schnell. |
+| Sonnenobelisk | 600 | +200 | Bauplan vom Nilhändler | Jede Form im Umkreis von 7 m trocknet 60 % schneller. |
 
 ## Transportieren
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
@@ -74,7 +77,8 @@ Jedes Monument gibt es einmal pro Team. Der Segen hängt von der Qualität der e
 | Hantelbank | 120 | +40 | sofort | Trainiert Stärke. |
 | Laufband | 120 | +40 | sofort | Trainiert Tempo. |
 | Sonnensegel | 30 | +10 | sofort | Spendet Schatten. |
-| Wasserkrug | 25 | +10 | sofort | E: Ein Schluck kühlt dich ab. |
+| Wasserkrug | 25 | +10 | sofort | E: Ein Schluck senkt die Hitze um 20 %. |
 | Schilfliege | 45 | +15 | sofort | E: Nickerchen – ausgeruht. |
+| Schattenhütte | 90 | +30 | sofort | E: Hinsetzen – Schatten und Ventilator. |
 
-Stand: Version 0.8.2 (aus GAME_VERSION in Cfg.gd)
+Stand: Version 0.8.6 (aus GAME_VERSION in Cfg.gd)

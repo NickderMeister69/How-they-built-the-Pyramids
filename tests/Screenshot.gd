@@ -172,6 +172,13 @@ func _run() -> void:
 			a.global_position = hp + Vector3((i - 1) * 1.1, 0.0, 0.85).rotated(Vector3.UP, PI)
 			a.rotation.y = PI
 			a.set_station("sit")
+	if args.has("trader") and world.is_server():
+		# Händler sofort anlegen lassen (Boot fährt ein)
+		world.state.placed_count = maxi(world.state.placed_count, Cfg.TRADER_UNLOCK)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 3
+		world.state.trader_tick(Cfg.TRADER_AWAY + 1.0, rng)
+		world.ev_trader.rpc(world.state.trader)
 	if args.has("avatar"):
 		# Vorschau der Spielerfigur: stehend, mit Ziegeln, auf der Hantelbank, auf dem Laufband
 		var cols := [Color(0.16, 0.30, 0.70), Color(0.7, 0.2, 0.2), Color(0.2, 0.55, 0.3), Color(0.55, 0.3, 0.7)]

@@ -297,6 +297,15 @@ static func capacity(type: String) -> int:
 
 static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 	var o: Dictionary = ws.objects[oid]
+	if o.type == "nilkai":
+		# Bänder liefern Waren für die angenommene Händlerkarte
+		var key := "clay" if mat == Cfg.MAT_CLAY else "m%d" % mat
+		var amount := Cfg.CLAY_LUMP_G if mat == Cfg.MAT_CLAY else 1
+		if ws.trader_missing().get(key, 0) < amount and not (key == "clay" and ws.trader_missing().has("clay")):
+			return false
+		ws.trader_deliver(key, amount)
+		ws.trader_dirty = true
+		return true
 	if mat == Cfg.MAT_CLAY:
 		# Tonklumpen gehen nur in Lehmhaufen und Tontrichter
 		var cap := Cfg.LEHMHAUFEN_CAP_G if o.type == "lehmhaufen" else (Cfg.HOPPER_CAP_G if o.type == "hopper" else 0)

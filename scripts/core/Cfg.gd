@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.5"
-const SAVE_VERSION := 6
-const NET_PROTOCOL := 11
+const GAME_VERSION := "0.8.6"
+const SAVE_VERSION := 7
+const NET_PROTOCOL := 12
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -92,6 +92,28 @@ const HEAT_SUN_WORK := 0.2           # [A] ≈ 8 min Arbeit in der Sonne bis zum
 const HEAT_SHADE := -5.0             # [A]
 const HEAT_HUT_SIT := -10.0          # [A] sitzen in der Schattenhütte (Ventilator)
 const HUT_SEATS := 3
+# --- Nil-Kai und Nilhändler [V v5 2:26–2:28] ------------------------------------------
+const TRADER_AWAY := 120.0           # [V] „Nächster Händler in ca. 2 Minuten“
+const TRADER_STAY := 240.0           # [V] „Ein Händler legt am Nil-Kai an – 4 Min. zum Handeln!“
+const TRADER_UNLOCK := 2000          # [A] ab so vielen Ziegeln kommen Händler
+const TRADER_NAMES := ["Händlerin Tiye", "Kapitän Ahmose"]   # [V]
+const TRADER_PRICE_VAR := 0.2        # [A] „Die Preise ändern sich bei jedem Besuch“ (±20 %)
+## Karten: coins = Münzen beim Annehmen; need = Waren, die zum Kai gebracht werden müssen
+## (m<Sorte> = Ziegel dieser Sorte, gold = Goldplättchen, clay = Gramm Ton). Texte und Grundpreise [V].
+const TRADER_CARDS := {
+	"goldhandschuhe": {"name": "Vergoldete Handschuhe", "kind": "HANDSCHUHE · FÜRS TEAM", "icon": "gloves",
+		"desc": "SELTEN! Die vergoldeten Handschuhe des Pharaos höchstpersönlich, mit Fayence-Skarabäus. Jeder Klick setzt 4 Ziegel – und sie funkeln.",
+		"coins": 2400, "need": {"gold": 50, "m3": 75}},
+	"ras_almanach": {"name": "Ras Almanach", "kind": "TEAM-UPGRADE · FÜR ALLE", "icon": "book",
+		"desc": "Team-Upgrade Sonnentrocknungs-Wissen +1 (für alle). Das alte Trocknungswissen des Südens …",
+		"coins": 3200, "need": {}},
+	"sonnenobelisk": {"name": "Sonnenobelisk", "kind": "BAUPLAN · FÜRS TEAM", "icon": "obelisk",
+		"desc": "Ein vergoldeter Obelisk, der Ras Hitze aufsaugt: Jede Form im Umkreis von 7 m trocknet 60 % schneller. Mit dem Hammer zu bauen, sobald du den Bauplan besitzt.",
+		"coins": 1850, "need": {"m4": 15, "clay": 75000}},
+}
+const GLOVES_PER_CLICK := 4          # [V] Vergoldete Handschuhe
+const SONNENOBELISK_RANGE := 7.0     # [V]
+const SONNENOBELISK_MULT := 1.6      # [V] „trocknet 60 % schneller“
 # Peitsche des Aufsehers [V v5 2:22:45: Werkzeug 4 „Peitsche des Aufsehers“]; Wirkung im Video nicht erklärt → [A]
 const WHIP_REACH := 8.0              # [A] m
 const WHIP_TIME := 8.0               # [A] s angetrieben
@@ -103,7 +125,8 @@ const SHOUT_LINES := ["Weiter so!", "Hopp, hopp, Ziegel für Pharao!", "Gute Arb
 const WHIP_LINES := ["Jawohl, Aufseher!", "Au! Schon gut, schon gut!", "Ich lauf ja schon!", "Mein Rücken …", "Schneller geht's nicht!", "Das melde ich dem Pharao!"]
 const CHEER_LINES := ["Für den Pharao!", "Wird gemacht!", "Ziegel um Ziegel!", "Hau ruck!", "Danke, Chef!", "Wir schaffen das!"]
 const STRIKE_LINES := ["Erst Lohn, dann Arbeit!", "Ohne Münzen kein Ziegel!", "Wir streiken!"]
-const HEAT_JUG := -60.0              # [A]
+const HEAT_JUG := -20.0              # [A] Spielerwunsch 0.8.6: ein Schluck = −20 % Hitze
+const DRINK_COOLDOWN := 120.0        # [A] Spielerwunsch 0.8.6: nur alle 2 Minuten trinken
 const HEAT_RESTED_MULT := 0.8        # [V] "Ausgeruht · Hitzeaufnahme -20 %"
 const RESTED_TIME := 120.0           # [A]
 
@@ -239,10 +262,15 @@ const PLANS := {
 	"sonnensegel": {"name": "Sonnensegel", "cat": "ausruhen", "cost": 30, "step": 10, "unlock": 0,
 		"short": "Spendet Schatten.", "desc": "Darunter kühlst du ab. Arbeiten in der Sonne heizt dich auf."},
 	"wasserkrug": {"name": "Wasserkrug", "cat": "ausruhen", "cost": 25, "step": 10, "unlock": 0,
-		"short": "E: Ein Schluck kühlt dich ab.", "desc": "Ein kühler Schluck senkt deine Hitze sofort deutlich."},
+		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
 	"schilfliege": {"name": "Schilfliege", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
 		"short": "E: Nickerchen – ausgeruht.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
 	# Eigene Ergänzung auf Spielerwunsch (nicht im Original belegt)
+	"nilkai": {"name": "Nil-Kai", "cat": "transport", "cost": 0, "step": 0, "unlock": 0, "unique": true, "hidden": true,
+		"short": "Hier legen die Händlerboote an.", "desc": "Anlegestelle am Nil: Alle paar Minuten kommt ein Händler mit drei Angeboten. Nimm eine Karte an und bring die Waren per Förderband oder von Hand zum Kai. Das Boot wartet nicht!"},
+	"sonnenobelisk": {"name": "Sonnenobelisk", "cat": "ton", "cost": 600, "step": 200, "unlock": 0, "trader": true,
+		"short": "Jede Form im Umkreis von 7 m trocknet 60 % schneller.",
+		"desc": "Ein vergoldeter Obelisk, der Ras Hitze aufsaugt [V]. Nur baubar, wenn ihr den Bauplan beim Nilhändler gekauft habt. Baupreis [A]."},
 	"schattenhuette": {"name": "Schattenhütte", "cat": "ausruhen", "cost": 90, "step": 30, "unlock": 0,
 		"short": "E: Hinsetzen – Schatten und Ventilator.", "desc": "Ein kleiner Lehmraum mit Dach, Sitzbank und Fächer. Drinnen bist du im Schatten; wer sich setzt, kühlt doppelt so schnell ab. Platz für 3."},
 }
@@ -380,4 +408,14 @@ const SHABTI_TRAITS := {
 	"flinke_fuesse": {"name": "Flinke Füße", "good": true, "desc": "Läuft 20 % schneller"},
 	"brotbauch": {"name": "Brotbauch", "good": false, "desc": "Will 30 % mehr Lohn"},
 	"traege": {"name": "Träge", "good": false, "desc": "Arbeitet 15 % langsamer"},
+	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
+	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},
+	"krugtraeger": {"name": "Krugträger", "good": true, "spec": true, "desc": "Trägt 50 % mehr Lehm pro Gang"},
+	"meistermaurer": {"name": "Meistermaurer", "good": true, "spec": true, "desc": "Trägt beim Bauen doppelt so viele Ziegel und setzt sie 50 % schneller"},
+	"laufbursche": {"name": "Laufbursche", "good": true, "spec": true, "desc": "Läuft beim Schleppen und Bauen 40 % schneller"},
+	"goldwaescher": {"name": "Goldwäscher", "good": true, "spec": true, "desc": "Siebt Gold 100 % schneller"},
+	"meisterpolierer": {"name": "Meisterpolierer", "good": true, "spec": true, "desc": "Poliert 100 % schneller (Polierstein und Polierrad)"},
+	"kraftsportler": {"name": "Kraftsportler", "good": true, "spec": true, "desc": "Trainiert an Hantelbank und Laufband 100 % schneller"},
+	"tretradlaeufer": {"name": "Tretradläufer", "good": true, "spec": true, "desc": "Dreht das Tretrad 50 % schneller"},
 }
+const SHABTI_REROLL_COST := 100                     # [A, Spielerwunsch] neue Angebote im Schabti-Markt

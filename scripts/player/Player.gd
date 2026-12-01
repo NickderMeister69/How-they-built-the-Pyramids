@@ -35,6 +35,7 @@ var _step_t := 0.0
 var heat := 0.0
 var in_shade := false
 var rested_t := 0.0
+var drink_cd := 0.0         # Sekunden bis zum nächsten Schluck aus dem Wasserkrug
 var collapsed_t := 0.0
 var _shade_t := 0.0
 var station_oid := -1       # Hantelbank/Laufband, an dem die Figur gerade trainiert
@@ -188,6 +189,7 @@ func _update_heat(delta: float, working: bool) -> void:
 			q.exclude.append((world.views[station_oid] as CollisionObject3D).get_rid())
 		in_shade = not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 	rested_t = maxf(0.0, rested_t - delta)
+	drink_cd = maxf(0.0, drink_cd - delta)
 	var rate := Cfg.HEAT_SHADE
 	if _station_kind == "sit":
 		in_shade = true

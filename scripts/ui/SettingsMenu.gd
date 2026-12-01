@@ -238,18 +238,21 @@ static func help_text() -> String:
 	t += h.call("Pyramide bauen")
 	t += "Zeig mit Ziegeln in der Hand auf ein freies Feld der Pyramide – die Vorschau zeigt, wo der Ziegel landet – und drück %s. Du kannst überall auf der Pyramide setzen, auch wenn die Schicht darunter noch Lücken hat. Gegen eine Stufe laufen = hochklettern. %s wirft einen Ziegel (auch zu Freunden), %s lässt ihn fallen.\n" % [_k("primary"), _k("secondary"), _k("drop")]
 	t += h.call("Hitze und Schatten")
-	t += "Oben rechts steht, ob du [b]in der Sonne[/b] oder [b]im Schatten[/b] bist. In der Sonne steigt deine Hitze, bei 100 %% kippst du kurz um. Abkühlen: im Schatten stehen (Sonnensegel, Pyramide, Schattenhütte), am Wasserkrug trinken %s oder auf der Schilfliege ein Nickerchen machen. In der [b]Schattenhütte[/b] hinsetzen %s kühlt doppelt so schnell.\n" % [_k("interact"), _k("interact")]
+	t += "Oben rechts steht, ob du [b]in der Sonne[/b] oder [b]im Schatten[/b] bist. In der Sonne steigt deine Hitze, bei 100 %% kippst du kurz um. Abkühlen: im Schatten stehen (Sonnensegel, Pyramide, Schattenhütte), am Wasserkrug trinken %s (−20 %% Hitze, alle 2 Minuten) oder auf der Schilfliege ein Nickerchen machen. In der [b]Schattenhütte[/b] hinsetzen %s kühlt doppelt so schnell.\n" % [_k("interact"), _k("interact")]
 	t += h.call("Stärker und schneller werden")
 	t += "Im Fitnessstudio: [b]Hantelbank[/b] → Stärke (mehr Ziegel auf einmal tragen), [b]Laufband[/b] → Tempo. Mit %s starten, dann %s drücken, wenn die Nadel im goldenen Bereich ist. Treffer hintereinander geben eine Kombo und mehr XP.\n" % [_k("interact"), _k("primary")]
 	t += h.call("Münzen, Ziegelbasar und Baupläne")
 	t += "Die Teamkasse gehört allen. Am [b]Ziegelbasar[/b] %s gibt es Team-Verbesserungen (für alle) und eigene Upgrades. Mit dem Baumeisterhammer %s oder %s öffnet %s die [b]Baupläne[/b]: %s baut, %s dreht, %s gedrückt halten reißt ab. Neue Baupläne werden mit mehr gesetzten Ziegeln freigeschaltet.\n" % [_k("interact"), _k("tool_hammer"), _k("hammer_b"), _k("secondary"), _k("primary"), _k("rotate"), _k("demolish")]
 	t += h.call("Shabti – eure Helfer")
 	t += "Ab 400 Ziegeln öffnet der [b]Schabti-Markt[/b]. Gekaufte Shabti hebst du mit %s auf und setzt sie mit %s an einen Arbeitsplatz (Arbeitsposten, Polierstein, Maschinen …). Sie bekommen Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie. %s zeigt das Profil eines Shabti.\n" % [_k("primary"), _k("primary"), _k("inspect")]
+	t += "Jeder Shabti im Markt kann eine Sache [b]besonders gut[/b] (★), z. B. Lehm doppelt so schnell schöpfen oder Ziegel schneller verbauen. Passt nichts, würfelst du die drei Angebote für [b]100 Münzen[/b] neu.\n"
 	t += "[b]Peitsche des Aufsehers[/b] %s: %s knallt – Shabti vor dir arbeiten 8 Sekunden lang 50 %% schneller. %s ruft dem Team etwas zu.\n" % [_k("tool_whip"), _k("primary"), _k("secondary")]
 	t += h.call("Förderbänder und Antrieb")
 	t += "Bänder legst du mit dem Hammer: %s gedrückt halten und ziehen. Rampen führen eine Stufe hoch, Splitter verteilen, Merger führen zusammen, Sortierer trennen nach Ziegelsorte. Maschinen mit Zahnrad brauchen [b]Antrieb[/b]: Handkurbel, Tretrad oder Wasserrad, verbunden über Wellen. Jede Maschine braucht Kraft – reicht sie nicht, steht alles still. [b]Ton[/b] fährt als Klumpen (1 kg) auf Bändern: Lehmhaufen oder Tonschöpfer → Band → Tontrichter. Tonklumpen von einem Band landen in deiner Lehmschale.\n" % _k("primary")
 	t += h.call("Bessere Ziegel")
 	t += "Polieren ×2 Münzen, Schnitzen ×3, Glasieren ×5, Vergolden ×30. Gold wäschst du an der Siebschale aus Ton (im Takt drücken) und schmilzt es im Goldschmiedetiegel – heiß halten mit %s.\n" % _k("secondary")
+	t += h.call("Nil-Kai und Händler")
+	t += "Ab 2.000 Ziegeln legt alle paar Minuten ein [b]Händlerboot[/b] am Nil-Kai an und bleibt 4 Minuten. Am Kai %s öffnest du sein Angebot: Nimm eine Karte an (Münzen sofort), dann bring die Waren von Hand (%s am Kai) oder per Förderband hin. Belohnungen: Vergoldete Handschuhe (4 Ziegel pro Klick), Ras Almanach (schneller trocknen) oder der Bauplan für den Sonnenobelisken.\n" % [_k("interact"), _k("primary")]
 	t += h.call("Monumente")
 	t += "Obelisk, Anubis, Tempel, Sphinx und Koloss gibt es je einmal pro Team. Füllt sie mit Ziegeln – ist eines voll, gilt sein [b]Segen für immer[/b] (z. B. schneller trocknen, mehr Münzen, mehr tragen). Bessere Ziegel geben einen stärkeren Segen.\n"
 	t += h.call("Zusammen spielen")

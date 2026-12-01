@@ -107,9 +107,13 @@ func _items_in(cat: String) -> Array[String]:
 			out.append(r)
 		return out
 	for id in Cfg.PLANS:
-		if Cfg.PLANS[id].cat == cat:
+		if Cfg.PLANS[id].cat == cat and _visible(id):
 			out.append(id)
 	return out
+
+## Versteckte Pläne (Nil-Kai) nie zeigen; Händler-Baupläne erst, wenn das Team sie gekauft hat.
+func _visible(id: String) -> bool:
+	return not Cfg.PLANS[id].get("hidden", false) and world.state.plan_available(id)
 
 func _cat_name(cat: String) -> String:
 	for c in Cfg.CATEGORIES:
@@ -135,7 +139,7 @@ func _refresh() -> void:
 	if q != "":
 		_cat_title.text = "Suche: " + _search.text
 		for id in Cfg.PLANS:
-			if str(Cfg.PLANS[id].name).to_lower().contains(q) or str(Cfg.PLANS[id].short).to_lower().contains(q):
+			if _visible(id) and (str(Cfg.PLANS[id].name).to_lower().contains(q) or str(Cfg.PLANS[id].short).to_lower().contains(q)):
 				_shown.append(id)
 	else:
 		_cat_title.text = _cat_name(_cat)

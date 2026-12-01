@@ -432,11 +432,16 @@ func _interact(w: World) -> void:
 		"basar": w.ui_request.emit("basar", target_oid)
 		"hantelbank", "laufband": w.ui_request.emit("train", target_oid)
 		"schattenhuette": w.req_station.rpc_id(1, target_oid)
+		"nilkai": w.ui_request.emit("trader", target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)
 		"wasserkrug":
-			player.cool(Cfg.HEAT_JUG)
-			Sfx.play("pour")
-			w.notify.emit("Ahh, kühles Nilwasser.")
+			if player.drink_cd > 0.0:
+				w.notify.emit("Du hast gerade erst getrunken – wieder in %s." % TraderMenu._mmss(player.drink_cd))
+			else:
+				player.cool(Cfg.HEAT_JUG)
+				player.drink_cd = Cfg.DRINK_COOLDOWN
+				Sfx.play("pour")
+				w.notify.emit("Ahh, kühles Nilwasser · Hitze −20 %")
 		"schilfliege":
 			player.cool(-100.0)
 			player.rested_t = Cfg.RESTED_TIME
@@ -463,13 +468,18 @@ func _primary(w: World, stack_n: int) -> void:
 				if Cfg.PLANS[build_plan].get("unique", false):
 					build_plan = ""
 		Player.TOOL_BOWL:
-			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "lehmhaufen":
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "nilkai":
+				w.req_kai_deliver.rpc_id(1, target_oid)
+			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "lehmhaufen":
 				w.req_heap.rpc_id(1, target_oid)
 			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "siebschale", "wiegesieb"]:
 				w.req_pour.rpc_id(1, target_oid)
 		Player.TOOL_HANDS:
 			if target_kind == "shabti" and target_sid >= 0:
 				w.req_shabti_pick.rpc_id(1, target_sid)
+				return
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "nilkai":
+				w.req_kai_deliver.rpc_id(1, target_oid)
 				return
 			if (w.state.ensure_player(player.player_name).get("carried", []) as Array).size() > 0 and target_kind == "object" \
 					and w.views.has(target_oid) and ShabtiSim.job_slots(w.views[target_oid].type) > 0:

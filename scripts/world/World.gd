@@ -272,6 +272,18 @@ func _send_inv(pname: String) -> void:
 func _send_obj(oid: int) -> void:
 	ev_obj.rpc(oid, state.objects[oid], state.coins)
 
+## Client meldet „Erste Schritte“, die er lokal schon erledigt hat (z. B. nach einem Namenswechsel)
+@rpc("any_peer", "call_local", "reliable")
+func req_tut_restore(bits: int) -> void:
+	if not is_server():
+		return
+	var pname := name_of(_sender())
+	if pname == "":
+		return
+	var p := state.ensure_player(pname)
+	p.tut = int(p.tut) | (bits & WorldState.TUT_ALL)
+	_send_inv(pname)
+
 func _tut(pname: String, flag: int) -> void:
 	var p := state.ensure_player(pname)
 	p.tut = int(p.tut) | flag
@@ -668,6 +680,9 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 	if pname == "" or not _near(s, pos, 10.0):
 		return
 	var plan: Dictionary = Cfg.PLANS[plan_id]
+	if plan.get("hidden", false) or not state.plan_available(plan_id):
+		ev_toast.rpc_id(s, "Diesen Bauplan habt ihr noch nicht – es gibt ihn beim Nilhändler.")
+		return
 	if state.placed_count < int(plan.unlock):
 		ev_toast.rpc_id(s, "Noch gesperrt – freigeschaltet bei %s Ziegeln." % Ui.fmt(int(plan.unlock)))
 		return
@@ -1427,6 +1442,17 @@ func _tick_power(delta: float) -> void:
 	for oid in PowerSim.tick(state, delta) + MachineSim.tick(state, delta) + GoldSim.tick(state, delta):
 		if state.objects.has(oid):
 			_send_obj(oid)
+	if state.trader_dirty:
+		state.trader_dirty = false
+		_trader_check()
+	match state.trader_tick(delta, _gold_rng):
+		"arrive":
+			ev_trader.rpc(state.trader)
+			ev_feed.rpc("Ein Händler legt am Nil-Kai an – 4 Min. zum Handeln!")
+			ev_sfx.rpc("buy", WorldState.KAI_POS)
+		"leave":
+			ev_trader.rpc(state.trader)
+			ev_feed.rpc("Das Händlerboot hat abgelegt. Nächster Händler in ca. 2 Minuten.")
 
 # ============================================================== Shabti
 func _spawn_shabti(sid: int) -> void:
@@ -1460,6 +1486,32 @@ func req_shabti_buy(idx: int) -> void:
 	ev_shabti_add.rpc(sid, state.shabti[sid], state.coins, state.offers)
 	ev_sfx.rpc("buy", mpos)
 	ev_feed.rpc("%s kaufte %s-Shabti %s (-%s)" % [pname, Cfg.SHABTI_TIERS[int(state.shabti[sid].tier)], state.shabti[sid].name, Ui.fmt(price)])
+
+## Schabti-Markt: alle Angebote für SHABTI_REROLL_COST Münzen neu würfeln [A, Spielerwunsch 0.8.6]
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_reroll() -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var market := -1
+	for oid in state.objects:
+		if state.objects[oid].type == "schabti_markt":
+			market = oid
+	if pname == "" or market < 0 or not _near(s, state.objects[market].pos, 6.0):
+		return
+	if state.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
+		ev_toast.rpc_id(s, "Der Schabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
+		return
+	if state.coins < Cfg.SHABTI_REROLL_COST:
+		ev_toast.rpc_id(s, "Nicht genug Münzen – Neu würfeln kostet %s." % Ui.fmt(Cfg.SHABTI_REROLL_COST))
+		return
+	state.coins -= Cfg.SHABTI_REROLL_COST
+	ShabtiSim.refresh_offers(state)
+	ev_coins.rpc(state.coins)
+	ev_offers.rpc(state.offers)
+	ev_sfx.rpc("buy", state.objects[market].pos)
+	ev_feed.rpc("%s würfelt neue Shabti aus (-%s)" % [pname, Ui.fmt(Cfg.SHABTI_REROLL_COST)])
 
 @rpc("authority", "call_local", "reliable")
 func ev_shabti_add(sid: int, sh: Dictionary, coins: int, offers: Array) -> void:
@@ -1788,6 +1840,98 @@ func ev_toast(text: String) -> void:
 @rpc("authority", "call_local", "unreliable")
 func ev_sfx(sfx: String, pos: Vector3) -> void:
 	Sfx.play_at(sfx, pos, self)
+
+# ============================================================== Nil-Kai und Nilhändler
+signal trader_changed
+
+@rpc("authority", "call_local", "reliable")
+func ev_trader(tr: Dictionary) -> void:
+	if state:
+		state.trader = WorldState.trader_from(tr)
+	trader_changed.emit()
+
+@rpc("authority", "call_local", "reliable")
+func ev_trader_reward(id: String, gloves: bool, blueprints: Dictionary, team: Dictionary) -> void:
+	if state:
+		state.gloves = gloves
+		state.blueprints = blueprints
+		state.team = team
+	notify.emit(("%s gekauft!" % Cfg.TRADER_CARDS[id].name).to_upper())
+	trader_changed.emit()
+	inventory_changed.emit()
+
+## Karte annehmen (accept) oder verwerfen. Beim Annehmen werden die Münzen fällig; die Waren kommen danach zum Kai.
+@rpc("any_peer", "call_local", "reliable")
+func req_trade(idx: int, accept: bool) -> void:
+	if not is_server() or not bool(state.trader.here) or idx < 0 or idx >= (state.trader.offers as Array).size():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "":
+		return
+	if not accept:
+		if idx == int(state.trader.active):
+			ev_toast.rpc_id(s, "Die angenommene Karte läuft schon – bring die Waren zum Kai.")
+			return
+		(state.trader.offers as Array).remove_at(idx)
+		if int(state.trader.active) > idx:
+			state.trader.active = int(state.trader.active) - 1
+		ev_trader.rpc(state.trader)
+		return
+	if int(state.trader.active) >= 0:
+		ev_toast.rpc_id(s, "Erst die angenommene Karte erfüllen – nur eine auf einmal.")
+		return
+	var offer: Dictionary = state.trader.offers[idx]
+	if state.coins < int(offer.coins):
+		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(int(offer.coins) - state.coins))
+		return
+	state.coins -= int(offer.coins)
+	state.trader.active = idx
+	state.trader.got = {}
+	ev_coins.rpc(state.coins)
+	ev_feed.rpc("%s nahm „%s“ an (-%s)" % [pname, Cfg.TRADER_CARDS[offer.id].name, Ui.fmt(int(offer.coins))])
+	_trader_check()
+
+## Von Hand liefern: Linksklick am Kai mit passenden Ziegeln, Gold oder Ton in der Schale.
+@rpc("any_peer", "call_local", "reliable")
+func req_kai_deliver(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid) or state.objects[oid].type != "nilkai":
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "" or not _near(s, state.objects[oid].pos, 7.0):
+		return
+	if int(state.trader.active) < 0:
+		ev_toast.rpc_id(s, "Erst eine Karte beim Händler annehmen (E).")
+		return
+	var p := state.ensure_player(pname)
+	var n := 0
+	var stack: Array = p.stack
+	var keep := []
+	for m in stack:
+		if state.trader_deliver("m%d" % int(m), 1) == 1:
+			n += 1
+		else:
+			keep.append(m)
+	p.stack = keep
+	var g := state.trader_deliver("gold", int(p.get("gold", 0)))
+	p.gold = int(p.get("gold", 0)) - g
+	var c := state.trader_deliver("clay", int(p.bowl))
+	p.bowl = int(p.bowl) - c
+	if n + g + c <= 0:
+		ev_toast.rpc_id(s, "Du hast nichts dabei, was der Händler noch braucht.")
+		return
+	_send_inv(pname)
+	ev_sfx.rpc("pour", state.objects[oid].pos)
+	_trader_check()
+
+## Server: Fortschritt senden und bei vollständiger Lieferung die Belohnung vergeben.
+func _trader_check() -> void:
+	var id := state.trader_complete()
+	ev_trader.rpc(state.trader)
+	if id != "":
+		ev_trader_reward.rpc(id, state.gloves, state.blueprints, state.team)
+		ev_feed.rpc("Handel abgeschlossen: %s" % Cfg.TRADER_CARDS[id].name)
 
 # ============================================================== Peitsche und Zurufe
 var _whip_t := {}   # peer -> letzte Aktion (Server)

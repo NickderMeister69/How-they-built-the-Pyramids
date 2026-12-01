@@ -1,6 +1,27 @@
 # Entwicklungsstand
 
-**Version 0.8.5 · 01.12.2026 · Ziegel überall setzen, Lehmhaufen und Ton auf Bändern, Lager neu geordnet**
+**Version 0.8.6 · 01.12.2026 · Nil-Kai mit Händlern, Shabti-Spezialgebiete und Neu würfeln, Trinken mit Pause, „Erste Schritte“ sicher gespeichert**
+
+## Neu in 0.8.6 (getestet)
+
+- **Nil-Kai und Nilhändler** (aus Video v5, 2:26–2:28 [V]):
+  - Jede Welt hat am Ufer einen Nil-Kai mit Sonnendach, Händlertisch und Waage. Alte Welten bekommen ihn beim Laden (Spielstand-Version 7).
+  - Ab 2.000 Ziegeln [A] legt ca. alle 2 Minuten [V „Nächster Händler in ca. 2 Minuten“] ein Boot an und bleibt 4 Minuten [V]. Meldung „Ein Händler legt am Nil-Kai an – 4 Min. zum Handeln!“ [V]. Händler: Händlerin Tiye, Kapitän Ahmose [V].
+  - Menü „DER NILHÄNDLER“ mit drei Karten, ANNEHMEN / VERWERFEN, Abfahrt-Countdown und dem Fußtext aus dem Video [V]:
+    - **Vergoldete Handschuhe:** 2.400 Münzen + 50 Goldplättchen + 75 glasierte Ziegel → jeder Klick setzt 4 Ziegel [V].
+    - **Ras Almanach:** 3.200 Münzen → Sonnentrocknungs-Wissen +1 für alle [V].
+    - **Sonnenobelisk:** 1.850 Münzen + 15 goldene Ziegel + 75 kg Ton → Bauplan; Formen in 7 m trocknen 60 % schneller [V]. Baupreis 600 [A].
+  - Preise schwanken je Besuch um bis zu ±20 % [A, V „Die Preise ändern sich bei jedem Besuch“]. Gekaufte Karten kommen nicht wieder.
+  - Waren bringt man von Hand (Linksklick am Kai) oder per Förderband in den Kai. Münzen werden beim Annehmen bezahlt; fährt das Boot vorher ab, verfällt die Karte ohne Erstattung [A].
+- **Shabti-Spezialgebiete** (eigene Ergänzung auf Wunsch, nicht aus dem Original):
+  - Jedes Marktangebot kann genau eine Sache besonders gut (★, gold im Markt und im Profil): Lehmgräber (Lehm schöpfen +100 %, dabei 30 % flinker), Krugträger (+50 % Lehm pro Gang), Meistermaurer (trägt beim Bauen doppelt so viele Ziegel, setzt 50 % schneller), Laufbursche (+40 % Tempo beim Schleppen und Bauen), Goldwäscher (Sieben +100 %), Meisterpolierer (Polieren +100 %), Kraftsportler (Training +100 %), Tretradläufer (Tretrad +50 %).
+  - „Am besten in“ im Profil berücksichtigt das Spezialgebiet.
+  - **Neu würfeln:** Knopf im Schabti-Markt, 100 Münzen, sofort drei neue Angebote (für alle Spieler gleich, Meldung im Verlauf).
+  - Alte Marktangebote ohne Spezialgebiet werden beim Laden einmal neu gewürfelt.
+- **Trinken:** Ein Schluck aus dem Wasserkrug senkt die Hitze um 20 % (vorher 60 %) und geht nur alle 2 Minuten. Der Tooltip zeigt die Restzeit.
+- **„Erste Schritte“ sicher gespeichert:** Der Fortschritt stand schon im Spielstand, hing aber am Spielernamen. Jetzt merkt sich das Spiel die erledigten Schritte zusätzlich je Welt in den Einstellungen und meldet sie dem Host. Bei einem Namenswechsel geht nichts mehr verloren. Der Markt-Timer wird jetzt ebenfalls gespeichert.
+- **Hilfe** um Nil-Kai, Spezialgebiete und Trinken ergänzt. Protokoll 12.
+- **OpenCode:** A-010 (Bauplan-Liste 0.8.5) abgenommen, Tabellenformat korrigiert. Neue Aufgabe A-011 (Spezialgebiete in `docs/SHABTI.md`).
 
 ## Neu in 0.8.5 (getestet)
 
@@ -296,7 +317,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest:** Lehmhaufen (Ton auf Bändern), Straßenband, Nil-Kai (Händlerboot); Lehm und Formen auf Bändern.
+1. **Transport-Rest:** Straßenband; Formen auf Bändern. Weitere Händlerkarten (im Video nur drei gesehen).
 2. **Shabti-Feinheiten:** Mittagsherd/Getränke (Zufriedenheit), weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt).
 3. **Veredeln-Feinheiten:** Druckerpresse-Upgrades (F) und Qualität 85–100 % [V], Glasurofen-Upgrades – Werte im Video noch nicht gesehen.
 4. **Gold-Feinheiten:**
@@ -312,13 +333,13 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Die Windows-EXE ist noch nicht auf Windows getestet (nur ihr Spielpaket unter Linux).
 - Online über zwei reale Netzwerke noch nicht erprobt.
 - Werte mit [A] in `scripts/core/Cfg.gd` sind geschätzt (u. a. Trocknungszeit, spätere Stufenpreise, Hitze-Raten).
-- Hitze wird lokal je Spieler berechnet (nicht serverseitig).
+- Hitze und die Trink-Pause werden lokal je Spieler berechnet (nicht serverseitig) und nicht gespeichert: Nach dem Laden startet man mit 0 % Hitze.
 - Baukosten von Sphinx (2.500) und Koloss (4.000) sind geschätzt [A]; Tempel 1.500 ist belegt.
 - Third-Person-Kamera (auch von vorne und an Stationen), Sitzen in der Schattenhütte und das Umbelegen per Maus/Tastatur sind nur in Screenshots und Logik-Tests geprüft, nicht von Hand.
 - Bauplan-Menü zeigt nur Kategorien mit funktionierenden Bauplänen (keine leeren Reiter).
 - Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
-- Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren bisher nur Ziegel, noch kein Lehm und keine Formen.
+- Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren Ziegel und Tonklumpen, noch keine Formen.
 - Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
 - Veredeln: Glasurofen-Tempo und -Kapazität, Schreiberbank-Tempo, die höheren Polierrad-Stufen und der Wellenbonus sind geschätzt [A].
@@ -327,7 +348,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 197/197 Logik-Tests
-- 80/80 + 3/3 Netzwerk-Checks
+- 225/225 Logik-Tests
+- 84/84 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

@@ -235,6 +235,8 @@ func _client_run() -> void:
 	await _refine_run()
 	await _gold_run()
 	await _station_run()
+	await _trader_run()
+	await _reroll_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -314,6 +316,14 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		var gp := world.state.ensure_player(sender)
 		gp.bowl = 3000
 		gp.stack = [1]
+		world._send_inv(sender)
+	elif text == "TEST_TRADER":
+		world.state.coins += 10000
+		world.ev_coins.rpc(world.state.coins)
+		if not bool(world.state.trader.here):
+			world.state.trader.t = 0.05
+		var tp := world.state.ensure_player(sender)
+		tp.stack = [Cfg.MAT_GOLD, Cfg.MAT_GOLD]
 		world._send_inv(sender)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
@@ -581,6 +591,52 @@ func _gold_run() -> void:
 		world.req_tiegel_blow.rpc_id(1, tg)
 		await wait(0.22)
 	check(float(world.state.objects[tg].heat) > 0.5, "Pusten heizt den Tiegel auf (%d %%), Client sieht es" % int(float(world.state.objects[tg].heat) * 100))
+
+func _trader_run() -> void:
+	world.req_chat.rpc_id(1, "TEST_TRADER")
+	for i in 20:
+		await wait(0.25)
+		if bool(world.state.trader.here):
+			break
+	check(bool(world.state.trader.here) and (world.state.trader.offers as Array).size() >= 2, "Händler am Nil-Kai, Angebote auf dem Client (%d)" % (world.state.trader.offers as Array).size())
+	var ia := -1
+	var io := -1
+	for i in (world.state.trader.offers as Array).size():
+		match str(world.state.trader.offers[i].id):
+			"ras_almanach": ia = i
+			"sonnenobelisk": io = i
+	var lv := world.state.team_lvl("sonnentrocknung")
+	world.req_trade.rpc_id(1, ia, true)
+	await wait(0.6)
+	check(ia >= 0 and world.state.team_lvl("sonnentrocknung") == lv + 1 and int(world.state.trader.active) == -1, "Ras Almanach angenommen: Sonnentrocknung +1 auf dem Client")
+	for i in (world.state.trader.offers as Array).size():
+		if str(world.state.trader.offers[i].id) == "sonnenobelisk":
+			io = i
+	world.req_trade.rpc_id(1, io, true)
+	await wait(0.5)
+	var kai := _first("nilkai")
+	await goto((world.state.objects[kai].pos as Vector3) + Vector3(0, 0.1, 3.0))
+	world.req_kai_deliver.rpc_id(1, kai)
+	await wait(0.5)
+	check(int(world.state.trader.active) >= 0 and int(world.state.trader.got.get("m4", 0)) == 2 and (inv().stack as Array).is_empty(),
+		"Sonnenobelisk angenommen, 2 goldene Ziegel von Hand am Kai abgegeben")
+
+func _reroll_run() -> void:
+	var m := _first("schabti_markt")
+	await goto((world.state.objects[m].pos as Vector3) + Vector3(0, 0.1, 3.0))
+	var c0 := world.state.coins
+	var before := str(world.state.offers)
+	world.req_shabti_reroll.rpc_id(1)
+	await wait(0.6)
+	var spec_ok := world.state.offers.size() == Cfg.SHABTI_OFFERS
+	for o in world.state.offers:
+		var n := 0
+		for t in o.traits:
+			if bool(Cfg.SHABTI_TRAITS[t].get("spec", false)):
+				n += 1
+		spec_ok = spec_ok and n == 1
+	check(world.state.coins == c0 - Cfg.SHABTI_REROLL_COST and str(world.state.offers) != before and spec_ok,
+		"Schabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
 
 func _station_run() -> void:
 	var hb := _first("hantelbank")

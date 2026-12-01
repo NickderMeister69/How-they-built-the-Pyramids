@@ -145,6 +145,8 @@ func _initialize() -> void:
 	_key_tests()
 	_hut_tests()
 	_clay_belt_tests()
+	_trader_tests()
+	_spec_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -975,3 +977,136 @@ func _clay_belt_tests() -> void:
 	ws2.rebuild_caches()
 	_bsim(ws2, 4.0)
 	check(BeltSim.item_count(ws2) == 2 and float(ws2.objects[ts].acc) == 500.0, "Tonschöpfer legt Klumpen auf das Band (%d, Rest %d g)" % [BeltSim.item_count(ws2), int(ws2.objects[ts].acc)])
+
+# ============================================================== Nil-Kai und Nilhändler
+func _trader_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Kai")
+	var kai := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "nilkai":
+			kai = oid
+	check(kai >= 0, "Neue Welt hat einen Nil-Kai am Ufer")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "" and not bool(ws.trader.here), "Vor %d Ziegeln kommt kein Händler" % Cfg.TRADER_UNLOCK)
+	ws.placed_count = Cfg.TRADER_UNLOCK
+	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "arrive" and bool(ws.trader.here) and (ws.trader.offers as Array).size() == 3
+		and str(ws.trader.name) in Cfg.TRADER_NAMES, "Nach ca. 2 Minuten legt ein Händler mit 3 Karten an [V]")
+	var ids := []
+	for o in ws.trader.offers:
+		ids.append(o.id)
+		var base: Dictionary = Cfg.TRADER_CARDS[o.id]
+		check(absf(float(o.coins) / float(base.coins) - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.01, "Preis %s schwankt höchstens ±20 %% (%d statt %d)" % [o.id, int(o.coins), int(base.coins)])
+	# Sonnenobelisk annehmen und Waren liefern
+	var idx := ids.find("sonnenobelisk")
+	ws.trader.active = idx
+	var need: Dictionary = ws.trader.offers[idx].need
+	check(ws.trader_deliver("m4", 9999) == int(need.m4) and ws.trader_deliver("m3", 5) == 0, "Kai nimmt nur, was die Karte braucht")
+	check(ws.trader_complete() == "", "Ohne Ton ist die Karte noch nicht erfüllt")
+	ws.trader_deliver("clay", int(need.clay))
+	check(ws.trader_complete() == "sonnenobelisk" and ws.plan_available("sonnenobelisk") and (ws.trader.offers as Array).size() == 2, "Alles geliefert: Bauplan Sonnenobelisk gehört dem Team")
+	# Sonnenobelisk lässt Formen in 7 m 60 % schneller trocknen
+	var rack := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "rack":
+			rack = oid
+	var r0 := ws.rack_rate(rack)
+	ws.add_object("sonnenobelisk", (ws.objects[rack].pos as Vector3) + Vector3(5, 0, 0), 0.0)
+	check(is_equal_approx(ws.rack_rate(rack), r0 * 1.6), "Sonnenobelisk: Formen in 7 m trocknen 60 % schneller [V]")
+	# Ras Almanach: Sonnentrocknungs-Wissen +1; Handschuhe: 4 Ziegel pro Klick
+	idx = -1
+	for i in (ws.trader.offers as Array).size():
+		if ws.trader.offers[i].id == "ras_almanach":
+			idx = i
+	ws.trader.active = idx
+	var lv := ws.team_lvl("sonnentrocknung")
+	check(ws.trader_complete() == "ras_almanach" and ws.team_lvl("sonnentrocknung") == lv + 1, "Ras Almanach: Sonnentrocknungs-Wissen +1 für alle [V]")
+	ws.ensure_player("Anna")
+	ws.gloves = true
+	check(ws.bricks_per_click("Anna") == 4, "Vergoldete Handschuhe: jeder Klick setzt 4 Ziegel [V]")
+	# Abfahrt nach 4 Minuten, Karte verfällt; Speichern hält Händler, Handschuhe und Baupläne
+	ws.trader.active = 0
+	check(ws.trader_tick(Cfg.TRADER_STAY + 1.0, rng) == "leave" and int(ws.trader.active) == -1 and (ws.trader.offers as Array).is_empty(), "Nach 4 Minuten legt das Boot ab, offene Karte verfällt [V]")
+	var ws2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(ws2.gloves and ws2.blueprints.has("sonnenobelisk") and not bool(ws2.trader.here) and is_equal_approx(float(ws2.trader.t), float(ws.trader.t)), "Händler, Handschuhe und Baupläne werden gespeichert")
+	ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng)
+	var again := []
+	for o in ws.trader.offers:
+		again.append(o.id)
+	check(not "sonnenobelisk" in again and not "goldhandschuhe" in again, "Schon gekaufte Karten kommen nicht wieder")
+
+# ============================================================== Shabti-Spezialgebiete, Neu würfeln, Trinken, Erste Schritte
+func _spec_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Spezial")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var all_spec := true
+	var seen := {}
+	for i in 200:
+		var o := ShabtiSim.gen_offer(ws, rng)
+		var n := 0
+		for t in o.traits:
+			if bool(Cfg.SHABTI_TRAITS[t].get("spec", false)):
+				n += 1
+				seen[t] = true
+		all_spec = all_spec and n == 1
+	check(all_spec, "Jedes Marktangebot hat genau ein Spezialgebiet (★)")
+	check(seen.size() == ShabtiSim.spec_traits().size(), "Alle %d Spezialgebiete kommen vor" % ShabtiSim.spec_traits().size())
+	var base := {"name": "T", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "job": -1}
+	var with := func(t: String) -> Dictionary:
+		var d := base.duplicate(true)
+		d.traits = [t]
+		return d
+	check(is_equal_approx(ShabtiSim.scoop_time(with.call("lehmgraeber")), Cfg.SHABTI_SCOOP_TIME * 0.5), "Lehmgräber schöpft Lehm doppelt so schnell")
+	check(ShabtiSim.clay_cap(ws, with.call("krugtraeger")) == int(ShabtiSim.clay_cap(ws, base) * 1.5), "Krugträger trägt 50 % mehr Lehm")
+	check(is_equal_approx(PowerSim.shabti_rpm(with.call("tretradlaeufer")), PowerSim.tretrad_rpm(3) * 1.5), "Tretradläufer dreht das Tretrad 50 % schneller")
+	check(is_equal_approx(MachineSim.shabti_factor(with.call("meisterpolierer")), MachineSim.shabti_factor(base) * 2.0), "Meisterpolierer poliert am Polierrad doppelt so gut")
+	var ap := ShabtiSim.aptitudes(with.call("meistermaurer"))
+	check(ap[0][0] == "Bauen", "Profil „Am besten in“: Meistermaurer ganz oben bei Bauen")
+	# Laufbursche: schneller nur bei Schleppen/Bauen
+	var post := ws.add_object("arbeitsposten", Vector3(0, 0, -60), 0.0)
+	ws.objects[post].mode = "bauen"
+	var lb: Dictionary = with.call("laufbursche")
+	var v0 := ShabtiSim.speed(ws, lb)
+	lb.job = post
+	check(is_equal_approx(ShabtiSim.speed(ws, lb), v0 * 1.4), "Laufbursche läuft beim Bauen 40 % schneller")
+	# Meistermaurer und Kraftsportler wirken in der Simulation
+	var a := _build_rate(ws, "")
+	var b := _build_rate(ws, "meistermaurer")
+	check(b >= a * 1.3, "Meistermaurer setzt in 60 s deutlich mehr Ziegel (%d statt %d)" % [b, a])
+	# Neu würfeln: Migration v7 leert alte Angebote ohne Spezialgebiet
+	var d := ws.to_dict()
+	d.save_version = 6
+	d.offers = [{"name": "Alt", "tier": 0, "str": 1, "spd": 1, "sta": 1, "skl": 1, "traits": [], "price": 300}]
+	check((SaveSystem.migrate(d).offers as Array).is_empty(), "Alte Marktangebote ohne Spezialgebiet werden beim Laden neu gewürfelt")
+	check(Cfg.SHABTI_REROLL_COST == 100, "Neu würfeln kostet 100 Münzen")
+	# Trinken
+	check(is_equal_approx(Cfg.HEAT_JUG, -20.0) and is_equal_approx(Cfg.DRINK_COOLDOWN, 120.0), "Wasserkrug: −20 % Hitze, nur alle 2 Minuten")
+	# Erste Schritte: lokale Sicherung kennt Schritte, die der Server (neuer Name) nicht hat
+	var st = root.get_node_or_null("Settings")
+	var keep: Dictionary = st.tut_progress.duplicate()
+	st.tut_progress = {SaveSystem.slug("Testwelt"): 7}
+	check(st.merge_tut("Testwelt", 0) == 7 and st.merge_tut("Testwelt", 24) == 7 and int(st.tut_progress[SaveSystem.slug("Testwelt")]) == 31,
+		"Erste Schritte: lokale Sicherung wird mit dem Spielstand zusammengeführt")
+	st.tut_progress = keep
+	st.save_settings()
+
+## Ziegel, die ein Bau-Shabti in 60 s aus einer vollen Kiste setzt
+func _build_rate(ws0: WorldState, t: String) -> int:
+	var ws := WorldState.new()
+	ws.setup_new_world("Bau")
+	var edge := ws.layout.center.z - ws.layout.base_side * Cfg.BRICK * 0.5
+	var post := ws.add_object("arbeitsposten", Vector3(10, 0, edge - 2.0), 0.0)
+	ws.objects[post].mode = "bauen"
+	var l := ws.add_object("lager", Vector3(14, 0, edge - 6.0), 0.0)
+	for i in 80:
+		(ws.objects[l].bricks as Array).append(Cfg.MAT_PLAIN)
+	ws.coins = 100000
+	ws.offers = [{"name": "B", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [t] if t != "" else [], "price": 0}]
+	var sid := ShabtiSim.buy(ws, 0, Vector3(10, 0, edge - 3.0))
+	ws.shabti[sid].job = post
+	var before := ws.placed_count
+	_sim(ws, 60.0)
+	return ws.placed_count - before

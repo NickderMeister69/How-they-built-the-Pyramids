@@ -110,7 +110,7 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 			if float(o.get("crank_until", 0.0)) > ws.play_time:
 				rpm = float(o.get("run_rpm", 6.0))
 			for sh in _shabti_at(ws, oid):
-				rpm = maxf(rpm, tretrad_rpm(int(sh.spd)))
+				rpm = maxf(rpm, shabti_rpm(sh))
 			return [rpm, rpm * float(Cfg.POWER_SOURCES.tretrad.cap_per_rpm)]
 		"wasserrad":
 			var bonus := 1.0 + Cfg.WASSERRAD_PFLEGER_BONUS * mini(2, _shabti_at(ws, oid).size())
@@ -120,6 +120,11 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 ## Tempo des Läufers (Spieler-Tempostufe bzw. Shabti-Tempo) → U/min, 6–28 [V-Spanne, A-Formel].
 static func tretrad_rpm(speed_lvl: int) -> float:
 	return clampf(6.0 + 2.0 * speed_lvl, 6.0, float(Cfg.POWER_SOURCES.tretrad.rpm_max))
+
+## Tretrad mit Shabti: Tretradläufer drehen 50 % schneller (auch über die Höchstdrehzahl hinaus)
+static func shabti_rpm(sh: Dictionary) -> float:
+	var r := tretrad_rpm(int(sh.spd))
+	return r * 1.5 if ShabtiSim.has_trait(sh, "tretradlaeufer") else r
 
 static func is_source(type: String) -> bool:
 	return Cfg.POWER_SOURCES.has(type)

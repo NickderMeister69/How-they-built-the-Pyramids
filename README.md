@@ -21,7 +21,7 @@ Alle Tasten lassen sich unter **Einstellungen → Steuerung** ändern. Unter **E
 | RMB | Hände: auf Formen pusten (bzw. fächeln) oder Ziegel werfen · Hammer: Baupläne · Peitsche: Zuruf ans Team |
 | LMB mit Peitsche | Knallen: Shabti vor dir arbeiten 8 s lang schneller |
 | V | Ansicht: Ego → Third-Person von hinten → von vorne (eigene Ergänzung) |
-| E | Benutzen: Basar, Hantelbank/Laufband, Schattenhütte (hinsetzen), Wasserkrug, Schilfliege, Ziegel aus Kiste, Karren schieben/loslassen · am Polierstein halten + Maus bewegen = polieren |
+| E | Benutzen: Basar, Nil-Kai (Händler), Hantelbank/Laufband, Schattenhütte (hinsetzen), Wasserkrug (alle 2 Min.), Schilfliege, Ziegel aus Kiste, Karren schieben/loslassen · am Polierstein halten + Maus bewegen = polieren |
 | Tab (halten) | Übersicht: Team, Spieler, Produktion, Shabti, Segen, Upgrades |
 | Q halten | Hammer: Abreißen |
 | Shabti | LMB aufheben · LMB auf Arbeitsposten/Polierstein/Hantelbank/Laufband = an die Arbeit · Q absetzen · Mausrad nächster · F Profil |

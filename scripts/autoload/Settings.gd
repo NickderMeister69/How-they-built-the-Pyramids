@@ -50,6 +50,7 @@ const BINDABLE := [
 	["players", "Übersicht (halten)"], ["chat", "Chat"], ["pause", "Pausemenü"],
 ]
 const LINKED := {"tab_switch": "demolish", "lock": "jump"}
+var tut_progress := {}   # Weltdatei-Kürzel -> erledigte „Erste Schritte“ (Sicherung, falls sich der Spielername ändert)
 var keys := {}   # action -> int (nur Abweichungen vom Standard werden gespeichert)
 
 func _setup_input() -> void:
@@ -177,6 +178,21 @@ func load_settings() -> void:
 	antialias = cf.get_value("video", "antialias", antialias)
 	quality = cf.get_value("video", "quality", quality)
 	sdfgi = cf.get_value("video", "sdfgi", sdfgi)
+	tut_progress = {}
+	if cf.has_section("tut"):
+		for k in cf.get_section_keys("tut"):
+			tut_progress[k] = int(cf.get_value("tut", k, 0))
+
+## „Erste Schritte“ je Welt: Server-Stand und lokale Sicherung zusammenführen.
+## Gibt die Bits zurück, die nur lokal bekannt sind (der Server soll sie übernehmen).
+func merge_tut(world_name: String, server_bits: int) -> int:
+	var k := SaveSystem.slug(world_name)
+	var local := int(tut_progress.get(k, 0))
+	var both := local | server_bits
+	if both != local:
+		tut_progress[k] = both
+		save_settings()
+	return local & ~server_bits
 
 func save_settings() -> void:
 	var cf := ConfigFile.new()
@@ -197,6 +213,8 @@ func save_settings() -> void:
 	cf.set_value("video", "antialias", antialias)
 	cf.set_value("video", "quality", quality)
 	cf.set_value("video", "sdfgi", sdfgi)
+	for k in tut_progress:
+		cf.set_value("tut", k, int(tut_progress[k]))
 	cf.save(PATH)
 
 func apply() -> void:

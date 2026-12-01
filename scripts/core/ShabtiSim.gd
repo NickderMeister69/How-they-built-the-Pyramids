@@ -28,8 +28,14 @@ static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
 	var o := {"name": Cfg.SHABTI_NAMES[rng.randi() % Cfg.SHABTI_NAMES.size()], "tier": tier,
 		"str": rng.randi_range(rg[0], rg[1]), "spd": rng.randi_range(rg[0], rg[1]),
 		"sta": rng.randi_range(rg[0], rg[1]), "skl": rng.randi_range(rg[0], rg[1]), "traits": []}
-	var keys := Cfg.SHABTI_TRAITS.keys()
-	var n := rng.randi_range(0, 1 + tier)
+	# Jedes Angebot hat ein Spezialgebiet, dazu 0..Stufe weitere Eigenschaften
+	var specs := spec_traits()
+	o.traits.append(specs[rng.randi() % specs.size()])
+	var keys := []
+	for k in Cfg.SHABTI_TRAITS:
+		if not bool(Cfg.SHABTI_TRAITS[k].get("spec", false)):
+			keys.append(k)
+	var n := rng.randi_range(0, tier)
 	for i in n:
 		var t: String = keys[rng.randi() % keys.size()]
 		if not t in o.traits:
@@ -37,6 +43,13 @@ static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
 	var stat_sum := int(o.str) + int(o.spd) + int(o.sta) + int(o.skl)
 	o.price = int(Cfg.SHABTI_BASE_PRICE[tier]) + int(Cfg.SHABTI_PRICE_PER_STAT[tier]) * stat_sum
 	return o
+
+static func spec_traits() -> Array:
+	var out := []
+	for k in Cfg.SHABTI_TRAITS:
+		if bool(Cfg.SHABTI_TRAITS[k].get("spec", false)):
+			out.append(k)
+	return out
 
 static func refresh_offers(ws: WorldState) -> void:
 	var rng := _rng()
@@ -67,14 +80,39 @@ static func speed(ws: WorldState, sh: Dictionary) -> float:
 	s *= 1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0
 	if has_trait(sh, "flinke_fuesse"):
 		s *= 1.2
+	var mode := _job_mode(ws, sh)
+	if has_trait(sh, "laufbursche") and mode in ["schleppen", "bauen"]:
+		s *= 1.4
+	if has_trait(sh, "lehmgraeber") and mode in ["schlammen", "siebschale"]:
+		s *= 1.3
 	return s
+
+## Art des aktuellen Jobs: schleppen / bauen / schlammen beim Arbeitsposten, sonst der Gebäudetyp
+static func _job_mode(ws: WorldState, sh: Dictionary) -> String:
+	var j := int(sh.get("job", -1))
+	if j < 0 or not ws.objects.has(j):
+		return ""
+	var o: Dictionary = ws.objects[j]
+	if o.type != "arbeitsposten":
+		return str(o.type)
+	var m := str(o.get("mode", ""))
+	return m if m in ["bauen", "schlammen"] else "schleppen"
 
 static func carry_cap(ws: WorldState, sh: Dictionary) -> int:
 	var c := 2 + int(sh.str) / 2 + (2 if has_trait(sh, "lastentraeger") else 0)
+	if has_trait(sh, "meistermaurer") and _job_mode(ws, sh) == "bauen":
+		c *= 2
 	return int(c * (1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0))
 
 static func clay_cap(ws: WorldState, sh: Dictionary) -> int:
-	return int(Cfg.MOLD_CLAY_G * (1 + int(sh.sta) / 2) * (1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0))
+	var c := Cfg.MOLD_CLAY_G * (1 + int(sh.sta) / 2) * (1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0)
+	if has_trait(sh, "krugtraeger"):
+		c *= 1.5
+	return int(c)
+
+## Zeit zum Lehm-/Tonschöpfen an der Grube (Lehmgräber: doppelt so schnell)
+static func scoop_time(sh: Dictionary) -> float:
+	return Cfg.SHABTI_SCOOP_TIME * (0.5 if has_trait(sh, "lehmgraeber") else 1.0)
 
 ## Arbeit lässt Ausdauer und Fähigkeit wachsen [V: "Rest wächst mit der Arbeit"]
 static func work_done(sh: Dictionary, ev: Array, sid: int) -> void:
@@ -91,12 +129,12 @@ static func aptitudes(sh: Dictionary) -> Array:
 	var sp := float(sh.spd)
 	var sa := float(sh.sta)
 	var sk := float(sh.skl)
-	var fine := 1.3 if has_trait(sh, "feine_haende") else 1.0
+	var fine := (1.3 if has_trait(sh, "feine_haende") else 1.0) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
 	var a := [
 		["Polieren", (sk * 0.7 + sa * 0.3) * fine],
-		["Schleppen", st * 0.6 + sp * 0.4 + (2.0 if has_trait(sh, "lastentraeger") else 0.0)],
-		["Lehm tragen", sa * 0.6 + sp * 0.4],
-		["Bauen", sk * 0.5 + st * 0.3 + sp * 0.2],
+		["Schleppen", st * 0.6 + sp * 0.4 + (2.0 if has_trait(sh, "lastentraeger") else 0.0) + (3.0 if has_trait(sh, "laufbursche") else 0.0)],
+		["Lehm tragen", sa * 0.6 + sp * 0.4 + (3.0 if has_trait(sh, "lehmgraeber") or has_trait(sh, "krugtraeger") else 0.0)],
+		["Bauen", sk * 0.5 + st * 0.3 + sp * 0.2 + (3.0 if has_trait(sh, "meistermaurer") else 0.0)],
 	]
 	for e in a:
 		e[1] = clampi(int(round(e[1] / 10.0 * 100.0)), 1, 100)
@@ -330,14 +368,14 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
 				return
-			sh.status = {"handkurbel": "Kurbelt", "tretrad": "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.tretrad_rpm(int(sh.spd))),
+			sh.status = {"handkurbel": "Kurbelt", "tretrad": "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.shabti_rpm(sh)),
 				"wasserrad": "Pflegt das Nil-Wasserrad"}[o.type]
 		"hantelbank", "laufband":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum Training"
 				return
 			var stat := "str" if o.type == "hantelbank" else "spd"
-			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0)))
+			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0 * (2.0 if has_trait(sh, "kraftsportler") else 1.0))))
 			var need := Cfg.xp_needed(int(sh[stat])) * 10
 			if int(sh.xp) >= need:
 				sh.xp = 0
@@ -388,7 +426,7 @@ static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary,
 		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
 		if not _move(ws, sh, bank, dt):
 			sh.status = "Läuft zur Tongrube"
-			sh.timer = Cfg.SHABTI_SCOOP_TIME
+			sh.timer = scoop_time(sh)
 			return
 		sh.status = "Schöpft Lehm"
 		if float(sh.timer) <= 0.0:
@@ -413,7 +451,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
 		if not _move(ws, sh, bank, dt):
 			sh.status = "Holt Ton für die Siebschale"
-			sh.timer = Cfg.SHABTI_SCOOP_TIME
+			sh.timer = scoop_time(sh)
 			return
 		sh.status = "Schöpft Ton"
 		if float(sh.timer) <= 0.0:
@@ -428,7 +466,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 	if int(o.pan) >= GoldSim.pan_cap(o):
 		sh.status = "Schale voll – nimm die Goldplättchen heraus"
 		return
-	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * work_mult(ws, sid) * dt, Cfg.SIEB_FLAKES_PER_KG, 1.0)
+	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * work_mult(ws, sid) * (2.0 if has_trait(sh, "goldwaescher") else 1.0) * dt, Cfg.SIEB_FLAKES_PER_KG, 1.0)
 	sh.status = "Siebt Ton (%d %% gewaschen)" % GoldSim.washed_pct(o)
 	if got > 0:
 		work_done(sh, ev, sid)
@@ -466,7 +504,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 	sh.status = "Setzt Ziegel"
 	if float(sh.timer) > 0.0:
 		return
-	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid)
+	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid) / (1.5 if has_trait(sh, "meistermaurer") else 1.0)
 	var mat: int = load.pop_back()
 	ws.apply_place(cell, mat)
 	work_done(sh, ev, sid)
@@ -480,7 +518,7 @@ static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: D
 	var crate := _nearest(ws, sh.pos, o.pos, STORES, func(_c): return true)
 	match int(o.brick):
 		Cfg.MAT_PLAIN:
-			var m := 0.6 * work_mult(ws, sid) * (1.3 if has_trait(sh, "feine_haende") else 1.0)
+			var m := 0.6 * work_mult(ws, sid) * (1.3 if has_trait(sh, "feine_haende") else 1.0) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
 			ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
 			sh.status = "%s (%d %%)" % ["Schnitzt" if o.type == "schreiberbank" else "Poliert", int(float(o.progress) * 100)]
 			ev.append(["obj", oid])
