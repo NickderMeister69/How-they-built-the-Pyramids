@@ -926,3 +926,9 @@ func _hut_tests() -> void:
 		if ws3.objects[oid].type == "schattenhuette":
 			n += 1
 	check(n == 1, "Spielstand mit eigener Hütte bekommt keine zweite")
+	# Version 4 mit Gratis-Hütte am alten Platz → wird an den neuen Platz gestellt
+	var d3: Dictionary = JSON.parse_string(JSON.stringify(ws.to_dict()))
+	d3.save_version = 4
+	d3.objects[str(huts[0])].pos = [36.0, 0.0, -81.0]
+	var ws4 := WorldState.from_dict(SaveSystem.migrate(d3))
+	check((ws4.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Gratis-Hütte aus der ersten 0.8.4 wandert neben den Ziegelbasar")

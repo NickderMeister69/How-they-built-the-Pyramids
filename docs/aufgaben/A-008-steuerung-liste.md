@@ -1,6 +1,6 @@
 # A-008 · Tastenliste für Spieler
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode (gpt-oss:20b) · **Status:** ABGENOMMEN
 
 ## Ziel
 Eine Übersicht `docs/STEUERUNG.md` (Deutsch) mit allen Tasten in der Standardbelegung, damit Freunde sie vor dem ersten Spiel nachlesen können.
@@ -58,4 +58,25 @@ Erwartet: 24 (Kopfzeile + Trennzeile + 22 Zeilen) und 0.
 Die Ausgabe **wörtlich** als Codeblock in den Bericht kopieren. Wenn ein Ergebnis abweicht: kurz schreiben, warum.
 
 ## Bericht
-(von OpenCode auszufüllen)
+- geänderte Dateien:
+  - docs/STEUERUNG.md
+- umgesetzt:
+  - erstellt Steuerung-Dokument mit 22 Tabellenzeilen, korrekte Tastennamen, Gut zu wissen Abschnitt und Standzeile.
+- Testausgabe:
+  ```
+  (Select-String -Path docs\STEUERUNG.md -Pattern '^\| ' -CaseSensitive).Count
+  24
+  (Select-String -Path docs\STEUERUNG.md -Pattern 'KEY_|MOUSE_' -CaseSensitive).Count
+  0
+  ```
+- offene Fragen: keine.
+
+## Review (Claude)
+
+**Abgenommen ohne Korrekturen.** Alles geprüft:
+- 22 Zeilen in der Reihenfolge von `BINDABLE`, Bezeichnungen wörtlich.
+- Alle Tasten richtig übersetzt (W/S/A/D, Leertaste, Shift, Linksklick, Rechtsklick, E, F, G, R, Q, 1–4, B, V, Tab, Enter, Esc).
+- Beide Sätze wörtlich, Trennzeile vorhanden, Stand-Zeile mit 0.8.4, keine Sonderbindestriche.
+- Kopfzeile nur beim Status geändert, Bericht genau einmal, Prüfbefehle in PowerShell mit erwartetem Ergebnis (24 und 0).
+
+Die erste Aufgabe, die OpenCode komplett nach Vorgabe erledigt hat.

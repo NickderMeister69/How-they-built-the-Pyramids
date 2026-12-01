@@ -32,9 +32,9 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 
 | Test | Ergebnis |
 |---|---|
-| Logik-Tests | ✅ 187/187. Neu: Neue Welt hat die Hütte; alter Spielstand bekommt sie; wer schon eine hat, bekommt keine zweite |
+| Logik-Tests | ✅ 188/188. Neu: Neue Welt hat die Hütte; alter Spielstand bekommt sie; wer schon eine hat, bekommt keine zweite; Hütte vom alten Platz rückt neben den Basar |
 | 2-Instanzen-Netzwerktest | ✅ 80/80 Client + 3/3 Host, Prüfsummen identisch. Die Hütte steht so, dass sie die Testbauten (Obelisk) nicht blockiert |
-| Rendering | ✅ `docs/screenshots/v084_huette_lager.png` |
+| Rendering | ✅ `docs/screenshots/v084_huette_lager.png` (Hütte rechts neben dem Ziegelbasar), `v084_schilder.png` (Wegweiser am Fitnessstudio) |
 
 ## Testbericht – 01.12.2026 (Version 0.8.3)
 

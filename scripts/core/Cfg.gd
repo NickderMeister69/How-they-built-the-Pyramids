@@ -4,7 +4,7 @@ class_name Cfg
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
 const GAME_VERSION := "0.8.4"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const NET_PROTOCOL := 10
 
 # --- Pyramide -----------------------------------------------------------

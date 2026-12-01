@@ -70,9 +70,9 @@ func setup_new_world(name: String) -> void:
 	add_object("sonnensegel", Vector3(-18.5, 0.0, CAMP_Z + 4.0), 0.0, true)
 	add_object("wasserkrug", Vector3(8.0, 0.0, CAMP_Z - 6.0), 0.0, true)
 	add_object("schabti_markt", Vector3(24.0, 0.0, CAMP_Z + 2.0), -PI * 0.5, true)
-	add_object("schattenhuette", HUT_POS, PI * 0.5, true)   # gratis von Anfang an, neben dem Schabti-Markt
+	add_object("schattenhuette", HUT_POS, PI * 0.5, true)   # gratis von Anfang an, rechts neben dem Ziegelbasar
 
-const HUT_POS := Vector3(36.0, 0.0, CAMP_Z + 3.0)
+const HUT_POS := Vector3(14.0, 0.0, CAMP_Z + 8.5)
 
 func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int:
 	var id := new_id()

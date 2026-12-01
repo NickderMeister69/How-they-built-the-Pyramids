@@ -4,10 +4,11 @@
 
 ## Neu in 0.8.4 (getestet)
 
-- **Schattenhütte gratis:** Jede Welt hat von Anfang an eine Schattenhütte rechts neben dem Schabti-Markt, die Öffnung zeigt zum Lager. Sie gehört wie Basar und Fitnessstudio zur Grundausstattung.
-- **Bestehende Welten** bekommen sie beim Laden automatisch dazu (Spielstand-Version 4). Wer schon eine gebaut hat, bekommt keine zweite.
+- **Schattenhütte gratis:** Jede Welt hat von Anfang an eine Schattenhütte, rechts neben dem Ziegelbasar (vom Lager aus gesehen); die Öffnung zeigt zum Lager. Sie gehört wie Basar und Fitnessstudio zur Grundausstattung.
+- **Wegweiser „Fitnessstudio“** steht jetzt direkt am Fitnessstudio (vorher neben dem Formenregal).
+- **Bestehende Welten** bekommen sie beim Laden automatisch dazu (Spielstand-Version 4). Wer schon eine gebaut hat, bekommt keine zweite. Wer die erste 0.8.4-EXE gespielt hat, bei dem rückt die Gratis-Hütte beim Laden an den neuen Platz (Version 5).
 - Weitere Hütten lassen sich weiter über die Baupläne kaufen.
-- **OpenCode:** neue Aufgabe A-008 (Tastenliste `docs/STEUERUNG.md`).
+- **OpenCode:** A-008 (Tastenliste `docs/STEUERUNG.md`) ohne Korrekturen abgenommen.
 
 ## Neu in 0.8.3 (getestet)
 
@@ -305,7 +306,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 187/187 Logik-Tests
+- 188/188 Logik-Tests
 - 80/80 + 3/3 Netzwerk-Checks
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

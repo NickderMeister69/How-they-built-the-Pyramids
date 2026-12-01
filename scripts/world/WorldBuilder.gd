@@ -374,7 +374,7 @@ static func build(world: Node3D, layout: PyramidLayout = null) -> void:
 		env.add_child(pile)
 		i += 1
 	# Wegweiser [V]
-	signpost(env, Vector3(-8, 0, -88), "FITNESSSTUDIO", 0.0)
+	signpost(env, Vector3(-12.5, 0, -76.5), "FITNESSSTUDIO", PI * 0.5)   # direkt am Fitnessstudio (Hantelbank, Sonnensegel, Laufband)
 	signpost(env, Vector3(0, 0, -72), "PYRAMIDE", PI * 0.5)
 	signpost(env, Vector3(-6, 0, -98), "TONGRUBE", 0.0)
 	# Palmen, Büsche und Felsen entlang des Flusses

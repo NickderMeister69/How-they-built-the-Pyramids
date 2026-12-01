@@ -21,4 +21,5 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-005 | Upgrade-Liste für Spieler (`docs/UPGRADES.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Form von Claude korrigiert) |
 | A-006 | Shabti-Übersicht für Spieler (`docs/SHABTI.md`) | OpenCode | ABGENOMMEN (mit Korrekturen) |
 | A-007 | Monumente-Übersicht für Spieler (`docs/MONUMENTE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (Aufgabendatei von Claude bereinigt) |
-| A-008 | Tastenliste für Spieler (`docs/STEUERUNG.md`) | OpenCode | OFFEN |
+| A-008 | Tastenliste für Spieler (`docs/STEUERUNG.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (ohne Korrekturen) |
+| A-009 | Maschinen-Upgrades für Spieler (`docs/MASCHINEN.md`) | OpenCode | OFFEN |

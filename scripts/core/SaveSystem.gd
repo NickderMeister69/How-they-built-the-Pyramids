@@ -104,7 +104,7 @@ static func migrate(d: Dictionary) -> Dictionary:
 		d.next_id = nid3 + 1
 		v = 3
 	if v < 4:
-		# v0.8.3 → v0.8.4: Schattenhütte gratis neben dem Schabti-Markt
+		# v0.8.3 → v0.8.4: Schattenhütte gratis rechts neben dem Ziegelbasar
 		var objs4: Dictionary = d.get("objects", {})
 		var has_hut := false
 		for k in objs4:
@@ -116,6 +116,16 @@ static func migrate(d: Dictionary) -> Dictionary:
 			d.objects = objs4
 			d.next_id = nid4 + 1
 		v = 4
+	if v < 5:
+		# Gratis-Hütte aus der ersten 0.8.4-EXE an ihren endgültigen Platz rechts neben dem Ziegelbasar
+		var objs5: Dictionary = d.get("objects", {})
+		var hp5 := WorldState.HUT_POS
+		for k in objs5:
+			var o: Dictionary = objs5[k]
+			if str(o.get("type", "")) == "schattenhuette" and bool(o.get("starter", false)):
+				o.pos = [hp5.x, hp5.y, hp5.z]
+				o.rot = PI * 0.5
+		v = 5
 	d["save_version"] = v
 	return d
 
