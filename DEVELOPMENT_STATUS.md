@@ -1,8 +1,31 @@
 # Entwicklungsstand
 
-**Version 0.6.0 · 01.12.2026 · Antrieb, neue Grafik, Maus-Symbole**
+**Version 0.7.0 · 01.12.2026 · Veredeln: Polierrad, Glasurofen, Druckerpresse, Schreiberbank**
 
-## Neu in 0.6 (getestet)
+## Neu in 0.7 (getestet)
+
+- **Reiter „Veredeln“ mit allen 5 Bauplänen aus dem Video** [V v5 1:42:20], Texte und Preise wie im Original: Polierstein 80, Polierrad 1.640, Schreiberbank 900, Glasurofen 2.800, Druckerpresse 4.000.
+- **Polierrad** [V v5 1:37:50]:
+  - Poliert Lehmziegel von allein, solange Shabti an den Speichen schieben.
+  - Mannschaft wie im Original: Der stärkste Shabti zählt ×1, jeder weitere weniger (+0,6, +0,4, +0,3). Fähigkeit und „Feine Hände“ machen schneller [A].
+  - Eine Welle am schwarzen Eingangskasten treibt zusätzlich an (+6 % Tempo je U/min [A]).
+  - Eingang und Ausgang: Bänder füllen und leeren das Rad. Linksklick legt Lehmziegel ein oder nimmt fertige heraus.
+  - **Upgrade-Menü (F)** genau wie im Video: „Polierrad · LEVEL x/8 · bezahlt aus der Teamkasse“ mit drei Spalten:
+    - Polierzeit 2 → 1,4 → 0,9 → 0,6 s/Ziegel.
+    - Behälter ×1 → ×2 → ×4 (40/80/160).
+    - Mannschaft 2 → 3 → 4 Plätze.
+    - Darunter die CREW-Zeile mit dem Beitrag jedes Shabti.
+    - Video-Preise: 2.500 / 1.200 / 2.500. Die übrigen Stufen sind [A].
+  - Tooltip wie im Original: „Lehm 10 / 80 → poliert 7 / 80 · Alle 0,9 s ein Ziegel · Tempo ×1,5 · Mannschaft 2 / 2 · +149 % · Keine Wellenkraft · ihr schwarzer Eingangskasten ist frei“.
+- **Glasurofen**: brennt polierte Ziegel zu glasierten (×5), 6 s pro Ziegel, 8 Plätze [A].
+- **Druckerpresse**: angetrieben, prägt Lehmziegel zu geschnitzten Ziegeln (×3), alle 10 s einen bei 16 U/min [V]. Ohne Welle steht sie still.
+- **Schreiberbank**: Ziegel auflegen und mit E gedrückt halten plus Mausbewegung schnitzen (dauert doppelt so lange wie Polieren [A]). Ein Shabti schnitzt von selbst. Ergebnis: geschnitzter Ziegel (×3).
+- **Neue Ziegelsorte „geschnitzt“** (×3 [V]).
+- Maschinen mit Ziegeln darin lassen sich nicht abreißen („Erst die Maschine leeren …“).
+- **Netzwerk:** Protokoll 7. Alle Maschinen rechnet der Host. Neue RPCs: `req_machine`, `req_machine_upgrade`.
+- **Aufgabenteilung:** OpenCode hat A-001 (Multiplayer-Anleitung) geliefert. Das Review hat 8 Nachbesserungen ergeben, die Aufgabe ist wieder bei OpenCode.
+
+## Aus 0.6
 
 - **Antrieb** (Reiter „Antrieb“, 7 Baupläne wie im Original [V v5 1:06/1:31]):
   - **Welle** (4 pro Stück, als Linie ziehen) und **Getriebe** (30, um die Ecke oder verzweigen).

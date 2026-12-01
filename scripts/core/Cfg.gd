@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.6.0"
+const GAME_VERSION := "0.7.0"
 const SAVE_VERSION := 3
-const NET_PROTOCOL := 6
+const NET_PROTOCOL := 7
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -26,13 +26,15 @@ const MAT_PLAIN := 1
 const MAT_POLISHED := 2
 const MAT_GLAZED := 3
 const MAT_GOLD := 4
-const MAT_COIN_MULT := {1: 1, 2: 2, 3: 5, 4: 30}   # [B]
-const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel"}
+const MAT_CARVED := 5
+const MAT_COIN_MULT := {1: 1, 2: 2, 3: 5, 4: 30, 5: 3}   # [B]; geschnitzt ×3 [V Schreiberbank]
+const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel", 5: "geschnitzter Ziegel"}
 const MAT_COLORS := {
 	1: Color(0.86, 0.70, 0.45),
 	2: Color(0.93, 0.82, 0.60),
 	3: Color(0.30, 0.66, 0.66),
 	4: Color(1.0, 0.80, 0.25),
+	5: Color(0.78, 0.58, 0.36),
 }
 
 # --- Lehm und Formen ----------------------------------------------------
@@ -101,6 +103,18 @@ const PLANS := {
 		"short": "Füllt Formen in 3,5 m automatisch.", "desc": "Fasst 40 kg Lehm und gießt ihn selbstständig in leere Formen im Umkreis von 3,5 m."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 40, "unlock": 300,
 		"short": "Poliert Lehmziegel von Hand: ×2 wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
+	"polierrad": {"name": "Polierrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
+		"short": "Poliert Lehmziegel von allein, solange Shabti schieben.",
+		"desc": "Setz Shabti an die Speichen: Je mehr Mannschaft, desto schneller (jeder weitere bringt etwas weniger). Eine Welle am Eingangskasten treibt es zusätzlich an. Bänder füllen den Eingang mit Lehmziegeln und leeren den Ausgang. F öffnet die Upgrades."},
+	"schreiberbank": {"name": "Schreiberbank", "cat": "veredeln", "cost": 900, "step": 100, "unlock": 1000,
+		"short": "Schnitz Ziegel von Hand (oder lass einen gemütlichen Shabti ran): ×3 für einen Meißel voll Arbeit.",
+		"desc": "Leg einen Lehmziegel auf (Linksklick) und schnitz ihn: E gedrückt halten und die Maus bewegen. Geschnitzte Ziegel zahlen auf der Pyramide dreifach. Ein Shabti an der Bank schnitzt von selbst."},
+	"glasurofen": {"name": "Glasurofen", "cat": "veredeln", "cost": 2800, "step": 400, "unlock": 2601, "grid": true,
+		"short": "Brennt polierte Ziegel zu türkisfarbener Glasur: ×5.",
+		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen."},
+	"druckpresse": {"name": "Druckerpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
+		"short": "Eine angetriebene Presse, die feine Schnitzereien schnell einprägt.",
+		"desc": "Eine angetriebene Presse, die jedem Ziegel einen Hieroglyphenfries einprägt, alle 10 s einen bei 16 rpm. Braucht eine Welle. Nimmt Lehmziegel, gibt geschnitzte Ziegel (×3) aus."},
 	"karren": {"name": "Königlicher Karren", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
 		"short": "Schieb 90 Ziegel auf einmal.", "desc": "E schiebt den Karren. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 260, "step": 40, "unlock": 400,
@@ -236,7 +250,7 @@ const POWER_SOURCES := {
 	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
 }
 ## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
-const POWER_USE := {"schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0}
+const POWER_USE := {"schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0}
 const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
 	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
 const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]
@@ -248,7 +262,24 @@ const BRENNOFEN_RANGE := 2.4                # [V]
 const BRENNOFEN_BONUS := 3.0                # [V] ×4
 const ZAHNRADHAND_REVS_PER_BRICK := 1.0     # [A]
 const WASSERRAD_PFLEGER_BONUS := 0.2        # [V] zwei Pfleger bis +40 %
-const CRANK_HOLD := 0.6                     # s, solange gilt ein Kurbel-Impuls
+const CRANK_HOLD := 0.6
+# --- Veredeln [V v5 1:37:50 Polierrad-Upgrades] -------------------------------------
+const POLIERRAD_TIME := [2.0, 1.4, 0.9, 0.6]          # s pro Ziegel je Stufe [V 1.4→0.9, A Rest]
+const POLIERRAD_TIME_COST := [1200, 2500, 4000]       # [V 2.500, A]
+const POLIERRAD_BIN := [1, 2, 4]                      # Behälter-Faktor [V ×2→×4]
+const POLIERRAD_BIN_BASE := 40                        # [V 160 bei ×4]
+const POLIERRAD_BIN_COST := [600, 1200]               # [V 1.200, A]
+const POLIERRAD_SEATS := [2, 3, 4]                    # [V „2 seats → 3 Plätze“, „up to 4“]
+const POLIERRAD_SEAT_COST := [2500, 5000]             # [V 2.500, A]
+const POLIERRAD_SEAT_WEIGHT := [1.0, 0.6, 0.4, 0.3]   # [V „×1, +0,6, +0,4, …“]
+const POLIERRAD_POWER_USE := 4.0                      # [A] Belastung je U/min
+const POLIERRAD_RPM_TEMPO := 0.06                     # [A] +6 % Tempo je U/min
+const SCHREIBER_RATE := 0.5                           # [A] Schnitzen halb so schnell wie Polieren
+const GLASUROFEN_CAP := 8                             # [A]
+const GLASUROFEN_TIME := 6.0                          # [A] s pro Ziegel
+const PRESSE_CAP := 20                                # [A]
+const PRESSE_TIME_16 := 10.0                          # [V] alle 10 s einen bei 16 rpm
+const PRESSE_POWER_USE := 6.0                         # [A]                     # s, solange gilt ein Kurbel-Impuls
 const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "rollsteig"]
 const SHABTI_WORK_XP := 12                          # [A] Arbeitsschritte je Ausdauer/Fähigkeit-Punkt (×Stufe)
 const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Meritaten", "Sennefer", "Hapu", "Ipi",

@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 			w.req_blow.rpc_id(1, target_oid, player.camera.global_position, -player.camera.global_transform.basis.z)
 	# Polieren: E halten und Maus bewegen [B]
 	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
-		and w.views[target_oid].type == "polierstein" and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN \
+		and w.views[target_oid].type in ["polierstein", "schreiberbank"] and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN \
 		and Input.is_action_pressed("interact")
 	player.look_locked = polishing
 	_polish_cd -= delta
@@ -375,6 +375,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("inspect"):
 		if target_kind == "shaft" and w.state.shafts.has(target_skey) and w.state.shafts[target_skey].t == "tempo":
 			w.ui_request.emit("gear", target_skey)
+		elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "polierrad":
+			w.ui_request.emit("polierrad", target_oid)
 		elif target_kind == "shabti" and target_sid >= 0:
 			w.ui_request.emit("shabti_profile", target_sid)
 		elif (inv.get("carried", []) as Array).size() > 0:
@@ -450,9 +452,12 @@ func _primary(w: World, stack_n: int) -> void:
 			var tid := w.state.pushed_trolley(player.player_name)
 			if tid >= 0:
 				stack_n += (w.state.objects[tid].bricks as Array).size()
-			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["polierstein", "karren"]:
+			if target_kind == "object" and w.views.has(target_oid) and MachineSim.MACHINES.has(w.views[target_oid].type):
+				w.req_machine.rpc_id(1, target_oid)
+				return
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["polierstein", "schreiberbank", "karren"]:
 				var v: WorldObjectView = w.views[target_oid]
-				if v.type == "polierstein":
+				if v.type != "karren":
 					if int(v.data.brick) == 0:
 						w.req_polish_put.rpc_id(1, target_oid)
 					else:

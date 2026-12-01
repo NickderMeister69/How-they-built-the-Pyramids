@@ -30,12 +30,14 @@ und **OpenCode mit lokalem Modell** (klar abgegrenzte Einzelaufgaben aus `docs/a
 
 ## Prüfen, bevor du „fertig“ meldest
 
-Im Projektordner (Godot 4.7.2 muss installiert und als `godot` aufrufbar sein):
+Godot 4.7.2 liegt im Projekt unter `build\godot\` (nicht im Git). Im Projektordner ausführen:
 
 ```
-godot --headless --path . --editor --quit          # muss ohne „SCRIPT ERROR“/„Parse Error“ durchlaufen
-godot --headless --path . -s tests/run_tests.gd     # Ergebnis muss „ERGEBNIS: 0 Fehler“ sein
+.\build\godot\godot.cmd --headless --path . --editor --quit          # muss ohne „SCRIPT ERROR“/„Parse Error“ durchlaufen
+.\build\godot\godot.cmd --headless --path . -s tests/run_tests.gd     # Ergebnis muss „ERGEBNIS: 0 Fehler“ sein
 ```
+
+Überall, wo in einer Aufgabe `godot` steht, ist `.\build\godot\godot.cmd` gemeint.
 
 Falls die Aufgabe eigene Tests hat, auch diese ausführen. Trag die Ausgabe (letzte Zeilen) in den Bericht der Aufgabe ein.
 
@@ -46,3 +48,8 @@ Am Ende der Aufgabendatei unter `## Bericht` eintragen:
 - was umgesetzt wurde, was nicht
 - Testausgabe
 - offene Fragen
+
+
+## Bericht und Review (wichtig)
+- Abschnitte „Review (Claude)“ in einer Aufgabendatei **nie löschen oder umschreiben**. Den eigenen Bericht nur darunter ergänzen.
+- Im Bericht nur abhaken, was du **wirklich geändert und danach nachgelesen** hast. Zahlen (Zeilen, Tests) mit einem Befehl messen, nicht schätzen.

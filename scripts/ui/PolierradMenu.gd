@@ -1,0 +1,119 @@
+class_name PolierradMenu
+extends Control
+## Polierrad-Upgrades [V v5 1:37:50]: „Polierrad · LEVEL 3/8 · bezahlt aus der Teamkasse“,
+## drei Spalten (Polierzeit, Behälter, Mannschaft) mit KAUFEN, darunter die Crew.
+
+var world: World
+var hud: HUD
+var oid := -1
+var _body: VBoxContainer
+var _sig := ""
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = Ui.theme()
+	hud.set_menu(true)
+	var cc := Ui.overlay(self, false)
+	var pc := PanelContainer.new()
+	pc.custom_minimum_size = Vector2(860, 0)
+	cc.add_child(pc)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 10)
+	pc.add_child(_body)
+	world.coins_changed.connect(func(_c): _refresh())
+	_refresh()
+
+func _signature() -> String:
+	var o: Dictionary = world.state.objects[oid]
+	return "%s|%d|%d" % [str(o.up), world.state.coins, PowerSim._shabti_at(world.state, oid).size()]
+
+func _refresh() -> void:
+	if not is_inside_tree():
+		return
+	if not world.state.objects.has(oid):
+		close_menu()
+		return
+	var sig := _signature()
+	if sig == _sig:
+		return
+	_sig = sig
+	for c in _body.get_children():
+		c.queue_free()
+	var o: Dictionary = world.state.objects[oid]
+	var head := HBoxContainer.new()
+	_body.add_child(head)
+	head.add_child(Ui.button("✕", close_menu, 44))
+	var title := Ui.label("Polierrad · LEVEL %d/8 · bezahlt aus der Teamkasse" % (MachineSim.total_level(o) + 1), 26)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_child(title)
+	var cb := PanelContainer.new()
+	var ch := HBoxContainer.new()
+	cb.add_child(ch)
+	ch.add_child(HUD._icon("coin", 28))
+	ch.add_child(Ui.label(Ui.fmt(world.state.coins), 22))
+	head.add_child(cb)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 12)
+	_body.add_child(cols)
+	for key in ["zeit", "bin", "crew"]:
+		cols.add_child(_column(o, key))
+	# Crew [V „CREW 2/2 · +138 % · up to 4 mit einer Verbesserung“]
+	var crew := PowerSim._shabti_at(world.state, oid)
+	var seats := MachineSim.seats(o)
+	var line := "CREW %d/%d · +%d %%" % [mini(crew.size(), seats), seats, int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))]
+	if int(o.up.crew) + 1 < Cfg.POLIERRAD_SEATS.size():
+		line += " · bis zu %d mit einer Verbesserung" % int(Cfg.POLIERRAD_SEATS[-1])
+	_center(Ui.label(line, 16))
+	var names := []
+	for i in mini(crew.size(), seats):
+		names.append("%s +%d %%" % [crew[i].name, int(round(MachineSim.shabti_factor(crew[i]) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
+	_center(Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti an den Speichen – trag einen her und Linksklick aufs Rad", 14, Color(0.35, 0.25, 0.15)))
+	_center(Ui.label("Jeder Wert steigt für sich auf · [F] oder [Esc] schließt", 12, Color(0.45, 0.35, 0.25)))
+
+func _column(o: Dictionary, key: String) -> Control:
+	var pc := PanelContainer.new()
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	pc.add_child(vb)
+	var lvl := int(o.up[key])
+	var levels := MachineSim.upgrade_levels(key)
+	var info: Dictionary = MachineSim.UPGRADES[key]
+	var n := Ui.label(info.name, 20)
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(n)
+	var l := Ui.label("LEVEL %d/%d" % [lvl + 1, levels.size()], 13, Color(0.45, 0.35, 0.25))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(l)
+	var d := Ui.label(info.text, 13, Color(0.35, 0.25, 0.15))
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.custom_minimum_size = Vector2(240, 54)
+	vb.add_child(d)
+	var maxed := lvl + 1 >= levels.size()
+	var val := MachineSim.value_text(key, lvl) if maxed else "%s → %s" % [MachineSim.value_text(key, lvl), MachineSim.value_text(key, lvl + 1)]
+	var v := Ui.label(val, 18)
+	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(v)
+	var cost := MachineSim.upgrade_cost(key, lvl)
+	var b := Ui.button("MAX" if maxed else "KAUFEN · %s" % Ui.fmt(cost), func(): world.req_machine_upgrade.rpc_id(1, oid, key), 220)
+	b.disabled = maxed or world.state.coins < cost
+	var bc := CenterContainer.new()
+	bc.add_child(b)
+	vb.add_child(bc)
+	return pc
+
+func _center(l: Label) -> void:
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_child(l)
+
+func close_menu() -> void:
+	hud.set_menu(false)
+	queue_free()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause") or event.is_action_pressed("inspect"):
+		get_viewport().set_input_as_handled()
+		close_menu()

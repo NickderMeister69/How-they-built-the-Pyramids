@@ -18,7 +18,7 @@ func _ready() -> void:
 		Engine.time_scale = 1.0
 		multiplayer.peer_disconnected.connect(_host_on_client_left)
 		world.chat_received.connect(_host_test_hooks)
-		get_tree().create_timer(260.0, true, false, true).timeout.connect(func():
+		get_tree().create_timer(300.0, true, false, true).timeout.connect(func():
 			print("HOST TIMEOUT"); get_tree().quit(3))
 	else:
 		world.synced_changed.connect(_client_run, CONNECT_ONE_SHOT)
@@ -43,7 +43,7 @@ func inv() -> Dictionary:
 func goto(p: Vector3) -> void:
 	me().global_position = p
 	me().velocity = Vector3.ZERO
-	await wait(0.3)
+	await wait(0.5)   # Positions-Sync zum Server abwarten (bei Last sonst „zu weit weg“)
 
 func _first(type: String) -> int:
 	for oid in world.state.objects:
@@ -232,6 +232,7 @@ func _client_run() -> void:
 	await _shabti_run()
 	await _belt_run()
 	await _power_run()
+	await _refine_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -292,6 +293,11 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 						world.state.apply_place(cell, 1)
 						world.ev_placed.rpc(cell, 1, world.state.coins, 0)
 		world.ev_coins.rpc(world.state.coins)
+	elif text == "TEST_REFINE":
+		world.state.coins += 6000
+		world.ev_coins.rpc(world.state.coins)
+		world.state.ensure_player(sender).stack = [1, 1, 1, 1]
+		world._send_inv(sender)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
@@ -452,6 +458,49 @@ func _power_run() -> void:
 		await wait(0.25)
 	pw = world.state.power.get("o", {}).get(wheel, [0, 0, 0, 0])
 	check(absf(float(world.state.shafts[mid].r) - 0.5) < 0.001 and absf(float(pw[0]) - 4.0) < 0.01, "Drehzahlräder auf ÷2: läuft wieder mit 4 U/min")
+
+func _refine_run() -> void:
+	world.req_chat.rpc_id(1, "TEST_REFINE")
+	await wait(0.6)
+	var kt := BeltSim.key(-20, -34, 0)
+	var pos := BeltSim.tile_center(world.state, kt)
+	await goto(pos + Vector3(0, 0.1, 3.0))
+	world.req_build.rpc_id(1, "polierrad", pos, 0.0)
+	await wait(0.6)
+	var rad := -1
+	for oid in world.state.objects:
+		if world.state.objects[oid].type == "polierrad":
+			rad = oid
+	check(rad >= 0 and world.views.has(rad), "Polierrad gebaut und auf dem Client sichtbar")
+	if rad < 0:
+		return
+	world.req_machine.rpc_id(1, rad)
+	await wait(0.5)
+	var pinv := inv()
+	check((world.state.objects[rad].inp as Array).size() == 4 and (pinv.stack as Array).is_empty(), "Linksklick legt 4 Lehmziegel in den Eingang")
+	var coins := world.state.coins
+	world.req_machine_upgrade.rpc_id(1, rad, "crew")
+	await wait(0.5)
+	check(int(world.state.objects[rad].up.crew) == 1 and world.state.coins == coins - 2500, "Mannschaft-Upgrade aus der Teamkasse (-2.500)")
+	# Ohne Mannschaft passiert nichts; ein Shabti an die Speichen
+	var sid := -1
+	for s in world.state.shabti:
+		sid = s
+	if sid >= 0:
+		await goto(world.state.shabti[sid].pos + Vector3(1.0, 0.1, 0))
+		world.req_shabti_pick.rpc_id(1, sid)
+		await wait(0.4)
+		await goto(pos + Vector3(0, 0.1, 2.5))
+		world.req_shabti_assign.rpc_id(1, rad)
+		for i in 30:
+			await wait(0.3)
+			if (world.state.objects[rad].out as Array).size() >= 1:
+				break
+	check((world.state.objects[rad].out as Array).size() >= 1, "Shabti schiebt, Polierrad poliert (%d fertig)" % (world.state.objects[rad].out as Array).size())
+	await goto(pos + Vector3(0, 0.1, 2.5))
+	world.req_machine.rpc_id(1, rad)
+	await wait(0.5)
+	check((inv().stack as Array).size() >= 1 and int(inv().stack[0]) == Cfg.MAT_POLISHED, "Polierte Ziegel mit Linksklick entnommen")
 
 func _host_on_client_left(_id: int) -> void:
 	await wait(0.3)

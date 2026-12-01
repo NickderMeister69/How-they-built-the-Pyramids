@@ -14,6 +14,6 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 
 | Aufgabe | Thema | Bearbeiter | Status |
 |---|---|---|---|
-| A-001 | Multiplayer-Anleitung für Freunde | OpenCode | OFFEN |
+| A-001 | Multiplayer-Anleitung für Freunde | OpenCode (qwen3.5:9b) | ABGENOMMEN (2 Runden) |
 | A-002 | Neue Soundeffekte für Antrieb und Bänder | OpenCode | OFFEN |
 | A-003 | Schöneres Modell: Ziegelkiste und Formenregal | OpenCode | OFFEN |

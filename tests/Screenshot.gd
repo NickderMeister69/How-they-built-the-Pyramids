@@ -71,6 +71,35 @@ func _run() -> void:
 		for t in 120:
 			BeltSim.tick(ws, 0.1, true)
 		world._apply_full_state()
+	if args.has("refine") and world.is_server():
+		var ws := world.state
+		var rad := ws.add_object("polierrad", BeltSim.tile_center(ws, BeltSim.key(12, -30, 0)), 0.0)
+		for i in 14:
+			ws.objects[rad].inp.append(1)
+		ws.objects[rad].out = [2, 2, 2]
+		ws.objects[rad].up = {"zeit": 1, "bin": 1, "crew": 0}
+		ws.offers = [
+			{"name": "Renef", "tier": 1, "str": 4, "spd": 4, "sta": 4, "skl": 5, "traits": [], "price": 100},
+			{"name": "Matteo", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 100}]
+		for k in 2:
+			var sid := ShabtiSim.buy(ws, k, ws.objects[rad].pos + Vector3(1.4 if k == 0 else -1.4, 0, 0.6))
+			ws.shabti[sid].job = rad
+		var ofen := ws.add_object("glasurofen", BeltSim.tile_center(ws, BeltSim.key(16, -30, 0)), 0.0)
+		ws.objects[ofen].inp = [2, 2]
+		ws.objects[ofen].out = [3, 3, 3]
+		var pr := ws.add_object("druckpresse", BeltSim.tile_center(ws, BeltSim.key(20, -30, 0)), 0.0)
+		ws.objects[pr].inp = [1, 1, 1]
+		ws.objects[pr].out = [5, 5]
+		var kur := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(20, -27, 0)), 0.0)
+		for j in range(-29, -27):
+			PowerSim.add_piece(ws, BeltSim.key(20, j, 0), "welle", 0)
+		ws.objects[kur].crank_until = 99999.0
+		var bank := ws.add_object("schreiberbank", BeltSim.tile_center(ws, BeltSim.key(24, -30, 0)), 0.0)
+		ws.objects[bank].brick = 1
+		ws.objects[bank].progress = 0.4
+		ws.rebuild_caches()
+		PowerSim.solve(ws)
+		world._apply_full_state()
 	await get_tree().create_timer(1.0).timeout
 	if args.has("overview"):
 		get_parent().hud._overview.visible = true
@@ -92,6 +121,10 @@ func _run() -> void:
 		for o in world.state.objects:
 			if world.state.objects[o].type == "hantelbank":
 				oid = o
+		if str(args.menu) == "polierrad":
+			for o in world.state.objects:
+				if world.state.objects[o].type == "polierrad":
+					oid = o
 		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
 			oid = world.state.shabti.keys()[0]
 		world.ui_request.emit(str(args.menu), oid)

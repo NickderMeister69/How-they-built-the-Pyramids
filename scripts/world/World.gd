@@ -692,6 +692,9 @@ func req_sell(oid: int) -> void:
 	if WorldState.is_monument(o.type):
 		ev_toast.rpc_id(s, "Monumente bleiben stehen.")
 		return
+	if MachineSim.MACHINES.has(o.type) and (o.inp.size() + o.out.size()) > 0:
+		ev_toast.rpc_id(s, "Erst die Maschine leeren (%d Ziegel drin)." % (o.inp.size() + o.out.size()))
+		return
 	if o.type == "lager" and not (o.bricks as Array).is_empty():
 		ev_toast.rpc_id(s, "Erst das Lager leeren (%d Ziegel drin)." % (o.bricks as Array).size())
 		return
@@ -760,11 +763,11 @@ func req_polish_put(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or o.type != "polierstein" or int(o.brick) != 0 or not _near(s, o.pos):
+	if pname == "" or not o.type in ["polierstein", "schreiberbank"] or int(o.brick) != 0 or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
 	if (p.stack as Array).is_empty() or int((p.stack as Array)[-1]) != Cfg.MAT_PLAIN:
-		ev_toast.rpc_id(s, "Nur Lehmziegel lassen sich polieren.")
+		ev_toast.rpc_id(s, "Nur Lehmziegel lassen sich %s." % ("schnitzen" if o.type == "schreiberbank" else "polieren"))
 		return
 	o.brick = (p.stack as Array).pop_back()
 	o.progress = 0.0
@@ -779,7 +782,7 @@ func req_polish(oid: int, amount: float) -> void:
 		return
 	var s := _sender()
 	var o: Dictionary = state.objects[oid]
-	if name_of(s) == "" or o.type != "polierstein" or not _near(s, o.pos):
+	if name_of(s) == "" or not o.type in ["polierstein", "schreiberbank"] or not _near(s, o.pos):
 		return
 	var dt := clampf(state.play_time - float(_last_polish.get(s, state.play_time - 0.5)), 0.0, 0.5)
 	_last_polish[s] = state.play_time
@@ -795,7 +798,7 @@ func req_polish_take(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or o.type != "polierstein" or int(o.brick) == 0 or not _near(s, o.pos):
+	if pname == "" or not o.type in ["polierstein", "schreiberbank"] or int(o.brick) == 0 or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
 	if (p.stack as Array).size() >= state.stack_cap(pname):
@@ -806,6 +809,58 @@ func req_polish_take(oid: int) -> void:
 	o.progress = 0.0
 	_send_inv(pname)
 	_send_obj(oid)
+
+# ============================================================== Veredelungsmaschinen
+## Linksklick mit Ziegeln: passende Ziegel in den Eingang legen; mit leeren Händen: fertige aus dem Ausgang nehmen.
+@rpc("any_peer", "call_local", "reliable")
+func req_machine(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not MachineSim.MACHINES.has(o.type) or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	var p := state.ensure_player(pname)
+	var stack: Array = p.stack
+	var want := MachineSim.accepts(o.type)
+	var put := 0
+	while stack.size() > 0 and int(stack[-1]) == want and MachineSim.put(o, int(stack[-1])):
+		stack.pop_back()
+		put += 1
+	if put == 0:
+		var took := 0
+		while (o.out as Array).size() > 0 and stack.size() < state.stack_cap(pname):
+			stack.append((o.out as Array).pop_front())
+			took += 1
+		if took == 0:
+			if stack.size() > 0 and int(stack[-1]) != want:
+				ev_toast.rpc_id(s, "%s nimmt nur %s." % [Cfg.PLANS[o.type].name, Cfg.MAT_NAMES[want]])
+			return
+	_send_inv(pname)
+	_send_obj(oid)
+	ev_sfx.rpc("thud", o.pos)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_machine_upgrade(oid: int, key: String) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "polierrad" or not MachineSim.UPGRADES.has(key) or not _near(s, o.pos, 12.0):
+		return
+	var lvl := int(o.up[key])
+	if lvl + 1 >= MachineSim.upgrade_levels(key).size():
+		return
+	var cost := MachineSim.upgrade_cost(key, lvl)
+	if cost < 0 or state.coins < cost:
+		ev_toast.rpc_id(s, "In der Teamkasse fehlen noch %s." % Ui.fmt(maxi(0, cost - state.coins)))
+		return
+	state.coins -= cost
+	o.up[key] = lvl + 1
+	_send_obj(oid)
+	ev_coins.rpc(state.coins)
+	ev_feed.rpc("%s verbesserte %s am Polierrad (-%s)" % [name_of(s), MachineSim.UPGRADES[key].name, Ui.fmt(cost)])
 
 # ============================================================== Königlicher Karren
 var _trolley_t := 0.0
@@ -1184,7 +1239,7 @@ func _tick_power(delta: float) -> void:
 		if h != _power_hash:
 			_power_hash = h
 			ev_power.rpc(pw)
-	for oid in PowerSim.tick(state, delta):
+	for oid in PowerSim.tick(state, delta) + MachineSim.tick(state, delta):
 		if state.objects.has(oid):
 			_send_obj(oid)
 
@@ -1283,7 +1338,7 @@ func req_shabti_assign(oid: int) -> void:
 	var p := state.ensure_player(pname)
 	if pname == "" or (p.carried as Array).is_empty() or not _near(s, o.pos, Cfg.INTERACT_REACH + 1.0):
 		return
-	var slots := ShabtiSim.job_slots(o.type)
+	var slots := MachineSim.seats(o) if o.type == "polierrad" else ShabtiSim.job_slots(o.type)
 	if slots == 0:
 		return
 	if ShabtiSim.job_count(state, oid) >= slots:

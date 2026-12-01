@@ -88,9 +88,15 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["clay"] = 0
 		"obelisk", "anubis":
 			o["filled"] = 0
-		"polierstein":
+		"polierstein", "schreiberbank":
 			o["brick"] = 0        # Material des aufgelegten Ziegels (0 = leer)
 			o["progress"] = 0.0
+		"polierrad", "glasurofen", "druckpresse":
+			o["inp"] = []         # Eingang (Ziegel, die verarbeitet werden)
+			o["out"] = []         # Ausgang (fertige Ziegel)
+			o["prog"] = 0.0
+			if type == "polierrad":
+				o["up"] = {"zeit": 0, "bin": 0, "crew": 0}   # Stufen-Indizes, alle starten auf LEVEL 1
 		"karren":
 			o["bricks"] = []
 			o["pusher"] = ""
@@ -154,7 +160,7 @@ func rebuild_caches() -> void:
 		if cell >= 0:
 			blocked[cell] = true
 		var oid: int = obj_tiles[k]
-		if not objects[oid].has("bricks") or objects[oid].type == "karren":
+		if not (objects[oid].has("bricks") or objects[oid].has("out")) or objects[oid].type == "karren":
 			continue
 		for d in 4:
 			var nk := BeltSim.neighbor(k, d)
@@ -265,9 +271,10 @@ func add_polish(oid: int, amount: float) -> bool:
 	var o: Dictionary = objects[oid]
 	if int(o.brick) != Cfg.MAT_PLAIN:
 		return false
-	o.progress = minf(1.0, float(o.progress) + amount)
+	var carve: bool = o.type == "schreiberbank"
+	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0))
 	if float(o.progress) >= 1.0:
-		o.brick = Cfg.MAT_POLISHED
+		o.brick = Cfg.MAT_CARVED if carve else Cfg.MAT_POLISHED
 		o.progress = 0.0
 		return true
 	return false
@@ -506,6 +513,12 @@ static func from_dict(d: Dictionary) -> WorldState:
 			o.pusher = ""
 		if str(o.get("mode", "")) == "sammeln":
 			o.mode = "schleppen"
+		for key in ["inp", "out"]:
+			if o.has(key):
+				o[key] = _ints(o[key])
+		if o.has("up"):
+			for uk in o.up:
+				o.up[uk] = int(o.up[uk])
 		if o.has("brick"):
 			o.brick = int(o.brick)
 			o.progress = float(o.progress)

@@ -267,7 +267,7 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 			var o: Dictionary = ws.objects.get(oid, {})
 			if o.is_empty():
 				continue
-			var bricks: Array = o.get("bricks", [])
+			var bricks: Array = o.get("out", o.get("bricks", []))
 			for ok in ws.obj_out[oid]:
 				if bricks.is_empty():
 					break
@@ -285,6 +285,8 @@ static func capacity(type: String) -> int:
 
 static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 	var o: Dictionary = ws.objects[oid]
+	if MachineSim.MACHINES.has(o.type):
+		return MachineSim.put(o, mat)
 	var cap := capacity(o.type)
 	if cap == 0 or (o.bricks as Array).size() >= cap:
 		return false

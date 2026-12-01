@@ -19,8 +19,8 @@ Metall-/Seilbeschläge, Formen als Holzrahmen mit Lehmfüllung). Nur Optik, kein
 
 ## Prüfen
 ```
-godot --headless --path . --editor --quit
-godot --headless --path . -s tests/run_tests.gd
+.\build\godot\godot.cmd --headless --path . --editor --quit
+.\build\godot\godot.cmd --headless --path . -s tests/run_tests.gd
 ```
 Dann im Spiel ansehen (Lager am Start). Claude macht zur Abnahme Screenshots.
 

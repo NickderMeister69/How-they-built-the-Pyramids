@@ -160,6 +160,9 @@ func _on_ui_request(what: String, oid: int) -> void:
 		"gear":
 			m = GearMenu.new()
 			m.key = oid
+		"polierrad":
+			m = PolierradMenu.new()
+			m.oid = oid
 		"shabti_profile":
 			m = ShabtiMenu.new()
 			m.mode = "profile"

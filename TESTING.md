@@ -28,6 +28,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.7.0)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 129/129. Neu sind 22 Veredeln-Tests:<br>• Polierrad ohne Mannschaft steht still.<br>• Mannschaft ×1 + 0,6.<br>• Dritter Shabti ohne Platz.<br>• Mannschaft-Upgrade +0,4.<br>• Video-Preise.<br>• Ein- und Ausgangsband ohne Ziegelverlust.<br>• Glasurofen poliert → glasiert.<br>• Druckerpresse 20 s bei 8 U/min.<br>• Schreiberbank halb so schnell.<br>• Speichern/Laden. |
+| 2-Instanzen-Netzwerktest | ✅ 66/66 Client + 3/3 Host, Prüfsummen identisch, zweimal hintereinander.<br>Neu:<br>• Polierrad bauen.<br>• 4 Ziegel mit Linksklick einlegen.<br>• Mannschaft-Upgrade aus der Teamkasse.<br>• Shabti an die Speichen setzen.<br>• Polierte Ziegel entnehmen.<br>Testhelfer `goto` wartet jetzt 0,5 s auf den Positions-Sync. Unter Last war ein Lauf vorher einmal mit „zu weit weg“ gescheitert. |
+| Rendering | ✅ Polierrad mit Shabti, Glasurofen, Druckerpresse, Schreiberbank, Tooltip und Upgrade-Menü sichtgeprüft (`docs/screenshots/v07_*.png`) |
+
 ## Testbericht – 01.12.2026 (Version 0.6.0)
 
 | Test | Ergebnis |
@@ -35,7 +43,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 | Logik-Tests | ✅ 107/107. Neu sind 22 Antriebstests: Stillstand, 8 U/min mit 48/64 Belastung, Schlammrad füllt Formen, ×2-Überlastung, ÷2, Kurbel loslassen, Shabti kurbelt, Wasserrad 256 und Getriebe-Ecke, Pfleger +40 %, Blasebalg, Brennofen ×4, „je weniger“, Wellenaufsatz, Zahnradhand, Tretrad-Spanne, Speichern/Laden |
 | 2-Instanzen-Netzwerktest | ✅ 61/61 Client + 3/3 Host, Prüfsummen identisch. Neu: Kurbel, Wellen, Schlammrad bauen; Client sieht Drehzahl und Belastung; Überlastung durch Zahnräder; Übersetzung ändern |
 | Rendering | ✅ neues Gelände, Nil, Palmen, Ziegelfugen, Hände sichtgeprüft (`docs/screenshots/v06_*.png`) |
-| Windows-EXE starten | ⬜ offen |
+| Windows-EXE starten | ⬜ offen (EXE gebaut, Start auf dem PC durch Nick) |
 
 ## Testbericht – 01.12.2026 (Version 0.5.0)
 

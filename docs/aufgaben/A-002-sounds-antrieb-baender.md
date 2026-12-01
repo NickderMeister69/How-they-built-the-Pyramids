@@ -24,8 +24,8 @@ Claude baut sie danach an den passenden Stellen ein.
 
 ## Prüfen
 ```
-godot --headless --path . --editor --quit
-godot --headless --path . -s tests/run_tests.gd
+.\build\godot\godot.cmd --headless --path . --editor --quit
+.\build\godot\godot.cmd --headless --path . -s tests/run_tests.gd
 ```
 Beide ohne Fehler; „ERGEBNIS: 0 Fehler“.
 

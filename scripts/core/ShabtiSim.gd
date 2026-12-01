@@ -125,6 +125,15 @@ static func wage_total(ws: WorldState) -> int:
 		t += wage(sh)
 	return t
 
+static func _crew_index(ws: WorldState, sid: int, oid: int) -> int:
+	var i := 0
+	for other in ws.shabti:
+		if other == sid:
+			return i
+		if int(ws.shabti[other].job) == oid:
+			i += 1
+	return i
+
 static func job_count(ws: WorldState, oid: int) -> int:
 	var n := 0
 	for sh in ws.shabti.values():
@@ -135,7 +144,8 @@ static func job_count(ws: WorldState, oid: int) -> int:
 static func job_slots(type: String) -> int:
 	match type:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
-		"polierstein", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
+		"polierstein", "schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
+		"polierrad": return 4
 		"wasserrad": return 2
 	return 0
 
@@ -277,8 +287,16 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				"bauen": _job_build(ws, sid, sh, o, dt, ev)
 				"schlammen": _job_mud(ws, sid, sh, o, dt, ev)
 				_: _job_haul(ws, sid, sh, o, dt, ev)
-		"polierstein":
+		"polierstein", "schreiberbank":
 			_job_polish(ws, sid, sh, job, o, dt, ev)
+		"polierrad":
+			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
+				sh.status = "Kein Platz mehr an den Speichen"
+				return
+			if not _move(ws, sh, o.pos, dt):
+				sh.status = "Läuft zum Polierrad"
+				return
+			sh.status = "Schiebt das Polierrad" if not (o.inp as Array).is_empty() else "Wartet am Polierrad auf Lehmziegel"
 		"handkurbel", "tretrad", "wasserrad":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
@@ -407,7 +425,7 @@ static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: D
 		Cfg.MAT_PLAIN:
 			var m := 0.6 * work_mult(ws, sid) * (1.3 if has_trait(sh, "feine_haende") else 1.0)
 			ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
-			sh.status = "Poliert (%d %%)" % int(float(o.progress) * 100)
+			sh.status = "%s (%d %%)" % ["Schnitzt" if o.type == "schreiberbank" else "Poliert", int(float(o.progress) * 100)]
 			ev.append(["obj", oid])
 		0:
 			if crate < 0:

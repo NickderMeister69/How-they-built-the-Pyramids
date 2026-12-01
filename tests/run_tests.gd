@@ -137,6 +137,7 @@ func _initialize() -> void:
 	_shabti_tests()
 	_belt_tests()
 	_power_tests()
+	_machine_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -432,6 +433,97 @@ func _power_tests() -> void:
 	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
 	check(back.shafts.size() == ws.shafts.size() and back.shafts[BeltSim.key(-17, j, 0)].t == "tempo" and absf(float(back.shafts[BeltSim.key(-17, j, 0)].r) - 0.5) < 0.001,
 		"Wellen und Übersetzungen werden gespeichert und geladen")
+
+func _msim(ws: WorldState, seconds: float, crank := -1) -> void:
+	var t := 0.0
+	while t < seconds:
+		if crank >= 0:
+			ws.objects[crank].crank_until = ws.play_time + 1.0
+		ws.tick(0.1)
+		ShabtiSim.tick(ws, 0.1)
+		PowerSim.solve(ws)
+		PowerSim.tick(ws, 0.1)
+		MachineSim.tick(ws, 0.1)
+		BeltSim.tick(ws, 0.1, true)
+		t += 0.1
+
+func _machine_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Veredeln")
+	var rad := ws.add_object("polierrad", BeltSim.tile_center(ws, BeltSim.key(14, -30, 0)), 0.0)
+	var o: Dictionary = ws.objects[rad]
+	check(MachineSim.capacity(o) == 40 and MachineSim.seats(o) == 2, "Polierrad startet mit Behälter ×1 (40) und 2 Plätzen")
+	check(not MachineSim.put(o, Cfg.MAT_POLISHED), "Polierrad nimmt keine polierten Ziegel")
+	for i in 10:
+		MachineSim.put(o, Cfg.MAT_PLAIN)
+	_msim(ws, 5.0)
+	check(o.out.is_empty() and o.inp.size() == 10, "Ohne Mannschaft und Welle poliert das Rad nicht")
+	check(MachineSim.status_lines(ws, rad)[1].begins_with("Steht still"), "Tooltip: steht still")
+	# zwei Shabti mit Fähigkeit 5 → 1,0·1 + 1,0·0,6 = 1,6
+	ws.offers = [
+		{"name": "Renef", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 100},
+		{"name": "Matteo", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 100},
+		{"name": "Ipi", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 100}]
+	var sids := []
+	for k in 3:
+		var sid := ShabtiSim.buy(ws, k, o.pos + Vector3(1, 0, 0))
+		ws.shabti[sid].job = rad
+		sids.append(sid)
+	o.up.zeit = 1   # Polierzeit LEVEL 2 = 1,4 s [V]
+	_msim(ws, 0.3)
+	check(absf(MachineSim.crew_bonus(ws, rad) - 1.6) < 0.01, "Mannschaft: ×1 + 0,6 → +160 %% (%.2f)" % MachineSim.crew_bonus(ws, rad))
+	check(absf(MachineSim.seconds_per_brick(ws, rad) - 1.4 / 1.6) < 0.01, "1,4 s pro Ziegel ÷ Tempo 1,6")
+	check(ws.shabti[sids[2]].status == "Kein Platz mehr an den Speichen", "Dritter Shabti findet keinen Platz (2 Plätze)")
+	_msim(ws, 6.0)
+	check(o.out.size() >= 5 and o.out.size() + o.inp.size() == 10 and int(o.out[0]) == Cfg.MAT_POLISHED, "Polierrad poliert Lehmziegel (%d fertig)" % o.out.size())
+	# Upgrade Mannschaft → 3 Plätze, dritter Shabti zählt (+0,4)
+	o.up.crew = 1
+	_msim(ws, 0.3)
+	check(absf(MachineSim.crew_bonus(ws, rad) - 2.0) < 0.01, "Mannschaft-Upgrade: dritter Platz +0,4")
+	check(MachineSim.upgrade_cost("zeit", 1) == 2500 and MachineSim.upgrade_cost("bin", 1) == 1200 and MachineSim.upgrade_cost("crew", 0) == 2500,
+		"Upgrade-Preise wie im Video (2.500 / 1.200 / 2.500)")
+	check(MachineSim.value_text("zeit", 2) == "%s s/Ziegel" % PowerSim._n(0.9), "Polierzeit-Stufe 3 = 0,9 s")
+	# Bänder: Band in das Rad füllt den Eingang, Band aus dem Rad leert den Ausgang
+	var out_before: int = o.out.size()
+	ws.rebuild_caches()
+	BeltSim.add_tile(ws, BeltSim.key(14, -29, 0), "schilfband", 2)   # zeigt nach −z, also ins Rad
+	BeltSim.add_tile(ws, BeltSim.key(14, -31, 0), "schilfband", 2)   # weg vom Rad
+	ws.rebuild_caches()
+	BeltSim.put(ws, BeltSim.key(14, -29, 0), Cfg.MAT_PLAIN)
+	_msim(ws, 4.0)
+	var on_out := (ws.belt_items.get(BeltSim.key(14, -31, 0), []) as Array).size()
+	check(on_out > 0, "Ausgangsband nimmt polierte Ziegel ab (%d)" % on_out)
+	check(o.inp.size() + o.out.size() + on_out + (ws.belt_items.get(BeltSim.key(14, -29, 0), []) as Array).size() == 11, "Keine Ziegel verloren oder doppelt")
+	# Glasurofen: poliert → glasiert
+	var ofen := ws.add_object("glasurofen", BeltSim.tile_center(ws, BeltSim.key(20, -30, 0)), 0.0)
+	var g: Dictionary = ws.objects[ofen]
+	check(not MachineSim.put(g, Cfg.MAT_PLAIN) and MachineSim.put(g, Cfg.MAT_POLISHED), "Glasurofen nimmt nur polierte Ziegel")
+	_msim(ws, Cfg.GLASUROFEN_TIME + 0.3)
+	check(g.out.size() == 1 and int(g.out[0]) == Cfg.MAT_GLAZED, "Glasurofen brennt glasierten Ziegel")
+	check(int(Cfg.MAT_COIN_MULT[Cfg.MAT_GLAZED]) == 5 and int(Cfg.MAT_COIN_MULT[Cfg.MAT_CARVED]) == 3, "Glasiert ×5, geschnitzt ×3 [V]")
+	# Druckerpresse: braucht Welle, 10 s bei 16 rpm
+	var presse := ws.add_object("druckpresse", BeltSim.tile_center(ws, BeltSim.key(26, -30, 0)), 0.0)
+	var pr: Dictionary = ws.objects[presse]
+	MachineSim.put(pr, Cfg.MAT_PLAIN)
+	_msim(ws, 3.0)
+	check(pr.out.is_empty(), "Druckerpresse ohne Welle steht still")
+	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(26, -26, 0)), 0.0)
+	for jj in range(-29, -26):
+		PowerSim.add_piece(ws, BeltSim.key(26, jj, 0), "welle", 0)
+	_msim(ws, 0.3, kurbel)
+	check(absf(MachineSim.seconds_per_brick(ws, presse) - 20.0) < 0.01, "Presse bei 8 U/min: 20 s pro Ziegel (10 s bei 16)")
+	_msim(ws, 20.5, kurbel)
+	check(pr.out.size() == 1 and int(pr.out[0]) == Cfg.MAT_CARVED, "Druckerpresse prägt geschnitzten Ziegel")
+	# Schreiberbank: schnitzt halb so schnell wie Polieren
+	var bank := ws.add_object("schreiberbank", BeltSim.tile_center(ws, BeltSim.key(30, -34, 0)), 0.0)
+	ws.objects[bank].brick = Cfg.MAT_PLAIN
+	ws.add_polish(bank, 0.6)
+	check(absf(float(ws.objects[bank].progress) - 0.3) < 0.001, "Schreiberbank: Schnitzen braucht doppelt so lange")
+	ws.add_polish(bank, 2.0)
+	check(int(ws.objects[bank].brick) == Cfg.MAT_CARVED, "Schreiberbank ergibt geschnitzten Ziegel")
+	# Speichern/Laden
+	var ws2 := WorldState.from_dict(ws.to_dict())
+	check(ws2.objects[rad].up.crew == 1 and ws2.objects[presse].out.size() == 1 and ws2.state_hash() == ws.state_hash(), "Maschinen überstehen Speichern/Laden")
 
 func _sim(ws: WorldState, seconds: float) -> void:
 	var t := 0.0
