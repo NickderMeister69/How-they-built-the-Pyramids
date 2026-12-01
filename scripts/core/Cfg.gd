@@ -3,8 +3,8 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.3"
-const SAVE_VERSION := 3
+const GAME_VERSION := "0.8.4"
+const SAVE_VERSION := 4
 const NET_PROTOCOL := 10
 
 # --- Pyramide -----------------------------------------------------------

@@ -142,6 +142,7 @@ func _initialize() -> void:
 	_monument_tests()
 	_whip_tests()
 	_key_tests()
+	_hut_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -795,7 +796,7 @@ func _shabti_tests() -> void:
 	for k in mig.objects:
 		if mig.objects[k].type == "schabti_markt":
 			has_market = true
-	check(has_market and int(mig.save_version) == 3, "Migration v2 → v3 ergänzt den Schabti-Markt")
+	check(has_market and int(mig.save_version) == Cfg.SAVE_VERSION, "Migration v2 → aktuell ergänzt den Schabti-Markt")
 	quit(1 if fails > 0 else 0)
 
 # ============================================================== Monumente
@@ -897,3 +898,31 @@ func _key_tests() -> void:
 	check(st.keys.is_empty() and st.binding("demolish") == KEY_Q, "Alle Tasten auf Standard zurückgesetzt")
 	for a in saved:
 		st.keys[a] = saved[a]
+
+# ============================================================== Schattenhütte gratis
+func _hut_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Test")
+	var huts := []
+	for oid in ws.objects:
+		if ws.objects[oid].type == "schattenhuette":
+			huts.append(oid)
+	check(huts.size() == 1 and bool(ws.objects[huts[0]].starter) and (ws.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Neue Welt hat die Schattenhütte gratis neben dem Schabti-Markt")
+	# Alter Spielstand (Version 3) ohne Hütte bekommt eine; mit Hütte keine zweite
+	var d: Dictionary = JSON.parse_string(JSON.stringify(ws.to_dict()))
+	(d.objects as Dictionary).erase(str(huts[0]))
+	d.save_version = 3
+	var ws2 := WorldState.from_dict(SaveSystem.migrate(d))
+	var n := 0
+	for oid in ws2.objects:
+		if ws2.objects[oid].type == "schattenhuette":
+			n += 1
+	check(n == 1, "Alter Spielstand bekommt die Schattenhütte dazu")
+	var d2: Dictionary = JSON.parse_string(JSON.stringify(ws.to_dict()))
+	d2.save_version = 3
+	var ws3 := WorldState.from_dict(SaveSystem.migrate(d2))
+	n = 0
+	for oid in ws3.objects:
+		if ws3.objects[oid].type == "schattenhuette":
+			n += 1
+	check(n == 1, "Spielstand mit eigener Hütte bekommt keine zweite")
