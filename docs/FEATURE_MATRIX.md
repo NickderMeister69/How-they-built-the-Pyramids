@@ -1,0 +1,67 @@
+# Feature-Matrix – Referenzspiel vs. Nachbau
+
+Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Release 13.11.2026, Patch 0.43)
+
+**Legende Quelle:** S = Steam-Shopseite (offiziell) · G = Steam-Community-Guide (Fan, Werte teils aus Spieldaten berechnet) · W = Fan-Wikis/Guides (teils widersprüchlich, niedrigere Verlässlichkeit) · B = eigene Screenshots im Ordner `Bilder/` (116×65-Vorschaubilder)
+
+**Legende Status Nachbau:** ✅ umgesetzt & getestet · 🟡 teilweise · ⬜ offen
+
+> Hinweis zur Quellenlage: Die offiziellen YouTube-Videos aus dem Master-Prompt konnten aus der Entwicklungsumgebung nicht abgerufen werden (YouTube-Rate-Limit). Viele Fan-Wikis zum Spiel wirken automatisch generiert und widersprechen sich teilweise; Werte daraus sind als „unverifiziert“ markiert.
+
+## 1. Bestätigte Funktionen des Originals
+
+| System | Bestätigter Inhalt | Quelle | Nachbau |
+|---|---|---|---|
+| Spieleranzahl | Online-Koop 1–8 Spieler, Singleplayer | S | ✅ getestet mit 6 gleichzeitigen Instanzen |
+| Perspektive | Ego-Perspektive, schwebende Hände mit Werkzeug | S (Tag „First-Person“), B | ✅ |
+| Pyramide | 26 Ebenen, 23.426 Ziegel, „65 m“ | S | ✅ 26 Ebenen / 23.426 Einzelziegel (Höhe s. unverifiziert) |
+| Pyramidengeometrie | Ebene 1 = 2.601 Ziegel (51×51), Ebene 2 = 2.401 (49×49), Summe 5.002; Ebene 1 hat 200 Außenziegel, Ebene 2 192 | G (rechnerisch exakt konsistent mit 23.426 = 1²+3²+…+51²) | ✅ exakt so modelliert |
+| Große Pyramide | 43 Ebenen, 105.995 Ziegel, bis 16 Spieler (Patch 0.42) | G, W | 🟡 Geometrie wählbar, Spielerlimit 8 |
+| Ziegelherstellung | Nilschlamm/Lehm → Ziegel, Qualität verbessern | S | ✅ Grundkette |
+| Startausrüstung | Lehmschale + Lehmformen | W (mehrere Quellen übereinstimmend) | ✅ |
+| Lehmform | Starter-Form braucht 600 g Lehm, trocknet bis „Fertig“, LMB nimmt Ziegel | W (übereinstimmend) | ✅ |
+| Transport | Selbst tragen, Freunden zuwerfen, eigene Wege nach oben finden; herabfallendes Material | S | ✅ Tragen, Werfen, Fallenlassen, Aufheben (physikalisch) |
+| „Launch“ | Freunde über die Pyramide katapultieren, Ziegel durch die Luft schicken | S | ⬜ (Trebuchet/Katapult geplant) |
+| Stärker werden | Fähigkeiten verbessern, mehr tragen | S | ✅ Körpertraining: Stärke + Tempo |
+| Shabti | Anheuerbare kleine Helfer für langweilige Arbeiten, müssen „glücklich“ gehalten werden | S | ⬜ Phase 6 |
+| Automatisierung | Produktion bauen, verbinden, automatisieren | S | 🟡 Lehmtrichter füllt Formen automatisch |
+| Nach der Pyramide | Monumente errichten, Segnungen erhalten | S | ⬜ Phase 8 |
+| Münzen | Platzierter Ziegel zahlt Ebenenwert × Material (1/2/5/30) | G | ✅ (Ebenenwert-Formel s. unverifiziert) |
+| Steam-Features | Achievements (18), Cloud, Family Sharing | S, W | ⬜ (kein Steam) |
+
+## 2. Noch nicht eindeutig verifizierte Funktionen
+
+| Thema | Was Quellen behaupten | Quelle | Umgang im Nachbau |
+|---|---|---|---|
+| Steuerung | 1 Hände, 2 Lehmschale, 3 Baumeisterhammer; LMB schöpfen/nehmen/setzen; RMB Baupläne; E Form aufheben/Trebuchet feuern; F Suche/Shabti-Profil; Q Tab wechseln; R drehen; Enter Chat | W | ✅ so übernommen; RMB mit Händen = Werfen ist **eigene Annahme** |
+| Ziegelgröße / 65 m | 26 Ebenen × 2,5 m = 65 m würde 2,5-m-Ziegel bedeuten | S + Rechnung | Ziegelkante 1,25 m (`Cfg.BRICK`), eine Konstante |
+| Ebenenwert | „layer value“ unbekannt | G | Annahme: Ebene n zahlt n Münzen |
+| Trocknungszeit | keine Zahl gefunden | – | Annahme 20 s (`Cfg.DRY_TIME`) |
+| Stapelgröße/Training | Basiswert und Kosten unbekannt; Koloss gibt +3 (golden +33) | G | Annahme 4 + 2/Stufe, Kosten 30·1,8^Stufe |
+| Lehmtrichter | 40 kg, 3,5 m Reichweite | W | ✅ Werte übernommen, Füllrate angenommen |
+| Standventilator / Lehm-&-Form-Ofen | beschleunigen Trocknung im Wirkbereich | W | ✅ Ventilator; Ofen offen |
+| Bauplan-Preise | Polierstein 80 (ab 300 Ziegeln), Glasurofen 2.000 (ab 2.601), Wasserrad 1.600 (ab 3.500), Blasebalg 900, Siebschale 250 (ab 5.002), Goldtiegel 1.500, Druckpresse 4.000 (ab 6.000), Lehmbagger 3.000, Goldwiege 2.500 (ab 9.236) | G | ⬜ für Phase 5 vorgemerkt |
+| Verkauf | innerhalb 60 s 100 %, danach 50 % | G | ✅ |
+| Startausstattung | erst ab 1.000 Ziegeln entfernbar | W | ✅ |
+| Energie | Wasserrad 8 rpm / 256 Last; Wellen, Getriebe, Speed-Cogs, Überlast | G, W | ⬜ |
+| Förderbänder | Band, Splitter (3 Ausgänge), Merger, Sorter mit Regeln | W | ⬜ |
+| Shabti-Details | Lohn pro Minute aus Teamkasse, Streik bei leerer Kasse, Arbeitsposten (Sammeln/Bauen), Werte Stärke/Tempo/Ausdauer/Geschick/Gebet, Merkmale, Mittagsherd-Getränke | G, W | ⬜ |
+| Monumente | Obelisk 151 (Trocknung +25 %), Anubis 228 (Laufen/Klettern +12 %), Tempel 407 (Polieren/Ofen +25 %), Sphinx 460 (Münzen +15 %), Koloss 755 (+3 Ziegel/Stapel); golden stärker | G | ⬜ |
+| Goldenes Ereignis | ab 200 Ziegeln alle 150–300 s ein Goldziegel, 90 s Zeit, ×30 | G | ⬜ |
+| Wertung/Prestige | Punkte je Material, Multiplikatoren (Golden Skin, Hand-Made …), Zeitlimits | G | ⬜ |
+| Menüs im Detail | Aufbau von Bauplan-Menü (Tabs), Shabti-Markt, Gold-Menü | W, B | 🟡 Bauplan-Menü mit Tabs/Q-E/F-Suche; exaktes Layout unbekannt |
+
+## 3. Technische Umsetzung im Nachbau
+
+| Bereich | Umsetzung | Datei |
+|---|---|---|
+| Engine | Godot 4.7.2 (MIT, kostenlos), Forward+, Jolt-Physik | `project.godot` |
+| Pyramide | `PackedByteArray` (1 Byte/Zelle, Material), Stützregel, Ebenenzähler | `scripts/core/WorldState.gd`, `PyramidLayout.gd` |
+| Rendering | 1 MultiMesh pro Ebene (GPU-Instancing), unplatzierte Instanzen auf Skalierung 0 | `scripts/world/PyramidRenderer.gd` |
+| Kollision | Einzelboxen nur für Ebenen im Bau, fertige Ebene = 1 Box; nie simuliert | `PyramidRenderer.gd` |
+| Netzwerk | ENet Listen-Server, Server-Autorität (req_* → ev_*), Snapshot bei Beitritt, danach nur Deltas | `scripts/world/World.gd` |
+| Konflikte | Server verarbeitet Anfragen sequentiell; zweite Platzierung derselben Zelle wird abgelehnt | `World.req_place` |
+| Physik-Sync | Lose Ziegel simuliert nur der Host, 20 Hz Posen an Clients, „settle“-Nachricht beim Einschlafen | `World._broadcast_loose` |
+| Speichern | JSON + Deflate/Base64 für die Pyramide, .tmp → .bak → Rotation, Autosave 60 s, Migrationshook | `scripts/core/SaveSystem.gd` |
+| Reconnect | Inventar ist an den Spielernamen gebunden; „Erneut verbinden“-Button | `Main.gd` |
+| Join-Code | IPv4+Port → 10-stelliger Code (z. B. `AFQS2-TZTHZ`) | `scripts/core/JoinCode.gd` |

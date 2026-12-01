@@ -1,0 +1,182 @@
+class_name WorldBuilder
+## Erzeugt die statische Umgebung prozedural (eigene Assets): Wüste, Nil, Lehmufer, Palmen.
+
+const L_WORLD := 1
+const L_PYRAMID := 2
+const L_INTERACT := 4
+const L_LOOSE := 8
+
+const RIVER_Z := -66.0
+const RIVER_W := 12.0
+const BANK_Z := -57.0
+
+static func mat(c: Color, rough := 0.9, metallic := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	m.metallic = metallic
+	return m
+
+static func noise_mat(c: Color, scale := 40.0) -> StandardMaterial3D:
+	var m := mat(c, 1.0)
+	var nt := NoiseTexture2D.new()
+	var n := FastNoiseLite.new()
+	n.frequency = 0.02
+	nt.noise = n
+	nt.seamless = true
+	nt.width = 256
+	nt.height = 256
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.86, 0.86, 0.86))
+	grad.set_color(1, Color(1.0, 1.0, 1.0))
+	nt.color_ramp = grad
+	m.albedo_texture = nt
+	m.uv1_scale = Vector3(scale, scale, scale)
+	return m
+
+static func box(parent: Node3D, size: Vector3, pos: Vector3, material: Material, collide_layer := 0) -> Node3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = material
+	if collide_layer == 0:
+		mi.position = pos
+		parent.add_child(mi)
+		return mi
+	var body := StaticBody3D.new()
+	body.collision_layer = collide_layer
+	body.collision_mask = 0
+	body.position = pos
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	cs.shape = shape
+	body.add_child(cs)
+	body.add_child(mi)
+	parent.add_child(body)
+	return body
+
+static func build(world: Node3D, layout: PyramidLayout = null) -> void:
+	_lighting(world)
+	var env := Node3D.new()
+	env.name = "Environment"
+	world.add_child(env)
+	# Boden (Wüste) – zwei Hälften, dazwischen das Flussbett
+	var sand := noise_mat(Color(0.86, 0.70, 0.46), 60.0)
+	box(env, Vector3(600, 2, 310), Vector3(0, -1, 95), sand, L_WORLD)
+	box(env, Vector3(600, 2, 238), Vector3(0, -1.4, -191), sand, L_WORLD)
+	# Flussbett und Wasser
+	box(env, Vector3(600, 1, RIVER_W + 2), Vector3(0, -1.5, RIVER_Z), mat(Color(0.45, 0.36, 0.22)), L_WORLD)
+	var water := mat(Color(0.22, 0.55, 0.62, 0.82), 0.1)
+	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	water.metallic_specular = 0.8
+	box(env, Vector3(600, 0.1, RIVER_W), Vector3(0, -0.45, RIVER_Z), water)
+	# Fundamentfläche der Pyramide
+	var found := mat(Color(0.80, 0.66, 0.44))
+	if layout:
+		var base := layout.base_side
+		box(env, Vector3(base * Cfg.BRICK + 2, 0.04, base * Cfg.BRICK + 2), layout.center + Vector3(0, 0.02, 0), found)
+	# Lehmhaufen am Ufer (Interaktion: Lehm schöpfen)
+	var clay := noise_mat(Color(0.42, 0.30, 0.20), 4.0)
+	var i := 0
+	for x in range(-24, 25, 6):
+		var pile := StaticBody3D.new()
+		pile.collision_layer = L_WORLD | L_INTERACT
+		pile.collision_mask = 0
+		pile.position = Vector3(x + randf_range(-1, 1), 0.0, BANK_Z + randf_range(-0.8, 0.8))
+		pile.set_meta("kind", "clay")
+		pile.set_meta("oid", i)
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.3
+		sm.height = 1.2
+		mi.mesh = sm
+		mi.material_override = clay
+		mi.scale = Vector3(1.4, 0.7, 1.0)
+		pile.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var shape := CylinderShape3D.new()
+		shape.radius = 1.7
+		shape.height = 0.8
+		cs.shape = shape
+		cs.position.y = 0.2
+		pile.add_child(cs)
+		env.add_child(pile)
+		i += 1
+	# Palmen entlang des Flusses
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1234
+	for k in 40:
+		var side := 1.0 if k % 2 == 0 else -1.0
+		var px := rng.randf_range(-150, 150)
+		var pz := RIVER_Z + side * rng.randf_range(9, 30)
+		if side > 0 and absf(px) < 30:
+			continue
+		_palm(env, Vector3(px, 0 if side > 0 else -0.6, pz), rng)
+	# Felsen / Dünen in der Ferne
+	var rock := mat(Color(0.78, 0.60, 0.40))
+	for k in 24:
+		var a := TAU * k / 24.0
+		var r := rng.randf_range(170, 230)
+		var s := rng.randf_range(10, 30)
+		var d := box(env, Vector3(s * 2, s * 0.6, s * 1.5), Vector3(cos(a) * r, s * 0.2, sin(a) * r), rock)
+		d.rotation.y = rng.randf() * TAU
+
+static func _palm(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	parent.add_child(root)
+	var h := rng.randf_range(4.0, 7.0)
+	var trunk := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.15
+	cm.bottom_radius = 0.25
+	cm.height = h
+	trunk.mesh = cm
+	trunk.material_override = mat(Color(0.50, 0.36, 0.22))
+	trunk.position.y = h * 0.5
+	trunk.rotation.z = rng.randf_range(-0.12, 0.12)
+	root.add_child(trunk)
+	var leaf_mat := mat(Color(0.30, 0.55, 0.22))
+	for j in 6:
+		var leaf := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.5, 0.05, 2.4)
+		leaf.mesh = bm
+		leaf.material_override = leaf_mat
+		leaf.position = Vector3(0, h, 0)
+		leaf.rotation = Vector3(0.45, TAU * j / 6.0, 0)
+		leaf.translate_object_local(Vector3(0, 0, 1.0))
+		root.add_child(leaf)
+
+static func _lighting(world: Node3D) -> void:
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.light_energy = 1.0
+	sun.light_color = Color(1.0, 0.95, 0.85)
+	sun.shadow_enabled = Settings.shadows > 0
+	sun.directional_shadow_max_distance = 120.0 if Settings.shadows > 1 else 60.0
+	world.add_child(sun)
+	var we := WorldEnvironment.new()
+	var env := Environment.new()
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.35, 0.60, 0.88)
+	sm.sky_horizon_color = Color(0.85, 0.82, 0.75)
+	sm.ground_horizon_color = Color(0.85, 0.78, 0.62)
+	sm.ground_bottom_color = Color(0.7, 0.6, 0.45)
+	sky.sky_material = sm
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.45
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.88, 0.82, 0.70)
+	env.fog_density = 0.0006
+	env.fog_sky_affect = 0.0
+	env.ssao_enabled = false
+	we.environment = env
+	world.add_child(we)
