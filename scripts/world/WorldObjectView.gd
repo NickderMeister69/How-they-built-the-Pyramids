@@ -12,6 +12,11 @@ var _blade: Node3D
 var _stack_root: Node3D
 var _monument_body: MeshInstance3D
 var _hopper_fill: MeshInstance3D
+var _barbell: Node3D
+var _slats: Array[MeshInstance3D] = []
+var _rep := 0.0
+var _smoke: CPUParticles3D
+var _glitter: CPUParticles3D
 
 const WOOD := Color(0.62, 0.42, 0.24)
 const WOOD_DARK := Color(0.42, 0.28, 0.16)
@@ -85,27 +90,46 @@ func _collider(size: Vector3, pos: Vector3, layer_body: StaticBody3D = null) -> 
 	(layer_body if layer_body else self).add_child(cs)
 
 func _sign(text: String, pos: Vector3, size := 72) -> void:
-	var l := Label3D.new()
-	l.text = text
-	l.font_size = size
-	l.pixel_size = 0.006
-	l.modulate = Color(0.3, 0.18, 0.08)
-	l.outline_size = 0
-	l.position = pos
-	add_child(l)
+	WorldBuilder.sign_board(self, pos, text, 0.0, size, 0.0048)
 
 # --- Modelle ---------------------------------------------------------------
+const BAND := Color(0.90, 0.92, 0.95)   # helles Band um die Formen [V]
+const ROPE := Color(0.86, 0.76, 0.55)
+
+## Offene Holzkiste aus Brettern: Boden, vier Wände, Eckpfosten.
+func _plank_box(sz: Vector3, c: Vector3, wood: Color, parent: Node3D = self) -> void:
+	var t := 0.08
+	_part(Vector3(sz.x, t, sz.z), c + Vector3(0, t * 0.5, 0), wood.darkened(0.15), parent)
+	for sgn in [-1, 1]:
+		_part(Vector3(sz.x, sz.y, t), c + Vector3(0, sz.y * 0.5, sgn * (sz.z * 0.5 - t * 0.5)), wood, parent)
+		_part(Vector3(t, sz.y, sz.z - 2 * t), c + Vector3(sgn * (sz.x * 0.5 - t * 0.5), sz.y * 0.5, 0), wood.lightened(0.06), parent)
+	# dunkle Eckpfosten
+	for x in [-1, 1]:
+		for z in [-1, 1]:
+			_part(Vector3(0.1, sz.y + 0.02, 0.1), c + Vector3(x * (sz.x * 0.5 - 0.02), sz.y * 0.5, z * (sz.z * 0.5 - 0.02)), wood.darkened(0.3), parent)
+
+func _rope_handle(pos: Vector3, rot_y: float, parent: Node3D = self) -> void:
+	var r := _torus(0.1, 0.15, pos, ROPE, parent)
+	r.rotation = Vector3(0, rot_y, PI * 0.5)
+	r.scale = Vector3(1.0, 1.0, 0.6)
+
 func _build_rack() -> void:
-	# 2×2 Holzformen auf Bohlen [V]
-	_part(Vector3(3.0, 0.12, 3.0), Vector3(0, 0.06, 0), WOOD_DARK)
+	# Formenregal ×4 [V v3 10:50]: vier hohe, oben offene Holzformen mit hellem Band und Seilgriff auf dunklen Kufen
+	for z in [-1.1, 0.0, 1.1]:
+		_part(Vector3(3.1, 0.12, 0.5), Vector3(0, 0.06, z), WOOD_DARK)
 	for i in Cfg.MOLDS_PER_RACK:
 		var c := Vector3(-0.72 + (i % 2) * 1.44, 0.12, -0.72 + (i / 2) * 1.44)
 		var w := 1.3
+		var h := 0.82
+		_plank_box(Vector3(w, h, w), c, WOOD)
+		# helles Band um die Form (nur außen sichtbar) [V]
+		var bx := 0.32 if i % 2 == 0 else -0.32
 		for sgn in [-1, 1]:
-			_part(Vector3(w, 0.55, 0.1), c + Vector3(0, 0.27, sgn * (w * 0.5 - 0.05)), WOOD)
-			_part(Vector3(0.1, 0.55, w), c + Vector3(sgn * (w * 0.5 - 0.05), 0.27, 0), WOOD)
-		var f := _part(Vector3(w - 0.2, 0.45, w - 0.2), c + Vector3(0, 0.25, 0), CLAY_WET)
+			_part(Vector3(0.22, h - 0.02, 0.02), c + Vector3(bx, h * 0.5, sgn * (w * 0.5 + 0.01)), BAND)
+		_rope_handle(c + Vector3(0, h * 0.55, (w * 0.5 + 0.03) * (-1 if i < 2 else 1)), 0.0)
+		var f := _part(Vector3(w - 0.2, 0.6, w - 0.2), c + Vector3(0, 0.08, 0), CLAY_WET)
 		f.material_override = WorldBuilder.mat(CLAY_WET)
+		f.set_meta("base", c.y + 0.08)
 		_fills.append(f)
 	_collider(Vector3(3.0, 0.7, 3.0), Vector3(0, 0.35, 0))
 
@@ -134,10 +158,16 @@ func _build_hopper() -> void:
 	_collider(Vector3(2.0, 3.0, 2.0), Vector3(0, 1.5, 0))
 
 func _build_crate() -> void:
-	_part(Vector3(2.0, 1.1, 1.5), Vector3(0, 0.55, 0), WOOD.lightened(0.1))
-	_part(Vector3(2.04, 0.12, 1.54), Vector3(0, 1.05, 0), WOOD_DARK)
+	# Ziegelkiste [V]: offene Bretterkiste mit Seilgriffen an den Stirnseiten, auf Kufen
+	for x in [-0.7, 0.7]:
+		_part(Vector3(0.3, 0.1, 1.6), Vector3(x, 0.05, 0), WOOD_DARK)
+	_plank_box(Vector3(2.0, 1.0, 1.5), Vector3(0, 0.1, 0), WOOD.lightened(0.1))
+	# Querlatten außen
+	for sgn in [-1, 1]:
+		_part(Vector3(1.9, 0.1, 0.04), Vector3(0, 0.55, sgn * 0.77), WOOD_DARK)
+		_rope_handle(Vector3(sgn * 1.03, 0.75, 0), PI * 0.5)
 	_stack_root = Node3D.new()
-	_stack_root.position.y = 1.1
+	_stack_root.position.y = 0.2
 	add_child(_stack_root)
 	_collider(Vector3(2.0, 1.1, 1.5), Vector3(0, 0.55, 0))
 
@@ -182,8 +212,7 @@ func _build_basar() -> void:
 			_part(Vector3(0.14, 3.0, 0.14), Vector3(x, 1.5, z), WOOD_DARK)
 	for i in 8:
 		_part(Vector3(0.52, 0.06, 2.0), Vector3(-1.82 + i * 0.52, 3.05, 0.4), BLUE if i % 2 == 0 else Color(0.95, 0.95, 0.92))
-	_part(Vector3(3.0, 0.7, 0.08), Vector3(0, 3.5, -0.55), Color(0.88, 0.76, 0.52))
-	_sign("ZIEGELBASAR", Vector3(0, 3.5, -0.6))
+	_sign("ZIEGELBASAR", Vector3(0, 3.55, -0.55), 64)
 	for x in [-1.2, 0.0, 1.2]:
 		_cyl(0.18, 0.25, 0.45, Vector3(x, 1.4, 0.6), Color(0.75, 0.4, 0.2))
 	_collider(Vector3(4.0, 1.2, 1.4), Vector3(0, 0.6, 0.6))
@@ -193,18 +222,38 @@ func _build_bench() -> void:
 	for z in [-0.8, 0.8]:
 		_part(Vector3(0.5, 0.6, 0.12), Vector3(0, 0.3, z), WOOD_DARK)
 	for x in [-0.6, 0.6]:
-		_part(Vector3(0.1, 1.2, 0.1), Vector3(x, 0.6, -0.7), WOOD_DARK)
-	var bar := _cyl(0.04, 0.04, 2.0, Vector3(0, 1.25, -0.7), Color(0.6, 0.45, 0.25))
+		_part(Vector3(0.1, 1.45, 0.1), Vector3(x, 0.72, -0.7), WOOD_DARK)
+		_part(Vector3(0.16, 0.08, 0.16), Vector3(x, 1.42, -0.7), WOOD)
+	# Hantel als eigener Knoten, damit sie beim Drücken hochgeht
+	_barbell = Node3D.new()
+	_barbell.position = Vector3(0, 1.5, -0.7)
+	add_child(_barbell)
+	var bar := _cyl(0.04, 0.04, 2.0, Vector3.ZERO, Color(0.6, 0.45, 0.25), _barbell)
 	bar.rotation.z = PI * 0.5
 	for x in [-0.85, 0.85]:
-		var w := _cyl(0.28, 0.28, 0.12, Vector3(x, 1.25, -0.7), Color(0.4, 0.33, 0.3))
+		var w := _cyl(0.28, 0.28, 0.12, Vector3(x, 0, 0), Color(0.4, 0.33, 0.3), _barbell)
 		w.rotation.z = PI * 0.5
-	_collider(Vector3(1.6, 1.4, 2.0), Vector3(0, 0.7, 0))
+	# Fausthandschuhe an der Stange – sichtbar, solange jemand drückt
+	var grip := Node3D.new()
+	grip.name = "Grip"
+	grip.visible = false
+	_barbell.add_child(grip)
+	for x in [-0.4, 0.4]:
+		var hand := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.13
+		sm.height = 0.26
+		hand.mesh = sm
+		hand.material_override = WorldBuilder.mat(Avatar.SKIN)
+		hand.position = Vector3(x, -0.02, 0)
+		hand.scale = Vector3(1.1, 0.9, 1.2)
+		grip.add_child(hand)
+	_collider(Vector3(1.6, 1.6, 2.0), Vector3(0, 0.8, 0))
 
 func _build_treadmill() -> void:
 	_part(Vector3(1.0, 0.3, 2.6), Vector3(0, 0.15, 0), WOOD_DARK)
 	for i in 8:
-		_part(Vector3(0.9, 0.05, 0.25), Vector3(0, 0.32, -1.1 + i * 0.32), WOOD)
+		_slats.append(_part(Vector3(0.9, 0.05, 0.25), Vector3(0, 0.32, -1.1 + i * 0.32), WOOD))
 	for x in [-0.5, 0.5]:
 		_part(Vector3(0.1, 1.3, 0.1), Vector3(x, 0.95, -1.2), WOOD_DARK)
 	_part(Vector3(1.1, 0.1, 0.1), Vector3(0, 1.4, -1.2), Color(0.85, 0.75, 0.5))
@@ -332,8 +381,7 @@ func _build_market() -> void:
 			_part(Vector3(0.14, 3.0, 0.14), Vector3(x, 1.5, z), WOOD_DARK)
 	for i in 9:
 		_part(Vector3(0.5, 0.06, 2.0), Vector3(-2.0 + i * 0.5, 3.05, 0.4), Color(0.22, 0.62, 0.62) if i % 2 == 0 else Color(0.95, 0.95, 0.92))
-	_part(Vector3(3.2, 0.7, 0.08), Vector3(0, 3.5, -0.55), Color(0.88, 0.76, 0.52))
-	_sign("SCHABTI-MARKT", Vector3(0, 3.5, -0.6))
+	_sign("SCHABTI-MARKT", Vector3(0, 3.55, -0.55), 64)
 	for i in 3:
 		var fig := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[i], 0.55)
 		fig.position = Vector3(-1.4 + i * 1.4, 1.1, 0.6)
@@ -473,6 +521,7 @@ func _build_kiln() -> void:
 	dome.position.y = 0.5
 	add_child(dome)
 	_cyl(0.18, 0.22, 0.8, Vector3(0.3, 1.7, -0.2), Color(0.55, 0.36, 0.22))
+	_smoke = Fx.smoke(self, Vector3(0.3, 2.15, -0.2), true)
 	var glow := _part(Vector3(0.6, 0.45, 0.1), Vector3(0, 0.75, 1.02), Color(1.0, 0.45, 0.1))
 	var gm := glow.material_override as StandardMaterial3D
 	gm.emission_enabled = true
@@ -514,7 +563,7 @@ func apply(d: Dictionary) -> void:
 				var f := _fills[i]
 				f.visible = st != WorldState.MOLD_EMPTY or fill > 0.0
 				f.scale.y = maxf(fill, 0.05) if st == WorldState.MOLD_EMPTY else 1.0
-				f.position.y = 0.12 + 0.25 * f.scale.y
+				f.position.y = float(f.get_meta("base", 0.2)) + 0.3 * f.scale.y
 				(f.material_override as StandardMaterial3D).albedo_color = Cfg.MAT_COLORS[1] if st == WorldState.MOLD_READY else CLAY_WET
 		"hopper":
 			var hf := clampf(float(data.clay) / Cfg.HOPPER_CAP_G, 0.0, 1.0)
@@ -524,9 +573,9 @@ func apply(d: Dictionary) -> void:
 			for c in _stack_root.get_children():
 				c.queue_free()
 			var n := (data.bricks as Array).size()
-			for i in mini(n, 6):
-				var b := _part(Vector3(0.6, 0.6, 0.6), Vector3(-0.65 + (i % 3) * 0.65, 0.3 + (i / 3) * 0.62, 0), Cfg.MAT_COLORS[1], _stack_root)
-				b.material_override = WorldBuilder.brick_material(1)
+			for i in mini(n, 9):
+				var b := _part(Vector3(0.55, 0.55, 0.55), Vector3(-0.6 + (i % 3) * 0.6, 0.28 + (i / 3) * 0.57, 0), Cfg.MAT_COLORS[1], _stack_root)
+				b.material_override = WorldBuilder.brick_material(int((data.bricks as Array)[i]))
 		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe":
 			MachineModels.apply(self)
 		"polierstein":
@@ -553,7 +602,20 @@ func apply(d: Dictionary) -> void:
 			beacon.text = "" if f2 >= 1.0 else "%d / %d" % [int(data.filled), int(need)]
 			beacon.position.y = _monument_body.position.y * 2.0 + 2.0
 
+## Eine Wiederholung beim Training (alle sehen die Hantel hochgehen).
+func rep() -> void:
+	_rep = 1.0
+
 func _process(delta: float) -> void:
+	if _barbell:
+		_barbell.get_node("Grip").visible = world != null and oid in world.stations.values()
+		_rep = maxf(0.0, _rep - delta * 2.5)
+		_barbell.position.y = 1.5 + sin(_rep * PI) * 0.35
+	if not _slats.is_empty() and world and oid in world.stations.values():
+		for sl in _slats:
+			sl.position.z += delta * 2.2
+			if sl.position.z > 1.14:
+				sl.position.z -= 2.56
 	if (_spin or _pump) and world and world.state:
 		var rpm := MachineModels.anim_rpm(self, world.state)
 		if _spin and rpm > 0.0:

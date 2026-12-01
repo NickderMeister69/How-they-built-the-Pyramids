@@ -1,6 +1,6 @@
 # A-003 · Schöneres Modell: Ziegelkiste und Formenregal
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** Claude (übernommen) · **Status:** ABGENOMMEN
 
 ## Ziel
 Die Modelle der Ziegelkiste (`_build_crate`) und des Formenregals ×4 (`_build_rack`) in
@@ -25,3 +25,15 @@ Metall-/Seilbeschläge, Formen als Holzrahmen mit Lehmfüllung). Nur Optik, kein
 Dann im Spiel ansehen (Lager am Start). Claude macht zur Abnahme Screenshots.
 
 ## Bericht
+
+## Bericht (Claude)
+- Formenregal ×4 wie im Original [V v3 10:50]:
+  - Vier hohe, oben offene Holzformen mit Eckpfosten.
+  - Je Form ein helles Band außen und ein Seilgriff.
+  - Das Ganze steht auf drei dunklen Kufen.
+  - Die Lehmfüllung wächst von unten nach oben.
+- Ziegelkiste:
+  - Offene Bretterkiste auf Kufen mit Querlatten und Seilgriffen an den Stirnseiten.
+  - Bis zu 9 Ziegel sind sichtbar, im richtigen Material.
+- Kollision unverändert. Logiktests 158/158 bestanden, Screenshot geprüft.
+

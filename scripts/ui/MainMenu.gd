@@ -81,7 +81,7 @@ func show_new_world() -> void:
 	_content.add_child(Ui.label("Neue Welt", 28))
 	var ne := LineEdit.new()
 	ne.placeholder_text = "Name der Welt"
-	ne.text = "Pyramide von %s" % Settings.player_name
+	ne.text = _free_name("Pyramide von %s" % Settings.player_name)
 	_content.add_child(ne)
 	var mode := OptionButton.new()
 	mode.add_item("Klassische Pyramide (26 Ebenen · 23.426 Ziegel)")
@@ -93,13 +93,37 @@ func show_new_world() -> void:
 			set_status("Bitte einen Namen eingeben.")
 			return
 		if FileAccess.file_exists(SaveSystem.path_for(n)):
-			set_status("Eine Welt mit diesem Namen existiert bereits – bitte über 'Welt laden' öffnen.")
+			set_status("Eine Welt mit diesem Namen gibt es schon.")
+			_offer_load(n)
 			return
 		var ws := WorldState.new(Cfg.LAYERS_CLASSIC if mode.selected == 0 else Cfg.LAYERS_GRAND)
 		ws.setup_new_world(n)
 		SaveSystem.save(ws)
 		host_requested.emit(ws), 520))
 	_content.add_child(Ui.button("Zurück", show_main, 520))
+
+## Erster freier Weltname: „Name“, „Name (2)“, „Name (3)“ …
+func _free_name(base: String) -> String:
+	var n := base
+	var i := 2
+	while FileAccess.file_exists(SaveSystem.path_for(n)) and i < 100:
+		n = "%s (%d)" % [base, i]
+		i += 1
+	return n
+
+## Bei einem vergebenen Namen: Knopf, der genau diese Welt lädt und hostet.
+func _offer_load(n: String) -> void:
+	if _content.has_node("OfferLoad"):
+		_content.get_node("OfferLoad").queue_free()
+	var b := Ui.button("„%s“ laden und hosten" % n, func():
+		var ws := SaveSystem.load_world(n)
+		if ws == null:
+			set_status("Spielstand konnte nicht geladen werden.")
+			return
+		host_requested.emit(ws), 520)
+	b.name = "OfferLoad"
+	_content.add_child(b)
+	_content.move_child(b, _content.get_child_count() - 2)
 
 func show_load() -> void:
 	_clear()

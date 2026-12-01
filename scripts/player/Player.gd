@@ -36,6 +36,11 @@ var in_shade := false
 var rested_t := 0.0
 var collapsed_t := 0.0
 var _shade_t := 0.0
+var station_oid := -1       # Hantelbank/Laufband, an dem die Figur gerade trainiert
+var _station_kind := ""
+var _station_pos := Vector3.ZERO
+var _station_rot := 0.0
+var _station_t := 0.0
 
 func _ready() -> void:
 	collision_layer = 0
@@ -105,6 +110,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		_remote_update(delta)
+		return
+	if _station_kind != "":
+		_station_physics(delta)
 		return
 	rotation.y = _yaw
 	head.rotation.x = _pitch
@@ -183,6 +191,52 @@ func _update_heat(delta: float, working: bool) -> void:
 		Sfx.play("thud", 0.0)
 		if world:
 			world.notify.emit("Du bist in der Hitze umgekippt!")
+
+## Training an Hantelbank/Laufband: die Figur liegt bzw. läuft wirklich an der Station [V].
+func set_station(oid: int) -> void:
+	var kind := ""
+	if oid >= 0 and world and world.state and world.state.objects.has(oid):
+		kind = "bench" if world.state.objects[oid].type == "hantelbank" else "tread"
+	if avatar:
+		avatar.set_station(kind)
+	if not is_multiplayer_authority():
+		return
+	if kind != "":
+		var o: Dictionary = world.state.objects[oid]
+		_station_pos = o.pos
+		_station_rot = float(o.rot)
+		velocity = Vector3.ZERO
+	elif _station_kind != "":
+		# neben der Station wieder aufstehen
+		global_position = _station_pos + Vector3(1.6, 0.2, 0).rotated(Vector3.UP, _station_rot)
+		_yaw = _station_rot
+		head.position = Vector3(0, 1.62, 0)
+		head.rotation = Vector3(_pitch, 0, 0)
+	station_oid = oid
+	_station_kind = kind
+	if viewmodel:
+		viewmodel.visible = kind != "bench"
+
+func _station_physics(delta: float) -> void:
+	_station_t += delta
+	rotation.y = _station_rot
+	velocity = Vector3.ZERO
+	if _station_kind == "bench":
+		# auf dem Rücken, Kopf hinter der Stange, Blick zur Stange und zu den Füßen
+		global_position = _station_pos
+		head.position = Vector3(0, 0.88, -0.85)
+		head.rotation = Vector3(deg_to_rad(78), PI, 0)
+	else:
+		# auf dem Laufband: auf der Stelle laufen, Blick zur Anzeige
+		global_position = _station_pos + Vector3(0, 0.32, 0.3).rotated(Vector3.UP, _station_rot)
+		head.position = Vector3(0, 1.62 + absf(sin(_station_t * 9.0)) * 0.06, 0)
+		head.rotation = Vector3(deg_to_rad(-8), 0, 0)
+		if viewmodel:
+			viewmodel.position.y = sin(_station_t * 9.0) * 0.02
+	_send_t += delta
+	if _send_t >= 0.05:
+		_send_t = 0.0
+		world.req_pose.rpc_id(1, global_position, _station_rot, 0.0, tool, 0)
 
 func cool(amount: float) -> void:
 	heat = clampf(heat + amount, 0.0, 100.0)

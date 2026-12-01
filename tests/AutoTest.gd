@@ -234,6 +234,7 @@ func _client_run() -> void:
 	await _power_run()
 	await _refine_run()
 	await _gold_run()
+	await _station_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -564,6 +565,19 @@ func _gold_run() -> void:
 		world.req_tiegel_blow.rpc_id(1, tg)
 		await wait(0.22)
 	check(float(world.state.objects[tg].heat) > 0.5, "Pusten heizt den Tiegel auf (%d %%), Client sieht es" % int(float(world.state.objects[tg].heat) * 100))
+
+func _station_run() -> void:
+	var hb := _first("hantelbank")
+	await goto(world.state.objects[hb].pos + Vector3(1.5, 0.1, 1.5))
+	world.req_station.rpc_id(1, hb)
+	await wait(0.5)
+	var me := multiplayer.get_unique_id()
+	check(int(world.stations.get(me, -1)) == hb and me().station_oid == hb, "Auf die Hantelbank gelegt (Station auf dem Client gesetzt)")
+	world.req_train_hit.rpc_id(1, hb, 3)
+	await wait(0.4)
+	world.req_station.rpc_id(1, -1)
+	await wait(0.5)
+	check(not world.stations.has(me) and me().station_oid == -1, "Wieder aufgestanden")
 
 func _host_on_client_left(_id: int) -> void:
 	await wait(0.3)

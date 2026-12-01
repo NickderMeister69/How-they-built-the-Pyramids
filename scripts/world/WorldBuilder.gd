@@ -453,22 +453,41 @@ static func _shrub(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> 
 		mi.position = Vector3(rng.randf_range(-0.6, 0.6), sm.radius * 0.6, rng.randf_range(-0.6, 0.6))
 		root.add_child(mi)
 
+## Breite eines Schildtexts in Metern (damit nichts abgeschnitten wird).
+static func text_width(text: String, font_size: int, pixel_size: float) -> float:
+	return ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * pixel_size
+
+## Holzschild mit Rahmen und Text auf beiden Seiten. Die Breite richtet sich nach dem Text.
+static func sign_board(parent: Node3D, center: Vector3, text: String, yaw := 0.0, font_size := 64, pixel_size := 0.0048) -> Node3D:
+	var root := Node3D.new()
+	root.position = center
+	root.rotation.y = yaw
+	parent.add_child(root)
+	var w := text_width(text, font_size, pixel_size) + 0.5
+	var h := font_size * pixel_size * 1.6
+	box(root, Vector3(w, h, 0.08), Vector3.ZERO, mat(Color(0.86, 0.75, 0.53)))
+	var frame := mat(Color(0.48, 0.32, 0.18))
+	for y in [-h * 0.5, h * 0.5]:
+		box(root, Vector3(w + 0.08, 0.07, 0.12), Vector3(0, y, 0), frame)
+	for x in [-w * 0.5, w * 0.5]:
+		box(root, Vector3(0.07, h + 0.08, 0.12), Vector3(x, 0, 0), frame)
+	for side in [1, -1]:
+		var l := Label3D.new()
+		l.text = text
+		l.font_size = font_size
+		l.pixel_size = pixel_size
+		l.modulate = Color(0.28, 0.17, 0.08)
+		l.outline_size = 0
+		l.position = Vector3(0, 0, 0.05 * side)
+		l.rotation.y = 0.0 if side == 1 else PI
+		root.add_child(l)
+	return root
+
 static func signpost(parent: Node3D, pos: Vector3, text: String, yaw: float) -> void:
-	var post := box(parent, Vector3(0.18, 3.0, 0.18), pos + Vector3(0, 1.5, 0), mat(Color(0.45, 0.3, 0.18)))
-	var board := box(parent, Vector3(2.4, 0.6, 0.08), pos + Vector3(0.9, 2.6, 0), mat(Color(0.85, 0.74, 0.52)))
-	board.rotation.y = yaw
-	var l := Label3D.new()
-	l.text = text
-	l.font_size = 64
-	l.pixel_size = 0.005
-	l.modulate = Color(0.3, 0.2, 0.1)
-	l.outline_size = 0
-	l.position = Vector3(0, 0, 0.05)
-	board.add_child(l)
-	var l2 := l.duplicate()
-	l2.position = Vector3(0, 0, -0.05)
-	l2.rotation.y = PI
-	board.add_child(l2)
+	box(parent, Vector3(0.18, 3.0, 0.18), pos + Vector3(0, 1.5, 0), mat(Color(0.45, 0.3, 0.18)))
+	var w := text_width(text, 64, 0.0048) + 0.5
+	# Schild hängt rechts neben dem Pfosten, ohne ihn zu verdecken
+	sign_board(parent, pos + Vector3(0.15 + w * 0.5, 0, 0).rotated(Vector3.UP, yaw) + Vector3(0, 2.55, 0), text, yaw)
 
 static func _palm(parent: Node3D, pos: Vector3, rng: RandomNumberGenerator) -> void:
 	var root := Node3D.new()

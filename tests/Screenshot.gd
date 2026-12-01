@@ -130,6 +130,31 @@ func _run() -> void:
 		me.gold = int(args.get("handgold", 0))
 		world._apply_full_state()
 		world._send_inv(world.my_name())
+	if args.has("avatar"):
+		# Vorschau der Spielerfigur: stehend, mit Ziegeln, auf der Hantelbank, auf dem Laufband
+		var cols := [Color(0.16, 0.30, 0.70), Color(0.7, 0.2, 0.2), Color(0.2, 0.55, 0.3), Color(0.55, 0.3, 0.7)]
+		var poses := [["Sterzik", "", 0], ["Nick", "", 4], ["Bank", "bench", 0], ["Lauf", "tread", 0]]
+		var bench := Vector3.ZERO
+		var tread := Vector3.ZERO
+		for o in world.state.objects:
+			if world.state.objects[o].type == "hantelbank":
+				bench = world.state.objects[o].pos
+			if world.state.objects[o].type == "laufband":
+				tread = world.state.objects[o].pos
+		for i in poses.size():
+			var a := Avatar.new()
+			a.setup(poses[i][0], cols[i])
+			world.add_child(a)
+			match str(poses[i][1]):
+				"bench":
+					a.global_position = bench
+				"tread":
+					a.global_position = tread + Vector3(0, 0, 0.3)
+				_:
+					a.global_position = Vector3(-12.0 + i * 1.6, 0, -78.0)
+					a.rotation.y = PI
+			a.set_station(str(poses[i][1]))
+			a.set_carry(int(poses[i][2]), 1)
 	await get_tree().create_timer(1.0).timeout
 	if args.has("overview"):
 		get_parent().hud._overview.visible = true

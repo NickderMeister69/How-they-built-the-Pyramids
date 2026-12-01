@@ -52,6 +52,7 @@ static func _glasurofen(v: WorldObjectView) -> void:
 	dome.position.y = 0.5
 	v.add_child(dome)
 	v._cyl(0.14, 0.18, 0.7, Vector3(0, 1.7, 0), Color(0.50, 0.34, 0.22))
+	v._smoke = Fx.smoke(v, Vector3(0, 2.1, 0), true)
 	var glow := v._part(Vector3(0.55, 0.4, 0.1), Vector3(0, 0.75, 0.93), Color(1.0, 0.55, 0.15))
 	var gm := glow.material_override as StandardMaterial3D
 	gm.emission_enabled = true
@@ -139,6 +140,8 @@ static func _goldtiegel(v: WorldObjectView) -> void:
 	v._part(Vector3(0.3, 1.8, 1.4), Vector3(0.75, 1.2, 0), Color(0.86, 0.75, 0.55))
 	v._part(Vector3(1.8, 0.35, 1.5), Vector3(0, 2.25, 0), Color(0.82, 0.70, 0.50))
 	v._cyl(0.25, 0.3, 0.8, Vector3(0, 2.8, -0.2), Color(0.70, 0.40, 0.22))
+	v._smoke = Fx.smoke(v, Vector3(0, 3.25, -0.2))
+	v._glitter = Fx.sparkle(v, Vector3(0, 0.7, 1.3), 0.4)
 	var pot := v._cyl(0.42, 0.3, 0.5, Vector3(0, 1.1, 0), Color(0.72, 0.42, 0.22))
 	pot.name = "Pot"
 	var melt := v._cyl(0.36, 0.36, 0.04, Vector3(0, 1.36, 0), GOLD)
@@ -172,6 +175,7 @@ static func _goldtruhe(v: WorldObjectView) -> void:
 	var heap := v._cyl(0.3, 0.45, 0.2, Vector3(0, 1.0, 0), GOLD)
 	heap.material_override = _gold_mat()
 	heap.name = "Heap"
+	v._glitter = Fx.sparkle(v, Vector3(0, 1.1, 0), 0.5)
 	v._collider(Vector3(1.3, 1.0, 0.85), Vector3(0, 0.5, 0))
 
 ## Ein- und Ausgang als kleine Ziegelstapel anzeigen.
@@ -192,13 +196,18 @@ static func apply(v: WorldObjectView) -> void:
 			return
 		"goldtruhe":
 			v.get_node("Heap").visible = int(d.gold) > 0
+			v._glitter.emitting = int(d.gold) > 0
 			return
 		"goldtiegel":
 			var heat := float(d.heat)
 			(v.get_node("Glow").material_override as StandardMaterial3D).emission_energy_multiplier = 0.2 + 3.5 * heat
 			(v.get_node("Light") as OmniLight3D).light_energy = 2.0 * heat
 			v.get_node("Melt").visible = float(d.liq) > 0.5
+			v._smoke.emitting = heat > 0.2
+			v._glitter.emitting = (d.out as Array).size() > 0
 			v.get_node("Melt").position.y = 1.2 + 0.18 * clampf(float(d.liq) / GoldSim.liq_cap(d), 0.0, 1.0)
+	if v.type == "glasurofen" and v._smoke:
+		v._smoke.emitting = (d.inp as Array).size() > 0
 	if v.type == "schreiberbank":
 		v._polish_brick.visible = int(v.data.brick) != 0
 		if int(v.data.brick) != 0:

@@ -195,6 +195,9 @@ func _on_peer_disconnected(id: int) -> void:
 			state.shabti[sid].pos = state.ensure_player(pname).pos
 			ev_shabti.rpc(sid, state.shabti[sid])
 	state.ensure_player(pname).carried = []
+	if stations.has(id):
+		stations.erase(id)
+		ev_station.rpc(id, -1)
 	roster.erase(id)
 	ev_roster.rpc(roster)
 	ev_chat.rpc("", "%s hat das Spiel verlassen." % pname, Color(0.8, 0.8, 0.8))
@@ -476,6 +479,7 @@ func ev_placed(cell: int, mat: int, coins: int, _reward: int) -> void:
 	coins_changed.emit(state.coins)
 	pyramid_changed.emit()
 	Sfx.play_at("place", state.layout.id_center(cell), self)
+	Fx.dust(self, state.layout.id_center(cell) - Vector3(0, Cfg.BRICK * 0.45, 0))
 	if state.layer_complete(l):
 		notify.emit("SCHICHT %d / %d FERTIG!" % [l + 1, state.layout.layers])
 
@@ -1573,6 +1577,47 @@ func _tick_shabti(delta: float) -> void:
 			ev_shabti_poses.rpc(ids, ps)
 
 # ============================================================== Fitnessstudio
+var stations := {}   # peer -> oid der Hantelbank/des Laufbands, an dem er gerade trainiert
+
+## An die Hantelbank legen / aufs Laufband stellen (oid) oder wieder aufstehen (-1).
+@rpc("any_peer", "call_local", "reliable")
+func req_station(oid: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	if name_of(s) == "":
+		return
+	if oid >= 0:
+		if not state.objects.has(oid) or not state.objects[oid].type in ["hantelbank", "laufband"] or not _near(s, state.objects[oid].pos, 6.0):
+			return
+		for peer in stations:
+			if peer != s and int(stations[peer]) == oid:
+				ev_toast.rpc_id(s, "%s trainiert hier gerade." % name_of(peer))
+				ev_station.rpc_id(s, s, -1)
+				return
+		stations[s] = oid
+	else:
+		stations.erase(s)
+	ev_station.rpc(s, oid)
+
+@rpc("authority", "call_local", "reliable")
+func ev_station(peer: int, oid: int) -> void:
+	if oid >= 0:
+		stations[peer] = oid
+	else:
+		stations.erase(peer)
+	var p := player_node(peer)
+	if p:
+		p.set_station(oid)
+
+@rpc("authority", "call_local", "unreliable")
+func ev_train_rep(peer: int, oid: int) -> void:
+	if views.has(oid):
+		views[oid].rep()
+	var p := player_node(peer)
+	if p and p.avatar:
+		p.avatar.rep()
+
 ## Ein Treffer im Kombo-Minispiel. combo = aktuelle Kombo (1..10).
 @rpc("any_peer", "call_local", "reliable")
 func req_train_hit(oid: int, combo: int) -> void:
@@ -1589,6 +1634,7 @@ func req_train_hit(oid: int, combo: int) -> void:
 	var stat := "strength" if o.type == "hantelbank" else "speed"
 	var amount := 6 * clampi(combo, 1, 10) * state.xp_mult()
 	var up := state.add_xp(pname, stat, amount)
+	ev_train_rep.rpc(s, oid)
 	_tut(pname, WorldState.TUT_TRAIN)
 	_send_inv(pname)
 	ev_xp.rpc_id(s, stat, amount, up)

@@ -79,6 +79,7 @@ func _ready() -> void:
 	_xp_bar.custom_minimum_size = Vector2(580, 6)
 	_xp_bar.show_percentage = false
 	v.add_child(_xp_bar)
+	world.req_station.rpc_id(1, oid)
 	world.xp_gained.connect(_on_xp)
 	world.inventory_changed.connect(_refresh)
 	_new_gold()
@@ -109,7 +110,7 @@ func _process(delta: float) -> void:
 		_needle = 0.0
 		_dir = 1.0
 	_bar.queue_redraw()
-	if not world.state.objects.has(oid) or world.local_player.global_position.distance_to(world.state.objects[oid].pos) > 6.0:
+	if not world.state.objects.has(oid) or world.local_player.global_position.distance_to(world.state.objects[oid].pos) > 8.0:
 		close_game()
 
 func _on_xp(stat: String, amount: int, up: bool) -> void:
@@ -149,5 +150,6 @@ func _input(event: InputEvent) -> void:
 func close_game() -> void:
 	if is_queued_for_deletion():
 		return
+	world.req_station.rpc_id(1, -1)
 	hud.set_menu(false)
 	queue_free()

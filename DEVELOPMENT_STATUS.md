@@ -1,6 +1,33 @@
 # Entwicklungsstand
 
-**Version 0.8.0 · 01.12.2026 · Gold: Siebschale, Goldschmiedetiegel, Goldtruhe, Wiegesieb**
+**Version 0.8.1 · 01.12.2026 · Spielerfigur wie im Original, Training an der Station, Schilder, Effekte**
+
+## Neu in 0.8.1 (getestet)
+
+- **Spielerfigur wie im Original** [V v5 1:47:20] (`scripts/player/Avatar.gd`):
+  - Körper und Kopf: brauner Bohnenkörper, große Comic-Augen mit Lächeln.
+  - Kleidung: gestreiftes Nemes-Kopftuch (Spielerfarbe und Gold) mit goldenem Stirnband, weißer Schurz mit Goldgürtel.
+  - Hände und Bewegung: schwebende Fausthandschuhe, Lauf-Animation; beim Tragen hält die Figur den Ziegelstapel vor sich.
+- **Training wirklich an der Station:**
+  - **Hantelbank:** Man legt sich auf den Rücken und sieht die Stange mit den Fausthandschuhen über sich. Jeder Treffer im Kombo-Spiel drückt die Hantel hoch, das sehen alle Spieler.
+  - **Laufband:** Man läuft auf der Stelle, die Bretter laufen mit.
+  - **Für die anderen:** Sie sehen die Figur liegen bzw. laufen. Pro Gerät trainiert immer nur einer.
+  - **Netzwerk:** neue RPCs `req_station`, `ev_station`, `ev_train_rep`.
+- **Schilder:**
+  - Wegweiser, Ziegelbasar und Schabti-Markt bekommen Holzschilder mit Rahmen, deren Breite sich nach dem Text richtet. Nichts wird mehr abgeschnitten.
+  - Die Schrift ist auf beiden Seiten lesbar.
+- **A-003, Formenregal ×4 und Ziegelkiste wie im Original:**
+  - Formenregal: vier hohe, offene Holzformen mit hellem Band und Seilgriff auf Kufen.
+  - Ziegelkiste: Bretterkiste mit Seilgriffen, die Ziegel liegen sichtbar drin.
+- **Effekte:**
+  - Staubwolke beim Setzen jedes Ziegels.
+  - Rauch aus Brennofen, Glasurofen (wenn er brennt) und Goldschmiedetiegel (ab 20 % Hitze).
+  - Goldglitzern über der Goldtruhe und wenn goldene Ziegel im Tiegel bereitliegen.
+- **Neue Welt:**
+  - Der vorgeschlagene Name ist immer frei, z. B. „Pyramide von Nick (2)“.
+  - Gibt es den Namen schon, erscheint statt nur einer roten Meldung der Knopf „‚Name‘ laden und hosten“.
+- **OpenCode:** A-005 (Upgrade-Liste) ist abgenommen, Formfehler hat Claude korrigiert. A-006 (Shabti-Übersicht) ist vergeben.
+- Protokoll 9.
 
 ## Neu in 0.8 (getestet)
 
@@ -170,7 +197,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Ton und Goldsplitter auf Bändern.
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Tempel des Ptah, Große Sphinx, Koloss; Prestige-Wertung und Endsequenz.
-6. Grafik: Figurenmodelle näher am Original (Hände, Shabti), Partikel, Animationen; Musik.
+6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 
 ## Bekannte Probleme / Einschränkungen
 

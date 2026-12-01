@@ -1,87 +1,164 @@
 class_name Avatar
 extends Node3D
-## Sichtbare Figur eines (fremden) Spielers: stilisierter Arbeiter mit Kopfschmuck,
-## Namensschild und dem getragenen Ziegelstapel.
+## Sichtbare Figur eines (fremden) Spielers, nachgebaut nach dem Original [V v5 1:47:20]:
+## brauner „Bohnen“-Körper, runder Kopf mit großen Comic-Augen und Lächeln, blau-gold gestreiftes
+## Nemes-Kopftuch, schwebende Fausthandschuh-Hände. Dazu Namensschild, getragener Ziegelstapel,
+## Lauf-Animation und Posen an Hantelbank/Laufband.
 
+const SKIN := Color(0.55, 0.36, 0.24)
+const GOLD := Color(0.95, 0.76, 0.25)
+
+var _body_root: Node3D
 var _stack_root: Node3D
 var _head: Node3D
+var _hands: Array[Node3D] = []
 var _tool_node: MeshInstance3D
+var _label: Label3D
 var _stack_n := -1
 var _tool := -1
+var _walk := 0.0
+var _last_pos := Vector3.ZERO
+var _station := ""
+var _rep := 0.0
+
+static var _stripe_tex := {}
+
+## Streifen-Textur für das Kopftuch (Farbe des Spielers + Gold).
+static func _stripes(color: Color) -> ImageTexture:
+	var key := color.to_html()
+	if _stripe_tex.has(key):
+		return _stripe_tex[key]
+	var img := Image.create(8, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		var c := GOLD if (y / 8) % 2 == 1 else color
+		for x in 8:
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	_stripe_tex[key] = tex
+	return tex
+
+static func _mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, scale := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.scale = scale
+	parent.add_child(mi)
+	return mi
+
+static func _sphere(r: float) -> SphereMesh:
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	return sm
 
 func setup(pname: String, color: Color) -> void:
-	var skin := WorldBuilder.mat(Color(0.72, 0.52, 0.36))
-	var cloth := WorldBuilder.mat(Color(0.95, 0.93, 0.85))
-	var accent := WorldBuilder.mat(color)
-	var body := MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.32
-	cm.height = 1.1
-	body.mesh = cm
-	body.material_override = skin
-	body.position.y = 1.0
-	add_child(body)
-	var kilt := MeshInstance3D.new()
-	var km := CylinderMesh.new()
-	km.top_radius = 0.33
-	km.bottom_radius = 0.42
-	km.height = 0.5
-	kilt.mesh = km
-	kilt.material_override = cloth
-	kilt.position.y = 0.6
-	add_child(kilt)
-	for x in [-0.15, 0.15]:
-		var leg := MeshInstance3D.new()
-		var lm := CapsuleMesh.new()
-		lm.radius = 0.1
-		lm.height = 0.6
-		leg.mesh = lm
-		leg.material_override = skin
-		leg.position = Vector3(x, 0.3, 0)
-		add_child(leg)
+	var skin := WorldBuilder.mat(SKIN)
+	var stripe := StandardMaterial3D.new()
+	stripe.albedo_texture = _stripes(color.darkened(0.2) if color.v > 0.6 else color)
+	stripe.roughness = 0.7
+	var gold := WorldBuilder.mat(GOLD)
+	var white := WorldBuilder.flat_mat(Color(0.98, 0.97, 0.94))
+	var black := WorldBuilder.flat_mat(Color(0.08, 0.06, 0.05))
+	_body_root = Node3D.new()
+	add_child(_body_root)
+	# Körper: eine Bohne
+	var body := CapsuleMesh.new()
+	body.radius = 0.34
+	body.height = 1.25
+	_mesh(_body_root, body, skin, Vector3(0, 0.66, 0), Vector3(1.0, 1.0, 0.9))
+	# Schurz in Weiß mit goldenem Gürtel
+	var kilt := CylinderMesh.new()
+	kilt.top_radius = 0.35
+	kilt.bottom_radius = 0.40
+	kilt.height = 0.34
+	_mesh(_body_root, kilt, WorldBuilder.mat(Color(0.96, 0.94, 0.86)), Vector3(0, 0.42, 0), Vector3(1, 1, 0.9))
+	var belt := CylinderMesh.new()
+	belt.top_radius = 0.355
+	belt.bottom_radius = 0.355
+	belt.height = 0.06
+	_mesh(_body_root, belt, gold, Vector3(0, 0.6, 0), Vector3(1, 1, 0.9))
+	# Kopf
 	_head = Node3D.new()
-	_head.position.y = 1.65
-	add_child(_head)
-	var head := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.24
-	sm.height = 0.48
-	head.mesh = sm
-	head.material_override = skin
-	_head.add_child(head)
-	var cloth_hat := MeshInstance3D.new()
-	var hm := BoxMesh.new()
-	hm.size = Vector3(0.52, 0.22, 0.5)
-	cloth_hat.mesh = hm
-	cloth_hat.material_override = accent
-	cloth_hat.position = Vector3(0, 0.13, 0.04)
-	_head.add_child(cloth_hat)
-	var flap := MeshInstance3D.new()
-	var fm := BoxMesh.new()
-	fm.size = Vector3(0.56, 0.4, 0.06)
-	flap.mesh = fm
-	flap.material_override = accent
-	flap.position = Vector3(0, -0.05, 0.25)
-	_head.add_child(flap)
-	var label := Label3D.new()
-	label.text = pname
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size = 48
-	label.outline_size = 12
-	label.pixel_size = 0.004
-	label.modulate = color.lightened(0.3)
-	label.position.y = 2.25
-	add_child(label)
+	_head.position.y = 1.5
+	_body_root.add_child(_head)
+	_mesh(_head, _sphere(0.3), skin, Vector3.ZERO)
+	# Augen: groß, weiß, mit dunkler Pupille (Blickrichtung −z)
+	for x in [-0.115, 0.115]:
+		_mesh(_head, _sphere(0.095), white, Vector3(x, -0.01, -0.245), Vector3(1, 1.2, 0.55))
+		_mesh(_head, _sphere(0.045), black, Vector3(x, -0.02, -0.295), Vector3(1, 1.25, 0.5))
+	# Lächeln
+	var smile := TorusMesh.new()
+	smile.inner_radius = 0.06
+	smile.outer_radius = 0.075
+	var sm := _mesh(_head, smile, black, Vector3(0, -0.16, -0.25))
+	sm.rotation.x = PI * 0.5
+	sm.scale = Vector3(1, 1, 0.5)
+	# Nemes-Kopftuch: Haube, goldenes Stirnband, zwei gestreifte Laschen bis auf die Schultern
+	var cap := SphereMesh.new()
+	cap.radius = 0.33
+	cap.height = 0.5
+	cap.is_hemisphere = true
+	_mesh(_head, cap, stripe, Vector3(0, 0.12, 0.03), Vector3(1.05, 0.95, 1.05))
+	var band := CylinderMesh.new()
+	band.top_radius = 0.335
+	band.bottom_radius = 0.335
+	band.height = 0.05
+	_mesh(_head, band, gold, Vector3(0, 0.13, 0.02), Vector3(1.04, 1, 1.04))
+	for x in [-1, 1]:
+		var flap := BoxMesh.new()
+		flap.size = Vector3(0.12, 0.5, 0.3)
+		var f := _mesh(_head, flap, stripe, Vector3(x * 0.31, -0.12, 0.06))
+		f.rotation.z = x * 0.12
+	var back := BoxMesh.new()
+	back.size = Vector3(0.5, 0.42, 0.1)
+	_mesh(_head, back, stripe, Vector3(0, -0.12, 0.27))
+	# Schwebende Fausthandschuh-Hände [V]
+	for x in [-1, 1]:
+		var h := Node3D.new()
+		h.position = Vector3(x * 0.48, 0.95, -0.25)
+		_body_root.add_child(h)
+		_mesh(h, _sphere(0.14), skin, Vector3.ZERO, Vector3(0.9, 1.0, 1.2))
+		_mesh(h, _sphere(0.06), skin, Vector3(-x * 0.1, 0.05, -0.06), Vector3(1, 1.4, 1))
+		_hands.append(h)
+	_label = Label3D.new()
+	_label.text = pname
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.font_size = 48
+	_label.outline_size = 12
+	_label.pixel_size = 0.004
+	_label.modulate = color.lightened(0.3)
+	_label.position.y = 2.25
+	add_child(_label)
 	_stack_root = Node3D.new()
 	_stack_root.position = Vector3(0, 0.95, -0.55)
-	add_child(_stack_root)
+	_body_root.add_child(_stack_root)
 	_tool_node = MeshInstance3D.new()
-	_tool_node.position = Vector3(0.35, 1.0, -0.4)
-	add_child(_tool_node)
+	_tool_node.position = Vector3(0.48, 1.0, -0.4)
+	_body_root.add_child(_tool_node)
 
 func set_pitch(p: float) -> void:
-	if _head:
+	if _head and _station == "":
 		_head.rotation.x = p * 0.6
+
+## Pose an einer Station: "bench" (liegt auf der Hantelbank), "tread" (läuft auf dem Laufband) oder "".
+func set_station(kind: String) -> void:
+	_station = kind
+	_body_root.basis = Basis.IDENTITY
+	_body_root.position = Vector3.ZERO
+	_head.rotation = Vector3.ZERO
+	if kind == "bench":
+		# auf dem Rücken liegen: Kopf Richtung −z über das Bankende hinaus, Stange über der Brust, Gesicht nach oben
+		_body_root.basis = Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, PI * 0.5)
+		_body_root.position = Vector3(0, 1.0, 0.4)
+	_stack_root.visible = kind == ""
+	_tool_node.visible = kind == ""
+	for h in _hands:
+		h.visible = kind != "bench"
+	_label.position.y = 1.6 if kind == "bench" else 2.25
+
+func rep() -> void:
+	_rep = 1.0
 
 func set_carry(n: int, tool: int) -> void:
 	if n != _stack_n:
@@ -93,7 +170,7 @@ func set_carry(n: int, tool: int) -> void:
 		for i in mini(n, 12):
 			var b := MeshInstance3D.new()
 			b.mesh = bm
-			b.material_override = WorldBuilder.mat(Cfg.MAT_COLORS[1])
+			b.material_override = WorldBuilder.brick_material(1)
 			b.position.y = i * 0.33
 			_stack_root.add_child(b)
 	if tool != _tool:
@@ -111,3 +188,26 @@ func set_carry(n: int, tool: int) -> void:
 				_tool_node.material_override = WorldBuilder.mat(Color(0.5, 0.35, 0.2))
 			_:
 				_tool_node.mesh = null
+
+func _process(delta: float) -> void:
+	if _body_root == null:
+		return
+	var moved := global_position.distance_to(_last_pos) / maxf(delta, 0.001)
+	_last_pos = global_position
+	_rep = maxf(0.0, _rep - delta * 2.5)
+	if _station == "bench":
+		return   # die Hände sitzen dann an der Hantelstange (WorldObjectView)
+	var speed := 9.0 if _station == "tread" else clampf(moved, 0.0, 8.0) * 1.6
+	if speed > 0.4:
+		_walk += delta * speed
+	var going := speed > 0.4
+	_body_root.position.y = absf(sin(_walk)) * (0.08 if going else 0.0) + (0.32 if _station == "tread" else 0.0)
+	_body_root.rotation.z = sin(_walk) * (0.06 if going else 0.0)
+	var hold := _stack_n > 0 or _tool == 2
+	for i in _hands.size():
+		var side := i * 2 - 1
+		var swing := sin(_walk + i * PI) * (0.18 if going and not hold else 0.0)
+		if hold:
+			_hands[i].position = Vector3(side * 0.3, 1.0, -0.45)
+		else:
+			_hands[i].position = Vector3(side * 0.48, 0.95, -0.2 + swing)

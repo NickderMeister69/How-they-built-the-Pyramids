@@ -28,6 +28,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.1)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 158/158 |
+| 2-Instanzen-Netzwerktest | ✅ 76/76 Client + 3/3 Host, Prüfsummen identisch. Neu: auf die Hantelbank legen (Station auf dem Client gesetzt) und wieder aufstehen |
+| Rendering | ✅ Spielerfiguren, Hantelbank-Ansicht von unten, Formenregal/Kiste/Schilder, Rauch und Glitzern sichtgeprüft (`docs/screenshots/v081_*.png`) |
+
 ## Testbericht – 01.12.2026 (Version 0.8.0)
 
 | Test | Ergebnis |
