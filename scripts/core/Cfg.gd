@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.4"
-const SAVE_VERSION := 5
-const NET_PROTOCOL := 10
+const GAME_VERSION := "0.8.5"
+const SAVE_VERSION := 6
+const NET_PROTOCOL := 11
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -28,13 +28,17 @@ const MAT_GLAZED := 3
 const MAT_GOLD := 4
 const MAT_CARVED := 5
 const MAT_COIN_MULT := {1: 1, 2: 2, 3: 5, 4: 30, 5: 3}   # [B]; geschnitzt ×3 [V Schreiberbank]
-const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel", 5: "geschnitzter Ziegel"}
+const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel", 5: "geschnitzter Ziegel", 9: "Tonklumpen"}
+## Ton auf Bändern [V Lehmhaufen „Bänder füllen es und tragen ihn ab“]: ein Klumpen = CLAY_LUMP_G Gramm [A]. Kein Ziegel – nie in Stapel oder Pyramide.
+const MAT_CLAY := 9
+const CLAY_LUMP_G := 1000
 const MAT_COLORS := {
 	1: Color(0.86, 0.70, 0.45),
 	2: Color(0.93, 0.82, 0.60),
 	3: Color(0.30, 0.66, 0.66),
 	4: Color(1.0, 0.80, 0.25),
 	5: Color(0.78, 0.58, 0.36),
+	9: Color(0.42, 0.28, 0.18),
 }
 
 # --- Lehm und Formen ----------------------------------------------------
@@ -44,7 +48,10 @@ const DRY_TIME := 20.0              # [A]
 const BLOW_MULT := 3.0              # [A] Pusten (RMB) – "damit es schneller trocknet" [V]
 const FAN_DRY_BONUS := 1.0          # [V] "Standventilator +100 %"
 const FAN_RANGE := 5.0              # [A]
-const HOPPER_CAP_G := 40000         # [B]
+const HOPPER_CAP_G := 20000         # [V] „Schluckt 20 kg Ton“, Tooltip „Ton 5.8 / 20 kg“
+const LEHMHAUFEN_CAP_G := 40000     # [V] „Lagert 40 kg Ton“
+const TONSCHOEPFER_G_PER_REV := 1500  # [A] Ton je Umdrehung (Schlammrad 600)
+const TONSCHOEPFER_BANK := 9.0       # [A] wie das Schlammrad
 const HOPPER_RANGE := 3.5           # [B]
 const HOPPER_FEED_G_PER_S := 300.0  # [A]
 const CRATE_CAP := 40               # [V] „Lagert 40 Ziegel“
@@ -113,7 +120,10 @@ const PLANS := {
 	"fan":    {"name": "Standventilator", "cat": "ton", "cost": 150, "step": 50, "unlock": 50,
 		"short": "Trocknung +100 % vor ihm.", "desc": "Ein Windrad mit Papyrusflügeln. Formen vor ihm trocknen doppelt so schnell."},
 	"hopper": {"name": "Tontrichter", "cat": "ton", "cost": 400, "step": 150, "unlock": 300,
-		"short": "Füllt Formen in 3,5 m automatisch.", "desc": "Fasst 40 kg Lehm und gießt ihn selbstständig in leere Formen im Umkreis von 3,5 m."},
+		"short": "Schluckt 20 kg Ton und schleudert ihn in nahe Formen.", "desc": "Fasst 20 kg Ton und schleudert ihn selbstständig in leere Formen im Umkreis von 3,5 m. Füll ihn mit der Lehmschale oder über ein Band mit Tonklumpen."},
+	"lehmhaufen": {"name": "Lehmhaufen", "cat": "ton", "cost": 150, "step": 50, "unlock": 400,
+		"short": "Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab.",
+		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Tontrichter. Preis [A]."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 40, "unlock": 300,
 		"short": "Poliert Lehmziegel von Hand: ×2 wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
 	"polierrad": {"name": "Polierrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
@@ -179,6 +189,9 @@ const PLANS := {
 	"schlammrad": {"name": "Nil-Schlammrad", "cat": "ton", "cost": 977, "step": 200, "unlock": 2000, "grid": true, "power": true,
 		"short": "Schöpft Grubenlehm von allein und schleudert ihn in Formen.",
 		"desc": "Am Flussufer bauen und per Welle antreiben: schleudert Lehm in Formen im Umkreis von 3,5 m. Braucht 6 Belastung je U/min – schnellere Welle, schnelleres Rad."},
+	"tonschoepfer": {"name": "Tonschöpfer", "cat": "ton", "cost": 2400, "step": 400, "unlock": 6000, "grid": true, "power": true,
+		"short": "Der große Bruder des Schlammrads: antreiben und eine Fabrik füttern.",
+		"desc": "Am Flussufer bauen und per Welle antreiben: schöpft Ton und legt ihn als Klumpen (1 kg) auf Bänder, die von ihm wegführen. Braucht 12 Belastung je U/min. Werte [A]."},
 	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 2500, "grid": true, "power": true,
 		"short": "Braucht eine drehende Welle: Formen in seinem Kegel trocknen schneller.",
 		"desc": "Per Welle antreiben. Formen in seinem Kegel (5 m) trocknen schneller – bei 8 U/min doppelt so schnell. 4 Belastung je U/min."},
@@ -294,7 +307,7 @@ const POWER_SOURCES := {
 	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
 }
 ## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
-const POWER_USE := {"schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]
+const POWER_USE := {"tonschoepfer": 12.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]
 const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
 	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
 const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]

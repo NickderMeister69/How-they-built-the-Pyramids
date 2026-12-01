@@ -56,6 +56,15 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"tretrad": _build_treadwheel()
 		"wasserrad": _build_waterwheel()
 		"schlammrad": _build_mudwheel()
+		"tonschoepfer":
+			# wie das Schlammrad, dazu ein zweites Rad und eine Klumpenrutsche hinten
+			_build_mudwheel()
+			_wheel(_spin, 1.1, 0.5, 6, WOOD_DARK, 8, true)
+			var chute2 := _part(Vector3(0.9, 0.12, 1.6), Vector3(0, 1.1, 1.9), WOOD_DARK)
+			chute2.rotation.x = 0.45
+			for i in 3:
+				_part(Vector3(0.35, 0.3, 0.35), Vector3(-0.3 + i * 0.3, 0.55, 2.55), CLAY_WET)
+		"lehmhaufen": _build_clayheap()
 		"blasebalg": _build_bellows()
 		"brennofen": _build_kiln()
 		"zahnradhand": _build_claw()
@@ -581,6 +590,26 @@ func _build_mudwheel() -> void:
 	_spin_axis = Vector3(0, 0, 1)
 	_collider(Vector3(2.4, 3.4, 2.4), Vector3(0, 1.7, 0))
 
+var _heap_body: MeshInstance3D
+
+## Lehmhaufen [V]: Bretterrahmen, darin ein Hügel aus nassem Ton, der mit dem Füllstand wächst.
+func _build_clayheap() -> void:
+	_plank_box(Vector3(2.6, 0.45, 2.6), Vector3(0, 0.0, 0), WOOD)
+	_heap_body = _sphere_part(1.15, Vector3(0, 0.3, 0), CLAY_WET)
+	_collider(Vector3(2.6, 1.0, 2.6), Vector3(0, 0.5, 0))
+
+func _sphere_part(r: float, pos: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r
+	sm.is_hemisphere = true
+	mi.mesh = sm
+	mi.material_override = WorldBuilder.mat(c)
+	mi.position = pos
+	add_child(mi)
+	return mi
+
 func _build_bellows() -> void:
 	# Topfblasebalg: Tontopf mit Blasebalg und Düse in Blasrichtung
 	_cyl(0.55, 0.45, 0.9, Vector3(0, 0.45, 0), Color(0.70, 0.40, 0.22))
@@ -652,6 +681,10 @@ func apply(d: Dictionary) -> void:
 				f.scale.y = maxf(fill, 0.05) if st == WorldState.MOLD_EMPTY else 1.0
 				f.position.y = float(f.get_meta("base", 0.2)) + 0.3 * f.scale.y
 				(f.material_override as StandardMaterial3D).albedo_color = Cfg.MAT_COLORS[1] if st == WorldState.MOLD_READY else CLAY_WET
+		"lehmhaufen":
+			var lf := clampf(float(data.clay) / Cfg.LEHMHAUFEN_CAP_G, 0.0, 1.0)
+			_heap_body.visible = lf > 0.0
+			_heap_body.scale = Vector3(0.35 + 0.65 * lf, 0.1 + 1.6 * lf, 0.35 + 0.65 * lf)
 		"hopper":
 			var hf := clampf(float(data.clay) / Cfg.HOPPER_CAP_G, 0.0, 1.0)
 			_hopper_fill.visible = hf > 0.0
@@ -772,6 +805,20 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					t.lines.append(["Linksklick", "Ziegel einsammeln (%d)" % ready])
 				if drying > 0:
 					t.lines.append(["Rechtsklick", "Fächeln" if ws.fan_hand_mult(pname) > 0 else "Pusten"])
+		"lehmhaufen":
+			# [V „Lehmhaufen · Ton 3.9 / 40 kg · 3.9 kg nehmen“]
+			t.sub = "Ton %.1f / %d kg" % [float(data.clay) / 1000.0, Cfg.LEHMHAUFEN_CAP_G / 1000]
+			var outs: Array = ws.obj_out.get(oid, [])
+			if outs.size() > 0:
+				t.sub += " · gibt Klumpen auf %d Band%s" % [outs.size(), "" if outs.size() == 1 else "er"]
+			if tool == Player.TOOL_BOWL:
+				var bowl := int(p.bowl)
+				if bowl <= 0:
+					var tk := mini(int(ws.bowl_level(pname)[0]), int(data.clay))
+					if tk > 0:
+						t.lines.append(["Linksklick", "%.1f kg nehmen" % (tk / 1000.0)])
+				else:
+					t.lines.append(["Linksklick", "%.1f kg hineinkippen" % (mini(bowl, Cfg.LEHMHAUFEN_CAP_G - int(data.clay)) / 1000.0)])
 		"hopper":
 			t.sub = "Ton %.1f / %d kg · füllt Formen in 3,5 m" % [float(data.clay) / 1000.0, Cfg.HOPPER_CAP_G / 1000]
 			if tool == Player.TOOL_BOWL:
@@ -817,7 +864,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "%s Lv %d · %d / %d XP" % ["Stärke" if stat == "strength" else "Tempo", int(p[stat]),
 				int(p["str_xp" if stat == "strength" else "spd_xp"]), Cfg.xp_needed(int(p[stat]))]
 			t.lines.append(["E", "Trainieren"])
-		"handkurbel", "tretrad", "wasserrad", "schlammrad", "blasebalg", "zahnradhand":
+		"handkurbel", "tretrad", "wasserrad", "schlammrad", "tonschoepfer", "blasebalg", "zahnradhand":
 			t.notes = PowerSim.status_lines(ws, oid)
 			match type:
 				"handkurbel":
@@ -832,6 +879,11 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				"schlammrad":
 					t.sub = "Schleudert Ton · %s m" % PowerSim._n(Cfg.SCHLAMMRAD_RANGE)
 					if not PowerSim.near_bank(data.pos, Cfg.SCHLAMMRAD_BANK):
+						t.sub += " · zu weit vom Flussufer"
+				"tonschoepfer":
+					var outs2: Array = ws.obj_out.get(oid, [])
+					t.sub = "Schöpft Ton · legt Klumpen auf %d Band%s" % [outs2.size(), "" if outs2.size() == 1 else "er"] if outs2.size() > 0 else "Schöpft Ton · braucht ein Band, das von ihm wegführt"
+					if not PowerSim.near_bank(data.pos, Cfg.TONSCHOEPFER_BANK):
 						t.sub += " · zu weit vom Flussufer"
 				"blasebalg":
 					t.sub = "Formen in seinem Kegel trocknen schneller"

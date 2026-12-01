@@ -1,6 +1,27 @@
 # Entwicklungsstand
 
-**Version 0.8.4 · 01.12.2026 · Schattenhütte gratis im Lager**
+**Version 0.8.5 · 01.12.2026 · Ziegel überall setzen, Lehmhaufen und Ton auf Bändern, Lager neu geordnet**
+
+## Neu in 0.8.5 (getestet)
+
+- **Ziegel überall setzen** (Wunsch Nick):
+  - Spieler können jetzt überall auf der Pyramide setzen, auch wenn die Schicht darunter noch Lücken hat. Der Hinweis „Braucht einen Ziegel darunter“ entfällt.
+  - Shabti am Arbeitsposten bauen weiter ordentlich von unten nach oben.
+- **Lehmhaufen** (Reiter Ton, frei ab 400 Ziegeln [V], Preis 150 [A]):
+  - „Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab“ [V].
+  - Mit der Lehmschale: leere Schale → Ton nehmen, volle Schale → hineinkippen (wie im Video: „3.9 kg nehmen“, „Put 3.9 kg in“).
+  - Der Haufen wächst sichtbar mit dem Füllstand.
+- **Ton auf Bändern:**
+  - Ton fährt als **Tonklumpen** (1 kg [A]): Bänder, die von einem Lehmhaufen wegführen, tragen ihn ab; Bänder, die in einen Lehmhaufen oder Tontrichter führen, füllen ihn.
+  - Nimmt ein Spieler einen Klumpen vom Band, landet er in der Lehmschale, nie im Ziegelstapel.
+  - Ziegel passen nicht in den Lehmhaufen, Ton nicht in den Goldtiegel.
+- **Tonschöpfer** (frei ab 6.000 Ziegeln [V], Preis 2.400 [A]):
+  - „Der große Bruder des Schlammrads: antreiben und eine Fabrik füttern“ [V].
+  - Am Flussufer per Welle antreiben; er legt Tonklumpen auf Bänder, die von ihm wegführen. 1,5 kg je Umdrehung, 12 Belastung je U/min [A].
+- **Tontrichter fasst 20 kg** statt 40 kg (laut Video „Schluckt 20 kg Ton“, Tooltip „5.8 / 20 kg“).
+- **Lager neu geordnet:** Schabti-Markt links und Schattenhütte rechts neben dem Ziegelbasar, wie gewünscht. Alte Welten werden beim Laden umgestellt (Spielstand-Version 6).
+- **Hilfe** um Ton auf Bändern und freies Setzen ergänzt. Protokoll 11.
+
 
 ## Neu in 0.8.4 (getestet)
 
@@ -306,7 +327,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 188/188 Logik-Tests
+- 197/197 Logik-Tests
 - 80/80 + 3/3 Netzwerk-Checks
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

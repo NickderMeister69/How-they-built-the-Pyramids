@@ -55,6 +55,8 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Förderbänder | Band, Splitter (3 Ausgänge), Merger, Sorter mit Regeln | W, V | ✅ 0.5: Schilfband 3, Förderrampe 15, Splitter 40, Merger 40, Sortierer 90 [V]; Tempo/Abstand [A]; bisher nur Ziegel auf Bändern |
 | Shabti-Details | Lohn pro Minute aus Teamkasse, Streik bei leerer Kasse, Arbeitsposten (Sammeln/Bauen), Werte Stärke/Tempo/Ausdauer/Geschick/Gebet, Merkmale, Mittagsherd-Getränke | G, W | 🟡 Lohn/Streik/Arbeitsposten/Werte umgesetzt; Lohnhöhe, Preise, Eigenschaftswirkungen geschätzt [A]; Mittagsherd offen |
 | Peitsche des Aufsehers | Werkzeug 4 in der Hotbar, Griff mit Goldkappe und Lederschnur; Wirkung im Video nicht erklärt | V (v5 2:22:45) | ✅ 0.8.2, Wirkung [A]: Shabti 8 s lang +50 %, Zurufe mit Sprechblasen |
+| Lehmhaufen, Tonschöpfer, Ton auf Bändern | „Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab“ (ab 400); Tonschöpfer „antreiben und eine Fabrik füttern“ (ab 6.000); Tontrichter 20 kg | V (v5 0:04:54, 0:21:30, 0:26:06) | ✅ 0.8.5; Klumpengröße 1 kg, Preise und Tonschöpfer-Leistung [A] |
+| Ziegel ohne Stütze setzen | nicht belegt; Wunsch Nick | – | ✅ 0.8.5 für Spieler (Shabti bauen weiter von unten) |
 | Third-Person, Schattenhütte | nicht im Original (Wunsch Nick) | – | ✅ 0.8.2 als markierte Ergänzung |
 | Monumente | Obelisk 151 (Trocknung +25 %), Anubis 228 (Laufen/Klettern +12 %), Tempel 407 (Veredeln +25 %), Sphinx 460 (Münzen +15 %), Koloss 755 (+3 Ziegel/Stapel); bessere Ziegel segnen mehr | G | ✅ 0.8.2: alle 5, Segen nach Ziegelqualität, Baukosten Tempel 1.500 [V], Sphinx 2.500 und Koloss 4.000 [A] |
 | Goldenes Ereignis | ab 200 Ziegeln alle 150–300 s ein Goldziegel, 90 s Zeit, ×30 | G | ⬜ |

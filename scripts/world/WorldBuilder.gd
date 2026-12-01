@@ -555,10 +555,10 @@ static func _lighting(world: Node3D) -> void:
 	sun.light_energy = 1.25
 	sun.light_color = Color(1.0, 0.93, 0.80)
 	sun.light_angular_distance = 0.6
-	sun.shadow_enabled = Settings.shadows > 0
+	sun.shadow_enabled = _shadows() > 0
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 160.0 if Settings.shadows > 1 else 70.0
+	sun.directional_shadow_max_distance = 160.0 if _shadows() > 1 else 70.0
 	world.add_child(sun)
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
@@ -584,11 +584,11 @@ static func _lighting(world: Node3D) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.12
 	env.adjustment_contrast = 1.04
-	env.glow_enabled = Settings.shadows > 0
+	env.glow_enabled = _shadows() > 0
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
 	env.glow_hdr_threshold = 1.2
-	env.ssao_enabled = Settings.shadows > 0
+	env.ssao_enabled = _shadows() > 0
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 1.6
 	env.ssao_power = 1.4
@@ -606,14 +606,21 @@ static func _lighting(world: Node3D) -> void:
 
 ## Grafikqualität live anwenden (Einstellungen → Grafik). „Realistisch“ nutzt indirektes Licht im Bildraum (SSIL),
 ## Spiegelungen (SSR) auf dem Nil, Volumennebel mit Sonnenstrahlen, feinere Schatten und Kontaktschatten.
+static func _shadows() -> int:
+	var S = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Settings")
+	return int(S.shadows) if S else 2
+
 static func apply_graphics(world: Node) -> void:
 	var we: WorldEnvironment = world.get_node_or_null("WorldEnv")
 	var sun: DirectionalLight3D = world.get_node_or_null("Sun")
 	if we == null or sun == null:
 		return
 	var env := we.environment
-	var real := Settings.quality >= 1 and Settings.shadows > 0
-	env.ssao_enabled = Settings.shadows > 0
+	var S = world.get_node_or_null("/root/Settings")   # Autoload (über den Baum, damit Test-Skripte ohne Autoload kompilieren)
+	if S == null:
+		return
+	var real: bool = S.quality >= 1 and S.shadows > 0
+	env.ssao_enabled = S.shadows > 0
 	env.ssao_radius = 1.0 if real else 1.4
 	env.ssao_intensity = 2.0 if real else 1.6
 	env.ssao_detail = 0.8 if real else 0.5
@@ -631,7 +638,7 @@ static func apply_graphics(world: Node) -> void:
 	env.volumetric_fog_length = 120.0
 	env.volumetric_fog_sky_affect = 0.15
 	env.fog_enabled = not real
-	env.sdfgi_enabled = real and Settings.sdfgi
+	env.sdfgi_enabled = real and S.sdfgi
 	env.sdfgi_use_occlusion = true
 	env.sdfgi_cascades = 4
 	env.sdfgi_min_cell_size = 0.4
@@ -640,14 +647,14 @@ static func apply_graphics(world: Node) -> void:
 	env.tonemap_exposure = 1.1 if real else 1.0
 	env.adjustment_saturation = 1.05 if real else 1.12
 	env.adjustment_contrast = 1.08 if real else 1.04
-	env.glow_enabled = Settings.shadows > 0
+	env.glow_enabled = S.shadows > 0
 	env.glow_intensity = 0.45 if real else 0.35
 	env.glow_bloom = 0.06 if real else 0.04
-	sun.shadow_enabled = Settings.shadows > 0
+	sun.shadow_enabled = S.shadows > 0
 	sun.light_energy = 1.6 if real else 1.25
 	sun.light_volumetric_fog_energy = 1.4
 	sun.shadow_blur = 0.8 if real else 1.2
-	sun.directional_shadow_max_distance = (200.0 if real else 160.0) if Settings.shadows > 1 else 70.0
-	RenderingServer.directional_shadow_atlas_set_size(8192 if real and Settings.shadows > 1 else 4096, true)
+	sun.directional_shadow_max_distance = (200.0 if real else 160.0) if S.shadows > 1 else 70.0
+	RenderingServer.directional_shadow_atlas_set_size(8192 if real and S.shadows > 1 else 4096, true)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if real else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if real else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50, 300)

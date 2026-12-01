@@ -15,7 +15,7 @@ static func accepts(type: String) -> int:
 ## Alle Materialien, die die Maschine annimmt. Der Tiegel vergoldet jeden Ziegel außer goldenen [A].
 static func accepts_mat(type: String, mat: int) -> bool:
 	if type == "goldtiegel":
-		return mat != Cfg.MAT_GOLD and mat != Cfg.MAT_NONE
+		return mat != Cfg.MAT_GOLD and mat != Cfg.MAT_NONE and mat != Cfg.MAT_CLAY
 	return mat == accepts(type)
 
 static func produces(type: String) -> int:

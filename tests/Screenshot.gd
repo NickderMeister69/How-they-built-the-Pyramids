@@ -23,7 +23,7 @@ func _run() -> void:
 		var id := 0
 		var done := 0
 		while done < n and id < world.state.layout.total:
-			if world.state.can_place(id):
+			if world.state.can_place(id, true):
 				world.state.apply_place(id, Cfg.MAT_PLAIN)
 				done += 1
 			id += 1
@@ -144,6 +144,22 @@ func _run() -> void:
 			x += 12.0
 		world._apply_full_state()
 		world.blessings_changed.emit()
+	if args.has("clay") and world.is_server():
+		# Lehmhaufen → Band → Tontrichter, daneben ein Tonschöpfer am Ufer
+		var ws := world.state
+		var t0 := BeltSim.world_to_tile(ws, Vector3(-14, 0, -96))
+		var c := BeltSim.unkey(t0)
+		var heap := ws.add_object("lehmhaufen", BeltSim.tile_center(ws, t0), 0.0)
+		ws.objects[heap].clay = 26000
+		for i in range(1, 5):
+			BeltSim.add_tile(ws, BeltSim.key(c.x + i, c.y, 0), "schilfband", 1)
+		var hop := ws.add_object("hopper", BeltSim.tile_center(ws, BeltSim.key(c.x + 5, c.y, 0)), 0.0)
+		ws.objects[hop].clay = 9000
+		for i in range(1, 4):
+			BeltSim.put(ws, BeltSim.key(c.x + i, c.y, 0), Cfg.MAT_CLAY)
+		ws.add_object("tonschoepfer", Vector3(-24, 0, -100), 0.0)
+		ws.rebuild_caches()
+		world._apply_full_state()
 	if args.has("hut") and world.is_server():
 		# Schattenhütte mit zwei sitzenden Figuren (Öffnung zur Kamera)
 		var hp := Vector3(-4.0, 0, -96.0)

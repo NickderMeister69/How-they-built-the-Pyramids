@@ -69,10 +69,11 @@ func setup_new_world(name: String) -> void:
 	add_object("laufband", Vector3(-21.0, 0.0, CAMP_Z + 4.0), 0.0, true)
 	add_object("sonnensegel", Vector3(-18.5, 0.0, CAMP_Z + 4.0), 0.0, true)
 	add_object("wasserkrug", Vector3(8.0, 0.0, CAMP_Z - 6.0), 0.0, true)
-	add_object("schabti_markt", Vector3(24.0, 0.0, CAMP_Z + 2.0), -PI * 0.5, true)
+	add_object("schabti_markt", MARKET_POS, -PI * 0.5, true)   # links neben dem Ziegelbasar
 	add_object("schattenhuette", HUT_POS, PI * 0.5, true)   # gratis von Anfang an, rechts neben dem Ziegelbasar
 
-const HUT_POS := Vector3(14.0, 0.0, CAMP_Z + 8.5)
+const HUT_POS := Vector3(14.0, 0.0, CAMP_Z + 8.5)       # rechts neben dem Ziegelbasar (vom Lager aus)
+const MARKET_POS := Vector3(14.0, 0.0, CAMP_Z - 4.5)    # links neben dem Ziegelbasar
 
 func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int:
 	var id := new_id()
@@ -87,8 +88,10 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["blow_mult"] = 1.0
 		"crate", "lager":
 			o["bricks"] = []
-		"hopper":
+		"hopper", "lehmhaufen":
 			o["clay"] = 0
+		"tonschoepfer":
+			o["acc"] = 0.0
 		"obelisk", "anubis", "tempel", "sphinx", "koloss":
 			o["filled"] = 0
 			o["qsum"] = 0.0        # Summe der Qualitätsfaktoren der eingesetzten Ziegel
@@ -131,7 +134,8 @@ static func footprint(type: String) -> float:
 	match type:
 		"obelisk", "anubis", "tempel", "sphinx", "koloss": return 4.0
 		"lager", "wasserrad": return 3.8
-		"tretrad", "schlammrad": return 2.2
+		"tretrad", "schlammrad", "tonschoepfer": return 2.2
+		"lehmhaufen": return 2.0
 		"basar", "sonnensegel", "schabti_markt", "schattenhuette": return 3.0
 		"rack": return 2.2
 	return 1.6
@@ -177,7 +181,7 @@ func rebuild_caches() -> void:
 		if cell >= 0:
 			blocked[cell] = true
 		var oid: int = obj_tiles[k]
-		if not (objects[oid].has("bricks") or objects[oid].has("out")) or objects[oid].type == "karren":
+		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type in ["lehmhaufen", "tonschoepfer"]) or objects[oid].type == "karren":
 			continue
 		for d in 4:
 			var nk := BeltSim.neighbor(k, d)
@@ -276,12 +280,14 @@ func add_xp(pname: String, stat: String, amount: int) -> bool:
 	return up
 
 # --- Pyramide --------------------------------------------------------------
-func can_place(id: int) -> bool:
+## Spieler dürfen überall im Pyramidenbereich setzen, auch wenn die Schicht darunter noch Lücken hat
+## (Wunsch Nick, 0.8.5). Shabti und Massentests bauen weiter von unten nach oben (need_support = true).
+func can_place(id: int, need_support := false) -> bool:
 	if id < 0 or id >= layout.total:
 		return false
 	if placed[id] != 0 or blocked.has(id):
 		return false
-	return layout.is_supported(placed, id)
+	return not need_support or layout.is_supported(placed, id)
 
 var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
 

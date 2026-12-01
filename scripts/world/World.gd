@@ -324,6 +324,38 @@ func req_pour(oid: int) -> void:
 	_send_obj(oid)
 	ev_sfx.rpc("pour", o.pos)
 
+## Lehmhaufen mit der Lehmschale: leere Schale → Ton nehmen, sonst Ton hineinkippen [V „3.9 kg nehmen“ / „Put 3.9 kg in“].
+@rpc("any_peer", "call_local", "reliable")
+func req_heap(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid) or state.objects[oid].type != "lehmhaufen":
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not _near(s, o.pos):
+		return
+	var p := state.ensure_player(pname)
+	var cap := int(state.bowl_level(pname)[0])
+	if int(p.bowl) <= 0:
+		var take := mini(cap, int(o.clay))
+		if take <= 0:
+			ev_toast.rpc_id(s, "Der Lehmhaufen ist leer.")
+			return
+		o.clay = int(o.clay) - take
+		p.bowl = take
+		_tut(pname, WorldState.TUT_SCOOP)
+		ev_sfx.rpc("scoop", o.pos)
+	else:
+		var put := mini(int(p.bowl), Cfg.LEHMHAUFEN_CAP_G - int(o.clay))
+		if put <= 0:
+			ev_toast.rpc_id(s, "Der Lehmhaufen ist voll (40 kg).")
+			return
+		o.clay = int(o.clay) + put
+		p.bowl = int(p.bowl) - put
+		ev_sfx.rpc("pour", o.pos)
+	_send_inv(pname)
+	_send_obj(oid)
+
 ## Pusten (Hände, RMB) auf ein Formenregal oder Fächeln mit dem Papyrus-Handfächer auf alle Regale vor dem Spieler.
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func req_blow(oid: int, origin: Vector3, dir: Vector3) -> void:
@@ -653,6 +685,9 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 		return
 	if plan_id == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
 		ev_toast.rpc_id(s, "Das Nil-Wasserrad gehört direkt ans Flussufer.")
+		return
+	if plan_id == "tonschoepfer" and not PowerSim.near_bank(pos, Cfg.TONSCHOEPFER_BANK):
+		ev_toast.rpc_id(s, "Der Tonschöpfer muss nah am Flussufer stehen.")
 		return
 	if plan_id == "schlammrad" and not PowerSim.near_bank(pos, Cfg.SCHLAMMRAD_BANK):
 		ev_toast.rpc_id(s, "Das Nil-Schlammrad muss nah am Flussufer stehen, um Grubenlehm zu schöpfen.")
@@ -1198,6 +1233,15 @@ func req_belt_take(k: int) -> void:
 	var pname := name_of(s)
 	var p := state.ensure_player(pname)
 	if pname == "" or (p.stack as Array).size() >= state.stack_cap(pname) or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
+		return
+	if BeltSim.peek(state, k) == Cfg.MAT_CLAY:
+		# Tonklumpen wandern in die Lehmschale, nicht in den Ziegelstapel
+		if int(p.bowl) + Cfg.CLAY_LUMP_G > int(state.bowl_level(pname)[0]):
+			ev_toast.rpc_id(s, "Tonklumpen passen nur in die Lehmschale – sie ist zu voll.")
+			return
+		BeltSim.take(state, k)
+		p.bowl = int(p.bowl) + Cfg.CLAY_LUMP_G
+		_send_inv(pname)
 		return
 	var m := BeltSim.take(state, k)
 	if m > 0:

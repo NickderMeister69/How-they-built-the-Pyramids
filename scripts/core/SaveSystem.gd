@@ -126,6 +126,15 @@ static func migrate(d: Dictionary) -> Dictionary:
 				o.pos = [hp5.x, hp5.y, hp5.z]
 				o.rot = PI * 0.5
 		v = 5
+	if v < 6:
+		# Schabti-Markt links neben den Ziegelbasar (Startausstattung)
+		var objs6: Dictionary = d.get("objects", {})
+		var mp := WorldState.MARKET_POS
+		for k in objs6:
+			var o: Dictionary = objs6[k]
+			if str(o.get("type", "")) == "schabti_markt" and bool(o.get("starter", false)):
+				o.pos = [mp.x, mp.y, mp.z]
+		v = 6
 	d["save_version"] = v
 	return d
 

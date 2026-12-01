@@ -32,9 +32,10 @@ func _initialize() -> void:
 	# Stützregel
 	var ws := WorldState.new()
 	var up := c.cell_id(1, 0, 0)
-	check(ws.can_place(0) and not ws.can_place(up), "Schicht 2 braucht Stütze")
+	check(ws.can_place(0) and ws.can_place(up), "Spieler dürfen auch auf Schicht 2 setzen, ohne dass Schicht 1 fertig ist")
+	check(not ws.can_place(up, true), "Shabti bauen weiter von unten nach oben (Stütze nötig)")
 	ws.apply_place(c.cell_id(0, 1, 1), Cfg.MAT_PLAIN)
-	check(ws.can_place(up), "Gestützte Zelle auf Schicht 2 erlaubt")
+	check(ws.can_place(up, true), "Gestützte Zelle auf Schicht 2 auch für Shabti erlaubt")
 	check(not ws.can_place(c.cell_id(0, 1, 1)), "Belegte Zelle nicht erneut belegbar")
 	var r := ws.apply_place(up, Cfg.MAT_GOLD)
 	check(r == 30, "Münzen = Schichtwert x Materialfaktor (%d)" % r)
@@ -143,6 +144,7 @@ func _initialize() -> void:
 	_whip_tests()
 	_key_tests()
 	_hut_tests()
+	_clay_belt_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -932,3 +934,44 @@ func _hut_tests() -> void:
 	d3.objects[str(huts[0])].pos = [36.0, 0.0, -81.0]
 	var ws4 := WorldState.from_dict(SaveSystem.migrate(d3))
 	check((ws4.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Gratis-Hütte aus der ersten 0.8.4 wandert neben den Ziegelbasar")
+	var market := -1
+	for oid in ws4.objects:
+		if ws4.objects[oid].type == "schabti_markt":
+			market = oid
+	check(market >= 0 and (ws4.objects[market].pos as Vector3).distance_to(WorldState.MARKET_POS) < 0.01, "Schabti-Markt steht links neben dem Ziegelbasar (auch in alten Spielständen)")
+
+# ============================================================== Ton auf Bändern: Lehmhaufen → Band → Tontrichter
+func _clay_belt_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Ton")
+	var z0 := -30
+	check(Cfg.PLANS.lehmhaufen.unlock == 400 and Cfg.HOPPER_CAP_G == 20000 and Cfg.LEHMHAUFEN_CAP_G == 40000 and Cfg.PLANS.tonschoepfer.unlock == 6000,
+		"Lehmhaufen 40 kg ab 400, Tontrichter 20 kg, Tonschöpfer ab 6.000 [V]")
+	var heap := ws.add_object("lehmhaufen", BeltSim.tile_center(ws, BeltSim.key(-10, z0, 0)), 0.0)
+	ws.objects[heap].clay = 5500
+	for i in range(1, 5):
+		BeltSim.add_tile(ws, BeltSim.key(-10, z0 + i, 0), "schilfband", 0)
+	var hop := ws.add_object("hopper", BeltSim.tile_center(ws, BeltSim.key(-10, z0 + 5, 0)), 0.0)
+	ws.rebuild_caches()
+	check((ws.obj_out.get(heap, []) as Array).has(BeltSim.key(-10, z0 + 1, 0)), "Wegführendes Band ist Ausgang des Lehmhaufens")
+	_bsim(ws, 25.0)
+	check(int(ws.objects[hop].clay) == 5000 and int(ws.objects[heap].clay) == 500 and BeltSim.item_count(ws) == 0,
+		"Band trägt 5 Tonklumpen (je 1 kg) vom Lehmhaufen in den Tontrichter (%d g)" % int(ws.objects[hop].clay))
+	# Ziegel gehören nicht in den Lehmhaufen, Ton nicht in den Goldtiegel
+	check(not BeltSim._deposit(ws, heap, Cfg.MAT_PLAIN) and not MachineSim.accepts_mat("goldtiegel", Cfg.MAT_CLAY), "Ziegel nicht in den Lehmhaufen, Ton nicht in den Goldtiegel")
+	ws.objects[hop].clay = Cfg.HOPPER_CAP_G
+	check(not BeltSim._deposit(ws, hop, Cfg.MAT_CLAY), "Voller Tontrichter nimmt keinen Klumpen mehr")
+	BeltSim.put(ws, BeltSim.key(-10, z0 + 2, 0), Cfg.MAT_CLAY)
+	check(BeltSim.peek(ws, BeltSim.key(-10, z0 + 2, 0)) == Cfg.MAT_CLAY, "Tonklumpen auf dem Band erkennbar (für die Lehmschale)")
+	# Tonschöpfer füllt seinen Vorrat nur am Ufer und gibt Klumpen auf wegführende Bänder
+	var ws2 := WorldState.new()
+	ws2.setup_new_world("Schöpfer")
+	var ts := ws2.add_object("tonschoepfer", Vector3(-30, 0, WorldBuilder.BANK_Z + 3.0), 0.0)
+	ws2.objects[ts].acc = 2500.0
+	var tk := BeltSim.world_to_tile(ws2, ws2.objects[ts].pos)
+	var c := BeltSim.unkey(tk)
+	BeltSim.add_tile(ws2, BeltSim.key(c.x, c.y + 1, 0), "schilfband", 0)
+	BeltSim.add_tile(ws2, BeltSim.key(c.x, c.y + 2, 0), "schilfband", 0)
+	ws2.rebuild_caches()
+	_bsim(ws2, 4.0)
+	check(BeltSim.item_count(ws2) == 2 and float(ws2.objects[ts].acc) == 500.0, "Tonschöpfer legt Klumpen auf das Band (%d, Rest %d g)" % [BeltSim.item_count(ws2), int(ws2.objects[ts].acc)])

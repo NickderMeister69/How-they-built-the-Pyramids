@@ -243,6 +243,11 @@ static func tick(ws: WorldState, dt: float) -> Array:
 								changed.append(rid)
 						if float(o.acc) < 100.0:
 							break
+			"tonschoepfer":
+				# schöpft Ton; BeltSim legt ihn als Klumpen auf wegführende Bänder
+				if near_bank(o.pos, Cfg.TONSCHOEPFER_BANK):
+					var before := float(o.get("acc", 0.0))
+					o.acc = minf(before + Cfg.TONSCHOEPFER_G_PER_REV * rpm / 60.0 * dt, 3.0 * Cfg.CLAY_LUMP_G)
 			"zahnradhand":
 				o.acc = minf(float(o.get("acc", 0.0)) + rpm / 60.0 * dt / Cfg.ZAHNRADHAND_REVS_PER_BRICK, 2.0)
 				if float(o.acc) >= 1.0 and _claw(ws, oid, changed):

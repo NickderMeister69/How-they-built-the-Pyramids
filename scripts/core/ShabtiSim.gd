@@ -230,7 +230,7 @@ static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3) -> int
 				if ws.placed[id] != 0:
 					continue
 				var c := lay.cell_center(l, x, z)
-				if _hdist(c, post) > Cfg.SHABTI_POST_RANGE or not ws.can_place(id):
+				if _hdist(c, post) > Cfg.SHABTI_POST_RANGE or not ws.can_place(id, true):
 					continue
 				var dd := _hdist(c, from)
 				if dd < bd:
@@ -452,7 +452,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 		ev.append(["obj", cr])
 		return
 	var cell := int(sh.tgt)
-	if cell < 0 or not ws.can_place(cell):
+	if cell < 0 or not ws.can_place(cell, true):
 		cell = find_build_cell(ws, post.pos, sh.pos)
 		sh.tgt = cell
 		if cell < 0:

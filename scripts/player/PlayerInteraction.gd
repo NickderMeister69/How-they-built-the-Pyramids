@@ -214,7 +214,7 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		var l := w.state.layout.decode(place_cell).x
 		var val := Cfg.layer_value(l, w.state.layout.layers) * int(Cfg.MAT_COIN_MULT[mat])
 		tip = {"title": "%s · %s %s" % [Cfg.MAT_NAMES[mat].capitalize(), Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
-			"sub": "" if place_ok else ("Blockiert – hier steht ein Band oder Gebäude" if w.state.blocked.has(place_cell) else "Braucht einen Ziegel darunter"),
+			"sub": "" if place_ok else "Blockiert – hier steht ein Band oder Gebäude",
 			"lines": [["Linksklick", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
 		return
 	match target_kind:
@@ -463,7 +463,9 @@ func _primary(w: World, stack_n: int) -> void:
 				if Cfg.PLANS[build_plan].get("unique", false):
 					build_plan = ""
 		Player.TOOL_BOWL:
-			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "siebschale", "wiegesieb"]:
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "lehmhaufen":
+				w.req_heap.rpc_id(1, target_oid)
+			elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "siebschale", "wiegesieb"]:
 				w.req_pour.rpc_id(1, target_oid)
 		Player.TOOL_HANDS:
 			if target_kind == "shabti" and target_sid >= 0:

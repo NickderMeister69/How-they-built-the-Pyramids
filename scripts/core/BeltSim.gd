@@ -267,6 +267,18 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 			var o: Dictionary = ws.objects.get(oid, {})
 			if o.is_empty():
 				continue
+			if o.type in ["lehmhaufen", "tonschoepfer"]:
+				# Ton als Klumpen auf wegführende Bänder legen
+				var key := "clay" if o.type == "lehmhaufen" else "acc"
+				for ok in ws.obj_out[oid]:
+					if float(o[key]) < Cfg.CLAY_LUMP_G:
+						break
+					if ws.belts.has(ok) and has_room(ws, ok):
+						_push(ws, ok, Cfg.MAT_CLAY)
+						o[key] = (int(o[key]) - Cfg.CLAY_LUMP_G) if o.type == "lehmhaufen" else float(o[key]) - Cfg.CLAY_LUMP_G
+						if not changed.has(oid):
+							changed.append(oid)
+				continue
 			var bricks: Array = o.get("out", o.get("bricks", []))
 			for ok in ws.obj_out[oid]:
 				if bricks.is_empty():
@@ -285,6 +297,15 @@ static func capacity(type: String) -> int:
 
 static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 	var o: Dictionary = ws.objects[oid]
+	if mat == Cfg.MAT_CLAY:
+		# Tonklumpen gehen nur in Lehmhaufen und Tontrichter
+		var cap := Cfg.LEHMHAUFEN_CAP_G if o.type == "lehmhaufen" else (Cfg.HOPPER_CAP_G if o.type == "hopper" else 0)
+		if cap == 0 or int(o.clay) + Cfg.CLAY_LUMP_G > cap:
+			return false
+		o.clay = int(o.clay) + Cfg.CLAY_LUMP_G
+		return true
+	if o.type in ["lehmhaufen", "hopper"]:
+		return false
 	if MachineSim.MACHINES.has(o.type):
 		return MachineSim.put(o, mat)
 	var cap := capacity(o.type)
@@ -299,6 +320,11 @@ static func put(ws: WorldState, k: int, mat: int) -> bool:
 		return false
 	_push(ws, k, mat)
 	return true
+
+## Was vorne auf einem Feld liegt (-1 wenn leer), ohne es wegzunehmen.
+static func peek(ws: WorldState, k: int) -> int:
+	var items: Array = ws.belt_items.get(k, [])
+	return -1 if items.is_empty() else int(items[0][1])
 
 ## Vordersten Ziegel von einem Feld nehmen (-1 wenn leer).
 static func take(ws: WorldState, k: int) -> int:

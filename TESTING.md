@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.5)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 197/197. Neu:<br>• Spieler setzen ohne Stütze, Shabti nur mit Stütze<br>• Schabti-Markt-Platz<br>• Lehmhaufen → Band → Tontrichter (5 Klumpen = 5 kg)<br>• Ziegel nicht in den Haufen, Ton nicht in den Tiegel<br>• voller Trichter nimmt nichts<br>• Klumpen auf dem Band erkennbar<br>• Tonschöpfer legt Klumpen aufs Band |
+| 2-Instanzen-Netzwerktest | ✅ 80/80 Client + 3/3 Host, Prüfsummen identisch. Neu: Ziegel auf Schicht 2 ohne fertige Schicht darunter |
+| Rendering | ✅ `docs/screenshots/v085_ton_band.png` (Lehmhaufen, Tonklumpen auf dem Band, Tontrichter, Tonschöpfer am Ufer), `v084_lager.png` (Schabti-Markt – Basar – Hütte) |
+| Nicht automatisch getestet | Tonschöpfer mit echter Welle im Spiel; Lehmschale am Lehmhaufen von Hand |
+
 ## Testbericht – 01.12.2026 (Version 0.8.4)
 
 | Test | Ergebnis |

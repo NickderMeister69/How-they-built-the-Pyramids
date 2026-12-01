@@ -114,10 +114,6 @@ func _client_run() -> void:
 	await wait(0.4)
 	check((inv().stack as Array).size() == 2, "Zwei Ziegel auf einmal eingesammelt")
 	await goto(Vector3(c0.x - 3.0, 0.1, c0.z - 3.0))
-	var upper := world.state.layout.cell_id(1, 0, 0)
-	world.req_place.rpc_id(1, upper)
-	await wait(0.4)
-	check(world.state.placed[upper] == 0, "Ungestützter Ziegel auf Schicht 2 abgelehnt")
 	# Werfen + Aufheben
 	world.req_throw.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), Vector3(1, 0.3, 0).normalized(), 0.6)
 	await wait(0.5)
@@ -131,8 +127,11 @@ func _client_run() -> void:
 	await wait(0.4)
 	check((inv().stack as Array).size() == 2 and world.state.loose.is_empty(), "Geworfenen Ziegel aufgehoben")
 	await goto(Vector3(c0.x - 3.0, 0.1, c0.z - 3.0))
-	world.req_place.rpc_id(1, 1)
+	# Seit 0.8.5: Spieler setzen auch auf Schicht 2, ohne dass Schicht 1 darunter fertig ist
+	var upper := world.state.layout.cell_id(1, 0, 0)
+	world.req_place.rpc_id(1, upper)
 	await wait(0.4)
+	check(world.state.placed[upper] != 0, "Ziegel auf Schicht 2 auch ohne fertige Schicht darunter gesetzt")
 	world.req_place.rpc_id(1, 0)
 	await wait(0.4)
 	check(world.state.placed_count == 2 and (inv().stack as Array).size() == 1, "Belegte Zelle abgelehnt, Ziegel bleibt im Stapel")
@@ -292,7 +291,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			for z in lay3.side(l):
 				for x in lay3.side(l):
 					var cell := lay3.cell_id(l, x, z)
-					if world.state.placed_count < 3600 and world.state.can_place(cell):
+					if world.state.placed_count < 3600 and world.state.can_place(cell, true):
 						world.state.apply_place(cell, 1)
 						world.ev_placed.rpc(cell, 1, world.state.coins, 0)
 		world.ev_coins.rpc(world.state.coins)
@@ -308,7 +307,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			for z in lay4.side(l):
 				for x in lay4.side(l):
 					var cell := lay4.cell_id(l, x, z)
-					if world.state.placed_count < 5002 and world.state.can_place(cell):
+					if world.state.placed_count < 5002 and world.state.can_place(cell, true):
 						world.state.apply_place(cell, 1)
 						world.ev_placed.rpc(cell, 1, world.state.coins, 0)
 		world.ev_coins.rpc(world.state.coins)

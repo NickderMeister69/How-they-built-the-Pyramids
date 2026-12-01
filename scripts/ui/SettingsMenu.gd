@@ -236,7 +236,7 @@ static func help_text() -> String:
 	t += "3. [b]Trocknen:[/b] Die Form trocknet von allein. Schneller geht es mit Pusten (leere Hände %s, dann %s), Ventilator, Brennofen oder dem Obelisken.\n" % [_k("tool_hands"), _k("secondary")]
 	t += "4. [b]Herausnehmen:[/b] Ist die Form hell, nimm den Ziegel mit leeren Händen und %s. Eine Ziegelkiste direkt neben dem Regal sammelt fertige Ziegel von selbst.\n" % _k("primary")
 	t += h.call("Pyramide bauen")
-	t += "Zeig mit Ziegeln in der Hand auf ein freies Feld der Pyramide – die Vorschau zeigt, wo der Ziegel landet – und drück %s. Eine neue Schicht braucht darunter schon Ziegel. Gegen eine Stufe laufen = hochklettern. %s wirft einen Ziegel (auch zu Freunden), %s lässt ihn fallen.\n" % [_k("primary"), _k("secondary"), _k("drop")]
+	t += "Zeig mit Ziegeln in der Hand auf ein freies Feld der Pyramide – die Vorschau zeigt, wo der Ziegel landet – und drück %s. Du kannst überall auf der Pyramide setzen, auch wenn die Schicht darunter noch Lücken hat. Gegen eine Stufe laufen = hochklettern. %s wirft einen Ziegel (auch zu Freunden), %s lässt ihn fallen.\n" % [_k("primary"), _k("secondary"), _k("drop")]
 	t += h.call("Hitze und Schatten")
 	t += "Oben rechts steht, ob du [b]in der Sonne[/b] oder [b]im Schatten[/b] bist. In der Sonne steigt deine Hitze, bei 100 %% kippst du kurz um. Abkühlen: im Schatten stehen (Sonnensegel, Pyramide, Schattenhütte), am Wasserkrug trinken %s oder auf der Schilfliege ein Nickerchen machen. In der [b]Schattenhütte[/b] hinsetzen %s kühlt doppelt so schnell.\n" % [_k("interact"), _k("interact")]
 	t += h.call("Stärker und schneller werden")
@@ -247,7 +247,7 @@ static func help_text() -> String:
 	t += "Ab 400 Ziegeln öffnet der [b]Schabti-Markt[/b]. Gekaufte Shabti hebst du mit %s auf und setzt sie mit %s an einen Arbeitsplatz (Arbeitsposten, Polierstein, Maschinen …). Sie bekommen Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie. %s zeigt das Profil eines Shabti.\n" % [_k("primary"), _k("primary"), _k("inspect")]
 	t += "[b]Peitsche des Aufsehers[/b] %s: %s knallt – Shabti vor dir arbeiten 8 Sekunden lang 50 %% schneller. %s ruft dem Team etwas zu.\n" % [_k("tool_whip"), _k("primary"), _k("secondary")]
 	t += h.call("Förderbänder und Antrieb")
-	t += "Bänder legst du mit dem Hammer: %s gedrückt halten und ziehen. Rampen führen eine Stufe hoch, Splitter verteilen, Merger führen zusammen, Sortierer trennen nach Ziegelsorte. Maschinen mit Zahnrad brauchen [b]Antrieb[/b]: Handkurbel, Tretrad oder Wasserrad, verbunden über Wellen. Jede Maschine braucht Kraft – reicht sie nicht, steht alles still.\n" % _k("primary")
+	t += "Bänder legst du mit dem Hammer: %s gedrückt halten und ziehen. Rampen führen eine Stufe hoch, Splitter verteilen, Merger führen zusammen, Sortierer trennen nach Ziegelsorte. Maschinen mit Zahnrad brauchen [b]Antrieb[/b]: Handkurbel, Tretrad oder Wasserrad, verbunden über Wellen. Jede Maschine braucht Kraft – reicht sie nicht, steht alles still. [b]Ton[/b] fährt als Klumpen (1 kg) auf Bändern: Lehmhaufen oder Tonschöpfer → Band → Tontrichter. Tonklumpen von einem Band landen in deiner Lehmschale.\n" % _k("primary")
 	t += h.call("Bessere Ziegel")
 	t += "Polieren ×2 Münzen, Schnitzen ×3, Glasieren ×5, Vergolden ×30. Gold wäschst du an der Siebschale aus Ton (im Takt drücken) und schmilzt es im Goldschmiedetiegel – heiß halten mit %s.\n" % _k("secondary")
 	t += h.call("Monumente")
