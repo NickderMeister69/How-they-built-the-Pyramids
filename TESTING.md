@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.2)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 178/178. Neu sind 15 Monument-Tests und 5 Peitschen-Tests (trifft nur vor dir, 1,5× Arbeitszeit, Streik schützt, Zurufe vorhanden). Monument-Tests:<br>• Preise und Freischaltung<br>• Qualität ×1,0 / poliert +34 % / glasiert +60 % / golden +279 %<br>• Koloss golden +33<br>• Koloss +3 Stapel<br>• Sphinx +15 % (20 goldene Ziegel: 690 statt 600 Münzen)<br>• Tempel ×1,25 für Tiegel und Glasurofen<br>• Segen-Text wie im Original<br>• Speichern/Laden und Migration alter Saves |
+| 2-Instanzen-Netzwerktest | ✅ 80/80 Client + 3/3 Host, Prüfsummen identisch. Neu:<br>• Segensstärke auf dem Client<br>• Peitsche treibt Shabti an (auf dem Client sichtbar)<br>• Shabti antwortet mit Sprechblase<br>• Zuruf als Sprechblase |
+| Rendering | ✅ Sichtgeprüft (`docs/screenshots/v082_*.png`):<br>• alle fünf Monumente fertig und halb gefüllt, SEGEN-Liste<br>• Schattenhütte mit zwei sitzenden Figuren<br>• Third-Person-Ansicht<br>• Peitsche in der Hand<br>• neue Übersicht |
+| Nicht automatisch getestet | Sitzen in der Hütte und Third-Person-Kamera im echten Spiel (Maus/Tastatur). Bitte kurz selbst ausprobieren. |
+
 ## Testbericht – 01.12.2026 (Version 0.8.1)
 
 | Test | Ergebnis |

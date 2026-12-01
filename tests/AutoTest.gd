@@ -184,6 +184,7 @@ func _client_run() -> void:
 	world.req_monument_add.rpc_id(1, ob)
 	await wait(0.5)
 	check(world.state.blessings.has("obelisk") and is_equal_approx(world.state.dry_mult(), 1.2 * 1.25), "Obelisk vollendet: Segen des Ra auf dem Client aktiv")
+	check(is_equal_approx(float(world.state.blessings.obelisk), 1.0) and WorldState.blessing_text("obelisk", world.state.blessings.obelisk) == "Ras Segen · Trocknet +25 %", "Segensstärke (Qualität ×1.0) auf dem Client: „Ras Segen · Trocknet +25 %“")
 	# Polierstein
 	world.req_chat.rpc_id(1, "TEST_POLISH")
 	await wait(0.6)
@@ -319,6 +320,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
 				world.state.objects[oid].filled = int(Cfg.PLANS.obelisk.need) - 1
+				world.state.objects[oid].qsum = float(Cfg.PLANS.obelisk.need) - 1.0
 				world._send_obj(oid)
 
 func _shabti_run() -> void:
@@ -375,6 +377,21 @@ func _shabti_run() -> void:
 	world.req_shabti_drop.rpc_id(1, drop)
 	await wait(0.4)
 	check(int(world.state.shabti[sid].job) == -1 and str(world.state.shabti[sid].carried_by) == "", "Shabti abgesetzt, ohne Job")
+	# Peitsche des Aufsehers und Zurufe
+	await wait(0.5)
+	var shp: Vector3 = world.state.shabti[sid].pos
+	var dir := shp - me().global_position
+	var got := []
+	world.whipped.connect(func(peer, sids): got.append([peer, sids]), CONNECT_ONE_SHOT)
+	world.req_whip.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), dir.normalized())
+	await wait(0.5)
+	check(got.size() == 1 and sid in (got[0][1] as Array) and float(world.state.shabti[sid].get("whip_until", 0.0)) > world.state.play_time,
+		"Peitsche knallt: Shabti angetrieben, auf dem Client sichtbar")
+	check(world.shabti_views[sid].has_node("Bubble"), "Shabti antwortet mit Sprechblase")
+	await wait(1.0)
+	world.req_shout.rpc_id(1, 2)
+	await wait(0.4)
+	check(me().has_node("Bubble") and (me().get_node("Bubble") as Label3D).text == Cfg.SHOUT_LINES[2], "Zuruf erscheint als Sprechblase über dem Aufseher")
 
 func _belt_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_BELT")

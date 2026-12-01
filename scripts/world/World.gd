@@ -50,6 +50,8 @@ var _brick_shape: BoxShape3D
 
 func _ready() -> void:
 	name = "World"
+	add_to_group("world")
+	Settings.changed.connect(func(): WorldBuilder.apply_graphics(self))
 	pyramid = PyramidRenderer.new()
 	pyramid.name = "Pyramid"
 	add_child(pyramid)
@@ -197,7 +199,7 @@ func _on_peer_disconnected(id: int) -> void:
 	state.ensure_player(pname).carried = []
 	if stations.has(id):
 		stations.erase(id)
-		ev_station.rpc(id, -1)
+		ev_station.rpc(id, -1, 0)
 	roster.erase(id)
 	ev_roster.rpc(roster)
 	ev_chat.rpc("", "%s hat das Spiel verlassen." % pname, Color(0.8, 0.8, 0.8))
@@ -500,22 +502,24 @@ func req_monument_add(oid: int) -> void:
 	if n <= 0:
 		return
 	for i in n:
-		(p.stack as Array).pop_back()
+		var mat := int((p.stack as Array).pop_back())
+		o.qsum = float(o.get("qsum", 0.0)) + float(Cfg.MONUMENT_QUALITY.get(mat, 1.0))
 	o.filled = int(o.filled) + n
 	_send_inv(pname)
 	_send_obj(oid)
 	ev_sfx.rpc("place", o.pos)
 	if int(o.filled) >= need and not state.blessings.has(o.type):
-		state.blessings[o.type] = true
-		ev_blessing.rpc(o.type)
-		ev_feed.rpc("%s vollendet: %s" % [Cfg.PLANS[o.type].name, Cfg.PLANS[o.type].blessing])
+		var q := WorldState.monument_quality(o)
+		state.blessings[o.type] = q
+		ev_blessing.rpc(o.type, q)
+		ev_feed.rpc("%s vollendet: %s" % [Cfg.PLANS[o.type].name, WorldState.blessing_text(o.type, q)])
 
 @rpc("authority", "call_local", "reliable")
-func ev_blessing(type: String) -> void:
+func ev_blessing(type: String, quality: float) -> void:
 	if state:
-		state.blessings[type] = true
+		state.blessings[type] = quality
 	blessings_changed.emit()
-	notify.emit(str(Cfg.PLANS[type].blessing).to_upper())
+	notify.emit(WorldState.blessing_text(type, quality).to_upper())
 
 # ============================================================== Werfen / Aufheben
 @rpc("any_peer", "call_local", "reliable")
@@ -1577,7 +1581,8 @@ func _tick_shabti(delta: float) -> void:
 			ev_shabti_poses.rpc(ids, ps)
 
 # ============================================================== Fitnessstudio
-var stations := {}   # peer -> oid der Hantelbank/des Laufbands, an dem er gerade trainiert
+var stations := {}   # peer -> oid der Hantelbank/des Laufbands/der Schattenhütte
+var station_seats := {}   # peer -> Sitzplatz (Schattenhütte)
 
 ## An die Hantelbank legen / aufs Laufband stellen (oid) oder wieder aufstehen (-1).
 @rpc("any_peer", "call_local", "reliable")
@@ -1588,27 +1593,41 @@ func req_station(oid: int) -> void:
 	if name_of(s) == "":
 		return
 	if oid >= 0:
-		if not state.objects.has(oid) or not state.objects[oid].type in ["hantelbank", "laufband"] or not _near(s, state.objects[oid].pos, 6.0):
+		if not state.objects.has(oid) or not state.objects[oid].type in ["hantelbank", "laufband", "schattenhuette"] or not _near(s, state.objects[oid].pos, 6.0):
 			return
+		var hut: bool = state.objects[oid].type == "schattenhuette"
+		var used := []
 		for peer in stations:
 			if peer != s and int(stations[peer]) == oid:
-				ev_toast.rpc_id(s, "%s trainiert hier gerade." % name_of(peer))
-				ev_station.rpc_id(s, s, -1)
-				return
+				used.append(int(station_seats.get(peer, 0)))
+				if not hut:
+					ev_toast.rpc_id(s, "%s trainiert hier gerade." % name_of(peer))
+					ev_station.rpc_id(s, s, -1, 0)
+					return
+		var seat := 0
+		while seat in used:
+			seat += 1
+		if seat >= Cfg.HUT_SEATS:
+			ev_toast.rpc_id(s, "Die Hütte ist voll.")
+			ev_station.rpc_id(s, s, -1, 0)
+			return
 		stations[s] = oid
-	else:
-		stations.erase(s)
-	ev_station.rpc(s, oid)
+		ev_station.rpc(s, oid, seat)
+		return
+	stations.erase(s)
+	ev_station.rpc(s, -1, 0)
 
 @rpc("authority", "call_local", "reliable")
-func ev_station(peer: int, oid: int) -> void:
+func ev_station(peer: int, oid: int, seat: int) -> void:
 	if oid >= 0:
 		stations[peer] = oid
+		station_seats[peer] = seat
 	else:
 		stations.erase(peer)
+		station_seats.erase(peer)
 	var p := player_node(peer)
 	if p:
-		p.set_station(oid)
+		p.set_station(oid, seat)
 
 @rpc("authority", "call_local", "unreliable")
 func ev_train_rep(peer: int, oid: int) -> void:
@@ -1725,6 +1744,91 @@ func ev_toast(text: String) -> void:
 @rpc("authority", "call_local", "unreliable")
 func ev_sfx(sfx: String, pos: Vector3) -> void:
 	Sfx.play_at(sfx, pos, self)
+
+# ============================================================== Peitsche und Zurufe
+var _whip_t := {}   # peer -> letzte Aktion (Server)
+signal whipped(peer: int, sids: Array)
+
+func _whip_ok(s: int) -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(_whip_t.get(s, -10.0)) < Cfg.WHIP_COOLDOWN:
+		return false
+	_whip_t[s] = now
+	return true
+
+## Linksklick mit der Peitsche: knallen; Shabti vor dem Aufseher arbeiten eine Weile schneller [A].
+@rpc("any_peer", "call_local", "reliable")
+func req_whip(origin: Vector3, dir: Vector3) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var p := player_node(s)
+	if name_of(s) == "" or p == null or not _whip_ok(s):
+		return
+	origin = p.global_position + Vector3(0, 1.6, 0)   # nicht dem Client glauben
+	var hit := ShabtiSim.whip(state, origin, dir)
+	var replies := []
+	for sid in hit:
+		var pool: Array = Cfg.STRIKE_LINES if bool(state.shabti[sid].strike) else Cfg.WHIP_LINES
+		replies.append(randi() % pool.size())
+	ev_whip.rpc(s, hit, replies)
+
+@rpc("authority", "call_local", "reliable")
+func ev_whip(peer: int, sids: Array, replies: Array) -> void:
+	var p := player_node(peer)
+	if p:
+		Sfx.play_at("whip", p.global_position + Vector3(0, 1.4, 0), self)
+		if p.avatar:
+			p.avatar.rep()
+	for i in sids.size():
+		var sid := int(sids[i])
+		if not shabti_views.has(sid) or state == null or not state.shabti.has(sid):
+			continue
+		var pool: Array = Cfg.STRIKE_LINES if bool(state.shabti[sid].strike) else Cfg.WHIP_LINES
+		_say(shabti_views[sid], str(pool[int(replies[i]) % pool.size()]), true, 0.25 + i * 0.35)
+		if not bool(state.shabti[sid].strike):
+			state.shabti[sid].whip_until = state.play_time + Cfg.WHIP_TIME
+	whipped.emit(peer, sids)
+
+## Rechtsklick mit der Peitsche: dem Team etwas zurufen; Shabti in der Nähe antworten.
+@rpc("any_peer", "call_local", "reliable")
+func req_shout(line: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var p := player_node(s)
+	if name_of(s) == "" or p == null or not _whip_ok(s):
+		return
+	line = clampi(line, 0, Cfg.SHOUT_LINES.size() - 1)
+	var near := []
+	var replies := []
+	for sid in state.shabti:
+		var sh: Dictionary = state.shabti[sid]
+		if str(sh.carried_by) == "" and (sh.pos as Vector3).distance_to(p.global_position) < 14.0 and near.size() < 4:
+			near.append(sid)
+			var pool: Array = Cfg.STRIKE_LINES if bool(sh.strike) else Cfg.CHEER_LINES
+			replies.append(randi() % pool.size())
+	ev_shout.rpc(s, line, near, replies)
+
+@rpc("authority", "call_local", "reliable")
+func ev_shout(peer: int, line: int, sids: Array, replies: Array) -> void:
+	var p := player_node(peer)
+	if p:
+		_say(p, str(Cfg.SHOUT_LINES[clampi(line, 0, Cfg.SHOUT_LINES.size() - 1)]), false, 0.0)
+	for i in sids.size():
+		var sid := int(sids[i])
+		if shabti_views.has(sid) and state and state.shabti.has(sid):
+			var pool: Array = Cfg.STRIKE_LINES if bool(state.shabti[sid].strike) else Cfg.CHEER_LINES
+			_say(shabti_views[sid], str(pool[int(replies[i]) % pool.size()]), true, 0.6 + i * 0.4)
+
+## Sprechblase plus Brabbel-Stimme (prozedural, ohne Sprachaufnahmen).
+func _say(node: Node3D, text: String, shabti: bool, delay: float) -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	if not is_instance_valid(node) or not node.is_inside_tree():
+		return
+	Fx.bubble(node, text, 2.2 if shabti else 2.7)
+	Sfx.play_voice(node.global_position + Vector3(0, 1.8, 0), self, text.length(), shabti)
 
 # ============================================================== Server-Tick
 func _physics_process(delta: float) -> void:

@@ -64,6 +64,14 @@ class Icon extends Control:
 			"hammer":
 				draw_line(c + Vector2(-10, 14), c + Vector2(6, -6), Color(0.55, 0.38, 0.22), 4)
 				draw_colored_polygon(PackedVector2Array([c + Vector2(-2, -14), c + Vector2(14, 2), c + Vector2(19, -3), c + Vector2(3, -19)]), Color(0.45, 0.3, 0.18))
+			"whip":
+				draw_line(c + Vector2(-14, 14), c + Vector2(-4, 2), Color(0.5, 0.32, 0.16), 4)
+				draw_circle(c + Vector2(-4, 2), 3, Color(0.95, 0.76, 0.25))
+				var pts := PackedVector2Array()
+				for i in 16:
+					var a := float(i) / 15.0 * TAU * 0.8
+					pts.append(c + Vector2(-2 + i * 0.9, 0) + Vector2(cos(a) * 7 + 6, -sin(a) * 7 - 6))
+				draw_polyline(pts, Color(0.42, 0.26, 0.12), 2)
 			"brick":
 				draw_rect(Rect2(c.x - 14, c.y - 12, 28, 24), Color(0.86, 0.7, 0.45))
 				draw_rect(Rect2(c.x - 14, c.y - 12, 28, 24), Color(0.5, 0.38, 0.22), false, 2)
@@ -126,6 +134,12 @@ func _ready() -> void:
 	world.feed.connect(_on_feed)
 	world.roster_changed.connect(_on_roster)
 	world.blessings_changed.connect(_on_blessings)
+	# Baufortschritt der Monumente kommt über Objekt-Updates; einmal pro Sekunde auffrischen
+	var bt := Timer.new()
+	bt.wait_time = 1.0
+	bt.autostart = true
+	bt.timeout.connect(_refresh_blessings)
+	add_child(bt)
 	world.synced_changed.connect(func():
 		_loading.visible = not world.synced
 		_on_pyramid(); _on_coins(world.state.coins); _on_inventory(); _on_blessings())
@@ -274,7 +288,7 @@ func _build_bottom() -> void:
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 6)
 	bottom.add_child(bar)
-	for k in [["1", "hand"], ["2", "bowl"], ["3", "hammer"]]:
+	for k in [["1", "hand"], ["2", "bowl"], ["3", "hammer"], ["4", "whip"]]:
 		var pc := PanelContainer.new()
 		pc.custom_minimum_size = Vector2(58, 58)
 		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -447,6 +461,11 @@ func _update_item(lp: Player) -> void:
 				_item_title.text = "Baumeisterhammer"
 				_item_hint.text = "Rechtsklick Baupläne · Q halten zum Abreißen"
 				_item_count.text = ""
+		Player.TOOL_WHIP:
+			icon.kind = "whip"
+			_item_title.text = "Peitsche des Aufsehers"
+			_item_hint.text = "[Linksklick] knallen: Shabti vor dir arbeiten %d s lang %d %% schneller · [Rechtsklick] Zuruf ans Team" % [int(Cfg.WHIP_TIME), int(round((Cfg.WHIP_BOOST - 1.0) * 100.0))]
+			_item_count.text = ""
 	icon.queue_redraw()
 
 static func _cat_name(id: String) -> String:
@@ -489,15 +508,49 @@ func _on_inventory() -> void:
 		_tut_rows[i].text = ("☑ " if done else "☐ ") + TUT_TEXT[i]
 		_tut_rows[i].add_theme_color_override("font_color", Color(0.55, 0.85, 0.45) if done else Color(0.92, 0.9, 0.85))
 
+var _bless_key := ""
+
+func _refresh_blessings() -> void:
+	if world == null or world.state == null:
+		return
+	var key := str(world.state.blessings)
+	for oid in world.state.objects:
+		var o: Dictionary = world.state.objects[oid]
+		if WorldState.is_monument(o.type):
+			key += "|%d:%d:%s" % [oid, int(o.filled), str(o.get("qsum", 0))]
+	if key != _bless_key:
+		_on_blessings()
+
 func _on_blessings() -> void:
+	_bless_key = ""
 	for c in _blessings.get_children():
 		c.queue_free()
-	if world.state == null or world.state.blessings.is_empty():
+	if world.state == null:
+		return
+	# Vollendete Monumente und solche, die gerade gebaut werden [V „Tempel des Ptah · Im Bau 0 / 407 · Veredeln +25 %, wenn fertig“]
+	var rows := []
+	for b in world.state.blessings:
+		rows.append([str(Cfg.PLANS[b].blessing), str(Cfg.PLANS[b].effect) % int(round(world.state.blessing_value(b)))])
+	for oid in world.state.objects:
+		var o: Dictionary = world.state.objects[oid]
+		if WorldState.is_monument(o.type) and not world.state.blessings.has(o.type):
+			var p: Dictionary = Cfg.PLANS[o.type]
+			rows.append([str(p.name), "Im Bau %d / %d · %s, wenn fertig" % [int(o.filled), int(p.need), str(p.effect) % int(round(float(p.base) * WorldState.monument_quality(o)))]])
+	_bless_key = str(world.state.blessings)
+	for oid in world.state.objects:
+		var o: Dictionary = world.state.objects[oid]
+		if WorldState.is_monument(o.type):
+			_bless_key += "|%d:%d:%s" % [oid, int(o.filled), str(o.get("qsum", 0))]
+	if rows.is_empty():
 		return
 	_blessings.add_child(Ui.outlined("SEGEN", 14))
-	for b in world.state.blessings:
+	for r in rows:
 		var pc := _panel(_blessings, true)
-		pc.add_child(Ui.label(str(Cfg.PLANS[b].blessing), 14, Color(0.6, 0.85, 1.0)))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		pc.add_child(v)
+		v.add_child(Ui.label(r[0], 13, Color(0.95, 0.9, 0.8)))
+		v.add_child(Ui.label(r[1], 14, Color(0.6, 0.85, 1.0)))
 
 func _on_feed(text: String) -> void:
 	var pc := _panel(_feed, true)

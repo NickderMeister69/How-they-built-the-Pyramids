@@ -92,7 +92,7 @@ static func cast_time(o: Dictionary) -> float:
 	return float(MachineSim.level_value(o, "guss"))
 
 static func tiegel_tempo(ws: WorldState, oid: int) -> float:
-	return 1.0 + Cfg.TIEGEL_CREW_TEMPO * MachineSim.crew_bonus(ws, oid)
+	return (1.0 + Cfg.TIEGEL_CREW_TEMPO * MachineSim.crew_bonus(ws, oid)) * ws.refine_mult()
 
 static func melt_rate(ws: WorldState, oid: int) -> float:
 	var o: Dictionary = ws.objects[oid]

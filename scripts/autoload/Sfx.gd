@@ -22,6 +22,11 @@ func _ready() -> void:
 	_streams["buy"] = _make(0.3, func(t, d): return sin(TAU * (660.0 if t < 0.12 else 990.0) * t) * exp(-t * 6.0) * 0.4)
 	_streams["error"] = _make(0.2, func(t, d): return sign(sin(TAU * 140.0 * t)) * 0.15 * (1.0 - t / d))
 	_streams["ready"] = _make(0.25, func(t, d): return sin(TAU * 520.0 * t) * exp(-t * 10.0) * 0.4)
+	# Peitschenknall: kurzer, scharfer Rauschimpuls mit Pfeifen davor
+	_streams["whip"] = _make(0.32, func(t, d): return _whip(t) * _fade(t, d, 0.05))
+	# Brabbel-Silben für Zurufe (tiefer = Aufseher, höher = Shabti)
+	for k in 6:
+		_streams["syl%d" % k] = _make(0.11, func(t, d): return _syl(t, d, k))
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -72,6 +77,40 @@ func _water(t: float) -> float:
 func _kiln(t: float) -> float:
 	var swell := 0.6 + 0.4 * sin(TAU * 3.0 * t)
 	return _noise() * 0.2 + sin(TAU * 90.0 * t) * 0.3 * swell
+
+## Peitsche: Zischen (0–0,2 s), dann Knall bei 0,2 s (Spitze ≤ 0,85).
+func _whip(t: float) -> float:
+	var v := 0.0
+	if t < 0.2:
+		v = _noise() * 0.18 * (t / 0.2)
+	var x := t - 0.2
+	if x >= 0.0:
+		v += (_noise() * 0.7 + sin(TAU * 1900.0 * x) * 0.25) * exp(-x * 55.0)
+	return v
+
+## Eine Silbe: Grundton mit zwei Obertönen (wie ein Vokal), weich ein- und ausgeblendet.
+func _syl(t: float, d: float, k: int) -> float:
+	var f0: float = [150.0, 170.0, 135.0, 190.0, 160.0, 145.0][k]
+	var vow: float = [2.0, 3.0, 2.5, 3.5, 2.2, 2.8][k]
+	var e := sin(PI * t / d)
+	return (sin(TAU * f0 * t) * 0.5 + sin(TAU * f0 * vow * t) * 0.25 + sin(TAU * f0 * 2.0 * t) * 0.15) * e * 0.6
+
+## Brabbel-Stimme: so viele Silben wie die Zeile lang ist (max. 9), räumlich.
+func play_voice(pos: Vector3, parent: Node, chars: int, high: bool) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var n := clampi(chars / 4, 2, 9)
+	var base := randf_range(1.35, 1.6) if high else randf_range(0.9, 1.05)
+	for i in n:
+		var p := AudioStreamPlayer3D.new()
+		p.stream = _streams["syl%d" % (randi() % 6)]
+		p.pitch_scale = base * randf_range(0.92, 1.1)
+		p.max_distance = 30.0
+		p.unit_size = 4.0
+		parent.add_child(p)
+		p.global_position = pos
+		p.finished.connect(p.queue_free)
+		get_tree().create_timer(i * 0.1).timeout.connect(func(): if is_instance_valid(p): p.play())
 
 func _make(duration: float, fn: Callable) -> AudioStreamWAV:
 	var n := int(duration * RATE)

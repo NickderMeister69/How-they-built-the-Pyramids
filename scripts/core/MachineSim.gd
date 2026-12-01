@@ -73,6 +73,9 @@ static func polierrad_tempo(ws: WorldState, oid: int) -> float:
 	return crew_bonus(ws, oid) + PowerSim.rpm_of(ws, oid) * Cfg.POLIERRAD_RPM_TEMPO
 
 static func seconds_per_brick(ws: WorldState, oid: int) -> float:
+	return _raw_spb(ws, oid) / ws.refine_mult()
+
+static func _raw_spb(ws: WorldState, oid: int) -> float:
 	var o: Dictionary = ws.objects[oid]
 	match str(o.type):
 		"polierrad":

@@ -62,6 +62,11 @@
 |---|---|---|---|---|
 | Obelisk des Ra | 300 | +0 | sofort | Füll ihn mit Ziegeln: Formen trocknen für immer schneller. |
 | Statue des Anubis | 800 | +0 | sofort | Füll sie mit Ziegeln: das Team läuft und klettert schneller. |
+| Tempel des Ptah | 1.500 | +0 | 3.000 | Füll ihn mit Ziegeln: Veredeln läuft für immer schneller. |
+| Große Sphinx | 2.500 | +0 | 6.000 | Füll sie mit Ziegeln: Pyramidenziegel bringen mehr Münzen. |
+| Koloss des Ramses | 4.000 | +0 | 10.000 | Füll ihn mit Ziegeln: alle tragen mehr Ziegel. |
+
+Jedes Monument gibt es einmal pro Team. Der Segen hängt von der Qualität der eingesetzten Ziegel ab (Durchschnitt): Lehm ×1,0 · poliert ×1,36 · geschnitzt ×1,8 [A] · glasiert ×2,4 · golden ×11,16 [V Obelisk: +25/34/60/279 %].
 
 ## Ausruhen & Trainieren
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
@@ -72,4 +77,4 @@
 | Wasserkrug | 25 | +10 | sofort | E: Ein Schluck kühlt dich ab. |
 | Schilfliege | 45 | +15 | sofort | E: Nickerchen – ausgeruht. |
 
-Stand: Version 0.8.0 (aus GAME_VERSION in Cfg.gd)
+Stand: Version 0.8.2 (aus GAME_VERSION in Cfg.gd)

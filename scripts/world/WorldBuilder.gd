@@ -600,4 +600,54 @@ static func _lighting(world: Node3D) -> void:
 	env.fog_height = 6.0
 	env.fog_height_density = 0.02
 	we.environment = env
+	we.name = "WorldEnv"
 	world.add_child(we)
+	apply_graphics(world)
+
+## Grafikqualität live anwenden (Einstellungen → Grafik). „Realistisch“ nutzt indirektes Licht im Bildraum (SSIL),
+## Spiegelungen (SSR) auf dem Nil, Volumennebel mit Sonnenstrahlen, feinere Schatten und Kontaktschatten.
+static func apply_graphics(world: Node) -> void:
+	var we: WorldEnvironment = world.get_node_or_null("WorldEnv")
+	var sun: DirectionalLight3D = world.get_node_or_null("Sun")
+	if we == null or sun == null:
+		return
+	var env := we.environment
+	var real := Settings.quality >= 1 and Settings.shadows > 0
+	env.ssao_enabled = Settings.shadows > 0
+	env.ssao_radius = 1.0 if real else 1.4
+	env.ssao_intensity = 2.0 if real else 1.6
+	env.ssao_detail = 0.8 if real else 0.5
+	env.ssil_enabled = real
+	env.ssil_radius = 6.0
+	env.ssil_intensity = 0.9
+	env.ssr_enabled = real
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.15
+	env.ssr_fade_out = 2.0
+	env.volumetric_fog_enabled = real
+	env.volumetric_fog_density = 0.0035
+	env.volumetric_fog_albedo = Color(0.95, 0.86, 0.72)
+	env.volumetric_fog_anisotropy = 0.6
+	env.volumetric_fog_length = 120.0
+	env.volumetric_fog_sky_affect = 0.15
+	env.fog_enabled = not real
+	env.sdfgi_enabled = real and Settings.sdfgi
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_cascades = 4
+	env.sdfgi_min_cell_size = 0.4
+	env.sdfgi_energy = 0.9
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX if real else Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.1 if real else 1.0
+	env.adjustment_saturation = 1.05 if real else 1.12
+	env.adjustment_contrast = 1.08 if real else 1.04
+	env.glow_enabled = Settings.shadows > 0
+	env.glow_intensity = 0.45 if real else 0.35
+	env.glow_bloom = 0.06 if real else 0.04
+	sun.shadow_enabled = Settings.shadows > 0
+	sun.light_energy = 1.6 if real else 1.25
+	sun.light_volumetric_fog_energy = 1.4
+	sun.shadow_blur = 0.8 if real else 1.2
+	sun.directional_shadow_max_distance = (200.0 if real else 160.0) if Settings.shadows > 1 else 70.0
+	RenderingServer.directional_shadow_atlas_set_size(8192 if real and Settings.shadows > 1 else 4096, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if real else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if real else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50, 300)

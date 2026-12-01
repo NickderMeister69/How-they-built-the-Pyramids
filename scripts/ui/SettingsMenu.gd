@@ -22,6 +22,11 @@ func _ready() -> void:
 	_row(g, "Spielername", name_edit)
 	_slider(g, "Mausempfindlichkeit", 0.02, 0.5, 0.01, Settings.mouse_sensitivity, func(x): Settings.mouse_sensitivity = x)
 	_slider(g, "Sichtfeld (FOV)", 60, 110, 1, Settings.fov, func(x): Settings.fov = x)
+	_check(g, "Third-Person-Ansicht (Taste V)", Settings.third_person, func(b):
+		Settings.third_person = b
+		var w = get_tree().get_first_node_in_group("world")
+		if w and w.local_player:
+			w.local_player.set_third_person(b))
 	# --- Grafik
 	var gr := _page(tabs, "Grafik")
 	_check(gr, "Vollbild", Settings.fullscreen, func(b): Settings.fullscreen = b)
@@ -39,7 +44,31 @@ func _ready() -> void:
 	fps.selected = maxi(0, fps_vals.find(Settings.max_fps))
 	fps.item_selected.connect(func(i): Settings.max_fps = fps_vals[i])
 	_row(gr, "FPS-Limit", fps)
-	_slider(gr, "Renderauflösung", 0.5, 1.0, 0.05, Settings.render_scale, func(x): Settings.render_scale = x)
+	var q := OptionButton.new()
+	for t in ["Standard (wie im Original)", "Realistisch (indirektes Licht, Spiegelungen, Lichtstrahlen)"]:
+		q.add_item(t)
+	q.selected = Settings.quality
+	q.item_selected.connect(func(i): Settings.quality = i; Settings.apply(); Settings.save_settings())
+	_row(gr, "Grafikqualität", q)
+	_check(gr, "Globale Beleuchtung SDFGI (nur Realistisch, kostet FPS)", Settings.sdfgi, func(b): Settings.sdfgi = b)
+	var up := OptionButton.new()
+	for t in ["Aus", "AMD FSR 1.0", "AMD FSR 2.2 (empfohlen, wie DLSS)"]:
+		up.add_item(t)
+	up.selected = Settings.upscaler
+	up.item_selected.connect(func(i):
+		Settings.upscaler = i
+		if i == 2 and Settings.render_scale > 0.8:
+			Settings.render_scale = 0.77   # FSR-2-„Qualität“
+		Settings.apply()
+		Settings.save_settings())
+	_row(gr, "Hochskalierung", up)
+	var aa := OptionButton.new()
+	for t in ["Aus", "FXAA", "TAA", "MSAA 4×"]:
+		aa.add_item(t)
+	aa.selected = Settings.antialias
+	aa.item_selected.connect(func(i): Settings.antialias = i; Settings.apply(); Settings.save_settings())
+	_row(gr, "Kantenglättung (bei FSR 2.2 automatisch)", aa)
+	_slider(gr, "Renderauflösung", 0.5, 1.0, 0.01, Settings.render_scale, func(x): Settings.render_scale = x)
 	# --- Audio
 	var au := _page(tabs, "Audio")
 	_slider(au, "Gesamtlautstärke", 0.0, 1.0, 0.05, Settings.master_volume, func(x): Settings.master_volume = x)

@@ -1,6 +1,6 @@
 # A-006 · Shabti-Übersicht für Spieler
 
-**Bearbeiter:** OpenCode · **Status:** IN ARBEIT
+**Bearbeiter:** OpenCode · **Status:** ABGENOMMEN (mit Korrekturen)
 
 ## Ziel
 Eine Übersicht `docs/SHABTI.md` (Deutsch) über die Shabti-Ränge und ihre Eigenschaften, damit Freunde beim Kauf am Schabti-Markt wissen, worauf sie achten sollen.
@@ -39,3 +39,31 @@ Erst die Überschriften anlegen, dann jede Tabelle mit einem eigenen Edit. Nicht
 Erwartet: 3 und 7. Die Ausgabe beider Befehle **wörtlich**, als Codeblock, in den Bericht kopieren.
 
 ## Bericht
+
+- Geänderte Datei: `docs/SHABTI.md`.
+- Markt öffnet ab 400 Ziegeln.
+- Ränge und Eigenschaften wie oben.
+- Prüfergebnisse:
+  - Anzahl Tier‑Überschriften: 3
+  - Anzahl Eigenschaft‑Zeilen: 7
+
+```
+3
+7
+```
+
+**Status:** FERTIG – WARTET AUF REVIEW
+
+
+## Review (Claude)
+
+Daten stimmen mit `Cfg.gd` überein: 3 Ränge und 7 Eigenschaften, Werte, Löhne und Texte exakt.
+
+Korrigiert von Claude:
+- Überschrift `# Shabti` und der Satz zum Markt fehlten (Punkt 1 und 2 des Aufbaus).
+- Zeile „Stand: Version …“ am Ende fehlte (Punkt 6).
+- Wirkung ohne Punkt am Ende (Punkt 4).
+- „Arbeitslied‑Vorsänger“ enthielt einen geschützten Bindestrich (U+2011) statt „-“. Suchen nach dem Namen hätte ihn nicht gefunden.
+- Status stand nur im Bericht, nicht oben in der Kopfzeile (Abnahmekriterium).
+
+Hinweis für die nächste Aufgabe: vor „FERTIG“ den Abschnitt „Aufbau“ Punkt für Punkt abhaken.

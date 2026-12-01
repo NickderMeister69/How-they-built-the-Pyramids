@@ -68,7 +68,7 @@ func _world() -> World:
 	return player.world
 
 func _active() -> bool:
-	return not player.input_blocked and player.collapsed_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	return not player.input_blocked and player.collapsed_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and player.station_oid < 0
 
 func _process(delta: float) -> void:
 	_scoop_cd = maxf(0.0, _scoop_cd - delta)
@@ -97,7 +97,7 @@ func _process(delta: float) -> void:
 		elif fan or (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
 			_blow_cd = 0.2
 			player.viewmodel.blow()
-			w.req_blow.rpc_id(1, target_oid, player.camera.global_position, -player.camera.global_transform.basis.z)
+			w.req_blow.rpc_id(1, target_oid, player.head.global_position, -player.camera.global_transform.basis.z)
 	# Polieren: E halten und Maus bewegen [B]
 	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
 		and w.views[target_oid].type in ["polierstein", "schreiberbank"] and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN \
@@ -140,9 +140,13 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	tip = {}
 	var reach := w.state.place_reach(player.player_name)
 	var cam := player.camera
+	var fwd := -cam.global_transform.basis.z
 	var from := cam.global_position
+	if player.third_person:
+		# Third-Person: entlang der Fadenkreuz-Linie, aber erst ab Höhe der Figur zielen (gleiche Reichweite)
+		from += fwd * maxf(0.0, fwd.dot(player.head.global_position - from))
 	var dist := maxf(reach, Cfg.INTERACT_REACH) + (12.0 if build_plan != "" else 0.0)
-	var to := from - cam.global_transform.basis.z * dist
+	var to := from + fwd * dist
 	var q := PhysicsRayQueryParameters3D.create(from, to,
 		WorldBuilder.L_WORLD | WorldBuilder.L_PYRAMID | WorldBuilder.L_INTERACT | WorldBuilder.L_LOOSE)
 	q.exclude = [player.get_rid()]
@@ -365,6 +369,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_belt_commit(w)
 	elif event.is_action_pressed("primary"):
 		_primary(w, stack_n)
+	elif event.is_action_pressed("secondary") and player.tool == Player.TOOL_WHIP:
+		# Zurufe der Reihe nach, damit sich nichts zu schnell wiederholt
+		_shout_i = (_shout_i + 1 + randi() % 2) % Cfg.SHOUT_LINES.size()
+		w.req_shout.rpc_id(1, _shout_i)
 	elif event.is_action_pressed("secondary"):
 		if player.tool == Player.TOOL_HAMMER:
 			if build_plan != "":
@@ -419,6 +427,7 @@ func _interact(w: World) -> void:
 		"crate": w.req_collect.rpc_id(1, target_oid)
 		"basar": w.ui_request.emit("basar", target_oid)
 		"hantelbank", "laufband": w.ui_request.emit("train", target_oid)
+		"schattenhuette": w.req_station.rpc_id(1, target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)
 		"wasserkrug":
 			player.cool(Cfg.HEAT_JUG)
@@ -430,8 +439,14 @@ func _interact(w: World) -> void:
 			player.collapsed_t = 2.0
 			w.notify.emit("Ausgeruht · Hitzeaufnahme −20 %")
 
+var _shout_i := -1
+
 func _primary(w: World, stack_n: int) -> void:
 	match player.tool:
+		Player.TOOL_WHIP:
+			player.viewmodel.swing()
+			w.req_whip.rpc_id(1, player.head.global_position, -player.camera.global_transform.basis.z)
+			return
 		Player.TOOL_HAMMER:
 			if is_belt_plan():
 				_belt_start = _belt_cur

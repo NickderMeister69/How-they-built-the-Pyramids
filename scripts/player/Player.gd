@@ -6,6 +6,7 @@ extends CharacterBody3D
 const TOOL_HANDS := 1
 const TOOL_BOWL := 2
 const TOOL_HAMMER := 3
+const TOOL_WHIP := 4     # Peitsche des Aufsehers [V]
 
 var peer_id := 1
 var player_name := ""
@@ -74,6 +75,8 @@ func _ready() -> void:
 		add_child(interaction)
 		avatar.visible = false
 		Settings.changed.connect(func(): camera.fov = Settings.fov)
+		if Settings.third_person:
+			set_third_person.call_deferred(true)
 		_yaw = rotation.y
 	_target_pos = global_position
 
@@ -100,12 +103,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		var s := Settings.mouse_sensitivity * 0.01
 		_yaw -= event.relative.x * s
 		_pitch = clampf(_pitch - event.relative.y * s, deg_to_rad(-89), deg_to_rad(89))
+	if event.is_action_pressed("view_toggle") and camera:
+		set_third_person(not third_person)
 	if event.is_action_pressed("tool_hands"):
 		set_tool(TOOL_HANDS)
 	elif event.is_action_pressed("tool_bowl"):
 		set_tool(TOOL_BOWL)
 	elif event.is_action_pressed("tool_hammer") or event.is_action_pressed("hammer_b"):
 		set_tool(TOOL_HAMMER)
+	elif event.is_action_pressed("tool_whip"):
+		set_tool(TOOL_WHIP)
 
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority():
@@ -177,10 +184,15 @@ func _update_heat(delta: float, working: bool) -> void:
 		var q := PhysicsRayQueryParameters3D.create(from, from + world.sun.global_transform.basis.z * 120.0,
 			WorldBuilder.L_WORLD | WorldBuilder.L_SHADE | WorldBuilder.L_PYRAMID)
 		q.exclude = [get_rid()]
+		if station_oid >= 0 and world.views.has(station_oid):
+			q.exclude.append((world.views[station_oid] as CollisionObject3D).get_rid())
 		in_shade = not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 	rested_t = maxf(0.0, rested_t - delta)
 	var rate := Cfg.HEAT_SHADE
-	if not in_shade:
+	if _station_kind == "sit":
+		in_shade = true
+		rate = Cfg.HEAT_HUT_SIT
+	elif not in_shade:
 		rate = Cfg.HEAT_SUN_WORK if working else Cfg.HEAT_SUN_IDLE
 		if rested_t > 0.0:
 			rate *= Cfg.HEAT_RESTED_MULT
@@ -193,10 +205,51 @@ func _update_heat(delta: float, working: bool) -> void:
 			world.notify.emit("Du bist in der Hitze umgekippt!")
 
 ## Training an Hantelbank/Laufband: die Figur liegt bzw. läuft wirklich an der Station [V].
-func set_station(oid: int) -> void:
+## Kamera hinter der Figur (Taste V). Zielen und Reichweite bleiben wie in der Ego-Ansicht.
+var third_person := false
+const TP_OFFSET := Vector3(0.7, 0.45, 3.6)
+
+func set_third_person(on: bool) -> void:
+	third_person = on
+	if Settings.third_person != on:
+		Settings.third_person = on
+		Settings.save_settings()
+	if avatar:
+		avatar.visible = on
+		avatar.show_label(false)   # eigener Name nicht über dem eigenen Kopf
+	if viewmodel:
+		viewmodel.visible = not on and _station_kind != "bench"
+	if not on and camera:
+		camera.position = Vector3.ZERO
+
+func _update_tp_camera() -> void:
+	if not third_person or camera == null:
+		return
+	# Kamera nicht durch Wände/Pyramide schieben
+	var want := head.global_transform * TP_OFFSET
+	var q := PhysicsRayQueryParameters3D.create(head.global_position, want, WorldBuilder.L_WORLD | WorldBuilder.L_PYRAMID)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var f := 1.0
+	if not hit.is_empty():
+		f = clampf(head.global_position.distance_to(hit.position) / TP_OFFSET.length() - 0.08, 0.1, 1.0)
+	camera.position = TP_OFFSET * f
+	if avatar:
+		avatar.set_pitch(_pitch)
+		avatar.set_carry((inventory().get("stack", []) as Array).size(), tool)
+
+func _process(_delta: float) -> void:
+	if is_multiplayer_authority():
+		_update_tp_camera()
+
+var _seat := 0
+
+func set_station(oid: int, seat := 0) -> void:
 	var kind := ""
 	if oid >= 0 and world and world.state and world.state.objects.has(oid):
-		kind = "bench" if world.state.objects[oid].type == "hantelbank" else "tread"
+		kind = {"hantelbank": "bench", "laufband": "tread", "schattenhuette": "sit"}.get(str(world.state.objects[oid].type), "")
+	_seat = seat
+	_station_t = 0.0
 	if avatar:
 		avatar.set_station(kind)
 	if not is_multiplayer_authority():
@@ -206,6 +259,13 @@ func set_station(oid: int) -> void:
 		_station_pos = o.pos
 		_station_rot = float(o.rot)
 		velocity = Vector3.ZERO
+		if kind == "sit":
+			_yaw = _station_rot        # Blick aus der Hütte hinaus (Öffnung bei −z)
+			_pitch = 0.0
+	elif _station_kind == "sit":
+		# vor der Hütte aufstehen
+		global_position = _station_pos + Vector3((_seat - 1) * 1.1, 0.2, -2.6).rotated(Vector3.UP, _station_rot)
+		head.position = Vector3(0, 1.62, 0)
 	elif _station_kind != "":
 		# neben der Station wieder aufstehen
 		global_position = _station_pos + Vector3(1.6, 0.2, 0).rotated(Vector3.UP, _station_rot)
@@ -215,12 +275,28 @@ func set_station(oid: int) -> void:
 	station_oid = oid
 	_station_kind = kind
 	if viewmodel:
-		viewmodel.visible = kind != "bench"
+		viewmodel.visible = kind != "bench" and not third_person
 
 func _station_physics(delta: float) -> void:
 	_station_t += delta
+	_update_heat(delta, true)
 	rotation.y = _station_rot
 	velocity = Vector3.ZERO
+	if _station_kind == "sit":
+		# auf der Bank in der Hütte sitzen, frei umschauen; Bewegen/Springen/E = aufstehen
+		global_position = _station_pos + Vector3((_seat - 1) * 1.1, 0.0, 0.85).rotated(Vector3.UP, _station_rot)
+		rotation.y = _yaw
+		head.position = Vector3(0, 1.15, 0)
+		head.rotation = Vector3(_pitch, 0, 0)
+		if not input_blocked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and _station_t > 0.4 and (Input.is_action_just_pressed("jump") \
+				or Input.is_action_just_pressed("interact") or Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > 0.5):
+			_station_t = -10.0
+			world.req_station.rpc_id(1, -1)
+		_send_t += delta
+		if _send_t >= 0.05:
+			_send_t = 0.0
+			world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, 0)
+		return
 	if _station_kind == "bench":
 		# auf dem Rücken, Kopf hinter der Stange, Blick zur Stange und zu den Füßen
 		global_position = _station_pos

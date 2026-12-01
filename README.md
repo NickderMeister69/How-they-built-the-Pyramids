@@ -14,10 +14,12 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 |---|---|
 | WASD / Maus | Laufen / Umsehen · gegen eine Stufe laufen = klettern |
 | Leertaste / Shift | Springen / Rennen |
-| 1 / 2 / 3 oder B | Hände / Lehmschale / Baumeisterhammer |
+| 1 / 2 / 3 oder B / 4 | Hände / Lehmschale / Baumeisterhammer / Peitsche des Aufsehers |
 | LMB | Lehm schöpfen (halten), in Formen gießen, Ziegel nehmen, Ziegel setzen, Bauplan bauen |
-| RMB | Hände: auf Formen pusten (bzw. fächeln) oder Ziegel werfen · Hammer: Baupläne |
-| E | Benutzen: Basar, Hantelbank/Laufband, Wasserkrug, Schilfliege, Ziegel aus Kiste, Karren schieben/loslassen · am Polierstein halten + Maus bewegen = polieren |
+| RMB | Hände: auf Formen pusten (bzw. fächeln) oder Ziegel werfen · Hammer: Baupläne · Peitsche: Zuruf ans Team |
+| LMB mit Peitsche | Knallen: Shabti vor dir arbeiten 8 s lang schneller |
+| V | Ego-Ansicht ↔ Third-Person (eigene Ergänzung) |
+| E | Benutzen: Basar, Hantelbank/Laufband, Schattenhütte (hinsetzen), Wasserkrug, Schilfliege, Ziegel aus Kiste, Karren schieben/loslassen · am Polierstein halten + Maus bewegen = polieren |
 | Tab (halten) | Übersicht: Team, Spieler, Produktion, Shabti, Segen, Upgrades |
 | Q halten | Hammer: Abreißen |
 | Shabti | LMB aufheben · LMB auf Arbeitsposten/Polierstein/Hantelbank/Laufband = an die Arbeit · Q absetzen · Mausrad nächster · F Profil |

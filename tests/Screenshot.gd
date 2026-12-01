@@ -130,6 +130,32 @@ func _run() -> void:
 		me.gold = int(args.get("handgold", 0))
 		world._apply_full_state()
 		world._send_inv(world.my_name())
+	if args.has("monuments") and world.is_server():
+		# Alle fünf Monumente nebeneinander: vollendet und halb gefüllt
+		var ws := world.state
+		var x := -24.0
+		var fill := float(args.get("monuments", "1"))
+		for t in ["obelisk", "anubis", "tempel", "sphinx", "koloss"]:
+			var m := ws.add_object(t, Vector3(x, 0, -100), PI)
+			ws.objects[m].filled = int(round(float(Cfg.PLANS[t].need) * fill))
+			ws.objects[m].qsum = float(ws.objects[m].filled) * 1.36
+			if fill >= 1.0:
+				ws.blessings[t] = 1.36
+			x += 12.0
+		world._apply_full_state()
+		world.blessings_changed.emit()
+	if args.has("hut") and world.is_server():
+		# Schattenhütte mit zwei sitzenden Figuren (Öffnung zur Kamera)
+		var hp := Vector3(-4.0, 0, -96.0)
+		world.state.add_object("schattenhuette", hp, PI)
+		world._apply_full_state()
+		for i in 2:
+			var a := Avatar.new()
+			a.setup(["Nick", "Sterzik"][i], [Color(0.16, 0.30, 0.70), Color(0.7, 0.2, 0.2)][i])
+			world.add_child(a)
+			a.global_position = hp + Vector3((i - 1) * 1.1, 0.0, 0.85).rotated(Vector3.UP, PI)
+			a.rotation.y = PI
+			a.set_station("sit")
 	if args.has("avatar"):
 		# Vorschau der Spielerfigur: stehend, mit Ziegeln, auf der Hantelbank, auf dem Laufband
 		var cols := [Color(0.16, 0.30, 0.70), Color(0.7, 0.2, 0.2), Color(0.2, 0.55, 0.3), Color(0.55, 0.3, 0.7)]
@@ -169,6 +195,9 @@ func _run() -> void:
 			p.set_physics_process(false)
 			p.rotation.y = p._yaw
 			p.head.rotation.x = p._pitch
+	if args.has("tp") and world.local_player:
+		world.local_player.set_third_person(true)
+		await get_tree().create_timer(0.3).timeout
 	if args.has("tool") and world.local_player:
 		world.local_player.set_tool(int(args.tool))
 	if args.has("menu"):

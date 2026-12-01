@@ -105,3 +105,28 @@ static func sparkle(parent: Node3D, pos: Vector3, radius := 0.6) -> CPUParticles
 	p.position = pos
 	parent.add_child(p)
 	return p
+
+## Sprechblase über einer Figur (alle sehen sie), verschwindet nach ein paar Sekunden.
+static func bubble(owner: Node3D, text: String, height := 2.7) -> void:
+	var old := owner.get_node_or_null("Bubble")
+	if old:
+		old.name = "BubbleOld"
+		old.queue_free()
+	var l := Label3D.new()
+	l.name = "Bubble"
+	l.text = text
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = false
+	l.font_size = 48
+	l.pixel_size = 0.006
+	l.outline_size = 14
+	l.modulate = Color(1, 0.97, 0.88)
+	l.outline_modulate = Color(0.25, 0.17, 0.08)
+	l.position = Vector3(0, height, 0)
+	owner.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "position:y", height + 0.35, 0.25)
+	tw.tween_interval(2.2)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.6)
+	tw.tween_callback(l.queue_free)

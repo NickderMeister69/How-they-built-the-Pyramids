@@ -30,7 +30,7 @@ var players := {}       # Spielername -> Dictionary
 var loose := {}         # int -> {mat, pos, rot}
 var plans_bought := {}  # plan_id -> Anzahl
 var team := {}          # Team-Verbesserung -> Stufe
-var blessings := {}     # Monument-Typ -> true (vollendet)
+var blessings := {}     # Monument-Typ -> Qualität (vollendet; 1.0 = nur Lehmziegel)
 var shabti := {}        # int -> Dictionary (siehe ShabtiSim)
 var offers := []        # Angebote des Schabti-Markts
 var wage_t := 0.0
@@ -86,8 +86,9 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["bricks"] = []
 		"hopper":
 			o["clay"] = 0
-		"obelisk", "anubis":
+		"obelisk", "anubis", "tempel", "sphinx", "koloss":
 			o["filled"] = 0
+			o["qsum"] = 0.0        # Summe der Qualitätsfaktoren der eingesetzten Ziegel
 		"polierstein", "schreiberbank":
 			o["brick"] = 0        # Material des aufgelegten Ziegels (0 = leer)
 			o["progress"] = 0.0
@@ -125,10 +126,10 @@ func remove_object(oid: int) -> void:
 
 static func footprint(type: String) -> float:
 	match type:
-		"obelisk", "anubis": return 4.0
+		"obelisk", "anubis", "tempel", "sphinx", "koloss": return 4.0
 		"lager", "wasserrad": return 3.8
 		"tretrad", "schlammrad": return 2.2
-		"basar", "sonnensegel", "schabti_markt": return 3.0
+		"basar", "sonnensegel", "schabti_markt", "schattenhuette": return 3.0
 		"rack": return 2.2
 	return 1.6
 
@@ -210,7 +211,7 @@ func team_lvl(id: String) -> int:
 	return int(team.get(id, 0))
 
 func stack_cap(pname: String) -> int:
-	return Cfg.stack_capacity(int(ensure_player(pname).strength))
+	return Cfg.stack_capacity(int(ensure_player(pname).strength)) + int(round(blessing_value("koloss")))
 
 func bowl_level(pname: String) -> Array:
 	return Cfg.BOWL_LEVELS[pers_lvl(pname, "amphore")]
@@ -229,8 +230,7 @@ func fan_hand_mult(pname: String) -> float:
 
 func move_mult(pname: String) -> float:
 	var m := 1.0 + Cfg.SPEED_PER_LEVEL * float(ensure_player(pname).speed)
-	if blessings.has("anubis"):
-		m *= 1.12
+	m *= 1.0 + blessing_value("anubis") / 100.0
 	return m
 
 func xp_mult() -> int:
@@ -238,9 +238,27 @@ func xp_mult() -> int:
 
 func dry_mult() -> float:
 	var m := 1.0 + float(Cfg.TEAM_UPGRADES.sonnentrocknung.vals[team_lvl("sonnentrocknung")]) / 100.0
-	if blessings.has("obelisk"):
-		m *= 1.25
+	m *= 1.0 + blessing_value("obelisk") / 100.0
 	return m
+
+# --- Monumente und Segen ------------------------------------------------------
+## Qualität eines Monuments: Durchschnitt der Ziegelfaktoren [V „Qualität ×1.0“].
+static func monument_quality(o: Dictionary) -> float:
+	return float(o.get("qsum", 0.0)) / float(o.filled) if int(o.get("filled", 0)) > 0 else 1.0
+
+## Wirkung eines vollendeten Monuments (Prozent bzw. Ziegel), 0 wenn nicht vollendet.
+func blessing_value(type: String) -> float:
+	if not blessings.has(type):
+		return 0.0
+	return float(Cfg.PLANS[type].base) * float(blessings[type])
+
+static func blessing_text(type: String, quality: float) -> String:
+	var p: Dictionary = Cfg.PLANS[type]
+	return "%s · %s" % [p.blessing, str(p.effect) % int(round(float(p.base) * quality))]
+
+## Tempel des Ptah: Veredeln schneller.
+func refine_mult() -> float:
+	return 1.0 + blessing_value("tempel") / 100.0
 
 ## Trainings-XP gutschreiben. stat: "strength" oder "speed". Gibt true zurück, wenn eine Stufe erreicht wurde.
 func add_xp(pname: String, stat: String, amount: int) -> bool:
@@ -262,12 +280,19 @@ func can_place(id: int) -> bool:
 		return false
 	return layout.is_supported(placed, id)
 
+var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
+
 func apply_place(id: int, mat: int) -> int:
 	placed[id] = mat
 	placed_count += 1
 	var l := layout.decode(id).x
 	layer_counts[l] += 1
 	var reward := Cfg.layer_value(l, layout.layers) * int(Cfg.MAT_COIN_MULT.get(mat, 1))
+	if blessings.has("sphinx"):
+		# Bruchteile sammeln, damit auch 1-Münzen-Ziegel auf Dauer +15 % bringen
+		var f := reward * (1.0 + blessing_value("sphinx") / 100.0) + _coin_frac
+		reward = int(floor(f))
+		_coin_frac = f - reward
 	coins += reward
 	return reward
 
@@ -285,7 +310,7 @@ func add_polish(oid: int, amount: float) -> bool:
 	if int(o.brick) != Cfg.MAT_PLAIN:
 		return false
 	var carve: bool = o.type == "schreiberbank"
-	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0))
+	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0) * refine_mult())
 	if float(o.progress) >= 1.0:
 		o.brick = Cfg.MAT_CARVED if carve else Cfg.MAT_POLISHED
 		o.progress = 0.0
@@ -462,7 +487,7 @@ func to_dict() -> Dictionary:
 		"loose": ls,
 		"plans_bought": plans_bought.duplicate(),
 		"team": team.duplicate(),
-		"blessings": blessings.keys(),
+		"blessings": blessings,
 		"shabti": _shabti_out(),
 		"offers": offers.duplicate(true),
 		"wage_t": wage_t,
@@ -517,6 +542,10 @@ static func from_dict(d: Dictionary) -> WorldState:
 	for k in d.get("objects", {}):
 		var o: Dictionary = d.objects[k].duplicate(true)
 		o.pos = _to_v3(o.pos)
+		if o.has("qsum"):
+			o.qsum = float(o.qsum)
+		elif o.has("filled"):
+			o.qsum = float(o.filled)   # alte Spielstände: alles Lehmziegel
 		for key in ["clay", "filled"]:
 			if o.has(key):
 				o[key] = int(o[key])
@@ -568,8 +597,13 @@ static func from_dict(d: Dictionary) -> WorldState:
 		ws.plans_bought[k] = int(d.plans_bought[k])
 	for k in d.get("team", {}):
 		ws.team[k] = int(d.team[k])
-	for b in d.get("blessings", []):
-		ws.blessings[str(b)] = true
+	var bl = d.get("blessings", {})
+	if bl is Dictionary:
+		for b in bl:
+			ws.blessings[str(b)] = float(bl[b])
+		bl = []
+	for b in bl:
+		ws.blessings[str(b)] = 1.0   # alte Spielstände (Liste)
 	for k in d.get("shabti", {}):
 		var sh: Dictionary = d.shabti[k].duplicate(true)
 		sh.pos = _to_v3(sh.pos)
@@ -616,4 +650,6 @@ static func from_dict(d: Dictionary) -> WorldState:
 
 ## Prüfsumme für Synchronisations-Tests.
 func state_hash() -> int:
-	return hash([hash(placed), coins, placed_count, objects.size(), loose.size(), team, blessings.keys(), shabti.size(), belts.size(), BeltSim.item_count(self), shafts.size()])
+	var bk := blessings.keys()
+	bk.sort()
+	return hash([hash(placed), coins, placed_count, objects.size(), loose.size(), team, bk, shabti.size(), belts.size(), BeltSim.item_count(self), shafts.size()])

@@ -139,6 +139,8 @@ func _initialize() -> void:
 	_power_tests()
 	_machine_tests()
 	_gold_tests()
+	_monument_tests()
+	_whip_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -794,3 +796,78 @@ func _shabti_tests() -> void:
 			has_market = true
 	check(has_market and int(mig.save_version) == 3, "Migration v2 → v3 ergänzt den Schabti-Markt")
 	quit(1 if fails > 0 else 0)
+
+# ============================================================== Monumente
+func _monument_tests() -> void:
+	var ws := WorldState.new()
+	# Pläne [V v2 28:50 / v5 2:27:20]
+	check(Cfg.PLANS.tempel.need == 407 and Cfg.PLANS.tempel.unlock == 3000 and Cfg.PLANS.tempel.cost == 1500, "Tempel des Ptah: 407 Ziegel, frei ab 3.000, kostet 1.500 [V]")
+	check(Cfg.PLANS.sphinx.need == 460 and Cfg.PLANS.sphinx.unlock == 6000, "Große Sphinx: 460 Ziegel, frei ab 6.000 [V]")
+	check(Cfg.PLANS.koloss.need == 755 and Cfg.PLANS.koloss.unlock == 10000, "Koloss des Ramses: 755 Ziegel, frei ab 10.000 [V]")
+	# Qualität
+	var ob := ws.add_object("obelisk", Vector3(60, 0, 60), 0.0)
+	var o: Dictionary = ws.objects[ob]
+	check(is_equal_approx(WorldState.monument_quality(o), 1.0), "Leeres Monument: Qualität ×1.0 [V]")
+	o.filled = 151
+	o.qsum = 151.0 * float(Cfg.MONUMENT_QUALITY[Cfg.MAT_POLISHED])
+	check(int(round(25.0 * WorldState.monument_quality(o))) == 34, "Nur polierte Ziegel: Trocknung +34 % [V]")
+	o.qsum = 151.0 * float(Cfg.MONUMENT_QUALITY[3])
+	check(int(round(25.0 * WorldState.monument_quality(o))) == 60, "Nur glasierte Ziegel: Trocknung +60 % [V]")
+	o.qsum = 151.0 * float(Cfg.MONUMENT_QUALITY[Cfg.MAT_GOLD])
+	check(int(round(25.0 * WorldState.monument_quality(o))) == 279, "Nur goldene Ziegel: Trocknung +279 % [V]")
+	check(int(round(3.0 * float(Cfg.MONUMENT_QUALITY[Cfg.MAT_GOLD]))) == 33, "Koloss mit goldenen Ziegeln: +33 Ziegel pro Stapel [V]")
+	# Wirkungen
+	ws.ensure_player("Anna")
+	var cap0 := ws.stack_cap("Anna")
+	ws.blessings["koloss"] = 1.0
+	check(ws.stack_cap("Anna") == cap0 + 3, "Stärke des Ramses: +3 Ziegel pro Stapel")
+	var c0 := ws.apply_place(ws.layout.cell_id(0, 2, 2), Cfg.MAT_GOLD)
+	ws.blessings["sphinx"] = 1.0
+	var c1 := 0
+	for i in 20:
+		c1 += ws.apply_place(ws.layout.cell_id(0, 2, 4 + i), Cfg.MAT_GOLD)
+	check(c0 == 30 and c1 == 690, "Gunst der Sphinx: +15 %% Münzen pro Pyramidenziegel (20 goldene: %d statt 600)" % c1)
+	var pr := ws.add_object("polierrad", Vector3(70, 0, 70), 0.0)
+	ws.objects[pr].up = MachineSim.default_up("polierrad")
+	var tg := ws.add_object("goldtiegel", Vector3(76, 0, 70), 0.0)
+	var t0 := GoldSim.tiegel_tempo(ws, tg)
+	ws.blessings["tempel"] = 1.0
+	check(is_equal_approx(GoldSim.tiegel_tempo(ws, tg), t0 * 1.25) and is_equal_approx(ws.refine_mult(), 1.25), "Handwerk des Ptah: Veredeln +25 %")
+	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ws.add_object("glasurofen", Vector3(80, 0, 76), 0.0)), Cfg.GLASUROFEN_TIME / 1.25), "Glasurofen brennt mit Tempel 25 % schneller")
+	check(WorldState.blessing_text("obelisk", 1.36) == "Ras Segen · Trocknet +34 %", "Segen-Text wie im Original [V „Ras Segen · Trocknet +31 %“]")
+	# Speichern: Qualität und Segensstärke bleiben erhalten; alte Listen-Spielstände werden migriert
+	ws.blessings["obelisk"] = 2.4
+	var ws2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(is_equal_approx(float(ws2.blessings.obelisk), 2.4) and is_equal_approx(float(ws2.objects[ob].qsum), float(o.qsum)), "Segensstärke und Monument-Qualität überleben Speichern/Laden")
+	var d: Dictionary = ws.to_dict()
+	d.blessings = ["anubis"]
+	(d.objects[str(ob)] as Dictionary).erase("qsum")
+	var ws3 := WorldState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	check(is_equal_approx(ws3.blessing_value("anubis"), 12.0) and is_equal_approx(WorldState.monument_quality(ws3.objects[ob]), 1.0), "Alter Spielstand (Segen als Liste) wird migriert")
+
+# ============================================================== Peitsche
+func _whip_tests() -> void:
+	var ws := WorldState.new()
+	ws.coins = 10000
+	ws.offers = [{"name": "Kha", "tier": 1, "str": 5, "spd": 5, "sta": 5, "skl": 5, "traits": [], "price": 0},
+		{"name": "Nefer", "tier": 1, "str": 5, "spd": 5, "sta": 5, "skl": 5, "traits": [], "price": 0}]
+	var a := ShabtiSim.buy(ws, 0, Vector3(0, 0, -5))
+	var b := ShabtiSim.buy(ws, 0, Vector3(0, 0, 5))
+	var hit := ShabtiSim.whip(ws, Vector3(0, 1.6, 0), Vector3(0, 0, -1))
+	check(hit == [a], "Peitsche trifft nur Shabti vor dem Aufseher (%s)" % str(hit))
+	check(float(ws.shabti[a].get("whip_until", 0.0)) > ws.play_time and float(ws.shabti[b].get("whip_until", 0.0)) <= ws.play_time, "Getroffener Shabti ist angetrieben, der andere nicht")
+	# Arbeitstempo: der Server-Tick gibt angetriebenen Shabti 1,5-mal so viel Zeit
+	var job := ws.add_object("polierstein", Vector3(0, 0, -40), 0.0)
+	for sid in [a, b]:
+		ws.shabti[sid].job = job
+		ws.shabti[sid].timer = 100.0
+	ws.wage_t = 0.0
+	ShabtiSim.tick(ws, 1.0)
+	var ta := 100.0 - float(ws.shabti[a].timer)
+	var tb := 100.0 - float(ws.shabti[b].timer)
+	check(is_equal_approx(ta, tb * Cfg.WHIP_BOOST), "Angetrieben 50 %% schneller [A] (%.2f s Arbeit statt %.2f s)" % [ta, tb])
+	ws.shabti[a].strike = true
+	ws.shabti[a].whip_until = 0.0
+	ShabtiSim.whip(ws, Vector3(0, 1.6, 0), Vector3(0, 0, -1))
+	check(float(ws.shabti[a].whip_until) == 0.0, "Streikende Shabti lassen sich nicht antreiben")
+	check(Cfg.SHOUT_LINES.size() >= 6 and Cfg.WHIP_LINES.size() >= 4 and Cfg.CHEER_LINES.size() >= 4, "Zurufe und Antworten vorhanden")

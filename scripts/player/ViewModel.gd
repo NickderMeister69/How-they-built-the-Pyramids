@@ -6,6 +6,8 @@ var _hands: Node3D
 var _bowl: Node3D
 var _bowl_fill: MeshInstance3D
 var _hammer: Node3D
+var _whip: Node3D
+var _lash: Array[MeshInstance3D] = []
 var _stack: Node3D
 var _stack_n := -1
 var _bob := 0.0
@@ -64,6 +66,48 @@ func _ready() -> void:
 	_bowl_fill.mesh = fm
 	_bowl_fill.material_override = WorldBuilder.mat(Color(0.38, 0.27, 0.18))
 	_bowl.add_child(_bowl_fill)
+	# Peitsche des Aufsehers [V]: gedrechselter Holzgriff mit Goldkappe, lange Lederschnur
+	_whip = Node3D.new()
+	_whip.position = Vector3(0.3, -0.34, -0.62)
+	_whip.rotation_degrees = Vector3(-40, 0, 28)
+	add_child(_whip)
+	var grip := MeshInstance3D.new()
+	var gm := CylinderMesh.new()
+	gm.top_radius = 0.012
+	gm.bottom_radius = 0.016
+	gm.height = 0.2
+	grip.mesh = gm
+	grip.material_override = WorldBuilder.mat(Color(0.5, 0.32, 0.16))
+	_whip.add_child(grip)
+	var cap := MeshInstance3D.new()
+	var capm := SphereMesh.new()
+	capm.radius = 0.02
+	capm.height = 0.04
+	cap.mesh = capm
+	cap.material_override = WorldBuilder.mat(Color(0.95, 0.76, 0.25))
+	cap.position.y = 0.105
+	_whip.add_child(cap)
+	# Fausthandschuh, der den Griff hält
+	var fist := MeshInstance3D.new()
+	var fm2 := SphereMesh.new()
+	fm2.radius = 0.045
+	fm2.height = 0.08
+	fist.mesh = fm2
+	fist.material_override = skin
+	fist.position = Vector3(0, -0.06, 0.01)
+	fist.scale = Vector3(1.0, 1.3, 0.9)
+	_whip.add_child(fist)
+	var leather := WorldBuilder.mat(Color(0.45, 0.28, 0.14))
+	for i in 10:
+		var seg := MeshInstance3D.new()
+		var sm := CylinderMesh.new()
+		sm.top_radius = 0.007 - i * 0.0005
+		sm.bottom_radius = 0.0075 - i * 0.0005
+		sm.height = 0.07
+		seg.mesh = sm
+		seg.material_override = leather
+		add_child(seg)
+		_lash.append(seg)
 	_hammer = Node3D.new()
 	_hammer.position = Vector3(0.22, -0.26, -0.45)
 	_hammer.rotation_degrees = Vector3(10, 0, -20)
@@ -103,6 +147,7 @@ func update_state(tool: int, bowl_g: int, stack: Array, moving: bool, delta: flo
 	var sig := hash(stack)
 	_bowl.visible = tool == 2
 	_hammer.visible = tool == 3
+	_whip.visible = tool == 4
 	_hands.visible = tool == 1
 	_bowl_fill.visible = bowl_g > 0
 	_bowl_fill.position.y = -0.015 + 0.035 * clampf(float(bowl_g) / 1000.0, 0.0, 1.0)
@@ -126,3 +171,16 @@ func update_state(tool: int, bowl_g: int, stack: Array, moving: bool, delta: flo
 	_hands.position.z = -_blow * 0.08
 	position = Vector3(sin(_bob) * 0.01, absf(cos(_bob)) * 0.012 - _swing * 0.05, 0)
 	_hammer.rotation_degrees.x = 10 - _swing * 60
+	for seg in _lash:
+		seg.visible = _whip.visible
+	if _whip.visible:
+		# Schnur hängt in einem Bogen vor dem Griff herab und schnalzt beim Knallen nach vorn
+		var k := sin(_swing * PI)
+		_whip.rotation_degrees.x = -40 - k * 40
+		var p := _whip.transform * Vector3(0, 0.12, 0)
+		for i in _lash.size():
+			var a := -0.25 + i * 0.3 + k * (1.6 - i * 0.12)
+			var d := Vector3(0, -cos(a), -sin(a)) * 0.07
+			_lash[i].position = p + d * 0.5
+			_lash[i].rotation = Vector3(a + PI, 0, 0)
+			p += d

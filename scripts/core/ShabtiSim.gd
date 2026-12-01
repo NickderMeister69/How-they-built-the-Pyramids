@@ -269,10 +269,28 @@ static func tick(ws: WorldState, dt: float) -> Array:
 		if str(sh.carried_by) != "" or bool(sh.strike):
 			continue
 		var before := str(sh.status) + str(sh.load) + str(sh.clay)
-		_tick_one(ws, sid, sh, dt, ev)
+		var whipped := float(sh.get("whip_until", 0.0)) > ws.play_time
+		_tick_one(ws, sid, sh, dt * (Cfg.WHIP_BOOST if whipped else 1.0), ev)
 		if str(sh.status) + str(sh.load) + str(sh.clay) != before:
 			ev.append(["shabti", sid])
 	return ev
+
+## Peitsche: Shabti in Reichweite vor dem Aufseher werden angetrieben. Gibt die getroffenen IDs zurück.
+static func whip(ws: WorldState, origin: Vector3, dir: Vector3) -> Array:
+	var hit := []
+	var d := Vector3(dir.x, 0, dir.z).normalized()
+	for sid in ws.shabti:
+		var sh: Dictionary = ws.shabti[sid]
+		if str(sh.carried_by) != "":
+			continue
+		var to: Vector3 = (sh.pos as Vector3) - origin
+		to.y = 0
+		if to.length() > Cfg.WHIP_REACH or (to.length() > 1.2 and d.dot(to.normalized()) < 0.55):
+			continue
+		hit.append(sid)
+		if not bool(sh.strike):
+			sh.whip_until = ws.play_time + Cfg.WHIP_TIME
+	return hit
 
 static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
 	var job := int(sh.job)

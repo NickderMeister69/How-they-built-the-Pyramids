@@ -10,10 +10,12 @@ var world: World
 var _fills: Array[MeshInstance3D] = []
 var _blade: Node3D
 var _stack_root: Node3D
-var _monument_body: MeshInstance3D
+var _monument_body: Node3D
+const MONUMENT_HEIGHT := {"obelisk": 21.0, "anubis": 9.0, "tempel": 8.0, "sphinx": 7.0, "koloss": 14.0}
 var _hopper_fill: MeshInstance3D
 var _barbell: Node3D
 var _slats: Array[MeshInstance3D] = []
+var _hut_fan: Node3D
 var _rep := 0.0
 var _smoke: CPUParticles3D
 var _glitter: CPUParticles3D
@@ -42,9 +44,10 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"hantelbank": _build_bench()
 		"laufband": _build_treadmill()
 		"sonnensegel": _build_sail()
+		"schattenhuette": _build_hut()
 		"wasserkrug": _build_jug()
 		"schilfliege": _build_cot()
-		"obelisk", "anubis": _build_monument()
+		"obelisk", "anubis", "tempel", "sphinx", "koloss": _build_monument()
 		"polierstein": _build_polish()
 		"karren": _build_trolley()
 		"arbeitsposten": _build_post()
@@ -277,6 +280,51 @@ func _build_sail() -> void:
 	_collider(Vector3(4.2, 0.1, 4.2), Vector3(0, 3.2, 0), shade)
 	_collider(Vector3(0.3, 3.2, 0.3), Vector3(-1.8, 1.6, -1.8))
 
+## Schattenhütte (eigene Ergänzung): Lehmraum mit Dach, Sitzbank für 3 und Deckenfächer. Öffnung bei −z.
+func _build_hut() -> void:
+	var mud := Color(0.80, 0.62, 0.42)
+	var mud_dark := Color(0.70, 0.52, 0.34)
+	_part(Vector3(4.0, 0.12, 3.6), Vector3(0, 0.06, 0), Color(0.74, 0.6, 0.42))
+	# Rückwand und Seitenwände
+	_part(Vector3(4.0, 2.6, 0.25), Vector3(0, 1.3, 1.68), mud)
+	for x in [-1.88, 1.88]:
+		_part(Vector3(0.25, 2.6, 3.6), Vector3(x, 1.3, 0), mud)
+		_part(Vector3(0.32, 2.7, 0.32), Vector3(x, 1.35, -1.72), mud_dark)
+	# kleines Fenster in den Seitenwänden
+	for x in [-1.88, 1.88]:
+		_part(Vector3(0.27, 0.5, 0.9), Vector3(x, 1.75, 0.3), Color(0.25, 0.18, 0.12))
+	# Dach mit Überstand nach vorn und Stoffkante
+	_part(Vector3(4.5, 0.2, 4.3), Vector3(0, 2.72, -0.25), WOOD_DARK)
+	_part(Vector3(4.5, 0.08, 4.3), Vector3(0, 2.86, -0.25), Color(0.85, 0.78, 0.55))
+	for i in 7:
+		_part(Vector3(0.64, 0.28, 0.05), Vector3(-1.93 + i * 0.643, 2.5, -2.4), GOLD if i % 2 == 0 else BLUE)
+	# Sitzbank an der Rückwand
+	_part(Vector3(3.4, 0.12, 0.62), Vector3(0, 0.5, 1.2), WOOD)
+	for x in [-1.4, 0.0, 1.4]:
+		_part(Vector3(0.14, 0.45, 0.5), Vector3(x, 0.24, 1.2), WOOD_DARK)
+	# Kissen in Spielerfarben
+	for i in 3:
+		_part(Vector3(0.8, 0.08, 0.5), Vector3(-1.1 + i * 1.1, 0.6, 1.2), [BLUE, Color(0.7, 0.2, 0.2), GOLD][i])
+	# Wasserschale neben der Tür
+	_cyl(0.28, 0.22, 0.25, Vector3(1.4, 0.24, -1.2), Color(0.75, 0.38, 0.2))
+	# Deckenfächer (Palmblätter an einer Stange)
+	_part(Vector3(0.06, 0.5, 0.06), Vector3(0, 2.4, 0.3), WOOD_DARK)
+	_hut_fan = Node3D.new()
+	_hut_fan.position = Vector3(0, 2.15, 0.3)
+	add_child(_hut_fan)
+	for k in 4:
+		var pivot := Node3D.new()
+		pivot.rotation.y = k * PI * 0.5
+		_hut_fan.add_child(pivot)
+		var leaf := _part(Vector3(0.22, 0.03, 0.85), Vector3(0, 0, 0.5), Color(0.45, 0.62, 0.25), pivot)
+		leaf.rotation.z = 0.25
+	# Kollision: Wände und Dach (Dach wirft Schatten für das Hitze-System)
+	_collider(Vector3(4.0, 2.6, 0.25), Vector3(0, 1.3, 1.68))
+	for x in [-1.88, 1.88]:
+		_collider(Vector3(0.25, 2.6, 3.6), Vector3(x, 1.3, 0))
+	_collider(Vector3(4.5, 0.3, 4.3), Vector3(0, 2.77, -0.25))
+	_sign("SCHATTENHÜTTE", Vector3(0, 3.25, -2.3), 56)
+
 func _build_jug() -> void:
 	_cyl(0.3, 0.42, 0.9, Vector3(0, 0.45, 0), Color(0.75, 0.38, 0.2))
 	_cyl(0.16, 0.3, 0.3, Vector3(0, 1.05, 0), Color(0.75, 0.38, 0.2))
@@ -292,30 +340,69 @@ func _build_cot() -> void:
 	_collider(Vector3(1.0, 0.6, 2.2), Vector3(0, 0.3, 0))
 
 func _build_monument() -> void:
-	# Treppensockel; der Körper wächst mit jedem eingesetzten Ziegel.
+	# Treppensockel; der Körper wächst mit jedem eingesetzten Ziegel (von unten nach oben).
 	for i in 3:
 		var w := 6.0 - i * 1.4
 		var step := _part(Vector3(w, 0.5, w), Vector3(0, 0.25 + i * 0.5, 0), Color(0.86, 0.72, 0.48))
 		step.material_override = WorldBuilder.brick_material(1)
-	_monument_body = MeshInstance3D.new()
-	if type == "obelisk":
-		var cm := CylinderMesh.new()
-		cm.radial_segments = 4
-		cm.top_radius = 0.5
-		cm.bottom_radius = 1.4
-		cm.height = 21.0
-		_monument_body.mesh = cm
-		_monument_body.rotation.y = PI * 0.25
-		var tip := _cyl(0.0, 0.5, 1.4, Vector3(0, 23.2, 0), GOLD)
-		(tip.mesh as CylinderMesh).radial_segments = 4
-		tip.rotation.y = PI * 0.25
-		tip.name = "Tip"
-	else:
-		var bm := BoxMesh.new()
-		bm.size = Vector3(2.4, 9.0, 3.6)
-		_monument_body.mesh = bm
-	_monument_body.material_override = WorldBuilder.brick_material(1)
+	_monument_body = Node3D.new()
+	_monument_body.position.y = 1.5
 	add_child(_monument_body)
+	var stone := Color(0.86, 0.74, 0.52)
+	var b := _monument_body
+	match type:
+		"obelisk":
+			var cm := _cyl(0.5, 1.4, 21.0, Vector3(0, 10.5, 0), stone, b)
+			(cm.mesh as CylinderMesh).radial_segments = 4
+			cm.rotation.y = PI * 0.25
+			var tip := _cyl(0.0, 0.5, 1.4, Vector3(0, 23.2, 0), GOLD)
+			(tip.mesh as CylinderMesh).radial_segments = 4
+			tip.rotation.y = PI * 0.25
+			tip.name = "Tip"
+		"anubis":
+			# liegender Schakal auf einem Kasten
+			_part(Vector3(2.4, 4.0, 3.6), Vector3(0, 2.0, 0), stone, b)
+			_part(Vector3(1.6, 2.2, 3.0), Vector3(0, 5.1, 0.2), Color(0.18, 0.16, 0.15), b)
+			_part(Vector3(1.0, 1.6, 1.2), Vector3(0, 6.9, -1.0), Color(0.18, 0.16, 0.15), b)
+			_part(Vector3(0.5, 0.5, 1.1), Vector3(0, 6.7, -2.0), Color(0.18, 0.16, 0.15), b)
+			for x in [-0.3, 0.3]:
+				_part(Vector3(0.22, 1.2, 0.3), Vector3(x, 8.2, -0.9), Color(0.18, 0.16, 0.15), b)
+			_part(Vector3(1.7, 0.2, 3.1), Vector3(0, 4.1, 0.2), GOLD, b)
+		"tempel":
+			# Pylon-Tor: zwei geböschte Türme, Türsturz, Säulen dahinter
+			for x in [-2.0, 2.0]:
+				var tower := _cyl(1.1, 1.6, 7.0, Vector3(x, 3.5, 0), stone, b)
+				(tower.mesh as CylinderMesh).radial_segments = 4
+				tower.rotation.y = PI * 0.25
+				tower.scale = Vector3(1.0, 1.0, 0.6)
+			_part(Vector3(1.8, 1.0, 1.4), Vector3(0, 5.6, 0), stone, b)
+			_part(Vector3(1.8, 0.25, 1.5), Vector3(0, 6.15, 0), BLUE, b)
+			for x in [-1.4, 0.0, 1.4]:
+				_cyl(0.35, 0.4, 6.0, Vector3(x, 3.0, 2.4), stone.lightened(0.05), b)
+			_part(Vector3(4.6, 0.5, 1.2), Vector3(0, 6.2, 2.4), stone, b)
+		"sphinx":
+			# liegender Löwenkörper mit Pharaonenkopf und Nemes-Tuch
+			_part(Vector3(3.0, 2.6, 7.0), Vector3(0, 1.3, 0.8), stone, b)
+			for x in [-1.0, 1.0]:
+				_part(Vector3(0.9, 0.8, 2.6), Vector3(x, 0.4, -3.6), stone, b)
+			_part(Vector3(2.2, 2.4, 2.2), Vector3(0, 3.8, -2.0), stone, b)
+			_part(Vector3(2.6, 2.6, 1.6), Vector3(0, 4.2, -1.4), BLUE, b)
+			_part(Vector3(1.8, 1.6, 0.4), Vector3(0, 3.7, -3.15), stone.darkened(0.05), b)
+			_part(Vector3(2.62, 0.22, 1.62), Vector3(0, 5.0, -1.4), GOLD, b)
+		"koloss":
+			# sitzender Pharao auf einem Thron
+			_part(Vector3(3.6, 4.0, 3.6), Vector3(0, 2.0, 0.6), stone, b)
+			_part(Vector3(2.6, 4.8, 2.0), Vector3(0, 6.4, 0.9), stone, b)
+			for x in [-0.7, 0.7]:
+				_part(Vector3(0.9, 0.9, 2.6), Vector3(x, 4.4, -0.8), stone, b)
+				_part(Vector3(0.9, 4.0, 0.9), Vector3(x, 2.0, -1.8), stone, b)
+			_part(Vector3(1.8, 2.0, 1.8), Vector3(0, 9.8, 0.8), stone, b)
+			_part(Vector3(2.4, 2.4, 1.6), Vector3(0, 10.2, 1.2), BLUE, b)
+			_part(Vector3(1.4, 1.6, 1.4), Vector3(0, 11.8, 0.8), Color(0.92, 0.9, 0.84), b)
+			_part(Vector3(2.42, 0.2, 1.62), Vector3(0, 11.0, 1.2), GOLD, b)
+	for c in b.get_children():
+		if c is MeshInstance3D and (c.material_override as StandardMaterial3D).albedo_color == stone:
+			c.material_override = WorldBuilder.brick_material(1)
 	_collider(Vector3(6.0, 1.5, 6.0), Vector3(0, 0.75, 0))
 	var beacon := Label3D.new()
 	beacon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -589,18 +676,22 @@ func apply(d: Dictionary) -> void:
 			for i in mini((nb + 9) / 10, 9):
 				var b := _part(Vector3(0.55, 0.45, 0.75), Vector3(-0.6 + (i % 3) * 0.6, 0.23, -0.8 + (i / 3) * 0.8), Cfg.MAT_COLORS[1], _stack_root)
 				b.material_override = WorldBuilder.brick_material(int((data.bricks as Array)[mini(i * 10, nb - 1)]))
-		"obelisk", "anubis":
+		"obelisk", "anubis", "tempel", "sphinx", "koloss":
 			var need := float(Cfg.PLANS[type].need)
 			var f2 := clampf(float(data.filled) / need, 0.0, 1.0)
-			var full_h := 21.0 if type == "obelisk" else 9.0
 			_monument_body.visible = f2 > 0.0
-			_monument_body.scale = Vector3(1, maxf(f2, 0.02), 1)
-			_monument_body.position.y = 1.5 + full_h * 0.5 * _monument_body.scale.y
+			if type == "obelisk":
+				_monument_body.scale = Vector3(1, maxf(f2, 0.02), 1)
+			else:
+				# Teile erscheinen von unten nach oben, so wie Ziegel eingesetzt werden
+				var top := float(MONUMENT_HEIGHT[type]) * f2
+				for c in _monument_body.get_children():
+					c.visible = f2 >= 1.0 or c.position.y - (c.mesh as Mesh).get_aabb().size.y * 0.5 * c.scale.y <= top
 			if has_node("Tip"):
 				get_node("Tip").visible = f2 >= 1.0
 			var beacon: Label3D = get_node("Beacon")
 			beacon.text = "" if f2 >= 1.0 else "%d / %d" % [int(data.filled), int(need)]
-			beacon.position.y = _monument_body.position.y * 2.0 + 2.0
+			beacon.position.y = 1.5 + float(MONUMENT_HEIGHT[type]) * maxf(f2, 0.02) + 2.0
 
 ## Eine Wiederholung beim Training (alle sehen die Hantel hochgehen).
 func rep() -> void:
@@ -611,6 +702,9 @@ func _process(delta: float) -> void:
 		_barbell.get_node("Grip").visible = world != null and oid in world.stations.values()
 		_rep = maxf(0.0, _rep - delta * 2.5)
 		_barbell.position.y = 1.5 + sin(_rep * PI) * 0.35
+	if _hut_fan:
+		var busy := world != null and oid in world.stations.values()
+		_hut_fan.rotate_y(delta * (4.0 if busy else 1.2))
 	if not _slats.is_empty() and world and oid in world.stations.values():
 		for sl in _slats:
 			sl.position.z += delta * 2.2
@@ -751,18 +845,31 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "Formen im Umkreis von %s m trocknen 4× so schnell" % PowerSim._n(Cfg.BRENNOFEN_RANGE)
 		"sonnensegel":
 			t.sub = "Im Schatten kühlst du ab"
+		"schattenhuette":
+			var sitting := 0
+			if world:
+				for peer in world.stations:
+					if int(world.stations[peer]) == oid:
+						sitting += 1
+			t.sub = "Schatten und Fächer · sitzend kühlst du doppelt so schnell ab · %d / %d Plätze belegt" % [sitting, Cfg.HUT_SEATS]
+			t.lines.append(["E", "Hinsetzen (aufstehen: E, Leertaste oder laufen)"])
 		"wasserkrug":
 			t.sub = "Kühles Nilwasser"
 			t.lines.append(["E", "Einen Schluck trinken"])
 		"schilfliege":
 			t.sub = "Nickerchen: ausgeruht, Hitzeaufnahme −20 %"
 			t.lines.append(["E", "Hinlegen"])
-		"obelisk", "anubis":
-			var need := int(Cfg.PLANS[type].need)
-			if int(data.filled) >= need:
-				t.sub = str(Cfg.PLANS[type].blessing)
+		"obelisk", "anubis", "tempel", "sphinx", "koloss":
+			# [V „Gebaut 0 / 407 · Qualität ×1.0 · Veredeln +25 % bei Fertigstellung · Braucht Ziegel“]
+			var pl: Dictionary = Cfg.PLANS[type]
+			var need := int(pl.need)
+			var q := WorldState.monument_quality(data)
+			if ws.blessings.has(type):
+				t.sub = WorldState.blessing_text(type, float(ws.blessings[type]))
 			else:
-				t.sub = "%d / %d Ziegel · vollendet: %s" % [int(data.filled), need, Cfg.PLANS[type].blessing]
+				t.notes = ["Gebaut %d / %d · Qualität ×%.1f" % [int(data.filled), need, q],
+					"%s bei Fertigstellung" % (str(pl.effect) % int(round(float(pl.base) * q))),
+					"Braucht Ziegel"]
 				if tool == Player.TOOL_HANDS and stack_n > 0:
 					t.lines.append(["Linksklick", "Ziegel einsetzen"])
 	var slots := MachineSim.seats(ws.objects[oid]) if type == "polierrad" and ws.objects.has(oid) else ShabtiSim.job_slots(type)

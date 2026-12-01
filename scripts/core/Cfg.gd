@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.8.1"
+const GAME_VERSION := "0.8.2"
 const SAVE_VERSION := 3
-const NET_PROTOCOL := 9
+const NET_PROTOCOL := 10
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -80,9 +80,22 @@ static func xp_needed(level: int) -> int:
 	return int(round(100.0 * pow(1.22, level)))   # [V] Lv 1 → 122 XP
 
 # --- Hitze --------------------------------------------------------------
-const HEAT_SUN_IDLE := 0.25          # [A] pro Sekunde
-const HEAT_SUN_WORK := 0.8           # [A]
+const HEAT_SUN_IDLE := 0.1           # [A] pro Sekunde (0.8.2: langsamer, Spielerwunsch)
+const HEAT_SUN_WORK := 0.35          # [A] ≈ 4–5 min Arbeit in der Sonne bis zum Umkippen
 const HEAT_SHADE := -5.0             # [A]
+const HEAT_HUT_SIT := -10.0          # [A] sitzen in der Schattenhütte (Ventilator)
+const HUT_SEATS := 3
+# Peitsche des Aufsehers [V v5 2:22:45: Werkzeug 4 „Peitsche des Aufsehers“]; Wirkung im Video nicht erklärt → [A]
+const WHIP_REACH := 8.0              # [A] m
+const WHIP_TIME := 8.0               # [A] s angetrieben
+const WHIP_BOOST := 1.5              # [A] Shabti arbeiten und laufen 50 % schneller
+const WHIP_COOLDOWN := 0.8           # [A] s
+# Zurufe des Aufsehers (Rechtsklick mit der Peitsche) und Antworten der Shabti [eigene Texte]
+const SHOUT_LINES := ["Weiter so!", "Hopp, hopp, Ziegel für Pharao!", "Gute Arbeit, Leute!", "Pause ist vorbei!",
+	"Die Pyramide baut sich nicht von allein!", "Noch eine Schicht, dann gibt's Brot!", "Für Ra und für die Rente!", "Wer trödelt, schleppt doppelt!"]
+const WHIP_LINES := ["Jawohl, Aufseher!", "Au! Schon gut, schon gut!", "Ich lauf ja schon!", "Mein Rücken …", "Schneller geht's nicht!", "Das melde ich dem Pharao!"]
+const CHEER_LINES := ["Für den Pharao!", "Wird gemacht!", "Ziegel um Ziegel!", "Hau ruck!", "Danke, Chef!", "Wir schaffen das!"]
+const STRIKE_LINES := ["Erst Lohn, dann Arbeit!", "Ohne Münzen kein Ziegel!", "Wir streiken!"]
 const HEAT_JUG := -60.0              # [A]
 const HEAT_RESTED_MULT := 0.8        # [V] "Ausgeruht · Hitzeaufnahme -20 %"
 const RESTED_TIME := 120.0           # [A]
@@ -185,12 +198,27 @@ const PLANS := {
 		"short": "Führt bis zu drei Bänder abwechselnd zu einem zusammen.", "desc": "Nimmt von hinten, links und rechts auf – immer abwechselnd – und gibt nach vorne ab."},
 	"sortierer": {"name": "Sortierer", "cat": "foerder", "cost": 90, "step": 0, "unlock": 1200,
 		"short": "Schickt jede Sorte zu dem Ausgang, den du wählst.", "desc": "E stellt für die Ziegelsorte in deiner Hand (sonst polierte Ziegel) den Ausgang um: vorne, links oder rechts."},
+	# Monumente [V v2 28:50, v5 2:27:20]: mit Ziegeln füllen; der Segen hängt von der Qualität der Ziegel ab
 	"obelisk": {"name": "Obelisk des Ra", "cat": "monumente", "cost": 300, "step": 0, "unlock": 0, "unique": true, "need": 151,
-		"blessing": "Segen des Ra · Trocknung +25 %", "short": "Füll ihn mit Ziegeln: Formen trocknen für immer schneller.",
-		"desc": "Eine Steinnadel für den Sonnengott, 23 m hoch. Füll ihn mit 151 Ziegeln: vollendet gibt er dem ganzen Team für immer Trocknung +25 %. Einer pro Team."},
+		"blessing": "Ras Segen", "effect": "Trocknet +%d %%", "base": 25.0,
+		"short": "Füll ihn mit Ziegeln: Formen trocknen für immer schneller.",
+		"desc": "Eine Steinnadel für den Sonnengott, 23 m hoch. Füll ihn mit 151 Ziegeln: vollendet gibt er dem ganzen Team für immer Trocknung +25 %. Bessere Ziegel segnen mehr – nur polierte +34 %, nur glasierte +60 %, nur goldene +279 %. Einer pro Team."},
 	"anubis": {"name": "Statue des Anubis", "cat": "monumente", "cost": 800, "step": 0, "unlock": 0, "unique": true, "need": 228,
-		"blessing": "Schnelligkeit des Anubis · Laufen & Klettern +12 %", "short": "Füll sie mit Ziegeln: das Team läuft und klettert schneller.",
-		"desc": "Der Schakalgott wacht über die Baustelle. Füll ihn mit 228 Ziegeln: das ganze Team läuft und klettert für immer 12 % schneller. Einer pro Team."},
+		"blessing": "Flinkheit des Anubis", "effect": "Gehen & Klettern +%d %%", "base": 12.0,
+		"short": "Füll sie mit Ziegeln: das Team läuft und klettert schneller.",
+		"desc": "Der Schakalgott wacht über die Baustelle. Füll ihn mit 228 Ziegeln: das ganze Team läuft und klettert für immer 12 % schneller. Bessere Ziegel segnen mehr. Einer pro Team."},
+	"tempel": {"name": "Tempel des Ptah", "cat": "monumente", "cost": 1500, "step": 0, "unlock": 3000, "unique": true, "need": 407,
+		"blessing": "Handwerk des Ptah", "effect": "Veredeln +%d %%", "base": 25.0,
+		"short": "Füll ihn mit Ziegeln: Veredeln läuft für immer schneller.",
+		"desc": "Ein Tor-Tempel für den Gott der Handwerker. Füll ihn mit 407 Ziegeln: Polieren, Schnitzen, Glasieren und Prägen laufen für immer 25 % schneller. Bessere Ziegel segnen mehr. Einer pro Team."},
+	"sphinx": {"name": "Große Sphinx", "cat": "monumente", "cost": 2500, "step": 0, "unlock": 6000, "unique": true, "need": 460,
+		"blessing": "Gunst der Sphinx", "effect": "Münzen pro Pyramidenziegel +%d %%", "base": 15.0,
+		"short": "Füll sie mit Ziegeln: Pyramidenziegel bringen mehr Münzen.",
+		"desc": "Ein liegender Löwe mit Pharaonenkopf. Füll ihn mit 460 Ziegeln: jeder Ziegel auf der Pyramide bringt für immer 15 % mehr Münzen. Bessere Ziegel segnen mehr. Einer pro Team."},
+	"koloss": {"name": "Koloss des Ramses", "cat": "monumente", "cost": 4000, "step": 0, "unlock": 10000, "unique": true, "need": 755,
+		"blessing": "Stärke des Ramses", "effect": "+%d Ziegel pro Stapel", "base": 3.0,
+		"short": "Füll ihn mit Ziegeln: alle tragen mehr Ziegel.",
+		"desc": "Ein sitzender Pharao aus Stein. Füll ihn mit 755 Ziegeln: jeder trägt für immer 3 Ziegel mehr, mit nur goldenen Ziegeln sogar 33. Einer pro Team."},
 	"hantelbank": {"name": "Hantelbank", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Trainiert Stärke.", "desc": "E: Kombo-Training. Stärke erhöht, wie viele Ziegel du tragen kannst."},
 	"laufband": {"name": "Laufband", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
@@ -201,6 +229,9 @@ const PLANS := {
 		"short": "E: Ein Schluck kühlt dich ab.", "desc": "Ein kühler Schluck senkt deine Hitze sofort deutlich."},
 	"schilfliege": {"name": "Schilfliege", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
 		"short": "E: Nickerchen – ausgeruht.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
+	# Eigene Ergänzung auf Spielerwunsch (nicht im Original belegt)
+	"schattenhuette": {"name": "Schattenhütte", "cat": "ausruhen", "cost": 90, "step": 30, "unlock": 0,
+		"short": "E: Hinsetzen – Schatten und Ventilator.", "desc": "Ein kleiner Lehmraum mit Dach, Sitzbank und Fächer. Drinnen bist du im Schatten; wer sich setzt, kühlt doppelt so schnell ab. Platz für 3."},
 }
 const SELL_FULL_REFUND_S := 60.0    # [B]
 
@@ -293,6 +324,8 @@ const GLASUROFEN_TIME := 6.0                          # [A] s pro Ziegel
 const PRESSE_CAP := 20                                # [A]
 const PRESSE_TIME_16 := 10.0                          # [V] alle 10 s einen bei 16 rpm
 const PRESSE_POWER_USE := 6.0                         # [A]
+# Monument-Qualität je Ziegelsorte [V Obelisk: poliert 34/25, glasiert 60/25, golden 279/25; geschnitzt A]
+const MONUMENT_QUALITY := {1: 1.0, 2: 1.36, 3: 2.4, 4: 11.16, 5: 1.8}
 # --- Gold [V v5 1:47–2:20, 3:01] ------------------------------------------------------
 const GOLD_CARRY_CAP := 100                    # [V „Gold · 31 / 100“]
 const GOLD_PER_BRICK := 20                     # [V „next 20 Goldplättchen“]

@@ -1,6 +1,52 @@
 # Entwicklungsstand
 
-**Version 0.8.1 · 01.12.2026 · Spielerfigur wie im Original, Training an der Station, Schilder, Effekte**
+**Version 0.8.2 · 01.12.2026 · Alle fünf Monumente, Peitsche, Third-Person, Schattenhütte, neue Übersicht**
+
+## Neu in 0.8.2 (getestet)
+
+- **Drei neue Monumente** im Reiter „Monumente“ [V v2 28:50, v5 2:27:20]:
+
+  | Monument | Kosten | frei ab | Ziegel | Segen (Lehmziegel) |
+  |---|---|---|---|---|
+  | Tempel des Ptah | 1.500 [V] | 3.000 | 407 | Handwerk des Ptah · Veredeln +25 % |
+  | Große Sphinx | 2.500 [A] | 6.000 | 460 | Gunst der Sphinx · Münzen pro Pyramidenziegel +15 % |
+  | Koloss des Ramses | 4.000 [A] | 10.000 | 755 | Stärke des Ramses · +3 Ziegel pro Stapel |
+
+- **Segen hängt von der Ziegelqualität ab**, wie im Original:
+  - Jedes Monument merkt sich, welche Ziegel eingesetzt wurden („Qualität ×1.0“ im Tooltip).
+  - Faktoren aus dem Obelisk-Text [V]: poliert ×1,36 (+34 %), glasiert ×2,4 (+60 %), golden ×11,16 (+279 %); geschnitzt ×1,8 [A].
+  - Der Koloss mit nur goldenen Ziegeln gibt +33 Ziegel pro Stapel, wie im Original.
+- **Wirkungen:**
+  - Tempel: Polierstein, Polierrad, Schreiberbank, Glasurofen, Druckpresse und Goldschmiedetiegel arbeiten schneller.
+  - Sphinx: mehr Münzen pro Pyramidenziegel. Bruchteile werden gesammelt, damit auch 1-Münzen-Ziegel etwas bringen.
+  - Koloss: größerer Ziegelstapel für alle.
+- **SEGEN-Liste oben links wie im Video:** Name plus Wirkung, Monumente im Bau mit „Im Bau 204 / 407 · Veredeln +25 %, wenn fertig“.
+- **Tooltip wie im Video:** „Gebaut 0 / 407 · Qualität ×1.0 · Veredeln +25 % bei Fertigstellung · Braucht Ziegel“.
+- **Modelle:** Pylon-Tempel mit Säulen, liegende Sphinx mit Nemes-Tuch, sitzender Koloss auf dem Thron; Anubis jetzt als liegender Schakal. Beim Füllen erscheinen die Teile von unten nach oben.
+- **Spielstände:** Alte Saves (Segen als Liste, ohne Qualität) werden als Lehmziegel-Qualität ×1,0 übernommen.
+- **Peitsche des Aufsehers** (Werkzeug 4, Taste **4**) [V v5 2:22:45: Name, Hotbar-Symbol und Modell].
+  - Was sie im Original bewirkt, zeigt kein Video. Unsere Umsetzung ist deshalb [A]:
+    - **Linksklick** knallt. Shabti in 8 m vor dir arbeiten und laufen 8 s lang 50 % schneller.
+    - Streikende Shabti lassen sich nicht antreiben; sie antworten „Erst Lohn, dann Arbeit!“.
+  - **Rechtsklick:** Zuruf ans Team („Hopp, hopp, Ziegel für Pharao!“ …). Shabti in der Nähe antworten.
+  - **Stimmen:** Sprechblasen über den Köpfen, die alle Spieler sehen, plus eine prozedurale Brabbel-Stimme (tief für Aufseher, hoch für Shabti). Es gibt keine Sprachaufnahmen. Dazu ein Peitschenknall-Sound.
+  - Netzwerk: `req_whip`/`ev_whip`, `req_shout`/`ev_shout`. Die Position prüft der Server; zwischen zwei Aktionen müssen 0,8 s liegen.
+- **Third-Person-Ansicht (Taste V)**, eigene Ergänzung auf Wunsch (das Original ist Ego-Perspektive).
+  - Die Kamera sitzt über der Schulter und weicht Wänden aus.
+  - Zielen und Reichweite bleiben wie in der Ego-Ansicht.
+  - Die Einstellung wird gespeichert.
+- **Schattenhütte** (Ausruhen & Trainieren, 90 Münzen), eigene Ergänzung auf Wunsch.
+  - Lehmraum mit Dach, Sitzbank für 3 und drehendem Palmblatt-Fächer.
+  - Mit **E** hinsetzen und frei umschauen. Aufstehen mit E, Leertaste oder Laufen.
+  - Sitzend kühlt man doppelt so schnell ab (−10 %/s), wer nur drinsteht, ist im Schatten.
+- **Hitze:**
+  - Man überhitzt langsamer: Arbeit in der Sonne +0,35 %/s statt +0,8 %/s (≈ 4–5 min bis zum Umkippen), Stillstehen +0,1 %/s statt +0,25 %/s.
+  - Fehler behoben: Auf Hantelbank und Laufband lief die Hitze gar nicht weiter. Jetzt kühlt der Schatten (z. B. unter dem Sonnensegel) auch beim Training, und die Bank selbst gilt nicht als Dach.
+- **Übersicht (Tab) neu aufgebaut:**
+  - Oben vier Kacheln: Teamkasse, Pyramide mit Balken, Schicht mit Balken, Spielzeit.
+  - Darunter zwei Spalten mit Karten: Spieler, Produktion, Gebaut (alphabetisch, 3 Spalten), Shabti, Segen, Verbesserungen.
+- **OpenCode:** A-006 (Shabti-Übersicht) ist abgenommen; Formfehler hat Claude korrigiert.
+- Protokoll 10.
 
 ## Neu in 0.8.1 (getestet)
 

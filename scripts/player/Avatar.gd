@@ -138,7 +138,7 @@ func setup(pname: String, color: Color) -> void:
 	_body_root.add_child(_tool_node)
 
 func set_pitch(p: float) -> void:
-	if _head and _station == "":
+	if _head and _station in ["", "sit"]:
 		_head.rotation.x = p * 0.6
 
 ## Pose an einer Station: "bench" (liegt auf der Hantelbank), "tread" (läuft auf dem Laufband) oder "".
@@ -151,11 +151,19 @@ func set_station(kind: String) -> void:
 		# auf dem Rücken liegen: Kopf Richtung −z über das Bankende hinaus, Stange über der Brust, Gesicht nach oben
 		_body_root.basis = Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, PI * 0.5)
 		_body_root.position = Vector3(0, 1.0, 0.4)
+	elif kind == "sit":
+		# auf der Bank sitzen: etwas tiefer, leicht zurückgelehnt
+		_body_root.position = Vector3(0, -0.42, 0.05)
+		_body_root.basis = Basis(Vector3.RIGHT, -0.12)
 	_stack_root.visible = kind == ""
 	_tool_node.visible = kind == ""
 	for h in _hands:
 		h.visible = kind != "bench"
 	_label.position.y = 1.6 if kind == "bench" else 2.25
+
+func show_label(on: bool) -> void:
+	if _label:
+		_label.visible = on
 
 func rep() -> void:
 	_rep = 1.0
@@ -186,6 +194,12 @@ func set_carry(n: int, tool: int) -> void:
 				hm.size = Vector3(0.12, 0.12, 0.35)
 				_tool_node.mesh = hm
 				_tool_node.material_override = WorldBuilder.mat(Color(0.5, 0.35, 0.2))
+			4:
+				# Peitsche: Griff mit Schnur (vereinfacht als lange, dünne Kapsel)
+				var wm := CapsuleMesh.new()
+				wm.radius = 0.04; wm.height = 1.1
+				_tool_node.mesh = wm
+				_tool_node.material_override = WorldBuilder.mat(Color(0.45, 0.28, 0.14))
 			_:
 				_tool_node.mesh = null
 
@@ -197,6 +211,10 @@ func _process(delta: float) -> void:
 	_rep = maxf(0.0, _rep - delta * 2.5)
 	if _station == "bench":
 		return   # die Hände sitzen dann an der Hantelstange (WorldObjectView)
+	if _station == "sit":
+		for i in _hands.size():
+			_hands[i].position = Vector3((i * 2 - 1) * 0.34, 0.62, -0.32)
+		return
 	var speed := 9.0 if _station == "tread" else clampf(moved, 0.0, 8.0) * 1.6
 	if speed > 0.4:
 		_walk += delta * speed
