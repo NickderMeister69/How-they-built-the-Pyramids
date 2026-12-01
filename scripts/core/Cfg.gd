@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.7.0"
+const GAME_VERSION := "0.8.0"
 const SAVE_VERSION := 3
-const NET_PROTOCOL := 7
+const NET_PROTOCOL := 8
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -115,6 +115,19 @@ const PLANS := {
 	"druckpresse": {"name": "Druckerpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
 		"short": "Eine angetriebene Presse, die feine Schnitzereien schnell einprägt.",
 		"desc": "Eine angetriebene Presse, die jedem Ziegel einen Hieroglyphenfries einprägt, alle 10 s einen bei 16 rpm. Braucht eine Welle. Nimmt Lehmziegel, gibt geschnitzte Ziegel (×3) aus."},
+	# --- Gold [V v5 1:47:20 / 1:52:50]: Texte und Preise wie im Original; 2. Exemplar 312 / 2.100 / 180 [V] ---
+	"siebschale": {"name": "Siebschale", "cat": "gold", "cost": 250, "step": 62, "unlock": 5002, "grid": true,
+		"short": "Wiege den Ton im Takt des Wassers, um Gold zu waschen.",
+		"desc": "Kipp Ton rein und wiege die Schale mit A / D im Takt des Wassers: Goldsplitter tauchen auf. Ton per Band hinein, Splitter hinaus; ein Shabti siebt auch, langsamer."},
+	"goldtiegel": {"name": "Goldschmiedetiegel", "cat": "gold", "cost": 1500, "step": 600, "unlock": 5002, "grid": true,
+		"short": "Vergoldet Ziegel mit flüssigem Gold: gesetzt ×30 wert.",
+		"desc": "Leg Goldsplitter in die Schale und Ziegel in den Korb. Halt das Feuer heiß (Rechtsklick pustet, Shabti halten es bis 75 %): Das Gold schmilzt und vergoldet einen Ziegel nach dem anderen. Weißglut ab 85 % spart 25 % Gold. F öffnet die Upgrades."},
+	"goldtruhe": {"name": "Goldtruhe", "cat": "gold", "cost": 150, "step": 30, "unlock": 5002, "grid": true,
+		"short": "Eine robuste Truhe, in der deine Goldplättchen sicher sind.",
+		"desc": "Linksklick mit Gold in den Händen legt alles hinein, mit leeren Händen nimmst du dir bis zu 100 Goldplättchen heraus."},
+	"wiegesieb": {"name": "Wiegesieb", "cat": "gold", "cost": 2500, "step": 300, "unlock": 9236, "grid": true, "power": true,
+		"short": "Siebt Ton nach Gold, ganz ohne dich, solange Shabti es wiegen.",
+		"desc": "Ein angetriebenes Sieb: Mit einer Welle wiegt es den Ton von selbst, 100 g/s bei 16 U/min, am schnellsten bei 32 U/min. Gieß Ton hinein und nimm die Goldplättchen aus der Schale."},
 	"karren": {"name": "Königlicher Karren", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
 		"short": "Schieb 90 Ziegel auf einmal.", "desc": "E schiebt den Karren. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 260, "step": 40, "unlock": 400,
@@ -250,7 +263,7 @@ const POWER_SOURCES := {
 	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
 }
 ## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
-const POWER_USE := {"schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0}
+const POWER_USE := {"schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]
 const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
 	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
 const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]
@@ -279,7 +292,35 @@ const GLASUROFEN_CAP := 8                             # [A]
 const GLASUROFEN_TIME := 6.0                          # [A] s pro Ziegel
 const PRESSE_CAP := 20                                # [A]
 const PRESSE_TIME_16 := 10.0                          # [V] alle 10 s einen bei 16 rpm
-const PRESSE_POWER_USE := 6.0                         # [A]                     # s, solange gilt ein Kurbel-Impuls
+const PRESSE_POWER_USE := 6.0                         # [A]
+# --- Gold [V v5 1:47–2:20, 3:01] ------------------------------------------------------
+const GOLD_CARRY_CAP := 100                    # [V „Gold · 31 / 100“]
+const GOLD_PER_BRICK := 20                     # [V „next 20 Goldplättchen“]
+const GOLD_WHITE_HOT := 0.85                   # [V „White-hot at 85 % saves 25 % gold“]
+const GOLD_WHITE_SAVE := 0.25
+const SIEB_TON_CAP_G := 6000                   # [V „Ton 6 / 6 kg“]
+const SIEB_PAN_CAP := 60                       # [V „Schale 0 / 60 Goldplättchen“]
+const SIEB_HIT_G := 250                        # [A] Ton je Schwenk
+const SIEB_FLAKES_PER_KG := 3.0                # [A]
+const SIEB_NUGGET := 8                         # [V „hat ein Nugget gefunden! (+8 Splitter)“]
+const SIEB_NUGGET_CHANCE := 0.02               # [A]
+const SIEB_FEVER_CHANCE := 0.03                # [A] GOLDFIEBER je Schwenk
+const SIEB_FEVER_TIME := 12.0                  # [A]
+const SIEB_SHABTI_G_PER_S := 40.0              # [A] „ein Shabti siebt auch, langsamer“
+const TRUHE_CAP := 500                         # [A]
+const WIEGE_TON_CAP_G := 12000                 # [V „Ton 12 / 12 kg“]
+const WIEGE_PAN_CAP := 120                     # [V „Schale 0 / 120“]
+const WIEGE_G_PER_S := 100.0                   # [V 200 g/s bei ×2, 50 g/s bei ×0,5]
+const WIEGE_RPM_FULL := 16.0                   # [V 8 U/min → ×0,5, 36 U/min → ×2]
+const WIEGE_RPM_MAX := 32.0                    # [V „max at 32 U/min“]
+const WIEGE_FLAKES_PER_KG := 2.0               # [A]
+const TIEGEL_MELT := 3.0                       # [V „Schmilzt bis zu 3.0 Goldplättchen pro Sekunde“]
+const TIEGEL_MELT_FROM := 0.4                  # [A] darunter „zu kalt zum Schmelzen“
+const TIEGEL_CREW_HEAT := 0.75                 # [V „Mannschaft … up to 75 %“]
+const TIEGEL_CREW_HEAT_RATE := 0.10            # [A] je Sekunde
+const TIEGEL_BLOW_HEAT := 0.06                 # [A] je Pusten
+const TIEGEL_BIN_BASE := 10                    # [V „40 to gild“ bei ×4]
+const TIEGEL_CREW_TEMPO := 0.6                 # [V +127 % Mannschaft → ×1,76 Tempo]                     # s, solange gilt ein Kurbel-Impuls
 const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "rollsteig"]
 const SHABTI_WORK_XP := 12                          # [A] Arbeitsschritte je Ausdauer/Fähigkeit-Punkt (×Stufe)
 const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Meritaten", "Sennefer", "Hapu", "Ipi",

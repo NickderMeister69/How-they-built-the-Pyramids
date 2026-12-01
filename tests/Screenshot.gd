@@ -100,6 +100,36 @@ func _run() -> void:
 		ws.rebuild_caches()
 		PowerSim.solve(ws)
 		world._apply_full_state()
+	if args.has("gold") and world.is_server():
+		var ws := world.state
+		var sb := ws.add_object("siebschale", BeltSim.tile_center(ws, BeltSim.key(12, -30, 0)), 0.0)
+		ws.objects[sb].ton = 4000
+		ws.objects[sb].charge = 6000
+		ws.objects[sb].pan = 24
+		var tg := ws.add_object("goldtiegel", BeltSim.tile_center(ws, BeltSim.key(16, -30, 0)), 0.0)
+		var g: Dictionary = ws.objects[tg]
+		g.chips = 31
+		g.liq = 12.0
+		g.heat = 0.75
+		g.inp = [1, 1, 1]
+		g.out = [4]
+		g.up = {"tiegel": 0, "guss": 1, "hitze": 0, "bin": 1, "crew": 0}
+		var tr := ws.add_object("goldtruhe", BeltSim.tile_center(ws, BeltSim.key(19, -30, 0)), 0.0)
+		ws.objects[tr].gold = 120
+		var wg := ws.add_object("wiegesieb", BeltSim.tile_center(ws, BeltSim.key(23, -30, 0)), 0.0)
+		ws.objects[wg].ton = 9000
+		ws.objects[wg].charge = 12000
+		ws.objects[wg].pan = 40
+		var kur := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(23, -27, 0)), 0.0)
+		for j in range(-29, -27):
+			PowerSim.add_piece(ws, BeltSim.key(23, j, 0), "welle", 0)
+		ws.objects[kur].crank_until = 99999.0
+		ws.rebuild_caches()
+		PowerSim.solve(ws)
+		var me := ws.ensure_player(world.my_name())
+		me.gold = int(args.get("handgold", 0))
+		world._apply_full_state()
+		world._send_inv(world.my_name())
 	await get_tree().create_timer(1.0).timeout
 	if args.has("overview"):
 		get_parent().hud._overview.visible = true
@@ -121,9 +151,10 @@ func _run() -> void:
 		for o in world.state.objects:
 			if world.state.objects[o].type == "hantelbank":
 				oid = o
-		if str(args.menu) == "polierrad":
+		if str(args.menu) in ["polierrad", "sieve"]:
+			var want := str(args.get("target", "polierrad" if str(args.menu) == "polierrad" else "siebschale"))
 			for o in world.state.objects:
-				if world.state.objects[o].type == "polierrad":
+				if world.state.objects[o].type == want:
 					oid = o
 		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
 			oid = world.state.shabti.keys()[0]

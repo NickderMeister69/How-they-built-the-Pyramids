@@ -18,7 +18,7 @@ func _ready() -> void:
 		Engine.time_scale = 1.0
 		multiplayer.peer_disconnected.connect(_host_on_client_left)
 		world.chat_received.connect(_host_test_hooks)
-		get_tree().create_timer(300.0, true, false, true).timeout.connect(func():
+		get_tree().create_timer(380.0, true, false, true).timeout.connect(func():
 			print("HOST TIMEOUT"); get_tree().quit(3))
 	else:
 		world.synced_changed.connect(_client_run, CONNECT_ONE_SHOT)
@@ -233,6 +233,7 @@ func _client_run() -> void:
 	await _belt_run()
 	await _power_run()
 	await _refine_run()
+	await _gold_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
 	print("CLIENT_HASH %d placed=%d coins=%d fails=%d" % [world.state.state_hash(), world.state.placed_count, world.state.coins, _fails])
@@ -297,6 +298,21 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		world.state.coins += 6000
 		world.ev_coins.rpc(world.state.coins)
 		world.state.ensure_player(sender).stack = [1, 1, 1, 1]
+		world._send_inv(sender)
+	elif text == "TEST_GOLD":
+		world.state.coins += 5000
+		var lay4 := world.state.layout
+		for l in 3:
+			for z in lay4.side(l):
+				for x in lay4.side(l):
+					var cell := lay4.cell_id(l, x, z)
+					if world.state.placed_count < 5002 and world.state.can_place(cell):
+						world.state.apply_place(cell, 1)
+						world.ev_placed.rpc(cell, 1, world.state.coins, 0)
+		world.ev_coins.rpc(world.state.coins)
+		var gp := world.state.ensure_player(sender)
+		gp.bowl = 3000
+		gp.stack = [1]
 		world._send_inv(sender)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
@@ -408,6 +424,7 @@ func _power_run() -> void:
 		if world.state.placed_count >= 3600:
 			break
 	check(world.state.placed_count >= 3600, "3.600 Ziegel für die Antriebs-Freischaltungen (%d)" % world.state.placed_count)
+	await wait(1.5)   # Tausende ev_placed belegen die Leitung; Positionspakete brauchen danach etwas
 	var j := -40
 	var kt := BeltSim.key(-30, j, 0)
 	await goto(BeltSim.tile_center(world.state, kt) + Vector3(2.0, 0.1, 3.5))
@@ -501,6 +518,52 @@ func _refine_run() -> void:
 	world.req_machine.rpc_id(1, rad)
 	await wait(0.5)
 	check((inv().stack as Array).size() >= 1 and int(inv().stack[0]) == Cfg.MAT_POLISHED, "Polierte Ziegel mit Linksklick entnommen")
+
+func _gold_run() -> void:
+	world.req_chat.rpc_id(1, "TEST_GOLD")
+	for i in 40:
+		await wait(0.25)
+		if world.state.placed_count >= 5002:
+			break
+	check(world.state.placed_count >= 5002, "5.002 Ziegel für die Gold-Baupläne (%d)" % world.state.placed_count)
+	await wait(1.5)
+	var sk := BeltSim.key(-14, -34, 0)
+	var spos := BeltSim.tile_center(world.state, sk)
+	await goto(spos + Vector3(0, 0.1, 3.0))
+	world.req_build.rpc_id(1, "siebschale", spos, 0.0)
+	world.req_build.rpc_id(1, "goldtiegel", BeltSim.tile_center(world.state, BeltSim.key(-12, -34, 0)), 0.0)
+	await wait(0.6)
+	var sb := -1
+	var tg := -1
+	for oid in world.state.objects:
+		match str(world.state.objects[oid].type):
+			"siebschale": sb = oid
+			"goldtiegel": tg = oid
+	check(sb >= 0 and tg >= 0 and world.views.has(sb) and world.views.has(tg), "Siebschale und Goldschmiedetiegel gebaut und sichtbar")
+	if sb < 0 or tg < 0:
+		return
+	world.req_pour.rpc_id(1, sb)
+	await wait(0.4)
+	check(int(world.state.objects[sb].ton) == 3000, "Lehmschale in die Siebschale gegossen (3 kg)")
+	for i in 14:
+		world.req_sieve_hit.rpc_id(1, sb, 3, i + 1)
+		await wait(0.22)
+	await wait(0.3)
+	var pan := int(world.state.objects[sb].pan)
+	check(pan > 0 and int(world.state.objects[sb].ton) < 3000, "Sieben im Takt: %d Goldplättchen in der Schale" % pan)
+	world.req_gold_take.rpc_id(1, sb)
+	await wait(0.4)
+	check(int(inv().gold) == pan and int(world.state.objects[sb].pan) == 0, "Schale genommen: %d Gold in den Händen" % int(inv().gold))
+	world.req_gold_put.rpc_id(1, tg)
+	await wait(0.4)
+	check(int(inv().gold) == 0 and int(world.state.objects[tg].chips) == pan, "Goldsplitter in den Tiegel gelegt")
+	world.req_machine.rpc_id(1, tg)
+	await wait(0.4)
+	check((world.state.objects[tg].inp as Array).size() == 1, "Ziegel zum Vergolden eingelegt")
+	for i in 14:
+		world.req_tiegel_blow.rpc_id(1, tg)
+		await wait(0.22)
+	check(float(world.state.objects[tg].heat) > 0.5, "Pusten heizt den Tiegel auf (%d %%), Client sieht es" % int(float(world.state.objects[tg].heat) * 100))
 
 func _host_on_client_left(_id: int) -> void:
 	await wait(0.3)

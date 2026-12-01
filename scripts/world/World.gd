@@ -15,6 +15,7 @@ signal roster_changed
 signal blessings_changed
 signal ui_request(what: String, oid: int)
 signal xp_gained(stat: String, amount: int, level_up: bool)
+signal sieve_result(oid: int, res: Dictionary)
 
 const PLAYER_COLORS := [Color(0.25, 0.55, 0.95), Color(0.95, 0.35, 0.30), Color(0.30, 0.80, 0.40), Color(0.95, 0.80, 0.20),
 	Color(0.70, 0.40, 0.90), Color(0.95, 0.55, 0.20), Color(0.30, 0.85, 0.85), Color(0.90, 0.45, 0.70)]
@@ -308,6 +309,8 @@ func req_pour(oid: int) -> void:
 	elif o.type == "hopper":
 		used = mini(int(p.bowl), Cfg.HOPPER_CAP_G - int(o.clay))
 		o.clay = int(o.clay) + used
+	elif o.type in GoldSim.SIEVES:
+		used = GoldSim.pour(o, int(p.bowl))
 	if used <= 0:
 		return
 	p.bowl = int(p.bowl) - used
@@ -692,8 +695,15 @@ func req_sell(oid: int) -> void:
 	if WorldState.is_monument(o.type):
 		ev_toast.rpc_id(s, "Monumente bleiben stehen.")
 		return
-	if MachineSim.MACHINES.has(o.type) and (o.inp.size() + o.out.size()) > 0:
-		ev_toast.rpc_id(s, "Erst die Maschine leeren (%d Ziegel drin)." % (o.inp.size() + o.out.size()))
+	var inside := 0
+	if MachineSim.MACHINES.has(o.type):
+		inside = o.inp.size() + o.out.size() + int(o.get("chips", 0))
+	elif o.type in GoldSim.SIEVES:
+		inside = int(o.pan)
+	elif o.type == "goldtruhe":
+		inside = int(o.gold)
+	if inside > 0:
+		ev_toast.rpc_id(s, "Erst leeren (%d drin)." % inside)
 		return
 	if o.type == "lager" and not (o.bricks as Array).is_empty():
 		ev_toast.rpc_id(s, "Erst das Lager leeren (%d Ziegel drin)." % (o.bricks as Array).size())
@@ -825,7 +835,7 @@ func req_machine(oid: int) -> void:
 	var stack: Array = p.stack
 	var want := MachineSim.accepts(o.type)
 	var put := 0
-	while stack.size() > 0 and int(stack[-1]) == want and MachineSim.put(o, int(stack[-1])):
+	while stack.size() > 0 and MachineSim.accepts_mat(o.type, int(stack[-1])) and MachineSim.put(o, int(stack[-1])):
 		stack.pop_back()
 		put += 1
 	if put == 0:
@@ -834,7 +844,7 @@ func req_machine(oid: int) -> void:
 			stack.append((o.out as Array).pop_front())
 			took += 1
 		if took == 0:
-			if stack.size() > 0 and int(stack[-1]) != want:
+			if stack.size() > 0 and not MachineSim.accepts_mat(o.type, int(stack[-1])):
 				ev_toast.rpc_id(s, "%s nimmt nur %s." % [Cfg.PLANS[o.type].name, Cfg.MAT_NAMES[want]])
 			return
 	_send_inv(pname)
@@ -847,12 +857,12 @@ func req_machine_upgrade(oid: int, key: String) -> void:
 		return
 	var s := _sender()
 	var o: Dictionary = state.objects[oid]
-	if name_of(s) == "" or o.type != "polierrad" or not MachineSim.UPGRADES.has(key) or not _near(s, o.pos, 12.0):
+	if name_of(s) == "" or MachineSim.upgrade_def(o.type, key).is_empty() or not _near(s, o.pos, 12.0):
 		return
 	var lvl := int(o.up[key])
-	if lvl + 1 >= MachineSim.upgrade_levels(key).size():
+	if lvl + 1 >= MachineSim.upgrade_levels(o.type, key).size():
 		return
-	var cost := MachineSim.upgrade_cost(key, lvl)
+	var cost := MachineSim.upgrade_cost(o.type, key, lvl)
 	if cost < 0 or state.coins < cost:
 		ev_toast.rpc_id(s, "In der Teamkasse fehlen noch %s." % Ui.fmt(maxi(0, cost - state.coins)))
 		return
@@ -860,7 +870,122 @@ func req_machine_upgrade(oid: int, key: String) -> void:
 	o.up[key] = lvl + 1
 	_send_obj(oid)
 	ev_coins.rpc(state.coins)
-	ev_feed.rpc("%s verbesserte %s am Polierrad (-%s)" % [name_of(s), MachineSim.UPGRADES[key].name, Ui.fmt(cost)])
+	ev_feed.rpc("%s verbesserte %s am %s (-%s)" % [name_of(s), MachineSim.upgrade_def(o.type, key).name, Cfg.PLANS[o.type].name, Ui.fmt(cost)])
+
+# ============================================================== Gold
+var _last_sieve := {}     # peer -> play_time
+var _last_heat := {}      # peer -> play_time
+var _sieve_busy := {}     # oid -> letzter Schwenk
+var _gold_rng := RandomNumberGenerator.new()
+
+## Ein Schwenk im Siebschalen-Minispiel [V „WIRBEL“]. quality 0..3 (MISS, OKAY, GOOD, PERFECT), combo ab 1.
+@rpc("any_peer", "call_local", "reliable")
+func req_sieve_hit(oid: int, quality: int, combo: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "siebschale" or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	if state.play_time - float(_last_sieve.get(s, -10.0)) < TRAIN_HIT_MIN_INTERVAL:
+		return
+	_last_sieve[s] = state.play_time
+	if str(o.user) != "" and str(o.user) != pname and state.play_time - float(_sieve_busy.get(oid, -10.0)) < 3.0:
+		ev_toast.rpc_id(s, "%s siebt hier gerade." % o.user)
+		return
+	o.user = pname
+	_sieve_busy[oid] = state.play_time
+	var p := state.ensure_player(pname)
+	var res := GoldSim.sieve_hit(state, oid, quality, combo, int(p.strength), _gold_rng)
+	if quality >= 2:
+		var up := state.add_xp(pname, "strength", 1 + quality)
+		ev_xp.rpc_id(s, "strength", 1 + quality, up)
+		_send_inv(pname)
+	if res.nugget:
+		ev_feed.rpc("%s HAT EIN NUGGET GEFUNDEN! (+%d Splitter)" % [pname.to_upper(), Cfg.SIEB_NUGGET])
+	ev_sieve.rpc_id(s, oid, res)
+	_send_obj(oid)
+	if int(res.flakes) > 0:
+		ev_sfx.rpc("coin", o.pos)
+
+@rpc("authority", "call_local", "reliable")
+func ev_sieve(oid: int, res: Dictionary) -> void:
+	sieve_result.emit(oid, res)
+
+## Siebschale verlassen ([Space] zurücktreten).
+@rpc("any_peer", "call_local", "reliable")
+func req_sieve_leave(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var o: Dictionary = state.objects[oid]
+	if o.has("user") and str(o.user) == name_of(_sender()):
+		o.user = ""
+
+## Linksklick mit leeren Händen: Goldplättchen aus Siebschale, Wiegesieb oder Truhe nehmen (bis 100 [V]).
+@rpc("any_peer", "call_local", "reliable")
+func req_gold_take(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	var key := "gold" if o.type == "goldtruhe" else "pan"
+	if not o.type in ["siebschale", "wiegesieb", "goldtruhe"] or int(o[key]) <= 0:
+		return
+	var p := state.ensure_player(pname)
+	var n := mini(int(o[key]), Cfg.GOLD_CARRY_CAP - int(p.gold))
+	if n <= 0:
+		ev_toast.rpc_id(s, "Mehr Gold passt nicht in deine Hände (%d / %d)." % [int(p.gold), Cfg.GOLD_CARRY_CAP])
+		return
+	o[key] = int(o[key]) - n
+	p.gold = int(p.gold) + n
+	_send_inv(pname)
+	_send_obj(oid)
+	ev_sfx.rpc("coin", o.pos)
+
+## Linksklick mit Gold in den Händen: in den Tiegel oder die Truhe legen [V „[LMB] in Tiegel oder Truhe legen“].
+@rpc("any_peer", "call_local", "reliable")
+func req_gold_put(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not o.type in ["goldtiegel", "goldtruhe"] or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	var p := state.ensure_player(pname)
+	var used := 0
+	if o.type == "goldtiegel":
+		used = GoldSim.put_chips(o, int(p.gold))
+	else:
+		used = mini(int(p.gold), Cfg.TRUHE_CAP - int(o.gold))
+		o.gold = int(o.gold) + maxi(used, 0)
+	if used <= 0:
+		ev_toast.rpc_id(s, "%s ist voll." % Cfg.PLANS[o.type].name)
+		return
+	p.gold = int(p.gold) - used
+	_send_inv(pname)
+	_send_obj(oid)
+	ev_sfx.rpc("coin", o.pos)
+
+## Rechtsklick auf den Tiegel: in das Feuer pusten [V].
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_tiegel_blow(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "goldtiegel" or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	if state.play_time - float(_last_heat.get(s, -10.0)) < 0.18:
+		return
+	_last_heat[s] = state.play_time
+	GoldSim.blow(o)
+	_send_obj(oid)
+	ev_sfx.rpc("kiln", o.pos)
 
 # ============================================================== Königlicher Karren
 var _trolley_t := 0.0
@@ -975,6 +1100,8 @@ func req_belt_line(kind: String, a: int, b: int, d: int) -> void:
 		return
 	state.plans_bought[kind] = int(state.plans_bought.get(kind, 0)) + added.size()
 	ev_belts_add.rpc(added, state.coins, state.plans_bought)
+	if not added.is_empty():
+		ev_sfx.rpc("belt", BeltSim.tile_center(state, int(added.keys()[0])))
 	ev_sfx.rpc("buy", BeltSim.tile_center(state, a))
 	ev_feed.rpc("%s hat %s ×%d gebaut (-%s)" % [pname, plan.name, added.size(), Ui.fmt(added.size() * _belt_cost(kind))])
 	if reason != "" and added.size() < keys.size():
@@ -1119,6 +1246,8 @@ func req_shaft_line(kind: String, a: int, b: int, d: int) -> void:
 		return
 	state.plans_bought[kind] = int(state.plans_bought.get(kind, 0)) + added.size()
 	ev_shafts_add.rpc(added, state.coins, state.plans_bought)
+	if not added.is_empty():
+		ev_sfx.rpc("gear", BeltSim.tile_center(state, int(added.keys()[0])))
 	ev_sfx.rpc("buy", BeltSim.tile_center(state, a))
 	ev_feed.rpc("%s hat %s ×%d gebaut (-%s)" % [pname, plan.name, added.size(), Ui.fmt(added.size() * int(plan.cost))])
 	_power_t = 1.0
@@ -1186,6 +1315,7 @@ func req_gear_ratio(k: int, ratio: float) -> void:
 		if absf(float(r) - ratio) < 0.001:
 			t.r = float(r)
 			ev_shaft.rpc(k, t)
+			ev_sfx.rpc("gear", BeltSim.tile_center(state, k))
 			_power_t = 1.0
 			return
 
@@ -1224,6 +1354,9 @@ func req_crank(oid: int) -> void:
 		o.run_rpm = PowerSim.tretrad_rpm(int(state.ensure_player(pname).speed))
 	if not was_on:
 		_power_t = 1.0
+	if state.play_time - float(o.get("snd_t", -10.0)) >= 0.35:
+		o.snd_t = state.play_time
+		ev_sfx.rpc("crank", o.pos)
 
 @rpc("authority", "call_remote", "reliable")
 func ev_power(pw: Dictionary) -> void:
@@ -1239,7 +1372,7 @@ func _tick_power(delta: float) -> void:
 		if h != _power_hash:
 			_power_hash = h
 			ev_power.rpc(pw)
-	for oid in PowerSim.tick(state, delta) + MachineSim.tick(state, delta):
+	for oid in PowerSim.tick(state, delta) + MachineSim.tick(state, delta) + GoldSim.tick(state, delta):
 		if state.objects.has(oid):
 			_send_obj(oid)
 

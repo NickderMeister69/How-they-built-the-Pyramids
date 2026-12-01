@@ -1,8 +1,38 @@
 # Entwicklungsstand
 
-**Version 0.7.0 · 01.12.2026 · Veredeln: Polierrad, Glasurofen, Druckerpresse, Schreiberbank**
+**Version 0.8.0 · 01.12.2026 · Gold: Siebschale, Goldschmiedetiegel, Goldtruhe, Wiegesieb**
 
-## Neu in 0.7 (getestet)
+## Neu in 0.8 (getestet)
+
+- **Reiter „Gold“ mit allen 4 Bauplänen aus dem Video** [V v5 1:47:20/1:52:50]:
+  - Texte und Preise wie im Original: Siebschale 250 (dann 312), Goldschmiedetiegel 1.500 (dann 2.100), Goldtruhe 150 (dann 180), Wiegesieb 2.500.
+  - Freischaltung: Wiegesieb ab 9.236 Ziegeln [V], die anderen drei ab 5.002 [B].
+- **Siebschale** mit dem Minispiel **„WIRBEL“** wie im Video:
+  - Ton mit der Lehmschale hineingießen (Linksklick), dann **E** zum Sieben.
+  - **A** drücken, wenn die Schale links ankommt, **D** rechts. Bewertung „PERFECT“, „GOOD early/late“ oder „MISS“, dazu Kombo ×N.
+  - Anzeige wie im Original: „Waschen x %“, „+N diese Charge · M diese Sitzung“, „Schale x / 60“, „Ton x kg“, Stärke-XP.
+  - Zufälliges **GOLDFIEBER!** („Das Gold wird schneller weggespült – bleib im Rhythmus!“): schneller, doppelte Ausbeute [A].
+  - **Nuggets**: „X HAT EIN NUGGET GEFUNDEN! (+8 Splitter)“ [V].
+  - **Linksklick** nimmt die Schale, **Space** tritt zurück.
+  - Ein **Shabti** siebt auch, langsamer: Er holt sich selbst Ton an der Grube [V].
+- **Gold tragen** [V]: bis zu 100 Goldplättchen in den Händen. Die Gegenstandsleiste zeigt „Gold · vergoldet N Ziegel · [Linksklick] in Tiegel oder Truhe legen · x / 100“.
+- **Goldtruhe**: Linksklick legt Gold hinein oder nimmt es heraus (500 Plätze [A]).
+- **Goldschmiedetiegel** [V v5 1:51–2:20]:
+  - **Hitze**: Rechtsklick pustet ins Feuer. Das Feuer verliert 4 %/s, Shabti in der Mannschaft halten es bei 75 %.
+  - **Schmelzen**: Splitter (Schale 60) werden zu flüssigem Gold (Topf 40), bis zu 3,0 Goldplättchen pro Sekunde.
+  - **Vergolden**: Ein Ziegel kostet 20 Gold, bei **Weißglut ab 85 % spart man 25 %**. Goldene Ziegel zahlen ×30.
+  - Ziegel kommen per Linksklick oder Band in den Korb, goldene Ziegel kommen heraus.
+  - Tooltip mit allen Original-Zeilen, z. B. „Hitze 75 % · schmilzt“, „Splitter 24 / 60 · flüssiges Gold 18 / 40“, „3 to gild · 1 golden ready · next 20 Goldplättchen“, „Braucht Goldsplitter – siebe Ton an einem Siebtisch“, „Mannschaft 2/2 … up to 75 %“.
+  - **Upgrade-Menü (F)** genau wie im Video: „Goldschmiedetiegel · LEVEL x/11“ mit fünf Spalten Tiegel, Gusszeit, Hitzeverlust, Ziegelbehälter, Mannschaft. Die Video-Preise sind übernommen (800, 4.000, 600, 2.000, 1.500), die übrigen Stufen sind [A].
+- **Wiegesieb**:
+  - Wird mit einer Welle angetrieben und braucht 6 Belastung je U/min [V].
+  - 8 U/min ergibt ×0,5 (50 g/s), 16 U/min ×1 (100 g/s), ab 32 U/min ×2 (200 g/s), wie im Video.
+  - Ton 12 kg, Schale 120 Goldplättchen.
+- **Sounds (A-002)**: Kurbeln, Zahnräder, Bänder und das Pusten ins Feuer haben jetzt eigene Sounds.
+- **Maschinen-Upgrade-Menü** allgemein gebaut, deshalb nutzen Polierrad und Tiegel dieselbe Oberfläche.
+- **Netzwerk**: Protokoll 8. Neue RPCs: `req_sieve_hit`, `req_sieve_leave`, `req_gold_take`, `req_gold_put`, `req_tiegel_blow`.
+
+## Aus 0.7
 
 - **Reiter „Veredeln“ mit allen 5 Bauplänen aus dem Video** [V v5 1:42:20], Texte und Preise wie im Original: Polierstein 80, Polierrad 1.640, Schreiberbank 900, Glasurofen 2.800, Druckerpresse 4.000.
 - **Polierrad** [V v5 1:37:50]:
@@ -23,7 +53,10 @@
 - **Neue Ziegelsorte „geschnitzt“** (×3 [V]).
 - Maschinen mit Ziegeln darin lassen sich nicht abreißen („Erst die Maschine leeren …“).
 - **Netzwerk:** Protokoll 7. Alle Maschinen rechnet der Host. Neue RPCs: `req_machine`, `req_machine_upgrade`.
-- **Aufgabenteilung:** OpenCode hat A-001 (Multiplayer-Anleitung) geliefert. Das Review hat 8 Nachbesserungen ergeben, die Aufgabe ist wieder bei OpenCode.
+- **Aufgabenteilung:**
+  - A-001 (Multiplayer-Anleitung) ist nach zwei Runden abgenommen.
+  - A-002 (Sounds) hat Claude fertiggestellt: Die Version von gpt-oss:20b ließ das Spiel nicht starten.
+  - OpenCode bekommt vorerst nur Text- und Doku-Aufgaben (A-004 Bauplan-Liste).
 
 ## Aus 0.6
 
@@ -129,12 +162,15 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest:** Lehmhaufen (Ton auf Bändern), Straßenband, Nil-Kai (Händlerboot), Zahnradhand (braucht Antrieb); Lehm und Formen auf Bändern.
+1. **Transport-Rest:** Lehmhaufen (Ton auf Bändern), Straßenband, Nil-Kai (Händlerboot); Lehm und Formen auf Bändern.
 2. **Shabti-Feinheiten:** Mittagsherd/Getränke (Zufriedenheit), weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt).
-4. **Veredeln:** Polierrad (mit Shabti-Plätzen), Schreiberbank (Schnitzen), Glasurofen, Druckpresse.
-5. **Gold:** Siebschale (A/D-Minispiel „Goldfieber“), Goldschmiedetiegel, Goldtruhe, Wiegesieb; Goldziegel-Ereignis.
-6. Tempel des Ptah, Große Sphinx, Koloss; Prestige-Wertung und Endsequenz.
-7. Grafik: Figurenmodelle näher am Original (Hände, Shabti), Partikel, Animationen; Musik.
+3. **Veredeln-Feinheiten:** Druckerpresse-Upgrades (F) und Qualität 85–100 % [V], Glasurofen-Upgrades – Werte im Video noch nicht gesehen.
+4. **Gold-Feinheiten:**
+   - Upgrade-Menüs für Siebschale und Wiegesieb: Die Namen der Werte waren im Video nicht zu sehen.
+   - Ton und Goldsplitter auf Bändern.
+   - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
+5. Tempel des Ptah, Große Sphinx, Koloss; Prestige-Wertung und Endsequenz.
+6. Grafik: Figurenmodelle näher am Original (Hände, Shabti), Partikel, Animationen; Musik.
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -147,12 +183,14 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
 - Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren bisher nur Ziegel, noch kein Lehm und keine Formen.
 - Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
+- Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
+- Veredeln: Glasurofen-Tempo und -Kapazität, Schreiberbank-Tempo, die höheren Polierrad-Stufen und der Wellenbonus sind geschätzt [A].
 - Lager und Bänder auf der Pyramide lassen sich nur abreißen, nicht wie im Original mit „E halten“ aufheben und versetzen.
 
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 107/107 Logik-Tests
-- 61/61 + 3/3 Netzwerk-Checks
+- 158/158 Logik-Tests
+- 74/74 + 3/3 Netzwerk-Checks
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

@@ -28,6 +28,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 01.12.2026 (Version 0.8.0)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 158/158. Neu sind 29 Gold-Tests:<br>• Preise wie im Video<br>• Siebschale 6 kg<br>• Verfehlen kostet Ton<br>• GOOD bringt Gold, „% washed“<br>• Stärke wäscht mehr<br>• volle Schale<br>• Nugget und Goldfieber<br>• Goldfieber ×2<br>• Shabti siebt allein<br>• Wiegesieb ×0,5/×2 und 48 Belastung<br>• 50 g/s<br>• Tiegel-Preise<br>• Schale 60/Topf 40<br>• keine Goldziegel im Tiegel<br>• kalt = kein Schmelzen<br>• Pusten heizt<br>• 4 %/s Verlust<br>• Schmelzen<br>• Weißglut spart 25 %<br>• Vergolden für 20 Gold<br>• ×30<br>• Shabti halten 75 %<br>• Tempo ×1,6<br>• Speichern/Laden<br>• LEVEL x/8 und x/11 |
+| 2-Instanzen-Netzwerktest | ✅ 74/74 Client + 3/3 Host, Prüfsummen identisch. Neu: Siebschale und Tiegel bauen, Ton eingießen, 14 Schwenks, Schale nehmen, Gold in den Tiegel, Ziegel einlegen, Feuer heizen.<br>Nach dem massenhaften Setzen von Ziegeln wartet der Test jetzt 1,5 s. Vorher kam der Positions-Sync manchmal zu spät, und der Bau einer Handkurbel scheiterte zufällig. |
+| Sounds (A-002) | ✅ Spitzen gemessen: crank 0,40 · gear 0,40 · belt 0,28 · water 0,49 · kiln 0,49; letzter Abtastwert 0 (kein Knacken) |
+| Rendering | ✅ Gold-Anlage, Tiegel-Tooltip, Minispiel „WIRBEL“, Tiegel-Upgrade-Menü sichtgeprüft (`docs/screenshots/v08_*.png`) |
+
 ## Testbericht – 01.12.2026 (Version 0.7.0)
 
 | Test | Ergebnis |

@@ -138,6 +138,7 @@ func _initialize() -> void:
 	_belt_tests()
 	_power_tests()
 	_machine_tests()
+	_gold_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -480,9 +481,10 @@ func _machine_tests() -> void:
 	o.up.crew = 1
 	_msim(ws, 0.3)
 	check(absf(MachineSim.crew_bonus(ws, rad) - 2.0) < 0.01, "Mannschaft-Upgrade: dritter Platz +0,4")
-	check(MachineSim.upgrade_cost("zeit", 1) == 2500 and MachineSim.upgrade_cost("bin", 1) == 1200 and MachineSim.upgrade_cost("crew", 0) == 2500,
+	check(MachineSim.upgrade_cost("polierrad", "zeit", 1) == 2500 and MachineSim.upgrade_cost("polierrad", "bin", 1) == 1200 and MachineSim.upgrade_cost("polierrad", "crew", 0) == 2500,
 		"Upgrade-Preise wie im Video (2.500 / 1.200 / 2.500)")
-	check(MachineSim.value_text("zeit", 2) == "%s s/Ziegel" % PowerSim._n(0.9), "Polierzeit-Stufe 3 = 0,9 s")
+	check(MachineSim.value_text("polierrad", "zeit", 2) == "%s s/Ziegel" % PowerSim._n(0.9), "Polierzeit-Stufe 3 = 0,9 s")
+	check(MachineSim.max_level("polierrad") == 8 and MachineSim.max_level("goldtiegel") == 11, "LEVEL x/8 (Polierrad) und x/11 (Tiegel) wie im Video")
 	# Bänder: Band in das Rad füllt den Eingang, Band aus dem Rad leert den Ausgang
 	var out_before: int = o.out.size()
 	ws.rebuild_caches()
@@ -524,6 +526,139 @@ func _machine_tests() -> void:
 	# Speichern/Laden
 	var ws2 := WorldState.from_dict(ws.to_dict())
 	check(ws2.objects[rad].up.crew == 1 and ws2.objects[presse].out.size() == 1 and ws2.state_hash() == ws.state_hash(), "Maschinen überstehen Speichern/Laden")
+
+func _gsim(ws: WorldState, seconds: float, crank := -1) -> void:
+	var t := 0.0
+	while t < seconds:
+		if crank >= 0:
+			ws.objects[crank].crank_until = ws.play_time + 1.0
+		ws.tick(0.1)
+		ShabtiSim.tick(ws, 0.1)
+		PowerSim.solve(ws)
+		PowerSim.tick(ws, 0.1)
+		GoldSim.tick(ws, 0.1)
+		BeltSim.tick(ws, 0.1, true)
+		t += 0.1
+
+func _gold_tests() -> void:
+	check(Cfg.plan_price("siebschale", 1) == 312 and Cfg.plan_price("goldtiegel", 1) == 2100 and Cfg.plan_price("goldtruhe", 1) == 180,
+		"Gold-Preise wie im Video: 250→312, 1.500→2.100, 150→180")
+	check(int(Cfg.PLANS.wiegesieb.cost) == 2500 and int(Cfg.PLANS.wiegesieb.unlock) == 9236, "Wiegesieb 2.500, frei ab 9.236 Ziegeln [V]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Gold")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	# --- Siebschale
+	var sb := ws.add_object("siebschale", BeltSim.tile_center(ws, BeltSim.key(12, -36, 0)), 0.0)
+	var o: Dictionary = ws.objects[sb]
+	check(GoldSim.pour(o, 8000) == 6000 and int(o.ton) == 6000 and GoldSim.washed_pct(o) == 0, "Siebschale fasst 6 kg Ton [V]")
+	var miss := GoldSim.sieve_hit(ws, sb, 0, 0, 0, rng)
+	check(int(miss.flakes) == 0 and int(o.ton) == 5750, "Daneben geschwenkt: Ton weg, kein Gold")
+	var got := 0
+	for i in 12:
+		got += int(GoldSim.sieve_hit(ws, sb, 2, i + 1, 0, rng).flakes)
+	check(got >= 6 and int(o.pan) == got and GoldSim.washed_pct(o) == 100 - int(round(100.0 * int(o.ton) / 6000.0)),
+		"Im Takt (GOOD) waschen bringt Goldplättchen (%d) und „% washed“ steigt (%d %%)" % [got, GoldSim.washed_pct(o)])
+	var s_before := int(o.ton)
+	GoldSim.sieve_hit(ws, sb, 2, 1, 10, rng)
+	check(s_before - int(o.ton) == int(Cfg.SIEB_HIT_G * 1.5), "Stärke Lv 10 wäscht 50 % mehr Ton pro Schwenk [A]")
+	# Schale voll
+	o.ton = 6000
+	o.pan = 59
+	GoldSim.sieve_hit(ws, sb, 3, 40, 0, rng)
+	var ton_full := int(o.ton)
+	GoldSim.sieve_hit(ws, sb, 3, 40, 0, rng)
+	check(int(o.pan) == 60 and int(o.ton) == ton_full, "Volle Schale (60) wäscht nicht weiter")
+	# Nugget und Goldfieber treten auf
+	var nug := false
+	var fev := false
+	for i in 400:
+		o.pan = 0
+		o.ton = 6000
+		var r := GoldSim.sieve_hit(ws, sb, 2, 5, 0, rng)
+		nug = nug or r.nugget
+		fev = fev or r.fever
+	check(nug and fev, "Nuggets (+8 Splitter) und GOLDFIEBER kommen vor")
+	o.fever = ws.play_time + 5.0
+	o.pan = 0
+	o.ton = 6000
+	o.acc = 0.0
+	var fever_flakes := 0
+	for i in 8:
+		fever_flakes += int(GoldSim.sieve_hit(ws, sb, 2, 1, 0, rng).flakes) - 0
+	o.fever = 0.0
+	o.pan = 0
+	o.ton = 6000
+	o.acc = 0.0
+	var calm := 0
+	for i in 8:
+		calm += int(GoldSim.sieve_hit(ws, sb, 2, 1, 0, rng).flakes)
+	check(fever_flakes >= calm * 2 - 1, "GOLDFIEBER verdoppelt die Ausbeute (%d gegen %d)" % [fever_flakes, calm])
+	# Shabti siebt allein (langsamer), holt sich Ton an der Grube
+	o.pan = 0
+	o.ton = 0
+	o.acc = 0.0
+	o.fever = 0.0
+	ws.offers = [{"name": "Sieba", "tier": 0, "str": 3, "spd": 5, "sta": 3, "skl": 3, "traits": [], "price": 100}]
+	var sid := ShabtiSim.buy(ws, 0, o.pos + Vector3(1, 0, 0))
+	ws.shabti[sid].job = sb
+	_gsim(ws, 90.0)
+	check(int(o.pan) > 0, "Shabti holt Ton und siebt allein (%d Goldplättchen)" % int(o.pan))
+	ws.shabti.erase(sid)
+	# --- Goldtruhe
+	var tr := ws.add_object("goldtruhe", BeltSim.tile_center(ws, BeltSim.key(16, -36, 0)), 0.0)
+	check(int(ws.objects[tr].gold) == 0, "Goldtruhe startet leer")
+	# --- Wiegesieb mit Welle
+	check(absf(GoldSim.wiege_tempo(8.0) - 0.5) < 0.001 and absf(GoldSim.wiege_tempo(36.0) - 2.0) < 0.001, "Wiegesieb: 8 U/min → ×0,5, 36 U/min → ×2 (max bei 32) [V]")
+	var j := int(round((PowerSim.WorldBuilder_BANK_Z + 3.0 - ws.layout.center.z) / Cfg.BRICK))
+	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(-20, j, 0)), 0.0)
+	for i in range(-19, -17):
+		PowerSim.add_piece(ws, BeltSim.key(i, j, 0), "welle", 1)
+	var wg := ws.add_object("wiegesieb", BeltSim.tile_center(ws, BeltSim.key(-17, j, 0)), 0.0)
+	GoldSim.pour(ws.objects[wg], 12000)
+	_gsim(ws, 10.0, kurbel)
+	var pw: Array = ws.power.o.get(wg, [0, 0, 0, 0])
+	check(absf(float(pw[1]) - 48.0) < 0.01, "Wiegesieb braucht 48 Belastung bei 8 U/min [V]")
+	var washed := 12000 - int(ws.objects[wg].ton)
+	check(washed >= 450 and washed <= 520, "Wiegesieb wäscht 50 g/s bei 8 U/min (%d g in 10 s)" % washed)
+	# --- Goldschmiedetiegel
+	var tg := ws.add_object("goldtiegel", BeltSim.tile_center(ws, BeltSim.key(20, -36, 0)), 0.0)
+	var g: Dictionary = ws.objects[tg]
+	check(MachineSim.upgrade_cost("goldtiegel", "tiegel", 0) == 800 and MachineSim.upgrade_cost("goldtiegel", "guss", 1) == 4000
+		and MachineSim.upgrade_cost("goldtiegel", "hitze", 0) == 600 and MachineSim.upgrade_cost("goldtiegel", "bin", 1) == 2000
+		and MachineSim.upgrade_cost("goldtiegel", "crew", 0) == 1500, "Tiegel-Upgradepreise wie im Video")
+	check(GoldSim.put_chips(g, 70) == 60 and GoldSim.liq_cap(g) == 40, "Tiegel: Schale 60 Splitter, Topf 40 flüssiges Gold [V]")
+	check(MachineSim.put(g, Cfg.MAT_PLAIN) and MachineSim.put(g, Cfg.MAT_POLISHED) and not MachineSim.put(g, Cfg.MAT_GOLD), "Tiegel nimmt Ziegel, aber keine goldenen")
+	_gsim(ws, 3.0)
+	check(float(g.liq) == 0.0 and g.out.is_empty(), "Kalter Tiegel schmilzt nichts („zu kalt zum Schmelzen“)")
+	check(GoldSim.tiegel_lines(ws, tg)[0].ends_with("zu kalt zum Schmelzen"), "Tooltip: zu kalt zum Schmelzen")
+	for i in 12:
+		GoldSim.blow(g)
+	check(float(g.heat) >= 0.7, "Pusten heizt das Feuer (%d %%)" % int(float(g.heat) * 100))
+	var t0 := float(g.heat)
+	_gsim(ws, 1.0)
+	check(absf((t0 - float(g.heat)) - 0.04) < 0.01, "Hitzeverlust 4 %/s [V]")
+	_gsim(ws, 3.0)
+	check(float(g.liq) > 3.0 and int(g.chips) < 60, "Heißes Feuer schmilzt Splitter zu flüssigem Gold (%.1f)" % float(g.liq))
+	g.heat = 0.9
+	check(GoldSim.gold_per_brick(g) == 15, "Weißglut ab 85 % spart 25 % Gold [V]")
+	g.heat = 0.7
+	g.chips = 0
+	g.liq = 40.0
+	_gsim(ws, 2.2)
+	check(g.out.size() == 1 and int(g.out[0]) == Cfg.MAT_GOLD and absf(float(g.liq) - 20.0) < 0.5, "Tiegel vergoldet einen Ziegel für 20 Gold (2 s Gusszeit) [V/A]")
+	check(int(Cfg.MAT_COIN_MULT[Cfg.MAT_GOLD]) == 30, "Goldener Ziegel ×30 [V]")
+	# Mannschaft hält die Hitze bei 75 %
+	g.heat = 0.0
+	ws.offers = [{"name": "Haci", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 100}]
+	var sid2 := ShabtiSim.buy(ws, 0, g.pos + Vector3(1, 0, 0))
+	ws.shabti[sid2].job = tg
+	_gsim(ws, 15.0)
+	check(absf(float(g.heat) - 0.75) < 0.02, "Shabti halten das Feuer bei 75 % [V] (%d %%)" % int(float(g.heat) * 100))
+	check(absf(GoldSim.tiegel_tempo(ws, tg) - 1.6) < 0.01, "Mannschaft +100 %% → ×1,6 Tempo (+127 %% → ×1,76 [V])")
+	var ws2 := WorldState.from_dict(ws.to_dict())
+	check(ws2.objects[tg].up.size() == 5 and int(ws2.objects[sb].pan) == int(o.pan) and absf(float(ws2.objects[tg].heat) - float(g.heat)) < 0.001,
+		"Gold-Anlagen überstehen Speichern/Laden")
 
 func _sim(ws: WorldState, seconds: float) -> void:
 	var t := 0.0

@@ -163,6 +163,9 @@ func _on_ui_request(what: String, oid: int) -> void:
 		"polierrad":
 			m = PolierradMenu.new()
 			m.oid = oid
+		"sieve":
+			m = SieveGame.new()
+			m.oid = oid
 		"shabti_profile":
 			m = ShabtiMenu.new()
 			m.mode = "profile"

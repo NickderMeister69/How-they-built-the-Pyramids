@@ -91,12 +91,25 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 		"polierstein", "schreiberbank":
 			o["brick"] = 0        # Material des aufgelegten Ziegels (0 = leer)
 			o["progress"] = 0.0
-		"polierrad", "glasurofen", "druckpresse":
+		"polierrad", "glasurofen", "druckpresse", "goldtiegel":
 			o["inp"] = []         # Eingang (Ziegel, die verarbeitet werden)
 			o["out"] = []         # Ausgang (fertige Ziegel)
 			o["prog"] = 0.0
-			if type == "polierrad":
-				o["up"] = {"zeit": 0, "bin": 0, "crew": 0}   # Stufen-Indizes, alle starten auf LEVEL 1
+			if MachineSim.UPGRADES.has(type):
+				o["up"] = MachineSim.default_up(type)   # Stufen-Indizes, alle starten auf LEVEL 1
+			if type == "goldtiegel":
+				o["chips"] = 0        # Goldsplitter in der Schale
+				o["liq"] = 0.0        # flüssiges Gold im Topf
+				o["heat"] = 0.0       # 0..1
+		"siebschale", "wiegesieb":
+			o["ton"] = 0          # Ton in g
+			o["charge"] = 0       # Ton bei der letzten Füllung (für „% washed“)
+			o["pan"] = 0          # Goldplättchen in der Schale
+			o["acc"] = 0.0        # angefangene Goldplättchen
+			o["fever"] = 0.0      # GOLDFIEBER bis (play_time)
+			o["user"] = ""        # wer gerade siebt
+		"goldtruhe":
+			o["gold"] = 0
 		"karren":
 			o["bricks"] = []
 			o["pusher"] = ""
@@ -186,7 +199,7 @@ static func is_monument(type: String) -> bool:
 func ensure_player(pname: String) -> Dictionary:
 	if not players.has(pname):
 		players[pname] = {"bowl": 0, "stack": [], "strength": 0, "speed": 0, "str_xp": 0, "spd_xp": 0,
-			"upgrades": {}, "tut": 0, "placed": 0, "carried": [],
+			"upgrades": {}, "tut": 0, "placed": 0, "carried": [], "gold": 0,
 			"pos": Vector3(randf_range(-4, 4), 1.0, CAMP_Z + 6.0)}
 	return players[pname]
 
@@ -519,6 +532,14 @@ static func from_dict(d: Dictionary) -> WorldState:
 		if o.has("up"):
 			for uk in o.up:
 				o.up[uk] = int(o.up[uk])
+		for key in ["chips", "ton", "charge", "pan", "gold"]:
+			if o.has(key):
+				o[key] = int(o[key])
+		for key in ["liq", "heat", "acc", "fever"]:
+			if o.has(key):
+				o[key] = float(o[key])
+		if o.has("user"):
+			o.user = ""
 		if o.has("brick"):
 			o.brick = int(o.brick)
 			o.progress = float(o.progress)
@@ -531,7 +552,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 	for pn in d.get("players", {}):
 		var p: Dictionary = d.players[pn].duplicate(true)
 		p.pos = _to_v3(p.pos)
-		for key in ["bowl", "strength", "speed", "str_xp", "spd_xp", "tut", "placed"]:
+		for key in ["bowl", "strength", "speed", "str_xp", "spd_xp", "tut", "placed", "gold"]:
 			p[key] = int(p.get(key, 0))
 		p.stack = _ints(p.get("stack", []))
 		p.carried = _ints(p.get("carried", []))

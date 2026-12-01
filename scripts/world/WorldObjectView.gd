@@ -51,7 +51,7 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"blasebalg": _build_bellows()
 		"brennofen": _build_kiln()
 		"zahnradhand": _build_claw()
-		"polierrad", "glasurofen", "druckpresse", "schreiberbank": MachineModels.build(self)
+		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe": MachineModels.build(self)
 	apply(d)
 
 func _part(size: Vector3, pos: Vector3, color: Color, parent: Node3D = self) -> MeshInstance3D:
@@ -527,7 +527,7 @@ func apply(d: Dictionary) -> void:
 			for i in mini(n, 6):
 				var b := _part(Vector3(0.6, 0.6, 0.6), Vector3(-0.65 + (i % 3) * 0.65, 0.3 + (i / 3) * 0.62, 0), Cfg.MAT_COLORS[1], _stack_root)
 				b.material_override = WorldBuilder.brick_material(1)
-		"polierrad", "glasurofen", "druckpresse", "schreiberbank":
+		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe":
 			MachineModels.apply(self)
 		"polierstein":
 			_polish_brick.visible = int(data.brick) != 0
@@ -563,6 +563,8 @@ func _process(delta: float) -> void:
 			var ph := float(_pump.get_meta("t"))
 			if type == "blasebalg":
 				_pump.scale.y = 1.0 + 0.35 * sin(ph) if rpm > 0.0 else 1.0
+			elif type in ["siebschale", "wiegesieb"]:
+				_pump.rotation.x = 0.07 * sin(ph * 1.5) if rpm > 0.0 and int(data.get("ton", 0)) > 0 else 0.0
 			elif type == "druckpresse":
 				_pump.position.y = 1.55 + 0.35 * cos(ph) if rpm > 0.0 and not (data.inp as Array).is_empty() else 1.9
 			else:
@@ -679,8 +681,10 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					t.sub = "Formen in seinem Kegel trocknen schneller"
 				"zahnradhand":
 					t.sub = "Pflückt fertige Ziegel aus dem Regal vorne, legt sie hinten ab"
-		"polierrad", "glasurofen", "druckpresse", "schreiberbank":
+		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe":
+			t["_gold"] = int(p.get("gold", 0))
 			MachineModels.tip(self, ws, t, tool, p.stack)
+			t.erase("_gold")
 		"brennofen":
 			t.sub = "Formen im Umkreis von %s m trocknen 4× so schnell" % PowerSim._n(Cfg.BRENNOFEN_RANGE)
 		"sonnensegel":

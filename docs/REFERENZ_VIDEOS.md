@@ -15,7 +15,11 @@ Die deutschen Begriffe stammen aus der offiziellen deutschen Lokalisierung (v3) 
 | Lehmschale Start | zeigt 950 g in der Werkzeugleiste | v3 1:50 |
 | Formenregal ×4 | 65 Münzen, danach 70 (+5) | v3 10:50 |
 | Monumente | Obelisk des Ra 300 Münzen, 151 Ziegel, Trocknung +25 % (poliert +34 %, glasiert +60 %, golden +279 %), einer pro Team; Statue des Anubis 800, Team läuft und klettert schneller; Tempel des Ptah ab 3.000 Ziegeln; Große Sphinx ab 6.000; Koloss des Ramses ab 10.000 | v2 28:50 |
-| Gold-Baupläne | Siebschale, Goldschmiedetiegel (×30 wert), Goldtruhe ab 5.002; Wiegesieb ab 9.236 | v3 34:50 |
+| Gold-Baupläne | Siebschale 250 (dann 312), Goldschmiedetiegel 1.500 (dann 2.100, ×30 wert), Goldtruhe 150 (dann 180) ab 5.002; Wiegesieb 2.500 ab 9.236 | v3 34:50, v5 1:47:20/1:52:50 |
+| Siebschale | Tooltip „Schale 0 / 60 Goldplättchen · Ton 6 / 6 kg · 0 % washed · [E] Sieben (A / D)“. Minispiel „WIRBEL“: A/D-Balken, „GOOD early“, Kombo ×64, „Waschen 49 %“, „+3 diese Charge · 23 diese Sitzung“, „Schale 24 / 60“, „Ton 2.6 kg“, „[LMB] Schale nehmen · [Space] zurücktreten“, „GOLDFIEBER! Das Gold wird schneller weggespült – bleib im Rhythmus!“, Feed „… HAT EIN NUGGET GEFUNDEN! (+8 Splitter)“ | v5 1:47:50–1:48:50 |
+| Gold tragen | „Gold · gilds 1 brick · [LMB] in Tiegel oder Truhe legen · [Q] abstellen · 31 / 100“ | v5 1:48:50 |
+| Goldschmiedetiegel | „Hitze 0 % · zu kalt zum Schmelzen · Splitter 31 / 60 · flüssiges Gold 0 / 40 · Schmilzt bis zu 3.0 Goldplättchen pro Sekunde · 4 to gild · 0 golden ready · next 12/20 Goldplättchen · White-hot at 85 % saves 25 % gold · Mannschaft 2/2 … +127 % · up to 75 % · [Maus] In das Feuer pusten“; Upgrade-Menü „LEVEL 3/11“: Tiegel 40 → 80 (800), Gusszeit 1,5 → 1 s (4.000), Hitzeverlust 4 → 3 %/s (600), Ziegelbehälter ×2 → ×4 (2.000), Mannschaft 2 → 3 (1.500) | v5 1:51:20, 2:07:50, 2:10:50, 2:19:50 |
+| Wiegesieb | „Schale 1 / 120 · Ton 12 / 12 kg · 64 % washed · Wiegen · 50 g/s · ×0.5 · Welle 8 U/min → ×0.5 Tempo · Braucht 48 Belastung“; bei 36 U/min „200 g/s · ×2.0 · max at 32 U/min · Braucht 216 Belastung“ | v5 2:03:20, 2:16:50, 3:01:50 |
 | Shabti-Markt | „Öffnet bei 400 Ziegeln“ | v2 9:50 |
 
 ## HUD

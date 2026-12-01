@@ -1,7 +1,7 @@
 class_name PolierradMenu
 extends Control
-## Polierrad-Upgrades [V v5 1:37:50]: „Polierrad · LEVEL 3/8 · bezahlt aus der Teamkasse“,
-## drei Spalten (Polierzeit, Behälter, Mannschaft) mit KAUFEN, darunter die Crew.
+## Maschinen-Upgrades [V Polierrad v5 1:37:50, Goldschmiedetiegel v5 2:07:50]:
+## „Name · LEVEL x/y · bezahlt aus der Teamkasse“, eine Spalte je Wert mit KAUFEN, darunter die Crew.
 
 var world: World
 var hud: HUD
@@ -15,7 +15,7 @@ func _ready() -> void:
 	hud.set_menu(true)
 	var cc := Ui.overlay(self, false)
 	var pc := PanelContainer.new()
-	pc.custom_minimum_size = Vector2(860, 0)
+	pc.custom_minimum_size = Vector2(860 if MachineSim.UPGRADES.get(world.state.objects[oid].type, {}).size() <= 3 else 1180, 0)
 	cc.add_child(pc)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
@@ -43,7 +43,7 @@ func _refresh() -> void:
 	var head := HBoxContainer.new()
 	_body.add_child(head)
 	head.add_child(Ui.button("✕", close_menu, 44))
-	var title := Ui.label("Polierrad · LEVEL %d/8 · bezahlt aus der Teamkasse" % (MachineSim.total_level(o) + 1), 26)
+	var title := Ui.label("%s · LEVEL %d/%d · bezahlt aus der Teamkasse" % [Cfg.PLANS[o.type].name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)], 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(title)
@@ -56,19 +56,20 @@ func _refresh() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 12)
 	_body.add_child(cols)
-	for key in ["zeit", "bin", "crew"]:
+	for key in MachineSim.UPGRADES[o.type]:
 		cols.add_child(_column(o, key))
 	# Crew [V „CREW 2/2 · +138 % · up to 4 mit einer Verbesserung“]
 	var crew := PowerSim._shabti_at(world.state, oid)
 	var seats := MachineSim.seats(o)
 	var line := "CREW %d/%d · +%d %%" % [mini(crew.size(), seats), seats, int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))]
-	if int(o.up.crew) + 1 < Cfg.POLIERRAD_SEATS.size():
-		line += " · bis zu %d mit einer Verbesserung" % int(Cfg.POLIERRAD_SEATS[-1])
+	var seat_lv := MachineSim.upgrade_levels(o.type, "crew")
+	if int(o.up.crew) + 1 < seat_lv.size():
+		line += " · bis zu %d mit einer Verbesserung" % int(seat_lv[-1])
 	_center(Ui.label(line, 16))
 	var names := []
 	for i in mini(crew.size(), seats):
 		names.append("%s +%d %%" % [crew[i].name, int(round(MachineSim.shabti_factor(crew[i]) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
-	_center(Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti an den Speichen – trag einen her und Linksklick aufs Rad", 14, Color(0.35, 0.25, 0.15)))
+	_center(Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine", 14, Color(0.35, 0.25, 0.15)))
 	_center(Ui.label("Jeder Wert steigt für sich auf · [F] oder [Esc] schließt", 12, Color(0.45, 0.35, 0.25)))
 
 func _column(o: Dictionary, key: String) -> Control:
@@ -78,8 +79,8 @@ func _column(o: Dictionary, key: String) -> Control:
 	vb.add_theme_constant_override("separation", 6)
 	pc.add_child(vb)
 	var lvl := int(o.up[key])
-	var levels := MachineSim.upgrade_levels(key)
-	var info: Dictionary = MachineSim.UPGRADES[key]
+	var levels := MachineSim.upgrade_levels(o.type, key)
+	var info: Dictionary = MachineSim.upgrade_def(o.type, key)
 	var n := Ui.label(info.name, 20)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(n)
@@ -92,11 +93,11 @@ func _column(o: Dictionary, key: String) -> Control:
 	d.custom_minimum_size = Vector2(240, 54)
 	vb.add_child(d)
 	var maxed := lvl + 1 >= levels.size()
-	var val := MachineSim.value_text(key, lvl) if maxed else "%s → %s" % [MachineSim.value_text(key, lvl), MachineSim.value_text(key, lvl + 1)]
+	var val := MachineSim.value_text(o.type, key, lvl) if maxed else "%s → %s" % [MachineSim.value_text(o.type, key, lvl), MachineSim.value_text(o.type, key, lvl + 1)]
 	var v := Ui.label(val, 18)
 	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(v)
-	var cost := MachineSim.upgrade_cost(key, lvl)
+	var cost := MachineSim.upgrade_cost(o.type, key, lvl)
 	var b := Ui.button("MAX" if maxed else "KAUFEN · %s" % Ui.fmt(cost), func(): world.req_machine_upgrade.rpc_id(1, oid, key), 220)
 	b.disabled = maxed or world.state.coins < cost
 	var bc := CenterContainer.new()

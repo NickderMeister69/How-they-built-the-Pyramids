@@ -90,7 +90,11 @@ func _process(delta: float) -> void:
 		w.req_scoop.rpc_id(1, target_pos)
 	if Input.is_action_pressed("secondary") and player.tool == Player.TOOL_HANDS and _blow_cd <= 0.0:
 		var fan := w.state.fan_hand_mult(player.player_name) > 0.0
-		if fan or (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
+		if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "goldtiegel":
+			_blow_cd = 0.2
+			player.viewmodel.blow()
+			w.req_tiegel_blow.rpc_id(1, target_oid)
+		elif fan or (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
 			_blow_cd = 0.2
 			player.viewmodel.blow()
 			w.req_blow.rpc_id(1, target_oid, player.camera.global_position, -player.camera.global_transform.basis.z)
@@ -375,7 +379,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("inspect"):
 		if target_kind == "shaft" and w.state.shafts.has(target_skey) and w.state.shafts[target_skey].t == "tempo":
 			w.ui_request.emit("gear", target_skey)
-		elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "polierrad":
+		elif target_kind == "object" and w.views.has(target_oid) and MachineSim.UPGRADES.has(w.views[target_oid].type):
 			w.ui_request.emit("polierrad", target_oid)
 		elif target_kind == "shabti" and target_sid >= 0:
 			w.ui_request.emit("shabti_profile", target_sid)
@@ -415,6 +419,7 @@ func _interact(w: World) -> void:
 		"crate": w.req_collect.rpc_id(1, target_oid)
 		"basar": w.ui_request.emit("basar", target_oid)
 		"hantelbank", "laufband": w.ui_request.emit("train", target_oid)
+		"siebschale": w.ui_request.emit("sieve", target_oid)
 		"wasserkrug":
 			player.cool(Cfg.HEAT_JUG)
 			Sfx.play("pour")
@@ -439,7 +444,7 @@ func _primary(w: World, stack_n: int) -> void:
 				if Cfg.PLANS[build_plan].get("unique", false):
 					build_plan = ""
 		Player.TOOL_BOWL:
-			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper"]:
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["rack", "hopper", "siebschale", "wiegesieb"]:
 				w.req_pour.rpc_id(1, target_oid)
 		Player.TOOL_HANDS:
 			if target_kind == "shabti" and target_sid >= 0:
@@ -449,6 +454,22 @@ func _primary(w: World, stack_n: int) -> void:
 					and w.views.has(target_oid) and ShabtiSim.job_slots(w.views[target_oid].type) > 0:
 				w.req_shabti_assign.rpc_id(1, target_oid)
 				return
+			# Gold [V „[LMB] in Tiegel oder Truhe legen“, „Schale nehmen“]
+			if target_kind == "object" and w.views.has(target_oid):
+				var gt: String = w.views[target_oid].type
+				var my_gold := int(w.state.ensure_player(player.player_name).get("gold", 0))
+				if gt in GoldSim.SIEVES:
+					w.req_gold_take.rpc_id(1, target_oid)
+					return
+				if gt == "goldtruhe":
+					if my_gold > 0:
+						w.req_gold_put.rpc_id(1, target_oid)
+					else:
+						w.req_gold_take.rpc_id(1, target_oid)
+					return
+				if gt == "goldtiegel" and my_gold > 0:
+					w.req_gold_put.rpc_id(1, target_oid)
+					return
 			var tid := w.state.pushed_trolley(player.player_name)
 			if tid >= 0:
 				stack_n += (w.state.objects[tid].bricks as Array).size()

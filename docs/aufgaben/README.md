@@ -15,5 +15,6 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | Aufgabe | Thema | Bearbeiter | Status |
 |---|---|---|---|
 | A-001 | Multiplayer-Anleitung für Freunde | OpenCode (qwen3.5:9b) | ABGENOMMEN (2 Runden) |
-| A-002 | Neue Soundeffekte für Antrieb und Bänder | OpenCode | OFFEN |
-| A-003 | Schöneres Modell: Ziegelkiste und Formenregal | OpenCode | OFFEN |
+| A-002 | Neue Soundeffekte für Antrieb und Bänder | OpenCode (gpt-oss:20b) → Claude | ABGENOMMEN (von Claude fertiggestellt) |
+| A-003 | Schöneres Modell: Ziegelkiste und Formenregal | Claude (übernommen) | OFFEN |
+| A-004 | Bauplan-Liste für Spieler (`docs/BAUPLAENE.md`) | OpenCode | OFFEN |

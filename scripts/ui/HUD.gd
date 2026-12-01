@@ -393,6 +393,15 @@ func _update_item(lp: Player) -> void:
 				_item_title.text = "Shabti · %s (next) 1/%d" % [world.state.shabti[int(carried[0])].name, carried.size()]
 				_item_hint.text = "[Linksklick] an die Arbeit · [Q] absetzen · [Mausrad] nächster · [F] Profil"
 				_item_count.text = "%d" % carried.size()
+			elif int(inv.get("gold", 0)) > 0 and n == 0:
+				# [V „Gold · gilds 1 brick · [LMB] in Tiegel oder Truhe legen · 31 / 100“]
+				icon.kind = "coin"
+				_item_tag.text = "GOLD"
+				var g := int(inv.gold)
+				var bricks := g / Cfg.GOLD_PER_BRICK
+				_item_title.text = "Gold · vergoldet %d Ziegel" % bricks
+				_item_hint.text = "[Linksklick] in Tiegel oder Truhe legen"
+				_item_count.text = "%d / %d" % [g, Cfg.GOLD_CARRY_CAP]
 			elif tid >= 0:
 				icon.kind = "brick"
 				var tn := (world.state.objects[tid].bricks as Array).size()
@@ -407,6 +416,8 @@ func _update_item(lp: Player) -> void:
 					if int(b) == Cfg.MAT_POLISHED:
 						pol += 1
 				_item_title.text = "Ziegel · %d" % n + (" · %d poliert" % pol if pol > 0 else "")
+				if int(inv.get("gold", 0)) > 0:
+					_item_title.text += " · %d Gold" % int(inv.gold)
 				_item_hint.text = "[Linksklick] auf die Pyramide · [Rechtsklick] werfen · [G] fallen lassen"
 				_item_count.text = "%d / %d" % [n, world.state.stack_cap(world.my_name())]
 			else:

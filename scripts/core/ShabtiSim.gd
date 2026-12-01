@@ -145,8 +145,9 @@ static func job_slots(type: String) -> int:
 	match type:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
 		"polierstein", "schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
-		"polierrad": return 4
+		"polierrad", "goldtiegel": return 4
 		"wasserrad": return 2
+		"siebschale": return 1
 	return 0
 
 ## Pyramidenoberfläche (Höhe), damit Shabti die Stufen hinauflaufen.
@@ -297,6 +298,16 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Läuft zum Polierrad"
 				return
 			sh.status = "Schiebt das Polierrad" if not (o.inp as Array).is_empty() else "Wartet am Polierrad auf Lehmziegel"
+		"goldtiegel":
+			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
+				sh.status = "Kein Platz mehr am Tiegel"
+				return
+			if not _move(ws, sh, o.pos, dt):
+				sh.status = "Läuft zum Goldschmiedetiegel"
+				return
+			sh.status = "Hält das Feuer heiß (%d %%)" % int(round(float(o.heat) * 100.0))
+		"siebschale":
+			_job_sieve(ws, sid, sh, o, dt, ev)
 		"handkurbel", "tretrad", "wasserrad":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
@@ -376,6 +387,34 @@ static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary,
 	if used > 0:
 		work_done(sh, ev, sid)
 	ev.append(["obj", need])
+
+## Siebschale [V „ein Shabti siebt auch, langsamer“]: holt Ton an der Grube, gießt ihn ein und wiegt die Schale.
+static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, dt: float, ev: Array) -> void:
+	var oid := int(sh.job)
+	if int(o.ton) <= 0 and int(sh.clay) <= 0:
+		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
+		if not _move(ws, sh, bank, dt):
+			sh.status = "Holt Ton für die Siebschale"
+			sh.timer = Cfg.SHABTI_SCOOP_TIME
+			return
+		sh.status = "Schöpft Ton"
+		if float(sh.timer) <= 0.0:
+			sh.clay = clay_cap(ws, sh)
+		return
+	if not _move(ws, sh, o.pos, dt):
+		sh.status = "Trägt %s kg Ton zur Siebschale" % PowerSim._n(int(sh.clay) / 1000.0) if int(sh.clay) > 0 else "Läuft zur Siebschale"
+		return
+	if int(sh.clay) > 0:
+		sh.clay = int(sh.clay) - GoldSim.pour(o, int(sh.clay))
+		ev.append(["obj", oid])
+	if int(o.pan) >= GoldSim.pan_cap(o):
+		sh.status = "Schale voll – nimm die Goldplättchen heraus"
+		return
+	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * work_mult(ws, sid) * dt, Cfg.SIEB_FLAKES_PER_KG, 1.0)
+	sh.status = "Siebt Ton (%d %% gewaschen)" % GoldSim.washed_pct(o)
+	if got > 0:
+		work_done(sh, ev, sid)
+		ev.append(["obj", oid])
 
 static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
 	var load: Array = sh.load
