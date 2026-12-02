@@ -3,13 +3,14 @@
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Stand
-- Letzter Commit: **0.9.8** (`ce433ef`).
+- Letzter Commit: **0.9.8** (`ce433ef`), danach Doku-Nachträge (`5c69781`).
 - **0.9.8 ist committet** (Upgrade-Menüs für Glasurofen, Druckerpresse, Siebschale, Wiegesieb; Prägequalität; goldener Ziegel in der Form). Logik 420/420, Netzwerk 152/152 (Hash 713021226), Screenshots `docs/screenshots/v098_*.png`, Bericht `docs/BERICHT_0.9.8.md`, EXE 00:41.
 - **Namensliste** `docs/NAMENSLISTE.md`: Nick hat am 03.12. mit „passt“ geantwortet. Gelesen als „alle Vorschläge übernehmen“, Nick hat nicht widersprochen. Das kommt in **0.9.9**: nur die Anzeigenamen ändern, IDs bleiben. Hilfe-Text, Tooltips, Tests und Spielerdoku mitziehen. Wörtliche Texte aus dem Original dabei neu formulieren. Bekannte Kandidaten sind „bezahlt aus der Teamkasse“ in BasarMenu/PlansMenu und die Tiegel-Upgrade-Texte.
 - **Zweite Videoauswertung** (Händler, Herd-Rezepte, Shabti-Eigenschaften) ist doch fertig geworden und steht in `docs/REFERENZ_VIDEOS.md`, letzter Abschnitt, mit Abgleich gegen den Nachbau. Daraus wird 0.9.10: Eigenschaften an das Original angleichen, fehlende Händlerkarten (Segen, Proviant, Leinenhandschuhe, Schuhwerk, Trainingsgerät, Herd-Zutaten 1.450/3.600/2.700). Sirup wird dann Händlerware. Zwiebeln/Rettich und Honig sind weiter nicht belegt.
 - OpenCode-Aufgabe **A-015** ist OFFEN (wartet auf Nicks Start).
 - **Offen von Nick:** Rückmeldung zu den Sounds. Tragen, Aufzug, Gieß-Minispiel und Sänfte von Hand prüfen.
-- Die Dateien `074.png` und `074.png.import` im Hauptordner stammen nicht von Claude. Nicht anfassen.
+- Die Dateien `074.png` und `074.png.import` hat Nick mit Commit `47adb3e` („files deleted“) selbst entfernt. Erledigt.
+- **Kontrolle am 03.12.2026** (alle 34 Commits und Berichte 0.9.2–0.9.8 durchgesehen): Versionen, Testzahlen und Migration passen. Nachgetragen wurden die Statuszeile von A-011, die offenen Aufgaben 13 (Lehmbagger) und 14 (Spielerdoku veraltet, erst nach 0.9.9) sowie fünf bekannte Probleme aus den Berichten, die in `DEVELOPMENT_STATUS.md` fehlten.
 - Neu in CLAUDE.md ist der Abschnitt **„Modellwahl“**: Für Hilfsagenten immer das günstigste passende Modell nehmen.
 
 ## Nicks Auftrag (02.12.2026)

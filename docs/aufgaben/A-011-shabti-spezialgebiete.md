@@ -1,6 +1,6 @@
 # A-011 · Shabti-Übersicht: Spezialgebiete und Neu würfeln
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode · **Status:** ABGENOMMEN (Werte erfunden, Inhalt von Claude neu geschrieben; abgenommen in 0.8.8, Statuszeile am 03.12.2026 nachgetragen)
 
 ## Ziel
 Seit Version 0.8.6 hat jedes Angebot im Schabti-Markt genau ein **Spezialgebiet** (★), und die Angebote lassen sich

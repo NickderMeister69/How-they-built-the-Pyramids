@@ -544,10 +544,17 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
 
+13. **Lehmbagger** (Bauplan 3.000 laut `docs/FEATURE_MATRIX.md`, Zeile „Bauplan-Preise“): noch nicht gebaut. Stand bis 0.9.8 nur in der Feature-Matrix und im Bericht 0.9.8, hier am 03.12.2026 nachgetragen. Vor dem Bau Aussehen, Bedienung und Leistung in den Videos suchen.
+14. **Spielerdoku veraltet** (bei der Kontrolle am 03.12.2026 gefunden): `docs/BAUPLAENE.md` steht auf 0.9.3. Es fehlen Teeküche, Prunksänfte, die Gerüste und der Schrägaufzug, und beim Horn steht „sofort“ statt „ab 500“. `docs/MASCHINEN.md` steht auf 0.8.5 und kennt die Upgrades aus 0.9.8 (Glasurofen, Druckerpresse, Siebschale, Wiegesieb) nicht. `docs/STEUERUNG.md` steht auf 0.8.4. Erst **nach 0.9.9** auffrischen, weil sich dort Anzeigenamen ändern (z. B. Weckhorn, Stufenrampe). A-015 dann um diese Punkte erweitern oder durch eine neue Aufgabe ersetzen.
+
 ## Bekannte Probleme / Einschränkungen
 
 - Steinrampe: Der geschobene Karren folgt dem Schieber auf dessen Höhe und sinkt auf der Schräge optisch etwas ein (keine Auswirkung auf Spiel oder Netzwerk). Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
-- Sounds sind nur über Pegel/Länge geprüft, nicht angehört; Nicks Rückmeldung steht aus.
+- Sounds sind nur über Pegel/Länge geprüft, nicht angehört; Nicks Rückmeldung steht aus. Es gibt keine Taste zum Stummschalten, nur den Regler im Menü (Bericht 0.9.3).
+- Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. In der Third-Person-Sicht stecken die geraden Beine der Figur unter der Sitzfläche.
+- Gebäude tragen (Bericht 0.9.5): Die Vorschau ist eine Box, kein durchscheinendes Modell wie im Original.
+- Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
+- `tools\build.ps1` bricht bei Exportfehlern nicht ab. Nach dem Bauen den Zeitstempel der EXE prüfen.
 
 - Die Windows-EXE ist noch nicht auf Windows getestet (nur ihr Spielpaket unter Linux).
 - Online über zwei reale Netzwerke noch nicht erprobt.
