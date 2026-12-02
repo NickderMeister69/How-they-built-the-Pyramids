@@ -154,6 +154,9 @@ func _initialize() -> void:
 	_sound_tests()
 	_ramp_tests()
 	_deck_tests()
+	_brick_size_tests()
+	_lift_tests()
+	_move_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1364,6 +1367,89 @@ func _sound_tests() -> void:
 	st.apply_audio()
 
 ## 0.9.4: Baugerüste – Preise ×1,08, Lage an der Stufenkante, Deckfelder sind Boden, Abriss nur leer
+func _lift_tests() -> void:
+	var lp: Dictionary = Cfg.PLANS.schlittenaufzug
+	check(int(lp.cost) == 200 and int(lp.unlock) == 800 and lp.cat == "pyramide", "Schrägaufzug: 200 Münzen, frei ab 800 Ziegeln, Reiter Pyramide [V]")
+	check(lp.name != "Schlittenaufzug" and Cfg.plan_price("schlittenaufzug", 1) == 216, "Eigener Name; zweiter Aufzug ×1,08 = 216 [A]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Aufzug")
+	var half := int(ws.layout.base_side / 2)
+	var foot := BeltSim.tile_center(ws, BeltSim.key(0, -(half + 1), 0))
+	var pl := ws.lift_place(foot + Vector3(0.4, 0.1, -0.3))
+	check(not pl.has("err") and (pl.pos as Vector3).distance_to(foot) < 0.01 and BeltSim.dir_from_yaw(float(pl.rot)) == 0, "Aufzug am Fuß der Südseite rastet ein und zeigt zur Pyramide")
+	check(ws.lift_top(pl.pos, pl.rot).z == 0, "Ohne Ziegel: keine Stufe zum Hochfahren")
+	check(ws.lift_place(BeltSim.tile_center(ws, BeltSim.key(0, -(half + 2), 0))).has("err"), "Ein Feld zu weit weg: abgelehnt")
+	check(ws.lift_place(BeltSim.tile_center(ws, BeltSim.key(0, -half, 0))).has("err"), "Auf einem Pyramidenfeld: abgelehnt")
+	check(ws.lift_place(BeltSim.tile_center(ws, BeltSim.key(0, -(half - 1), 1))).has("err"), "Auf einer Stufe statt am Boden: abgelehnt")
+	# drei Schichten fertig
+	var n := ws.layout.layer_size(0) + ws.layout.layer_size(1) + ws.layout.layer_size(2)
+	var done := 0
+	var id := 0
+	while done < n and id < ws.layout.total:
+		if ws.can_place(id, true):
+			ws.apply_place(id, Cfg.MAT_PLAIN)
+			done += 1
+		id += 1
+	var top := ws.lift_top(pl.pos, pl.rot)
+	check(top == Vector3i(0, -(half - 2), 3), "Drei Schichten fertig: der Käfig fährt bis Stufe 3 hinauf")
+	check(BeltSim.solid(ws, top.x, top.y, top.z - 1) and not BeltSim.solid(ws, top.x, top.y, top.z), "Ziel ist die Oberseite einer fertigen Stufe")
+	check(absf(WorldState.lift_time(1) - Cfg.LIFT_MIN_TIME) < 0.001 and absf(WorldState.lift_time(26) - 26 * Cfg.BRICK * sqrt(2.0) / Cfg.LIFT_SPEED) < 0.001, "Fahrzeit: mindestens 2 s, sonst Weg ÷ Tempo [A]")
+	var oid := ws.add_object("schlittenaufzug", pl.pos, pl.rot)
+	check(ws.lift_place(pl.pos).has("err") and ws.objects[oid].type == "schlittenaufzug", "Zweiter Aufzug auf demselben Feld: abgelehnt")
+	# Lücke in Schicht 1 direkt vor dem Aufzug → nur bis Stufe 1
+	var ws2 := WorldState.new()
+	ws2.setup_new_world("Aufzug2")
+	for i in ws2.layout.total:
+		if ws2.layout.decode(i).x == 0:
+			ws2.apply_place(i, Cfg.MAT_PLAIN)
+	check(ws2.lift_top(pl.pos, pl.rot).z == 1, "Nur Schicht 1 fertig: bis Stufe 1")
+
+func _move_tests() -> void:
+	check(WorldState.can_carry_type("fan") and WorldState.can_carry_type("lager") and WorldState.can_carry_type("arbeitsposten") and WorldState.can_carry_type("geruest"), "Ventilator, Lager, Arbeitsposten, Gerüst lassen sich tragen [V]")
+	check(not WorldState.can_carry_type("basar") and not WorldState.can_carry_type("obelisk") and not WorldState.can_carry_type("karren") and not WorldState.can_carry_type("conga"), "Basar, Monumente, Karren, Trommel bleiben stehen")
+	check(Cfg.MOVE_HOLD < 1.0, "Aufheben: E kürzer als 1 s halten [B]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Tragen")
+	var lid := ws.add_object("lager", Vector3(20, 0, -40), 0.0)
+	ws.objects[lid].bricks = [Cfg.MAT_PLAIN, Cfg.MAT_PLAIN, Cfg.MAT_GOLD]
+	var tiles := ws.object_tiles(ws.objects[lid])
+	var cnt := ws.objects.size()
+	ws.pick_up(lid, "Anna")
+	check(ws.held_of("Anna") == lid and ws.held_of("Bert") == -1 and not ws.objects.has(lid) and ws.objects.size() == cnt - 1, "Aufheben: Lager verlässt die Welt, Anna trägt es")
+	var free := true
+	for k in tiles:
+		free = free and not ws.obj_tiles.has(k)
+	check(free, "Getragenes Gebäude belegt keine Felder")
+	var d := ws.to_dict()
+	check(d.objects.has(str(lid)) and (WorldState._to_v3(d.objects[str(lid)].pos)).distance_to(Vector3(20, 0, -40)) < 0.01 and str(d.held_by[str(lid)]) == "Anna", "Speichern beim Tragen: Gebäude steht im Spielstand am alten Platz")
+	var ws2 := WorldState.from_dict(d)
+	check(ws2.objects.has(lid) and ws2.held.is_empty() and (ws2.objects[lid].bricks as Array).size() == 3, "Laden: Gebäude wieder an seinem Platz, Inhalt da")
+	var o := ws.put_down(lid, Vector3(30, 0, -45), PI * 0.5)
+	check(ws.objects.has(lid) and ws.held.is_empty() and (o.pos as Vector3).distance_to(Vector3(30, 0, -45)) < 0.01 and absf(float(o.rot) - PI * 0.5) < 0.001, "Absetzen: neuer Platz und Drehung")
+	check((ws.objects[lid].bricks as Array) == [Cfg.MAT_PLAIN, Cfg.MAT_PLAIN, Cfg.MAT_GOLD], "Inhalt bleibt beim Tragen erhalten [V: volles Lager]")
+	var on_new := false
+	for k in ws.object_tiles(ws.objects[lid]):
+		on_new = on_new or int(ws.obj_tiles.get(k, -1)) == lid
+	check(on_new, "Abgesetztes Gebäude belegt wieder Felder")
+	# Shabti am getragenen Posten wartet und behält seine Aufgabe
+	var post := ws.add_object("arbeitsposten", Vector3(10, 0, -50), 0.0)
+	ws.offers = [{"name": "Kha", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 100}]
+	ws.coins = 10000
+	var sid := ShabtiSim.buy(ws, 0, Vector3(10, 0, -48))
+	ws.shabti[sid].job = post
+	ws.pick_up(post, "Anna")
+	ShabtiSim.tick(ws, 0.1)
+	check(int(ws.shabti[sid].job) == post and str(ws.shabti[sid].status).begins_with("Wartet"), "Shabti wartet, solange sein Posten getragen wird")
+	ws.put_down(post, Vector3(12, 0, -50), 0.0)
+	ShabtiSim.tick(ws, 0.1)
+	check(int(ws.shabti[sid].job) == post, "Nach dem Absetzen arbeitet er am selben Posten weiter")
+
+func _brick_size_tests() -> void:
+	# 0.9.5: Ziegelgröße wie im Original [B v3 3:40, 6:14, 11:44]
+	check(Cfg.LOOSE_BRICK > 0.9 and Cfg.LOOSE_BRICK < Cfg.BRICK * 0.6, "Loser Ziegel etwa halb so groß wie ein Pyramidenfeld (%.2f m) [B]" % Cfg.LOOSE_BRICK)
+	check(Cfg.HAND_BRICK < 0.3, "Ziegel in der Hand kleiner als vor 0.9.5 (0,34) [B]")
+	check(Cfg.HAND_STACK_SHOW >= 7, "Stapel in der Hand zeigt mindestens 7 Ziegel (Original: 7/7 als Säule) [B]")
+
 func _deck_tests() -> void:
 	# Preise [V]: 40 → 43; breit 70·1,08⁹ = 140 → 151; Erstattungen aus v5: 1.034 und 1.117 (je Hälfte)
 	var g := Cfg.PLANS.geruest

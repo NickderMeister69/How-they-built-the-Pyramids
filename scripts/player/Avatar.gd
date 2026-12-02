@@ -196,18 +196,35 @@ func show_label(on: bool) -> void:
 func rep() -> void:
 	_rep = 1.0
 
+var _held: Node3D
+var _held_key := ""
+
+## Getragenes Gebäude klein vor der Brust (andere Spieler sehen, was du trägst)
+func set_held(d: Dictionary, world: World) -> void:
+	var key := "" if d.is_empty() else str(d.type)
+	if key == _held_key:
+		return
+	_held_key = key
+	if _held:
+		_held.queue_free()
+		_held = null
+	if not d.is_empty():
+		_held = WorldObjectView.miniature(_body_root, d, world, Cfg.CARRY_MODEL * 1.4)
+		_held.position = Vector3(0, 0.9, -0.6)
+	_stack_root.visible = _held == null
+
 func set_carry(n: int, tool: int) -> void:
 	if n != _stack_n:
 		_stack_n = n
 		for c in _stack_root.get_children():
 			c.queue_free()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.5, 0.32, 0.4)
-		for i in mini(n, 12):
+		bm.size = Vector3(0.36, 0.36, 0.36)   # passend zum Ziegel in der Hand (kleiner als vor 0.9.5)
+		for i in mini(n, 6):
 			var b := MeshInstance3D.new()
 			b.mesh = bm
 			b.material_override = WorldBuilder.brick_material(1)
-			b.position.y = i * 0.33
+			b.position.y = i * 0.365
 			_stack_root.add_child(b)
 	if tool != _tool:
 		_tool = tool

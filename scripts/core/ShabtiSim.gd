@@ -356,6 +356,9 @@ static func whip_kind(ws: WorldState, sh: Dictionary) -> int:
 
 static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
 	var job := int(sh.job)
+	if ws.held.has(job):
+		sh.status = "Wartet – der Posten wird gerade getragen"
+		return
 	if job < 0 or not ws.objects.has(job):
 		sh.job = -1
 		sh.status = "Ohne Aufgabe – stell einen Arbeitsposten oder ein Gebäude mit Mannschaft auf"

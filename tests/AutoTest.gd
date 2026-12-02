@@ -241,6 +241,7 @@ func _client_run() -> void:
 	await _ramp_run()
 	await _crown_run()
 	await _deck_run()
+	await _carry_lift_run()
 	await _pack_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
@@ -255,6 +256,10 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	if text == "TEST_COINS":
 		world.state.coins += 2000
 		world.ev_coins.rpc(world.state.coins)
+	elif text == "TEST_SHIP_HOLD":
+		world._ship_t = -600.0   # Mutterschiff wartet (nach der Krönung holt es sonst laufend Dinge ab)
+	elif text == "TEST_SHIP_GO":
+		world._ship_t = 0.0
 	elif text == "TEST_POLISH":
 		for t in [["polierstein", Vector3(24, 0, -92)], ["karren", Vector3(-28, 0, -78)]]:
 			var oid := world.state.add_object(t[0], t[1], 0.0)
@@ -761,6 +766,74 @@ func _deck_run() -> void:
 			world.req_sell.rpc_id(1, id)
 			await wait(0.5)
 	check(_first("geruest") < 0 and _first("geruest_breit") < 0 and ws.decks.is_empty(), "Leere Gerüste abgerissen, Deckfelder weg (Client)")
+
+## 0.9.5: Gebäude tragen (E halten) und Schrägaufzug – läuft nach der Krönung (alle Schichten fertig)
+func _carry_lift_run() -> void:
+	var ws := world.state
+	world.req_chat.rpc_id(1, "TEST_SHIP_HOLD")
+	world.req_chat.rpc_id(1, "TEST_COINS")
+	await wait(0.5)
+	var half := int(ws.layout.base_side / 2)
+	var spot := BeltSim.tile_center(ws, BeltSim.key(20, -(half + 5), 0))
+	var spot2 := BeltSim.tile_center(ws, BeltSim.key(23, -(half + 5), 0))
+	await goto(spot + Vector3(0, 0.5, 2.5))
+	world.req_build.rpc_id(1, "fan", spot, 0.0)
+	await wait(0.6)
+	var fan := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "fan" and (ws.objects[oid].pos as Vector3).distance_to(spot) < 1.0:
+			fan = oid
+	check(fan >= 0, "Ventilator zum Tragen gebaut (Client)")
+	if fan < 0:
+		return
+	world.req_carry.rpc_id(1, fan)
+	await wait(0.5)
+	check(ws.held_of(world.my_name()) == fan and not ws.objects.has(fan) and not world.views.has(fan), "E gehalten: Ventilator getragen, steht nicht mehr in der Welt (Client)")
+	var bas := _first("basar")
+	world.req_carry.rpc_id(1, bas)
+	await wait(0.4)
+	check(ws.objects.has(bas) and ws.held_of(world.my_name()) == fan, "Zweites Gebäude geht nicht – Hände voll; Basar bleibt stehen")
+	world.req_put.rpc_id(1, spot2, PI * 0.5)
+	await wait(0.5)
+	check(ws.objects.has(fan) and ws.held.is_empty() and (ws.objects[fan].pos as Vector3).distance_to(spot2) < 1.0 and absf(float(ws.objects[fan].rot) - PI * 0.5) < 0.01 and world.views.has(fan),
+		"Absetzen: Ventilator steht am neuen Platz, gedreht (Client)")
+	# Schrägaufzug am Fuß der Südseite
+	var foot := BeltSim.tile_center(ws, BeltSim.key(20, -(half + 1), 0))
+	await goto(foot + Vector3(0, 0.5, -2.5))
+	var c0 := ws.coins
+	world.req_build.rpc_id(1, "schlittenaufzug", foot, 0.0)
+	await wait(0.6)
+	var lift := _first("schlittenaufzug")
+	check(lift >= 0 and ws.coins == c0 - 200 and BeltSim.dir_from_yaw(float(ws.objects[lift].rot)) == 0, "Schrägaufzug gebaut für 200, zeigt zur Pyramide (Client)")
+	if lift < 0:
+		return
+	var top := ws.lift_top(ws.objects[lift].pos, float(ws.objects[lift].rot))
+	check(top.z == 6, "Aufzug am Rand: fährt bis Stufe 6 (Pyramide wird nach oben schmaler)")
+	# Ventilator aufheben und mitfahren
+	await goto(spot2 + Vector3(0, 0.5, 2.5))
+	world.req_carry.rpc_id(1, fan)
+	await wait(0.5)
+	await goto(foot + Vector3(0, 0.5, 0))
+	world.req_lift.rpc_id(1, lift)
+	await wait(0.3)
+	check(me().riding(), "E am Aufzug: Figur fährt (Client)")
+	await wait(WorldState.lift_time(top.z) + 0.6)
+	var goal := BeltSim.tile_center(ws, BeltSim.key(top.x, top.y, top.z))
+	check(not me().riding() and me().global_position.distance_to(goal) < 1.0 and ws.held_of(world.my_name()) == fan,
+		"Oben angekommen (%.1f m daneben), Ventilator noch in der Hand" % me().global_position.distance_to(goal))
+	world.req_put.rpc_id(1, goal + Vector3(0, 0, Cfg.BRICK), 0.0)
+	await wait(0.5)
+	check(ws.held_of(world.my_name()) == fan, "Ventilator lässt sich nicht frei auf die Pyramide stellen (nur auf ein Gerüst)")
+	var c1 := ws.coins
+	world.req_pack.rpc_id(1)
+	await wait(0.6)
+	check(not ws.objects.has(fan) and ws.held.is_empty() and ws.coins > c1, "Q gehalten: eingepackt, Münzen zurück (+%d) (Client)" % (ws.coins - c1))
+	await goto(foot + Vector3(0, 0.5, -2.5))
+	world.req_sell.rpc_id(1, lift)
+	await wait(0.5)
+	check(_first("schlittenaufzug") < 0, "Aufzug wieder abgerissen (Client)")
+	world.req_chat.rpc_id(1, "TEST_SHIP_GO")
+	await wait(0.3)
 
 func _fun_run() -> void:
 	await goto(Vector3(-31.5, 0.1, -86.0))

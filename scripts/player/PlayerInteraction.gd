@@ -33,6 +33,26 @@ var _beam_cd := 0.0
 
 const DEMOLISH_HOLD := 0.8
 
+## Gebäude tragen [V]: E gedrückt halten hebt auf; kurzes E behält die bisherige Aktion (beim Loslassen)
+var move_progress := 0.0
+var _e_oid := -1          # Gebäude, auf dem E gerade gehalten wird
+var carry_oid := -1       # Gebäude, das der Spieler trägt (aus state.held)
+var _carry_spot := {}     # letzte Vorschau-Lage {pos, rot} oder {err}
+
+func hold_progress() -> float:
+	return maxf(demolish_progress, move_progress)
+
+## Lässt sich das Ziel-Gebäude aufheben? (Polierstein mit Ziegel: E halten poliert – dann nicht)
+func _carryable(w: World, oid: int) -> bool:
+	if not w.views.has(oid) or not w.state.objects.has(oid):
+		return false
+	var v = w.views[oid]
+	if not WorldState.can_carry_type(v.type):
+		return false
+	if v.type in ["polierstein", "schreiberbank"] and int(v.data.get("brick", 0)) == Cfg.MAT_PLAIN:
+		return false
+	return true
+
 func _ready() -> void:
 	_build_ghost = MeshInstance3D.new()
 	_build_ghost.mesh = BoxMesh.new()
@@ -85,13 +105,51 @@ func _process(delta: float) -> void:
 	var inv := player.inventory()
 	var stack_n := (inv.get("stack", []) as Array).size()
 	var moving := player.velocity.length() > 0.5 and player.is_on_floor()
+	carry_oid = w.state.held_of(player.player_name)
+	if carry_oid >= 0 and player.tool != Player.TOOL_HANDS:
+		player.set_tool(Player.TOOL_HANDS)   # beim Tragen hält man nur das Gebäude [V]
+	player.viewmodel.set_carry(w.state.held[carry_oid].o if carry_oid >= 0 else {}, w)
 	player.viewmodel.update_state(player.tool, int(inv.get("bowl", 0)), inv.get("stack", []), moving, delta)
 	_update_target(w, inv)
+	if carry_oid < 0 and target_kind == "object" and not tip.is_empty() and _carryable(w, target_oid):
+		tip = tip.duplicate(true)
+		if not tip.has("lines"):
+			tip.lines = []
+		tip.lines.append(["E gedrückt halten", "Aufheben"])
 	var beam := _beam_target(w)
 	if not beam.is_empty():
 		tip = {"title": "Hochbeamen", "sub": "Das Mutterschiff mag keine Unordnung.", "lines": [["Linksklick", "Halten und übers Lager ziehen"]]}
 	if not _active():
 		demolish_progress = 0.0
+		move_progress = 0.0
+		_e_oid = -1
+		return
+	# E gehalten: nach MOVE_HOLD aufheben; früh losgelassen → die normale E-Aktion
+	if _e_oid >= 0:
+		if not Input.is_action_pressed("interact"):
+			var short := move_progress < 1.0
+			_e_oid = -1
+			move_progress = 0.0
+			if short:
+				_interact(w)
+		elif target_kind != "object" or target_oid != _e_oid:
+			_e_oid = -1
+			move_progress = 0.0
+		else:
+			move_progress += delta / Cfg.MOVE_HOLD
+			if move_progress >= 1.0:
+				w.req_carry.rpc_id(1, _e_oid)
+				_e_oid = -1
+				move_progress = 0.0
+	# Beim Tragen: Q halten packt ein [V]
+	if carry_oid >= 0:
+		if Input.is_action_pressed("demolish"):
+			demolish_progress += delta / DEMOLISH_HOLD
+			if demolish_progress >= 1.0:
+				demolish_progress = 0.0
+				w.req_pack.rpc_id(1)
+		else:
+			demolish_progress = 0.0
 		return
 	# Lager abbauen [V]: Linksklick halten, der Strahl holt alles unter dem Fadenkreuz hoch
 	_beam_cd = maxf(0.0, _beam_cd - delta)
@@ -182,6 +240,9 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	w.pyramid.show_ghost(-1, false)
 	if not (player.tool == Player.TOOL_HAMMER and is_belt_plan()):
 		w.belts.show_ghosts([], false)
+	if carry_oid >= 0 and w.state.held.has(carry_oid):
+		_update_carry_ghost(w, hit)
+		return
 	# Nicht-Pyramiden-Objekte nur in Griffweite
 	if target_kind in ["clay", "object", "loose", "shabti", "belt", "shaft"] and hit_dist > Cfg.INTERACT_REACH + 0.6:
 		if not (target_kind == "object" and w.views.has(target_oid) and WorldState.is_monument(w.views[target_oid].type)):
@@ -435,6 +496,48 @@ func _update_deck_ghost(w: World, hit: Dictionary) -> void:
 	tip = {"title": "%s · %s" % [str(plan.name), Ui.fmt(price)], "sub": "Hängt an der Stufenkante und ragt nach außen" if ok else "Nicht genug Münzen",
 		"lines": [["Linksklick", "Bauen"], ["R", "An einer Ecke: Seite wählen"]]}
 
+## Getragenes Gebäude: Vorschau in voller Größe am Ziel, grün = frei, rot = blockiert [V]
+func _update_carry_ghost(w: World, hit: Dictionary) -> void:
+	var o: Dictionary = w.state.held[carry_oid].o
+	var type := str(o.type)
+	var title := "Trägt · %s" % WorldState._plan_name(type)
+	var pack := ["Q gedrückt halten", "Einpacken +%s" % Ui.fmt(w.sell_refund(o))]
+	if hit.is_empty() or player.global_position.distance_to(hit.position) > 10.0:
+		_carry_spot = {"err": "Zu weit weg"}
+		tip = {"title": title, "sub": "", "lines": [["R", "Drehen"], pack]}
+		return
+	var aim: Vector3 = hit.position
+	if WorldState.is_deck(type):
+		aim = WorldState.deck_aim(hit.position, hit.normal)
+	elif aim.y < 0.6:
+		aim.y = 0.0
+	_carry_spot = w.place_spot(type, aim, build_rot)
+	var bm := _build_ghost.mesh as BoxMesh
+	var s := World.footprint(type)
+	bm.size = Vector3(s * 1.6, 1.0, s * 1.6)
+	if WorldState.is_deck(type):
+		var sz: Vector2i = Cfg.DECK_SIZE[type]
+		bm.size = Vector3(sz.x * Cfg.BRICK, 0.3, sz.y * Cfg.BRICK)
+	elif type == "steinrampe":
+		bm.size = Vector3(Cfg.BRICK, Cfg.BRICK * 0.5, Cfg.BRICK * Cfg.RAMP_LEN)
+	_build_ghost.visible = true
+	var mat := _build_ghost.material_override as StandardMaterial3D
+	if _carry_spot.has("err"):
+		_build_ghost.global_position = aim + Vector3(0, bm.size.y * 0.5, 0)
+		_build_ghost.rotation.y = build_rot
+		mat.albedo_color = Color(1, 0.35, 0.3, 0.35)
+		tip = {"title": title, "sub": str(_carry_spot.err), "lines": [["R", "Drehen"], pack]}
+		return
+	var rot := float(_carry_spot.rot)
+	var p: Vector3 = _carry_spot.pos
+	_build_ghost.rotation.y = rot
+	if WorldState.is_deck(type):
+		_build_ghost.global_position = p + Basis(Vector3.UP, rot) * WorldState.deck_center_local(type) + Vector3(0, -0.15, 0)
+	else:
+		_build_ghost.global_position = p + Vector3(0, bm.size.y * 0.5, 0)
+	mat.albedo_color = Color(0.45, 1.0, 0.5, 0.35)
+	tip = {"title": title, "sub": "", "lines": [["Linksklick", "Absetzen"], ["R", "Drehen"], pack]}
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active():
 		return
@@ -443,6 +546,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var inv := player.inventory()
 	var stack_n := (inv.get("stack", []) as Array).size()
+	# Beim Tragen: LMB absetzen, R drehen – sonst nichts [V]
+	if carry_oid >= 0:
+		if event.is_action_pressed("primary") and not _carry_spot.has("err") and _carry_spot.has("pos"):
+			w.req_put.rpc_id(1, _carry_spot.pos, float(_carry_spot.rot))
+		elif event.is_action_pressed("rotate"):
+			build_rot = fmod(build_rot + PI * 0.5, TAU)
+		return
 	if event.is_action_released("primary") and player.tool == Player.TOOL_HAMMER and is_belt_plan() and _belt_start >= 0:
 		_belt_commit(w)
 	elif event.is_action_pressed("primary") and not _beam_target(w).is_empty():
@@ -479,7 +589,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("drop") and player.tool == Player.TOOL_HANDS and stack_n > 0:
 		_throw(w, 0.15)
 	elif event.is_action_pressed("interact"):
-		_interact(w)
+		if target_kind == "object" and _carryable(w, target_oid) and w.carry_block(player.player_name, target_oid) == "":
+			_e_oid = target_oid    # erst beim Loslassen entscheiden: kurz = Aktion, lang = aufheben
+			move_progress = 0.0
+		else:
+			_interact(w)
 	elif event.is_action_pressed("rotate") and build_plan != "":
 		build_rot = fmod(build_rot + PI * 0.25, TAU)
 		belt_dir = (belt_dir + 1) % 4
@@ -537,6 +651,7 @@ func _interact(w: World) -> void:
 		"conga": w.req_conga_take.rpc_id(1, target_oid)
 		"garderobe": w.ui_request.emit("garderobe", target_oid)
 		"bastet": w.req_pet.rpc_id(1, target_oid)
+		"schlittenaufzug": w.req_lift.rpc_id(1, target_oid)
 		"palmenschleuder":
 			w.req_palm.rpc_id(1, target_oid)
 			player.launch(w.palm_target(w.views[target_oid].global_position))

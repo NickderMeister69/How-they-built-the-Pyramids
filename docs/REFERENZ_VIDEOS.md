@@ -178,3 +178,25 @@ Kürzel vS = Video `s9tnORyvLQc`. Einzelbilder in `build/video_frames/treffer/` 
 - Größe [B], unsicher: breites Deck etwa 2 Felder tief und 3–4 lang.
 - **Schlittenaufzug:** Nur die Karte (vS 1:04:49) ist zu sehen. Bau, Aussehen und Fahrt kommen in keinem der durchgesehenen Abschnitte vor.
 - Durchgesehen (Bögen alle 18 s): v2 komplett, v5 0:00–0:30 und 1:21–3:22, vS 0:41–1:24, vI (`_IeH21HMqcY`) 0:00–0:11, 0:35–0:47, 1:10–1:53, vG (`GVfMKFmRMow`) 1:53–2:19, v3 0:44–0:56. Nicht durchgesehen: v5 0:30–1:21, vS 0:00–0:41, vI 0:11–0:35 und 0:47–1:10, vG 0:00–1:53, v3 0:00–0:44.
+
+## Ziegelgröße (ausgewertet für 0.9.5)
+- **Loser Ziegel** (fallen gelassen, geworfen): passt genau in eine Ziegelform (v3 11:44) und ist etwa halb so breit wie ein Pyramidenfeld (v3 6:14, Ziegel in der Hand vor dem gelb markierten Feld) [B]. Nachbau: 1,15 m Kante (Feld 2,5 m, Forminneres 1,1 m).
+- **Ziegel in der Hand** (Ego-Sicht): ein Ziegel zwischen beiden Händen, rechts unter der Bildmitte, etwa 54–73 % der Bildbreite, Oberkante bei etwa 2/3 der Bildhöhe (v3 3:40, 3:45, 6:14 mit 1/4) [B].
+- **Mehrere Ziegel** stehen als Säule übereinander an derselben Stelle. Bei 6/6 und 7/7 reicht sie bis zum oberen Bildrand (v3 zwischen 6:50 und 11:00, Kontaktbogen `build/video_frames/ziegel/hand_sheet.jpg`) [B].
+
+## Gebäude aufheben und verschieben (ausgewertet für 0.9.5)
+Einzelbilder in `build/video_frames/treffer2/` (nicht im Git).
+- **Auslöser:** E gedrückt halten; Tooltip „E GEDRÜCKT HALTEN Aufheben“ [V]. Das geht auch mit Händen oder Lehmschale in der Hand, nicht nur mit dem Hammer [V] (v5 0:21:31, v3 20:10).
+- **Haltezeit:** Fortschrittsring am Fadenkreuz („Picking up …“). Das Halten dauert unter 1 s (Ring bei v5 0:21:29,7, Gebäude bei 0:21:29,95 getragen) [B].
+- **Beim Tragen:**
+  - Werkzeugplatz 1 zeigt das Gebäude [V].
+  - Gegenstandsleiste: „Trägt · Standventilator – LMB setzen · R drehen · Q gedrückt halten einpacken“ [V] (v5 0:21:30, v2 1:06:30).
+  - Das Modell hängt verkleinert in den Händen vor der Kamera [V] (Lager v2 1:06:30; Ventilator, Ziegelform, Formenregal v5 0:26:07, vS 0:16:44).
+  - Am Ziel steht ein Geistermodell in voller Größe: grün = frei, rot = blockiert [V]. Der Tooltip nennt den Grund („Da ist etwas im Weg“) [V].
+- **Einpacken:** Q halten beim Tragen gibt denselben Betrag wie Abreißen (+24 beim Ventilator) [V] (v5 0:26:07).
+- **Absetzen:** LMB. Danach hat man sofort wieder leere Hände [V] (v5 0:21:31).
+- **Laufen:** frei über die Pyramidenstufen [V] (v2 1:04–1:06). Ob man beim Tragen klettern kann, ist nicht belegt.
+- **Gefülltes Lager** lässt sich aufheben, der Inhalt bleibt (950/2500 → danach 927/2500) [V/B] (v2 1:06:29). Eine Meldung „erst leeren“ gibt es nirgends.
+- **Blockade-Hinweis:** Gebäude, die Ziegelplätze einer Schicht blockieren, werden rot gefärbt. Dazu kommt eine HUD-Meldung („… blockiert 2 Ziegel auf Schicht 13 – E halten, um es zu verschieben“) [V] (v2 1:07:26, 1:11:52, 1:12:09). Den Text formulieren wir selbst.
+- Auch Arbeitsposten und Fahrzeuge sind aufhebbar [V] (v5 0:42:41, klein).
+- **Schlittenaufzug, zweite Suche (0.9.5):** wieder nicht gefunden. Durchgesehen: v5_ts 03–08 (0:20–1:22), vS_ts 02–03 (0:10–0:31), vI_ts 06 (0:58–1:10), vG_ts 11 (1:43–1:53), v2_ts 06–08 (0:50–1:15). In den noch offenen Abschnitten ist die Pyramide meist erst 1–3 Schichten hoch [B]. Der Nachbau („Schrägaufzug“) nutzt deshalb [A]-Werte.

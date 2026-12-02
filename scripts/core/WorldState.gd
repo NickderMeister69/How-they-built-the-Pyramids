@@ -44,6 +44,7 @@ var power := {"s": {}, "o": {}}   # Ergebnis von PowerSim.solve (nicht gespeiche
 var obj_tiles := {}
 var obj_out := {}
 var blocked := {}
+var held := {}           # getragene Gebäude: Objekt-ID -> {by, o}; o.pos/o.rot = alter Platz (nicht in objects)
 var decks := {}          # Feld eines Baugerüst-Decks -> Objekt-ID (das Feld zählt als Boden)
 var deck_anchors := {}   # Pyramidenzelle, an der ein Gerüst hängt -> Objekt-ID (nicht wegmeißeln)
 
@@ -137,6 +138,36 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 	objects[id] = o
 	rebuild_caches()
 	return id
+
+# --- Gebäude tragen (E halten) [V] --------------------------------------------
+## Diese Gebäude bleiben stehen: Monumente, Händlerstände, Karren und Trommel (haben eigenes Tragen/Schieben)
+const NOT_CARRYABLE := ["basar", "schabti_markt", "nilkai", "karren", "conga"]
+
+static func can_carry_type(type: String) -> bool:
+	return not is_monument(type) and not type in NOT_CARRYABLE
+
+## Objekt-ID, die dieser Spieler trägt, sonst -1
+func held_of(pname: String) -> int:
+	for oid in held:
+		if str(held[oid].by) == pname:
+			return oid
+	return -1
+
+## Aufheben: Gebäude verlässt die Welt (Inhalt bleibt im Eintrag erhalten)
+func pick_up(oid: int, pname: String) -> void:
+	held[oid] = {"by": pname, "o": objects[oid]}
+	objects.erase(oid)
+	rebuild_caches()
+
+## Absetzen an pos/rot (ohne Prüfung – die macht World.place_spot)
+func put_down(oid: int, pos: Vector3, rot: float) -> Dictionary:
+	var o: Dictionary = held[oid].o
+	o.pos = pos
+	o.rot = rot
+	held.erase(oid)
+	objects[oid] = o
+	rebuild_caches()
+	return o
 
 func remove_object(oid: int) -> void:
 	objects.erase(oid)
@@ -282,6 +313,39 @@ static func deck_aim(hit_pos: Vector3, normal: Vector3) -> Vector3:
 	if absf(normal.y) < 0.5:
 		return hit_pos - normal * 0.3 + Vector3(0, Cfg.BRICK, 0)
 	return hit_pos + normal * 0.3
+
+# --- Schrägaufzug ------------------------------------------------------------
+## Lage aus dem Zielpunkt: ein Feld auf dem Boden direkt vor der untersten Schicht, Blick zur Pyramide.
+## Gibt {pos, rot} oder {err} zurück.
+func lift_place(aim: Vector3) -> Dictionary:
+	var c := BeltSim.unkey(BeltSim.world_to_tile(self, aim))
+	if c.z != 0:
+		return {"err": "Der Aufzug gehört unten an den Fuß der Pyramide."}
+	var out := deck_outward(c.x, c.y, -1)
+	var din: Vector2i = -BeltSim.DIRS[out]
+	if BeltSim.pyramid_cell(self, c.x, c.y, 0) >= 0 or BeltSim.pyramid_cell(self, c.x + din.x, c.y + din.y, 0) < 0:
+		return {"err": "Stell den Aufzug direkt vor die unterste Schicht."}
+	var k := BeltSim.key(c.x, c.y, 0)
+	if belts.has(k) or shafts.has(k) or shaft_alias.has(k) or obj_tiles.has(k):
+		return {"err": "Da ist etwas im Weg."}
+	return {"pos": BeltSim.tile_center(self, k), "rot": yaw_of_dir((out + 2) % 4)}
+
+## Oberste Stufe, die der Käfig von hier erreicht: die Schräge hinauf, solange jede Stufe fertig ist.
+## Vector3i(i, j, stufe); stufe 0 = noch keine.
+func lift_top(pos: Vector3, rot: float) -> Vector3i:
+	var c := BeltSim.unkey(BeltSim.world_to_tile(self, pos))
+	var dv: Vector2i = BeltSim.DIRS[BeltSim.dir_from_yaw(rot)]
+	var top := Vector3i(c.x, c.y, 0)
+	for k in range(1, layout.layers + 1):
+		var t := Vector2i(c.x + dv.x * k, c.y + dv.y * k)
+		if not BeltSim.solid(self, t.x, t.y, k - 1):
+			break
+		top = Vector3i(t.x, t.y, k)
+	return top
+
+## Fahrzeit für eine Fahrt bis zur Stufe lvl (Weg entlang der 45°-Schräge).
+static func lift_time(lvl: int) -> float:
+	return maxf(Cfg.LIFT_MIN_TIME, lvl * Cfg.BRICK * sqrt(2.0) / Cfg.LIFT_SPEED)
 
 ## Mitte des Decks relativ zu pos in lokalen Koordinaten (für Vorschau und Modell).
 static func deck_center_local(type: String) -> Vector3:
@@ -949,6 +1013,13 @@ func to_dict() -> Dictionary:
 		var o: Dictionary = objects[oid].duplicate(true)
 		o.pos = _v3(o.pos)
 		objs[str(oid)] = o
+	# Getragene Gebäude stehen im Spielstand an ihrem alten Platz; held_by braucht nur ein beitretender Gast
+	var held_by := {}
+	for oid in held:
+		var o: Dictionary = (held[oid].o as Dictionary).duplicate(true)
+		o.pos = _v3(o.pos)
+		objs[str(oid)] = o
+		held_by[str(oid)] = str(held[oid].by)
 	var pls := {}
 	for pn in players:
 		var p: Dictionary = players[pn].duplicate(true)
@@ -969,6 +1040,7 @@ func to_dict() -> Dictionary:
 		"play_time": play_time,
 		"next_id": next_id,
 		"objects": objs,
+		"held_by": held_by,
 		"players": pls,
 		"loose": ls,
 		"plans_bought": plans_bought.duplicate(),

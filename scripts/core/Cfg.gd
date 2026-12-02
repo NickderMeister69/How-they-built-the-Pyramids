@@ -3,14 +3,21 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.4"
+const GAME_VERSION := "0.9.5"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 20
+const NET_PROTOCOL := 21
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
 const LAYERS_GRAND := 43            # [B] Große Pyramide 105.995 Ziegel
 const BRICK := 2.5                  # [V] Schichthöhe 2,5 m ("2.5 m up")
+## Loser Ziegel (geworfen, fallen gelassen) – Kantenlänge in m [B]: passt genau in eine Ziegelform (v3 11:44)
+## und ist etwa halb so breit wie ein Pyramidenfeld (v3 6:14). Vor 0.9.5: fast ein ganzes Feld (2,45 m).
+const LOOSE_BRICK := 1.15
+## Ziegel in der Hand (Ego-Sicht) [B v3 3:40/6:14]: ein Ziegel rechts unter der Bildmitte (ca. 54–73 % der
+## Bildbreite), also knapp 1/5 der Bildbreite. Vor 0.9.5 war er ein Viertel breit und saß weiter rechts.
+const HAND_BRICK := 0.26
+const HAND_STACK_SHOW := 10           # [B v3 6:50–11:00: 6/6 und 7/7 stehen als Säule bis zum oberen Bildrand]
 const PYRAMID_CENTER := Vector3(0, 0, 0)
 const CAPSTONE_VALUE := 100         # [V] Schicht 26: "Ziegel im Wert von 100"
 const LAYER_BONUS_SHARE := 0.8       # [V v2 72:30–73:20] Schicht fertig: +80 % ihres Ziegelwerts (121×7×0,8 = 678, 49×8 → 314, 9×10 → 72)
@@ -155,6 +162,14 @@ const RAMP_LEN := 3                   # [V] Steinrampe: „drei Blöcke lang“ 
 ## hinaus, Pfosten bis auf die tieferen Stufen. Größe in Feldern [B] grob aus den Bildern: x = entlang der Kante,
 ## y = nach außen. Das breite Gerüst ist „doppelt breit“ [V Kartentext].
 const DECK_SIZE := {"geruest": Vector2i(2, 2), "geruest_breit": Vector2i(4, 2)}
+## Schrägaufzug [V Karte vS 1:04:49 / v5 0:25:00: 200 Münzen, frei ab 800, „Käfig, der dich und ein Gebäude eine
+## Pyramidenseite hinaufzieht“]. Bau und Fahrt sind in keinem Video zu sehen → Ablauf und Werte [A].
+const LIFT_SPEED := 5.0               # [A] m/s entlang der Stufenschräge (ganze Pyramide ≈ 18 s)
+const LIFT_MIN_TIME := 2.0            # [A] s kürzeste Fahrt
+## Gebäude tragen [V Tooltip „E GEDRÜCKT HALTEN Aufheben/Verschieben“]: Haltezeit und Tragen [A]
+const MOVE_HOLD := 0.5                # [B] s E halten (Ring v5 0:21:29,7 → getragen 0:21:29,95: unter 1 s)
+const MOVE_REACH := 8.0               # [A] m Abstand zum Aufheben
+const CARRY_MODEL := 0.3              # [A] m größte Kante des verkleinerten Modells in den Händen [V: Modell klein in der Hand]
 const DECK_PRICE_MULT := 1.08         # [V] Folgepreis ×1,08: 40→43; 14 Erstattungen in v5/vS passen genau zu round(70·1,08ⁿ)/2
 const THROW_FLIGHT := 0.8             # s Flugzeit (nur Anzeige)
 const PALM_FLIGHT := 2.4
@@ -349,6 +364,10 @@ const PLANS := {
 	"geruest_breit": {"name": "Breites Baugerüst", "cat": "pyramide", "cost": 70, "step": 0, "mult": DECK_PRICE_MULT, "unlock": 0, "grid": true,
 		"short": "Doppelt so lang wie das Baugerüst – genug Platz für große Gebäude.",
 		"desc": "Vier Felder entlang der Stufenkante und zwei nach außen. Zusammen mit der Stufe dahinter trägt es auch ein Lager oder einen Ziegeltribok. Abreißen erst, wenn es leer ist. Jedes weitere breite Gerüst kostet 8 % mehr."},
+	# Schrägaufzug [V Preis 200, frei ab 800]; Name eigen, Folgepreis ×1,08 wie bei den Gerüsten [A]
+	"schlittenaufzug": {"name": "Schrägaufzug", "cat": "pyramide", "cost": 200, "step": 0, "mult": DECK_PRICE_MULT, "unlock": 800, "grid": true,
+		"short": "Ein Käfig auf Kufen zieht dich samt getragenem Gebäude die Pyramide hinauf.",
+		"desc": "Gehört an den Fuß einer Pyramidenseite und zeigt von selbst zur Pyramide. E: einsteigen – der Käfig fährt die Stufen hinauf bis zur obersten fertigen Stufe darüber und kommt leer zurück. Was du trägst, fährt mit: Ziegel oder ein aufgehobenes Gebäude (Tempo geschätzt)."},
 	"meissel": {"name": "Maurermeißel", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
 		"short": "Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren.",
 		"desc": "Einmal kaufen, dann mit dem Hammer auswählen: Linksklick auf einen Pyramidenziegel schlägt ihn heraus. Nur Ziegel, auf denen nichts liegt."},

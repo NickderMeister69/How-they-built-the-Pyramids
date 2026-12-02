@@ -50,6 +50,27 @@ func _run() -> void:
 		var kr := ws.add_object("karren", BeltSim.tile_center(ws, BeltSim.key(i0 - 3, -(half + 2), 0)), PI * 0.5)
 		ws.objects[kr].bricks = [1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
 		world._apply_full_state()
+	# 0.9.5: Ziegelgröße prüfen – N Ziegel in der Hand, ein Formenregal und lose Ziegel vor der Kamera (Kamera bei 0,1.6,-60 Blick -z)
+	if args.has("bricks") and world.is_server():
+		var ws := world.state
+		var st: Array = []
+		for i in int(args.bricks):
+			st.append(Cfg.MAT_PLAIN)
+		ws.ensure_player(world.my_name()).stack = st
+		ws.add_object("rack", Vector3(-2.5, 0, -66), 0.0, false)
+		for i in 3:
+			ws.loose[ws.new_id()] = {"mat": Cfg.MAT_PLAIN, "pos": Vector3(1.0 + i * 1.6, Cfg.LOOSE_BRICK * 0.5, -65.0 - i * 0.7), "rot": Vector3(0, 0.3 * i, 0)}
+		world._apply_full_state()
+	# 0.9.5: Schrägaufzug am Fuß der Südseite (mit --demo 7300) und ein getragener Ventilator in den Händen
+	if args.has("lift") and world.is_server():
+		var ws := world.state
+		var half := int(ws.layout.base_side / 2)
+		var lp := ws.lift_place(BeltSim.tile_center(ws, BeltSim.key(6, -(half + 1), 0)))
+		if not lp.has("err"):
+			ws.add_object("schlittenaufzug", lp.pos, lp.rot)
+		var fid := ws.add_object("fan", Vector3(40, 0, -80), 0.0)
+		ws.pick_up(fid, world.my_name())
+		world._apply_full_state()
 	# 0.9.4: Baugerüste an der Südseite (mit --demo 7300): klein auf Stufe 2 mit Band, breit auf Stufe 3 mit Lager
 	if args.has("decks") and world.is_server():
 		var ws := world.state

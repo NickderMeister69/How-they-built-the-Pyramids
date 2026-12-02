@@ -1,5 +1,31 @@
 # Entwicklungsstand
 
+**Version 0.9.5 · 02.12.2026 · Gebäude versetzen, Schrägaufzug, Ziegel in Originalgröße**
+
+## Neu in 0.9.5 (getestet)
+
+- **Gebäude versetzen (E gedrückt halten)** [V v5 0:21:29–0:21:31, v2 1:06:29, vS 0:16:44]:
+  - Geht mit jedem Werkzeug. Nach 0,5 s [B: im Original unter 1 s] trägt man das Gebäude, samt Inhalt (ein volles Lager bleibt voll [V]).
+  - Kurz E drücken benutzt das Gebäude wie bisher; die Aktion kommt jetzt beim Loslassen.
+  - Beim Tragen: kleines Modell zwischen den Händen [V], am Ziel eine Vorschau in voller Größe, grün = frei, rot = blockiert, mit Grund [V].
+  - Tasten: LMB absetzen, R drehen, Q gedrückt halten einpacken. Einpacken erstattet wie Abreißen [V „Einpacken +24“].
+  - Absetzen prüft der Server mit denselben Regeln wie beim Bauen (gemeinsame `World.place_spot`).
+  - Andere Spieler sehen das Gebäude klein vor der Brust der Figur.
+  - Nicht tragbar: Monumente, Ziegelbasar, Shabti-Markt, Nilkai, Karren, Trommel. Gerüste nur leer und ohne Spieler darauf.
+  - Technik: Das Gebäude verlässt beim Aufheben die Welt (`WorldState.held`). Maschinen, Bänder und Shabti laufen deshalb nicht gegen ein Gebäude, das unterwegs ist.
+  - Ein Shabti, dessen Arbeitsposten getragen wird, wartet und arbeitet danach weiter.
+  - Speichern während des Tragens schreibt das Gebäude an seinen alten Platz; verlässt der Träger das Spiel, geht es dorthin zurück.
+- **Schrägaufzug** (eigener Name; Original: Schlittenaufzug, 200 Münzen, frei ab 800 [V]):
+  - Gehört auf das Feld direkt vor der untersten Schicht und dreht sich selbst zur Pyramide.
+  - E: Der Käfig zieht die Figur die Stufen hinauf bis zur obersten fertigen Stufe davor und fährt leer zurück. Was man trägt, fährt mit.
+  - Benutzung und Aussehen sind in keinem Video zu sehen, deshalb [A]: Tempo 5 m/s entlang der Schräge (ganze Pyramide ≈ 18 s), mindestens 2 s, Folgepreis ×1,08 wie bei den Gerüsten.
+  - Modell: Holzkäfig auf Kufen, Schienen die Stufen hinauf.
+- **Ziegel in Originalgröße** (Nicks Wunsch) [B v3 3:40, 6:14, 11:44]:
+  - Lose (geworfene, fallen gelassene) Ziegel sind jetzt 1,15 m groß statt 2,45 m. Sie passen in eine Ziegelform, etwa halb so groß wie ein Pyramidenfeld.
+  - Der Ziegel in der Hand ist schmaler (knapp 1/5 der Bildbreite) und sitzt wie im Original rechts unter der Bildmitte. Mehrere Ziegel stapeln sich weiter als Säule (Original: 7/7 bis zum oberen Bildrand).
+  - Der Stapel auf der Figur ist kleiner.
+- Hilfe ergänzt. Protokoll 21. Spielstand-Version unverändert (getragene Gebäude stehen im Spielstand an ihrem Platz).
+
 **Version 0.9.4 · 02.12.2026 · Baugerüste, „Shabti“ statt „Schabti“**
 
 ## Neu in 0.9.4 (getestet)
@@ -435,7 +461,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
-7. **Reiter „Pyramide“** [V v5 0:25:00]: nur noch der **Schlittenaufzug** (frei ab 800, danach 200 [V vS 1:04:49]). Kartentext: Käfig, der dich und ein Gebäude eine Pyramidenseite hinaufzieht. Bau und Fahrt sind in keinem durchgesehenen Videoabschnitt zu sehen (siehe `docs/REFERENZ_VIDEOS.md`). Dafür fehlt uns noch das **Verschieben von Gebäuden (E halten)** [V Tooltip vS 1:22:10] – geplant: beides zusammen in 0.9.5, Werte [A]. Steinrampe (0.9.3), Baugerüste (0.9.4), Maurermeißel und Ziegeltribok (0.9.0) sind drin.
+7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Zum Tragen fehlt noch der rote **Blockade-Hinweis** des Originals: Gebäude, die Ziegelplätze einer Schicht blockieren, werden rot, dazu eine Meldung „… blockiert N Ziegel auf Schicht X – E halten, um es zu versetzen“ [V v2 1:07:26, 1:11:52].
 8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Sänfte des Pharaos (250).
 9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) – welche Zutaten und Segen es gibt, zeigt das Video nicht.
 
@@ -462,13 +488,15 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
 - Veredeln: Glasurofen-Tempo und -Kapazität, Schreiberbank-Tempo, die höheren Polierrad-Stufen und der Wellenbonus sind geschätzt [A].
-- Lager und Bänder auf der Pyramide lassen sich nur abreißen, nicht wie im Original mit „E halten“ aufheben und versetzen. Das gilt auch für Baugerüste.
+- Bänder und Wellen lassen sich nicht tragen (im Original nicht gesehen), nur abreißen.
+- Gebäude tragen und Schrägaufzug: headless über Netzwerktest geprüft, nicht von Hand mit Tastatur/Maus gespielt. Ob man beim Tragen klettern kann, ist im Original nicht belegt; bei uns geht es.
+- Schrägaufzug: Die Schienen zeigen den Stand beim Bauen bzw. der letzten Fahrt. Man fährt nur über eine durchgehende Reihe fertiger Stufen direkt vor dem Aufzug. Ein Karren, den man schiebt, fährt nicht gezielt mit.
 - Baugerüste: Größe nur grob aus den Bildern [B]. Das Geländer ist reine Optik (keine Kollision) und läuft durch Gebäude, die bis an den Rand reichen; man kann vom Deck fallen. Pfosten richten sich nach dem Zustand beim Bauen und können durch Dinge auf der tieferen Stufe ragen. Shabti nutzen Decks nicht gezielt.
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.4):
-- 316/316 Logik-Tests
-- 124/124 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.5):
+- 343/343 Logik-Tests
+- 135/135 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

@@ -1,10 +1,11 @@
-# Übergabe (Stand 02.12.2026, 15:40 – Claude Code in VS Code, 0.9.4 fertig, nicht committet)
+# Übergabe (Stand 02.12.2026, 16:20 – Claude Code in VS Code, 0.9.5 fertig, nicht committet)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Stand
-- Letzter Commit: **v0.9.3** (`652f188`). **0.9.4 ist fertig und getestet, aber noch nicht committet** (Commit macht Nick): Baugerüst und breites Baugerüst (Folgepreis ×1,08 [V]), „Shabti“ statt „Schabti“, Testläufe überschreiben `settings.cfg` nicht mehr. 316/316 Logik, 124/124 Netzwerk. Bericht: `docs/BERICHT_0.9.4.md`.
-- **Offen von Nick:** Rückmeldung zu den Sounds (`build\sounds\*.wav`); Entscheidung zum Schlittenaufzug (siehe unten).
+- Letzter Commit: **v0.9.4** (`a72e023`, Nick über VS Code). **0.9.5 ist fertig und getestet, aber noch nicht committet:** Gebäude versetzen (E halten), Schrägaufzug ([A]-Werte), Ziegel in Originalgröße (Nicks Wunsch), Aufzugschienen auf den Stufenkanten (Nicks Hinweis). 343/343 Logik, 135/135 Netzwerk. Bericht: `docs/BERICHT_0.9.5.md`.
+- **Offen von Nick:** Rückmeldung zu den Sounds (`build\sounds\*.wav`); Gefühl beim E-Halten und bei der Aufzugfahrt von Hand prüfen.
+- Nick committet über VS Code: die Commit-Nachricht als mehrzeiligen Text für das Nachrichtenfeld liefern.
 - Nicks Spielername in `settings.cfg` steht durch frühere Netzwerktests auf „Gast“ (seit 0.9.4 passiert das nicht mehr). Nick kann ihn im Menü ändern.
 
 ## Nicks Auftrag (02.12.2026)
@@ -29,7 +30,7 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
   Einzelbild in voller Größe: `ffmpeg -ss 0:25:00 -i <video> -frames:v 1 bild.png`
 
 ## Nächste Schritte (in dieser Reihenfolge)
-1. ~~Gerüstplattformen~~ erledigt in 0.9.4. **Schlittenaufzug** (200 [V]): in keinem Video benutzt (Fundstellen und durchgesehene Abschnitte in `docs/REFERENZ_VIDEOS.md`). Vorschlag für 0.9.5: zuerst **Gebäude verschieben (E halten)** [V Tooltip], dann den Aufzug mit [A]-Werten. Nick fragen. Noch nicht durchgesehen: v5 0:30–1:21, vS 0:00–0:41 und weitere (siehe REFERENZ_VIDEOS).
+1. ~~Gerüstplattformen~~ (0.9.4), ~~Gebäude versetzen und Schrägaufzug~~ (0.9.5). Rest dazu: **roter Blockade-Hinweis** (offene Aufgabe 7, [V v2 1:07:26, 1:11:52], Texte eigen).
 2. **Sänfte des Pharaos (250)**: ebenfalls in den Videos suchen (v5 ab ca. 0:54:06, Seite „Spaß und Chaos“).
 3. **Punkte 2, 3, 4, 9** (Mittagsherd, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte jetzt in den Videos suchen und nichts erfinden.
 4. OpenCode-Aufgabe schreiben: `docs/BAUPLAENE.md` um die Baugerüste ergänzen (Werte aus `Cfg.gd`).

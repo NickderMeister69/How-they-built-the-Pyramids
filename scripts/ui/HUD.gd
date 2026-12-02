@@ -473,9 +473,9 @@ func _update_tip(lp: Player) -> void:
 		_tip.visible = false
 		_tip_key = ""
 		return
-	var key := str(t) + str(lp.interaction.demolish_progress > 0.0)
+	var key := str(t) + str(lp.interaction.hold_progress() > 0.0)
 	_tip.visible = true
-	if key == _tip_key and lp.interaction.demolish_progress <= 0.0:
+	if key == _tip_key and lp.interaction.hold_progress() <= 0.0:
 		return
 	_tip_key = key
 	for c in _tip_box.get_children():
@@ -499,12 +499,12 @@ func _update_tip(lp: Player) -> void:
 		h.add_child(Ui.key_badge(str(line[0])))
 		h.add_child(Ui.label(str(line[1]), 15, Color(0.95, 0.93, 0.88)))
 		_tip_box.add_child(h)
-	if lp.interaction.demolish_progress > 0.0:
+	if lp.interaction.hold_progress() > 0.0:
 		var pb := ProgressBar.new()
 		pb.custom_minimum_size = Vector2(200, 6)
 		pb.show_percentage = false
 		pb.max_value = 1.0
-		pb.value = lp.interaction.demolish_progress
+		pb.value = lp.interaction.hold_progress()
 		_tip_box.add_child(pb)
 
 func _update_item(lp: Player) -> void:
@@ -518,7 +518,15 @@ func _update_item(lp: Player) -> void:
 		Player.TOOL_HANDS:
 			var tid := world.state.pushed_trolley(world.my_name())
 			var carried: Array = inv.get("carried", [])
-			if carried.size() > 0 and world.state.shabti.has(int(carried[0])):
+			var held := world.state.held_of(world.my_name())
+			if held >= 0:
+				# [V „Trägt · Standventilator  [LMB] setzen · [R] drehen · [Q] gedrückt halten einpacken“] – eigene Formulierung
+				icon.kind = "brick"
+				_item_tag.text = "TRAGEN"
+				_item_title.text = "Trägt · %s" % WorldState._plan_name(str(world.state.held[held].o.type))
+				_item_hint.text = "[Linksklick] absetzen · [R] drehen · [Q] gedrückt halten: einpacken"
+				_item_count.text = ""
+			elif carried.size() > 0 and world.state.shabti.has(int(carried[0])):
 				icon.kind = "shabti"
 				_item_tag.text = "SHABTI"
 				_item_title.text = "Shabti · %s (next) 1/%d" % [world.state.shabti[int(carried[0])].name, carried.size()]

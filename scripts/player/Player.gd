@@ -36,6 +36,7 @@ var heat := 0.0
 var in_shade := false
 var rested_t := 0.0
 var _flight_t := 0.0        # Palmenschleuder: Restflugzeit
+var _ride := {}             # Schrägaufzug: {a, b, t, dur, n} – leer = keine Fahrt
 var drink_cd := 0.0         # Sekunden bis zum nächsten Schluck aus dem Wasserkrug
 var collapsed_t := 0.0
 var _shade_t := 0.0
@@ -89,6 +90,13 @@ func set_tool(t: int) -> void:
 	Sfx.play("click")
 	if interaction:
 		interaction.on_tool_changed()
+
+## Gebäude, das dieser Spieler trägt (Eintrag aus state.held), sonst {}
+func _held_obj() -> Dictionary:
+	if world == null or world.state == null:
+		return {}
+	var oid := world.state.held_of(player_name)
+	return world.state.held[oid].o if oid >= 0 else {}
 
 func inventory() -> Dictionary:
 	if world == null or world.state == null:
@@ -146,6 +154,21 @@ func _physics_process(delta: float) -> void:
 	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
 		velocity.y = Cfg.CLIMB_SPEED * mult
 	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
+	# Schrägaufzug: der Käfig zieht die Figur die Schräge hinauf, knapp über den Stufenkanten
+	if not _ride.is_empty():
+		_ride.t += delta
+		var u := clampf(float(_ride.t) / float(_ride.dur), 0.0, 1.0)
+		var lift_y := Cfg.BRICK * 0.55 * minf(1.0, u * float(_ride.n) * 2.0)
+		global_position = (_ride.a as Vector3).lerp(_ride.b, u) + Vector3(0, lift_y, 0)
+		velocity = Vector3.ZERO
+		if u >= 1.0:
+			global_position = _ride.b
+			_ride = {}
+		_send_t += delta
+		if _send_t >= 0.05:
+			_send_t = 0.0
+			world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, (inv.get("stack", []) as Array).size())
+		return
 	# Palmenschleuder: Flugbahn ohne Lenkung, bis man landet
 	if _flight_t > 0.0:
 		_flight_t -= delta
@@ -191,6 +214,15 @@ func _physics_process(delta: float) -> void:
 		world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, n)
 
 ## Schleudert die Figur auf einer Wurfparabel in PALM_FLIGHT Sekunden zum Ziel.
+## Schrägaufzug: von a die Stufen hinauf nach b in dur Sekunden (n Stufen); Eingaben sind solange aus
+func ride(a: Vector3, b: Vector3, dur: float, n: int) -> void:
+	_ride = {"a": a, "b": b, "t": 0.0, "dur": maxf(0.1, dur), "n": maxi(1, n)}
+	_flight_t = 0.0
+	velocity = Vector3.ZERO
+
+func riding() -> bool:
+	return not _ride.is_empty()
+
 func launch(target: Vector3) -> void:
 	var t := Cfg.PALM_FLIGHT
 	var d := target - global_position
@@ -288,6 +320,7 @@ func _update_tp_camera() -> void:
 	if avatar:
 		avatar.set_pitch(_pitch)
 		avatar.set_carry((inventory().get("stack", []) as Array).size(), tool)
+		avatar.set_held(_held_obj(), world)
 
 ## Glättung: Die Figur bewegt sich im Physik-Takt (60 Hz), der Bildschirm läuft schneller (z. B. 165 Hz).
 ## Damit Kamera und eigene Figur nicht ruckeln, wird zwischen den letzten zwei Physik-Positionen gemittelt
@@ -410,3 +443,4 @@ func _remote_update(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, _target_yaw, t)
 	if avatar:
 		avatar.set_carry(_remote_stack, _remote_tool)
+		avatar.set_held(_held_obj(), world)

@@ -16,6 +16,8 @@ var _whip: Node3D
 var _lash: Array[MeshInstance3D] = []
 var _stack: Node3D
 var _stack_n := -1
+var _carry: Node3D          # verkleinertes Gebäude in den Händen [V]
+var _carry_key := ""
 var _bob := 0.0
 var _swing := 0.0
 
@@ -138,10 +140,25 @@ func _ready() -> void:
 	headm.position.y = 0.11
 	_hammer.add_child(headm)
 	_stack = Node3D.new()
-	_stack.position = Vector3(0.42, -0.42, -0.75)
+	_stack.position = Vector3(0.25, -0.31, -0.75)   # [B] wie im Original rechts unter der Bildmitte
 	add_child(_stack)
 
 var _blow := 0.0
+
+## Getragenes Gebäude als kleines Modell zwischen den Händen (leer = keins) [V v2 1:06:30]
+func set_carry(d: Dictionary, world: World) -> void:
+	var key := "" if d.is_empty() else "%s:%s" % [d.type, str(d.get("rot", 0.0))]
+	if key == _carry_key:
+		return
+	_carry_key = key
+	if _carry:
+		_carry.queue_free()
+		_carry = null
+	if d.is_empty():
+		return
+	_carry = WorldObjectView.miniature(self, d, world, Cfg.CARRY_MODEL)
+	_carry.position = Vector3(0.2, -0.36, -0.85)   # rechts unter der Mitte, wie das Lager im Original [V v2 1:06:30]
+	_carry.rotation.y = 0.5
 
 func swing() -> void:
 	_swing = 1.0
@@ -163,14 +180,14 @@ func update_state(tool: int, bowl_g: int, stack: Array, moving: bool, delta: flo
 		for c in _stack.get_children():
 			c.queue_free()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.34, 0.34, 0.34)
-		for i in mini(stack_n, 10):
+		bm.size = Vector3.ONE * Cfg.HAND_BRICK
+		for i in mini(stack_n, Cfg.HAND_STACK_SHOW):
 			var b := MeshInstance3D.new()
 			b.mesh = bm
 			b.material_override = WorldBuilder.brick_material(int(stack[stack_n - 1 - i]))
-			b.position = Vector3(randf_range(-0.012, 0.012), i * 0.345, 0)
+			b.position = Vector3(randf_range(-0.01, 0.01), i * (Cfg.HAND_BRICK + 0.004), 0)
 			_stack.add_child(b)
-	_stack.visible = tool == 1
+	_stack.visible = tool == 1 and _carry == null
 	if moving:
 		_bob += delta * 9.0
 	_swing = maxf(0.0, _swing - delta * 4.0)

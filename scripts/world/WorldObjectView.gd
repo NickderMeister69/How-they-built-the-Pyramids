@@ -52,6 +52,7 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"horn": _build_horn()
 		"bastet": _build_bastet()
 		"palmenschleuder": _build_palm()
+		"schlittenaufzug": _build_lift()
 		"ziegeltribok": _build_tribok()
 		"conga": _build_conga()
 		"garderobe": _build_wardrobe()
@@ -83,6 +84,48 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"zahnradhand": _build_claw()
 		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe": MachineModels.build(self)
 	apply(d)
+
+## Verkleinertes Modell ohne Kollision, z. B. das getragene Gebäude in den Händen [V]. width = Breite in m.
+static func miniature(parent: Node3D, d: Dictionary, p_world: World, width: float) -> Node3D:
+	var pivot := Node3D.new()
+	parent.add_child(pivot)
+	var d2 := d.duplicate(true)
+	d2.pos = Vector3.ZERO
+	d2.rot = 0.0
+	var v := WorldObjectView.new()
+	pivot.add_child(v)
+	v.setup(-1, d2, p_world)
+	v.collision_layer = 0
+	v.remove_meta("kind")
+	v.set_process(false)
+	# nach der größten Kante skalieren und mittig setzen (hohe Modelle wie der Ventilator sonst zu groß)
+	var box := _local_aabb(v, v)
+	var big := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	v.position = -box.get_center()
+	pivot.scale = Vector3.ONE * (width / maxf(0.5, big))
+	return pivot
+
+## Umriss aller Meshes unter n, in Koordinaten von root (ohne Baum-Transformationen)
+static func _local_aabb(root: Node3D, n: Node, xf := Transform3D.IDENTITY) -> AABB:
+	var out := AABB()
+	var first := true
+	for c in n.get_children():
+		if not c is Node3D:
+			continue
+		var t: Transform3D = xf * (c as Node3D).transform
+		var b := AABB()
+		var has := false
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh:
+			b = t * (c as MeshInstance3D).get_aabb()
+			has = true
+		var sub := _local_aabb(root, c, t)
+		if sub.size != Vector3.ZERO:
+			b = sub if not has else b.merge(sub)
+			has = true
+		if has:
+			out = b if first else out.merge(b)
+			first = false
+	return out
 
 func _part(size: Vector3, pos: Vector3, color: Color, parent: Node3D = self) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -544,6 +587,65 @@ func _build_bastet() -> void:
 
 ## Palmenschleuder [V Karte]: zurückgebogene Palme mit Korb an der Spitze
 var _palm: Node3D
+## Schrägaufzug (eigenes Aussehen, im Original nicht zu sehen): Holzkäfig auf zwei Kufen, zwei Schienen
+## laufen die Stufen hinauf (lokal −Z zeigt zur Pyramide).
+var _cage: Node3D
+var _rails: Node3D
+
+func _build_lift() -> void:
+	_part(Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), WOOD_DARK)
+	_collider(Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0))
+	_cage = Node3D.new()
+	add_child(_cage)
+	var wood := Color(0.62, 0.45, 0.26)
+	for x in [-0.75, 0.75]:
+		var skid := _part(Vector3(0.14, 0.12, 1.9), Vector3(x, 0.26, 0), WOOD_DARK, _cage)
+		skid.name = "Kufe"
+		_part(Vector3(0.14, 0.18, 0.3), Vector3(x, 0.3, -1.0), WOOD_DARK, _cage).rotation.x = 0.6
+	_part(Vector3(1.7, 0.08, 1.7), Vector3(0, 0.36, 0), wood, _cage)
+	for cx in [-0.8, 0.8]:
+		for cz in [-0.8, 0.8]:
+			_part(Vector3(0.09, 2.0, 0.09), Vector3(cx, 1.36, cz), wood, _cage)
+	for y in [1.2, 2.32]:
+		_part(Vector3(1.7, 0.07, 0.07), Vector3(0, y, 0.8), wood, _cage)
+		_part(Vector3(1.7, 0.07, 0.07), Vector3(0, y, -0.8), wood, _cage)
+		_part(Vector3(0.07, 0.07, 1.7), Vector3(0.8, y, 0), wood, _cage)
+		_part(Vector3(0.07, 0.07, 1.7), Vector3(-0.8, y, 0), wood, _cage)
+	_part(Vector3(1.8, 0.1, 1.8), Vector3(0, 2.4, 0), WOOD_DARK, _cage)
+	_rails = Node3D.new()
+	add_child(_rails)
+	_lift_rails()
+
+## Schienen bis zur obersten fertigen Stufe vor dem Aufzug
+func _lift_rails() -> void:
+	if _rails == null or world == null or world.state == null or oid < 0:
+		return
+	for c in _rails.get_children():
+		c.queue_free()
+	var n := world.state.lift_top(position, rotation.y).z
+	if n < 1:
+		return
+	# Schienen liegen auf den Stufenkanten: Höhe = Abstand vom Aufzug + halbe Stufe
+	var b := Cfg.BRICK
+	var rail_len := n * b * sqrt(2.0)
+	for x in [-0.75, 0.75]:
+		var r := _part(Vector3(0.1, 0.1, rail_len), Vector3(x, n * b * 0.5 + b * 0.5 + 0.06, -n * b * 0.5), WOOD_DARK, _rails)
+		r.rotation.x = PI * 0.25
+		_part(Vector3(0.12, b * 0.5, 0.12), Vector3(x, b * 0.25, 0.0), WOOD_DARK, _rails)   # Bock unten
+
+## Fahrt: Käfig hinauf (dur), oben kurz halten, leer zurück (dur)
+func lift_ride(steps: int, dur: float) -> void:
+	_lift_rails()
+	if _cage == null:
+		return
+	var b := Cfg.BRICK
+	var up := func(u: float) -> void:
+		_cage.position = Vector3(0, u * steps * b + b * 0.55 * minf(1.0, u * steps * 2.0) * (1.0 if u < 0.999 else 0.0), -u * steps * b)
+	var tw := create_tween()
+	tw.tween_method(up, 0.0, 1.0, dur)
+	tw.tween_interval(0.6)
+	tw.tween_method(up, 1.0, 0.0, dur)
+
 func _build_palm() -> void:
 	_part(Vector3(1.4, 0.3, 1.4), Vector3(0, 0.15, 0), Color(0.6, 0.48, 0.3))
 	_palm = Node3D.new()
@@ -1305,6 +1407,11 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 		"palmenschleuder":
 			t.sub = str(Cfg.PLANS.palmenschleuder.short)
 			t.lines.append(["E", "Einsteigen und abheben"])
+		"schlittenaufzug":
+			var top := ws.lift_top(position, rotation.y).z
+			t.sub = "Fährt bis Stufe %d hinauf" % top if top >= 1 else "Vor dem Aufzug ist noch keine Stufe fertig"
+			if top >= 1:
+				t.lines.append(["E", "Einsteigen und hochfahren"])
 		"wasserkrug":
 			var lp: Player = world.local_player if world else null
 			if lp and lp.drink_cd > 0.0:

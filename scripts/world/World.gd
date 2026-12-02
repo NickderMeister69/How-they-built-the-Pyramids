@@ -62,9 +62,9 @@ func _ready() -> void:
 	belts = BeltRenderer.new(); belts.name = "Belts"; add_child(belts)
 	power_view = PowerRenderer.new(); power_view.name = "Power"; add_child(power_view)
 	_brick_mesh = BoxMesh.new()
-	_brick_mesh.size = Vector3.ONE * Cfg.BRICK * 0.98
+	_brick_mesh.size = Vector3.ONE * Cfg.LOOSE_BRICK
 	_brick_shape = BoxShape3D.new()
-	_brick_shape.size = Vector3.ONE * Cfg.BRICK * 0.98
+	_brick_shape.size = Vector3.ONE * Cfg.LOOSE_BRICK
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 func is_server() -> bool:
@@ -167,6 +167,10 @@ func ev_kicked(reason: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func ev_snapshot(d: Dictionary, p_roster: Dictionary) -> void:
 	state = WorldState.from_dict(d)
+	var hb: Dictionary = d.get("held_by", {})
+	for k in hb:
+		if state.objects.has(int(k)):
+			state.pick_up(int(k), str(hb[k]))
 	roster = p_roster
 	_apply_full_state()
 	_ensure_ship()
@@ -192,6 +196,10 @@ func _on_peer_disconnected(id: int) -> void:
 	if tid >= 0:
 		state.objects[tid].pusher = ""
 		_send_obj(tid)
+	var hid := state.held_of(pname)
+	if hid >= 0:
+		var ho: Dictionary = state.held[hid].o
+		ev_put.rpc(hid, state.put_down(hid, ho.pos, float(ho.rot)))
 	# getragene Shabti am letzten Ort absetzen
 	for sid in state.ensure_player(pname).carried:
 		if state.shabti.has(sid):
@@ -703,36 +711,40 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 	if state.coins < price:
 		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
 		return
-	if Cfg.PLANS[plan_id].get("grid", false):
-		pos = snap_to_grid(pos)
-	if plan_id == "steinrampe":
-		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(rot))
-	if WorldState.is_deck(plan_id):
-		# Baugerüst: Lage bestimmt der Server aus dem Zielpunkt (an der Stufenkante, nach außen)
-		var pl := state.deck_place(plan_id, pos, rot)
-		if pl.has("err"):
-			ev_toast.rpc_id(s, str(pl.err))
-			return
-		pos = pl.pos
-		rot = pl.rot
-	elif not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"], rot):
-		ev_toast.rpc_id(s, "Hier ist kein Platz.")
+	var spot := place_spot(plan_id, pos, rot)
+	if spot.has("err"):
+		ev_toast.rpc_id(s, str(spot.err))
 		return
-	if plan_id == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
-		ev_toast.rpc_id(s, "Das Nil-Wasserrad gehört direkt ans Flussufer.")
-		return
-	if plan_id == "tonschoepfer" and not PowerSim.near_bank(pos, Cfg.TONSCHOEPFER_BANK):
-		ev_toast.rpc_id(s, "Der Tonschöpfer muss nah am Flussufer stehen.")
-		return
-	if plan_id == "schlammrad" and not PowerSim.near_bank(pos, Cfg.SCHLAMMRAD_BANK):
-		ev_toast.rpc_id(s, "Das Nil-Schlammrad muss nah am Flussufer stehen, um Grubenlehm zu schöpfen.")
-		return
+	pos = spot.pos
+	rot = spot.rot
 	state.coins -= price
 	state.plans_bought[plan_id] = int(state.plans_bought.get(plan_id, 0)) + 1
 	var oid := state.add_object(plan_id, pos, rot)
 	ev_obj_add.rpc(oid, state.objects[oid], state.coins, state.plans_bought)
 	ev_sfx.rpc("buy", pos)
 	ev_feed.rpc("%s hat %s gebaut (-%s)" % [pname, plan.name, Ui.fmt(price)])
+
+## Lage für ein Gebäude an einem Zielpunkt – Bauen, Absetzen und die Vorschau nutzen denselben Weg.
+## Gibt {pos, rot} oder {err} zurück.
+func place_spot(type: String, pos: Vector3, rot: float) -> Dictionary:
+	if Cfg.PLANS.has(type) and Cfg.PLANS[type].get("grid", false):
+		pos = snap_to_grid(pos)
+	if type == "steinrampe":
+		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(rot))
+	if WorldState.is_deck(type):
+		# Baugerüst: Lage aus dem Zielpunkt (an der Stufenkante, nach außen)
+		return state.deck_place(type, pos, rot)
+	if type == "schlittenaufzug":
+		return state.lift_place(pos)
+	if not placement_free(pos, type, type in ["arbeitsposten", "lager", "crate"], rot):
+		return {"err": "Hier ist kein Platz."}
+	if type == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
+		return {"err": "Das Nil-Wasserrad gehört direkt ans Flussufer."}
+	if type == "tonschoepfer" and not PowerSim.near_bank(pos, Cfg.TONSCHOEPFER_BANK):
+		return {"err": "Der Tonschöpfer muss nah am Flussufer stehen."}
+	if type == "schlammrad" and not PowerSim.near_bank(pos, Cfg.SCHLAMMRAD_BANK):
+		return {"err": "Das Nil-Schlammrad muss nah am Flussufer stehen, um Grubenlehm zu schöpfen."}
+	return {"pos": pos, "rot": rot}
 
 static func footprint(type: String) -> float:
 	return WorldState.footprint(type)
@@ -791,22 +803,22 @@ func req_sell(oid: int) -> void:
 	if not is_server() or not state.objects.has(oid):
 		return
 	var s := _sender()
-	var o: Dictionary = state.objects[oid]
-	if name_of(s) == "" or not _near(s, o.pos, 10.0) or o.type in ["basar", "schabti_markt"]:
+	if name_of(s) == "" or not _near(s, state.objects[oid].pos, 10.0):
 		return
+	_sell(s, oid)
+
+## Warum sich dieses Gebäude nicht abreißen/einpacken lässt ("" = geht)
+func sell_block(o: Dictionary, oid: int) -> String:
+	if o.type in ["basar", "schabti_markt"] or WorldState.is_monument(o.type):
+		return "Das bleibt stehen."
 	if bool(o.get("starter", false)) and state.placed_count < 1000:
-		ev_toast.rpc_id(s, "Startausstattung kann erst ab 1.000 Ziegeln entfernt werden.")
-		return
-	if WorldState.is_monument(o.type):
-		ev_toast.rpc_id(s, "Monumente bleiben stehen.")
-		return
-	if WorldState.is_deck(o.type):
+		return "Startausstattung kann erst ab 1.000 Ziegeln entfernt werden."
+	if WorldState.is_deck(o.type) and state.objects.has(oid):
 		var why := state.deck_busy(oid)
-		if why == "" and _deck_has_player(oid):
+		if why == "" and is_server() and _deck_has_player(oid):
 			why = "Geht nicht – auf dem Gerüst steht noch jemand."
 		if why != "":
-			ev_toast.rpc_id(s, why)
-			return
+			return why
 	var inside := 0
 	if MachineSim.MACHINES.has(o.type):
 		inside = o.inp.size() + o.out.size() + int(o.get("chips", 0))
@@ -815,17 +827,27 @@ func req_sell(oid: int) -> void:
 	elif o.type == "goldtruhe":
 		inside = int(o.gold)
 	if inside > 0:
-		ev_toast.rpc_id(s, "Erst leeren (%d drin)." % inside)
-		return
+		return "Erst leeren (%d drin)." % inside
 	if o.type == "lager" and not (o.bricks as Array).is_empty():
-		ev_toast.rpc_id(s, "Erst das Lager leeren (%d Ziegel drin)." % (o.bricks as Array).size())
+		return "Erst das Lager leeren (%d Ziegel drin)." % (o.bricks as Array).size()
+	return ""
+
+## Erstattung beim Abreißen: in der ersten Minute alles, danach die Hälfte [B]
+func sell_refund(o: Dictionary) -> int:
+	if not Cfg.PLANS.has(o.type):
+		return 0
+	var paid := Cfg.plan_price(o.type, maxi(int(state.plans_bought.get(o.type, 1)) - 1, 0))
+	return paid if state.play_time - float(o.t) <= Cfg.SELL_FULL_REFUND_S else paid / 2
+
+func _sell(s: int, oid: int) -> void:
+	var o: Dictionary = state.objects[oid]
+	var why := sell_block(o, oid)
+	if why != "":
+		ev_toast.rpc_id(s, why)
 		return
-	var refund := 0
+	var refund := sell_refund(o)
 	if Cfg.PLANS.has(o.type):
-		var n := int(state.plans_bought.get(o.type, 1)) - 1
-		var paid := Cfg.plan_price(o.type, maxi(n, 0))
-		refund = paid if state.play_time - float(o.t) <= Cfg.SELL_FULL_REFUND_S else paid / 2
-		state.plans_bought[o.type] = maxi(n, 0)
+		state.plans_bought[o.type] = maxi(int(state.plans_bought.get(o.type, 1)) - 1, 0)
 	if o.type in ["crate", "karren"]:
 		for m in o.bricks:
 			var lid := state.new_id()
@@ -839,6 +861,97 @@ func req_sell(oid: int) -> void:
 	state.remove_object(oid)
 	ev_obj_remove.rpc(oid, state.coins, state.plans_bought)
 	ev_feed.rpc("%s abgerissen (+%s)" % [Cfg.PLANS[o.type].name if Cfg.PLANS.has(o.type) else o.type, Ui.fmt(refund)])
+
+# ============================================================== Gebäude tragen (E halten) [V]
+@rpc("any_peer", "call_local", "reliable")
+func req_carry(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or not _near(s, o.pos, Cfg.MOVE_REACH):
+		return
+	var why := carry_block(pname, oid)
+	if why == "" and WorldState.is_deck(o.type) and _deck_has_player(oid):
+		why = "Geht nicht – auf dem Gerüst steht noch jemand."
+	if why == "" and oid in stations.values():
+		why = "Da ist gerade jemand dran."
+	if why != "":
+		ev_toast.rpc_id(s, why)
+		return
+	state.pick_up(oid, pname)
+	ev_held.rpc(oid, pname)
+
+## Warum dieser Spieler das Gebäude nicht aufheben kann ("" = geht); auch für den Tooltip beim Gast
+func carry_block(pname: String, oid: int) -> String:
+	var o: Dictionary = state.objects[oid]
+	if not WorldState.can_carry_type(o.type):
+		return "Das bleibt, wo es steht."
+	if state.held_of(pname) >= 0 or state.pushed_trolley(pname) >= 0 or _held_drum(pname) >= 0 \
+			or not (state.ensure_player(pname).get("carried", []) as Array).is_empty():
+		return "Du hast die Hände schon voll."
+	if WorldState.is_deck(o.type):
+		return state.deck_busy(oid)
+	return ""
+
+@rpc("any_peer", "call_local", "reliable")
+func req_put(pos: Vector3, rot: float) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var oid := state.held_of(pname)
+	if pname == "" or oid < 0 or not _near(s, pos, 10.0):
+		return
+	var spot := place_spot(str(state.held[oid].o.type), pos, rot)
+	if spot.has("err"):
+		ev_toast.rpc_id(s, str(spot.err))
+		return
+	ev_put.rpc(oid, state.put_down(oid, spot.pos, float(spot.rot)))
+	ev_sfx.rpc("click", spot.pos)
+
+## Q halten beim Tragen: einpacken – das Gebäude geht zurück an seinen Platz und wird dort abgerissen [V „Einpacken +24“]
+@rpc("any_peer", "call_local", "reliable")
+func req_pack() -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var oid := state.held_of(pname)
+	if pname == "" or oid < 0:
+		return
+	var why := sell_block(state.held[oid].o, -1)
+	if why != "":
+		ev_toast.rpc_id(s, why)
+		return
+	var ho: Dictionary = state.held[oid].o
+	ev_put.rpc(oid, state.put_down(oid, ho.pos, float(ho.rot)))
+	_sell(s, oid)
+
+@rpc("authority", "call_local", "reliable")
+func ev_held(oid: int, by: String) -> void:
+	if not synced:
+		return
+	if not is_server() and state.objects.has(oid):
+		state.pick_up(oid, by)
+	if views.has(oid):
+		views[oid].queue_free()
+		views.erase(oid)
+	Sfx.play("click")
+
+@rpc("authority", "call_local", "reliable")
+func ev_put(oid: int, d: Dictionary) -> void:
+	if not synced:
+		return
+	if not is_server():
+		state.held.erase(oid)
+		state.objects[oid] = d
+		state.rebuild_caches()
+	if views.has(oid):
+		views[oid].queue_free()
+		views.erase(oid)
+	_spawn_view(oid)
 
 @rpc("authority", "call_local", "reliable")
 func ev_obj_add(oid: int, d: Dictionary, coins: int, bought: Dictionary) -> void:
@@ -2366,6 +2479,37 @@ func ev_palm(oid: int) -> void:
 	if views.has(oid):
 		views[oid].palm_fire()
 		Sfx.play_at("whip", views[oid].global_position + Vector3(0, 2, 0), self)
+
+# ============================================================== Schrägaufzug
+var _lift_until := {}   # oid -> Spielzeit, bis der Käfig wieder unten ist (nur Server, nicht gespeichert)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_lift(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "schlittenaufzug" or not _near(s, o.pos, Cfg.INTERACT_REACH + 1.0):
+		return
+	if float(_lift_until.get(oid, 0.0)) > state.play_time:
+		ev_toast.rpc_id(s, "Der Käfig ist gerade unterwegs.")
+		return
+	var top := state.lift_top(o.pos, float(o.rot))
+	if top.z < 1:
+		ev_toast.rpc_id(s, "Vor dem Aufzug ist noch keine Stufe fertig – er fährt nur über gesetzte Ziegel.")
+		return
+	var dur := WorldState.lift_time(top.z)
+	_lift_until[oid] = state.play_time + dur * 2.0
+	ev_lift.rpc(oid, s, BeltSim.tile_center(state, BeltSim.key(top.x, top.y, top.z)), top.z, dur)
+
+## Käfig fährt hinauf und leer zurück; der Fahrgast fährt mit (Bewegung macht sein eigener Rechner)
+@rpc("authority", "call_local", "reliable")
+func ev_lift(oid: int, peer: int, target: Vector3, steps: int, dur: float) -> void:
+	if views.has(oid):
+		views[oid].lift_ride(steps, dur)
+		Sfx.play_at("crank", views[oid].global_position + Vector3(0, 1, 0), self)
+	if peer == multiplayer.get_unique_id() and local_player and views.has(oid):
+		(local_player as Player).ride(views[oid].global_position + Vector3(0, 0.25, 0), target + Vector3(0, 0.05, 0), dur, steps)
 
 ## Landepunkt der Palmenschleuder: oberste fertige Stufe der Pyramide auf der Seite der Palme
 func palm_target(from: Vector3) -> Vector3:
