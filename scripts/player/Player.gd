@@ -124,7 +124,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("tool_whip"):
 		set_tool(TOOL_WHIP)
 
+var _riding := false        # sitzt in einer Sänfte (für Pose und Aussteigen)
+
 func _physics_process(delta: float) -> void:
+	_update_litter_pose()
 	if not is_multiplayer_authority():
 		_remote_update(delta)
 		return
@@ -149,9 +152,15 @@ func _physics_process(delta: float) -> void:
 	var speed := Cfg.WALK_SPEED * mult
 	if active and Input.is_action_pressed("sprint"):
 		speed *= Cfg.SPRINT_MULT
+	# Sänfte: Die Träger bestimmen das Tempo (vom Server), kein Klettern, Leertaste steigt aus
+	var lit := world.state.litter_of(player_name) if world and world.state else -1
+	if lit >= 0:
+		speed = float(world.state.objects[lit].get("speed", 0.0))
+		if active and Input.is_action_just_pressed("jump"):
+			world.req_litter.rpc_id(1, lit)
 	var dir := (transform.basis * Vector3(inp.x, 0, inp.y)).normalized()
 	# Klettern: gegen eine Stufe laufen zieht die Figur hoch [V] ("läuft und klettert")
-	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
+	if lit < 0 and not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
 		velocity.y = Cfg.CLIMB_SPEED * mult
 	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
 	# Schrägaufzug: der Käfig zieht die Figur die Schräge hinauf, knapp über den Stufenkanten
@@ -186,8 +195,8 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, dir.z * speed, accel * speed * delta)
 	if not is_on_floor() and not (is_on_wall() and dir.length() > 0.1):
 		velocity.y -= Cfg.GRAVITY * delta
-	elif active and Input.is_action_just_pressed("jump"):
-		velocity.y = Cfg.JUMP_VELOCITY
+	elif active and lit < 0 and Input.is_action_just_pressed("jump"):
+		velocity.y = Cfg.JUMP_VELOCITY * (HerdSim.jump_mult(world.state, player_name) if world and world.state else 1.0)
 	# Königlicher Rollsteig: trägt dich in Pfeilrichtung [V]
 	var carry := Vector3.ZERO
 	if is_on_floor() and world and world.state and not world.state.belts.is_empty():
@@ -241,6 +250,8 @@ func _update_heat(delta: float, working: bool) -> void:
 		if station_oid >= 0 and world.views.has(station_oid):
 			q.exclude.append((world.views[station_oid] as CollisionObject3D).get_rid())
 		in_shade = not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+		if world.state and world.state.litter_of(player_name) >= 0:
+			in_shade = true   # unter dem Baldachin der Sänfte [A]
 	rested_t = maxf(0.0, rested_t - delta)
 	drink_cd = maxf(0.0, drink_cd - delta)
 	var rate := Cfg.HEAT_SHADE
@@ -251,7 +262,12 @@ func _update_heat(delta: float, working: bool) -> void:
 		rate = Cfg.HEAT_SUN_WORK if working else Cfg.HEAT_SUN_IDLE
 		if rested_t > 0.0:
 			rate *= Cfg.HEAT_RESTED_MULT
+		if world and world.state:
+			rate *= HerdSim.heat_mult(world.state, player_name)   # Teeküche: Dattelkühle
 	heat = clampf(heat + rate * delta, 0.0, 100.0)
+	# Teeküche: Schattentee verhindert das Umkippen [V „kein Ohnmächtigwerden“]
+	if heat >= 100.0 and world and world.state and HerdSim.no_faint(world.state, player_name):
+		return
 	if heat >= 100.0 and collapsed_t <= 0.0:
 		collapsed_t = 3.0
 		heat = 45.0
@@ -422,6 +438,18 @@ func _station_physics(delta: float) -> void:
 	if _send_t >= 0.05:
 		_send_t = 0.0
 		world.req_pose.rpc_id(1, global_position, _station_rot, 0.0, tool, 0)
+
+## Sitzpose in der Sänfte (alle Figuren); beim Aussteigen tritt die eigene Figur seitlich heraus.
+func _update_litter_pose() -> void:
+	var r := world != null and world.state != null and world.state.litter_of(player_name) >= 0
+	if r == _riding:
+		return
+	_riding = r
+	if avatar and _station_kind == "":
+		avatar.set_station("litter" if r else "")
+	if not r and is_multiplayer_authority():
+		global_position += global_transform.basis.x * 1.4
+		velocity = Vector3.ZERO
 
 func cool(amount: float) -> void:
 	heat = clampf(heat + amount, 0.0, 100.0)

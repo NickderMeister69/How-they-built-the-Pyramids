@@ -135,6 +135,13 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["pusher"] = ""
 		"arbeitsposten":
 			o["mode"] = "schleppen"
+		"herd":
+			# Teeküche: stage "" = frei, "brau" = auf dem Feuer, "fertig" = Tablett wartet
+			o.merge({"stage": "", "drink": "", "q": 0.0, "prog": 0.0, "heat": 0.0, "fx": "", "a": "", "b": "", "share": 0.5})
+		"tablett":
+			o.merge({"drink": "", "q": 0.0, "fx": "", "left": 0, "a": "", "b": "", "share": 0.5})
+		"saenfte":
+			o.merge({"rider": "", "speed": 0.0})   # wer drinsitzt, Tempo in m/s (vom Server)
 	objects[id] = o
 	rebuild_caches()
 	return id
@@ -181,6 +188,9 @@ static func footprint(type: String) -> float:
 		"lehmhaufen": return 2.0
 		"basar", "sonnensegel", "schabti_markt", "schattenhuette", "nilkai": return 3.0
 		"sonnenobelisk": return 1.5
+		"herd": return 1.8
+		"tablett": return 0.6
+		"saenfte": return 2.0
 		"ziegeltribok", "tonkatapult", "taubenschlag": return 2.4
 		"rack": return 2.2
 		"steinrampe": return 1.25   # Abstand zur Mitte; die Länge prüft ramp_ok über die Felder
@@ -534,7 +544,8 @@ func bowl_level(pname: String) -> Array:
 	return Cfg.BOWL_LEVELS[pers_lvl(pname, "amphore")]
 
 func place_reach(pname: String) -> float:
-	return float(Cfg.PERSONAL_UPGRADES.lange_arme.vals[pers_lvl(pname, "lange_arme")]) + 1.5 * team_lvl("weite_reichweite")
+	var r := float(Cfg.PERSONAL_UPGRADES.lange_arme.vals[pers_lvl(pname, "lange_arme")]) + 1.5 * team_lvl("weite_reichweite")
+	return r * HerdSim.reach_mult(self, pname)
 
 func throw_speed() -> float:
 	return Cfg.THROW_SPEED + Cfg.THROW_PER_REACH_LVL * team_lvl("weite_reichweite")
@@ -550,7 +561,7 @@ func move_mult(pname: String) -> float:
 	m *= 1.0 + blessing_value("anubis") / 100.0
 	if horn_until > play_time:
 		m *= Cfg.HORN_WALK_MULT
-	return m
+	return m * HerdSim.walk_mult(self, pname)
 
 func xp_mult() -> int:
 	return int(Cfg.TEAM_UPGRADES.bronzehanteln.vals[team_lvl("bronzehanteln")])
@@ -608,6 +619,7 @@ var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
 ## got: bereits gelieferte Waren der aktiven Karte.
 var trader := {"here": false, "t": Cfg.TRADER_AWAY, "name": "", "offers": [], "active": -1, "got": {}, "visits": 0}
 var gloves := false          # Vergoldete Handschuhe (fürs Team)
+var recipes: Array = _start_recipes()   # Teeküche: Rezepte, die das Team kennt [V „ein bekanntes Rezept“]
 var horn_until := 0.0       # Horn des Pharaos: bis wann das Team schneller ist
 var trader_dirty := false    # Server: Bänder haben geliefert → Fortschritt senden
 var blueprints := {}         # vom Händler gekaufte Baupläne
@@ -1111,6 +1123,7 @@ func to_dict() -> Dictionary:
 		"wage_t": wage_t,
 		"offer_t": offer_t,
 		"horn_until": horn_until,
+		"recipes": recipes.duplicate(),
 		"layer_by": _layer_by_out(),
 		"shabti_placed": shabti_placed,
 		"machine_placed": machine_placed,
@@ -1262,6 +1275,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 	ws.wage_t = float(d.get("wage_t", 0.0))
 	ws.offer_t = float(d.get("offer_t", 0.0))
 	ws.horn_until = float(d.get("horn_until", 0.0))
+	ws.recipes = (d.get("recipes", _start_recipes()) as Array).duplicate()
 	for l in d.get("layer_by", {}):
 		var lb := {}
 		for n in d.layer_by[l]:
@@ -1311,3 +1325,17 @@ func state_hash() -> int:
 	var bk := blessings.keys()
 	bk.sort()
 	return hash([hash(placed), coins, placed_count, objects.size(), loose.size(), team, bk, shabti.size(), belts.size(), BeltSim.item_count(self), shafts.size()])
+
+static func _start_recipes() -> Array:
+	var out := []
+	for rid in Cfg.HERD_RECIPES:
+		if Cfg.HERD_RECIPES[rid].get("known", false):
+			out.append(rid)
+	return out
+
+## Sänfte, in der dieser Spieler sitzt, sonst -1
+func litter_of(pname: String) -> int:
+	for oid in objects:
+		if objects[oid].type == "saenfte" and str(objects[oid].get("rider", "")) == pname:
+			return oid
+	return -1

@@ -61,6 +61,32 @@ func _run() -> void:
 		for i in 3:
 			ws.loose[ws.new_id()] = {"mat": Cfg.MAT_PLAIN, "pos": Vector3(1.0 + i * 1.6, Cfg.LOOSE_BRICK * 0.5, -65.0 - i * 0.7), "rot": Vector3(0, 0.3 * i, 0)}
 		world._apply_full_state()
+	# 0.9.7: Teeküche – eine braut mit heißer Glut, eine ist fertig, daneben ein Tablett; eigene Getränke in der Segensleiste
+	if args.has("herd") and world.is_server():
+		var ws := world.state
+		var h1 := ws.add_object("herd", Vector3(-9, 0, -93), 0.0)
+		HerdSim.start_brew(ws, ws.objects[h1], "wasser", "tee", 1.0, 0.7)
+		ws.objects[h1].heat = 0.9
+		ws.objects[h1].prog = 0.55
+		var h2 := ws.add_object("herd", Vector3(-4, 0, -93), 0.0)
+		HerdSim.start_brew(ws, ws.objects[h2], "tee", "sirup", 1.0, 0.5)
+		ws.objects[h2].prog = 1.0
+		HerdSim.tick(ws, 0.1)
+		var tid := ws.add_object("tablett", Vector3(-6.5, 0, -90.5), 0.0)
+		ws.objects[tid].merge({"drink": "dattelkuehle", "q": 0.82, "fx": "dattelkuehle", "left": 3, "a": "wasser", "b": "datteln", "share": 0.6}, true)
+		var me := ws.ensure_player(world.my_name())
+		me.drinks = {"sirupsprung": ws.play_time + 106.0, HerdSim.SIDE: ws.play_time + 37.0}
+		me.belly = [ws.play_time + 106.0]
+		world._apply_full_state()
+	# 0.9.7: Sänfte mit vier Trägern an den Stangen
+	if args.has("litter") and world.is_server():
+		var ws := world.state
+		var lit := ws.add_object("saenfte", Vector3(-2, 0, -92), 0.4)
+		ShabtiSim.refresh_offers(ws)
+		for i in Cfg.LITTER_BEARERS:
+			var sid := ShabtiSim.buy(ws, 0, ShabtiSim.litter_spot(ws.objects[lit], i))
+			ws.shabti[sid].job = lit
+		world._apply_full_state()
 	# 0.9.6: Blockade-Hinweis – Lagerhaus und Band auf der aktuellen Schicht (mit --demo 7300: Schicht 4)
 	if args.has("block") and world.is_server():
 		var ws := world.state

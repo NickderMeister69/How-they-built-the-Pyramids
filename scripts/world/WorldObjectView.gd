@@ -49,6 +49,9 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"nilkai": _build_kai()
 		"sonnenobelisk": _build_sun_obelisk()
 		"wasserkrug": _build_jug()
+		"herd": _build_herd()
+		"saenfte": _build_litter()
+		"tablett": _build_tray()
 		"horn": _build_horn()
 		"bastet": _build_bastet()
 		"palmenschleuder": _build_palm()
@@ -564,6 +567,99 @@ func _build_jug() -> void:
 	_cyl(0.16, 0.3, 0.3, Vector3(0, 1.05, 0), Color(0.75, 0.38, 0.2))
 	_cyl(0.5, 0.5, 0.06, Vector3(0, 0.03, 0), WOOD_DARK)
 	_collider(Vector3(0.9, 1.2, 0.9), Vector3(0, 0.6, 0))
+
+## Teeküche [B v2 0:55:46: Lehmziegelblock mit Feuerloch, darauf eine zweistöckige Kanne, daneben ein Tisch
+## mit Gläsern, Tuch und Datteln] – eigenes Modell aus Grundformen. Das Feuer glüht mit der Hitze.
+var _herd_glow: StandardMaterial3D
+var _herd_glasses: Array = []     # Gläser auf dem Tisch: zeigen das fertige Getränk
+func _build_herd() -> void:
+	var mud := Color(0.66, 0.47, 0.30)
+	_part(Vector3(1.3, 0.85, 1.0), Vector3(-0.45, 0.425, 0), mud)
+	_part(Vector3(1.36, 0.08, 1.06), Vector3(-0.45, 0.89, 0), Color(0.58, 0.40, 0.25))
+	# Feuerloch vorn mit Glut
+	_part(Vector3(0.5, 0.36, 0.06), Vector3(-0.45, 0.3, 0.49), Color(0.12, 0.08, 0.06))
+	var glow := _part(Vector3(0.4, 0.22, 0.05), Vector3(-0.45, 0.24, 0.5), Color(1.0, 0.45, 0.1))
+	_herd_glow = glow.material_override as StandardMaterial3D
+	_herd_glow.emission_enabled = true
+	_herd_glow.emission = Color(1.0, 0.4, 0.08)
+	_herd_glow.emission_energy_multiplier = 0.2
+	# zweistöckige Kanne aus Messing
+	var brass := Color(0.80, 0.60, 0.25)
+	_cyl(0.2, 0.26, 0.36, Vector3(-0.45, 1.11, 0), brass)
+	_cyl(0.13, 0.17, 0.26, Vector3(-0.45, 1.42, 0), brass)
+	_cyl(0.04, 0.06, 0.06, Vector3(-0.45, 1.58, 0), brass)
+	var spout := _cyl(0.025, 0.04, 0.26, Vector3(-0.2, 1.18, 0), brass)
+	spout.rotation.z = -0.9
+	# Holztisch mit Tuch, Datteln und Gläsern
+	for x in [0.35, 1.05]:
+		for z in [-0.3, 0.3]:
+			_part(Vector3(0.07, 0.72, 0.07), Vector3(x, 0.36, z), WOOD_DARK)
+	_part(Vector3(0.9, 0.06, 0.8), Vector3(0.7, 0.75, 0), WOOD)
+	_part(Vector3(0.5, 0.01, 0.5), Vector3(0.85, 0.785, -0.1), Color(0.92, 0.9, 0.84))
+	for i in 5:
+		_sphere_part(0.035, Vector3(0.78 + (i % 3) * 0.07, 0.79, -0.18 + (i / 3) * 0.07), Color(0.35, 0.18, 0.08))
+	for i in 4:
+		var g := _cyl(0.045, 0.04, 0.12, Vector3(0.5 + (i % 2) * 0.13, 0.84, 0.12 + (i / 2) * 0.13), Color(0.85, 0.92, 0.95))
+		_herd_glasses.append(g)
+	_collider(Vector3(2.4, 1.6, 1.1), Vector3(0.1, 0.8, 0))
+
+## Tablett aus der Teeküche: Holztablett mit bis zu vier Gläsern auf einem kleinen Ständer (eigenes Modell)
+var _tray_glasses: Array = []
+func _build_tray() -> void:
+	_part(Vector3(0.08, 0.7, 0.08), Vector3(0, 0.35, 0), WOOD_DARK)
+	_part(Vector3(0.4, 0.05, 0.4), Vector3(0, 0.025, 0), WOOD_DARK)
+	_part(Vector3(0.62, 0.04, 0.42), Vector3(0, 0.72, 0), WOOD)
+	for x in [-0.3, 0.3]:
+		_part(Vector3(0.02, 0.05, 0.42), Vector3(x, 0.765, 0), WOOD_DARK)
+	for i in Cfg.HERD_GLASSES:
+		var g := _cyl(0.05, 0.045, 0.14, Vector3(-0.18 + (i % 2) * 0.36, 0.81, -0.1 + (i / 2) * 0.2) if i < 4 else Vector3.ZERO, Color(0.85, 0.92, 0.95))
+		_tray_glasses.append(g)
+	_collider(Vector3(0.7, 0.9, 0.5), Vector3(0, 0.45, 0))
+
+## Sänfte [V Kartenbild vI 0:12:29: Tragsessel mit Baldachin auf zwei Tragstangen] – eigenes Modell.
+## Vorn ist −z (Blickrichtung des Fahrgasts). Ohne Fahrgast steht sie auf vier kurzen Füßen.
+func _build_litter() -> void:
+	var red := Color(0.55, 0.14, 0.10)
+	for x in [-0.55, 0.55]:
+		_part(Vector3(0.09, 0.09, 3.6), Vector3(x, 0.85, 0), WOOD_DARK)            # Tragstangen
+		for z in [-1.75, 1.75]:
+			_part(Vector3(0.11, 0.11, 0.1), Vector3(x, 0.85, z), GOLD)              # Goldkappen
+	for x in [-0.45, 0.45]:
+		for z in [-0.4, 0.4]:
+			_part(Vector3(0.08, 0.8, 0.08), Vector3(x, 0.4, z), WOOD_DARK)          # Füße
+	_part(Vector3(1.0, 0.08, 0.9), Vector3(0, 0.93, 0), red)                        # Sitzfläche
+	_part(Vector3(0.9, 0.06, 0.8), Vector3(0, 0.99, 0.02), Color(0.9, 0.75, 0.35))  # Kissen
+	_part(Vector3(1.0, 0.75, 0.08), Vector3(0, 1.35, 0.42), red)                    # Lehne
+	for x in [-0.48, 0.48]:
+		_part(Vector3(0.06, 0.3, 0.8), Vector3(x, 1.12, 0.02), red)                 # Armlehnen
+	for x in [-0.48, 0.48]:
+		for z in [-0.42, 0.42]:
+			_part(Vector3(0.05, 1.7, 0.05), Vector3(x, 1.8, z), GOLD)               # Baldachinpfosten
+	_part(Vector3(1.2, 0.06, 1.1), Vector3(0, 2.66, 0), Color(0.95, 0.93, 0.86))    # Baldachin
+	for i in 4:
+		_part(Vector3(1.22, 0.04, 0.16), Vector3(0, 2.7, -0.42 + i * 0.28), BLUE if i % 2 == 0 else GOLD)
+	for x in [-0.6, 0.6]:
+		_part(Vector3(0.02, 0.22, 1.1), Vector3(x, 2.55, 0), Color(0.18, 0.28, 0.72))  # Behang
+	_collider(Vector3(1.2, 1.4, 3.6), Vector3(0, 0.7, 0))
+
+## Sitzt jemand drin, folgt die Sänfte seiner Figur, und die Träger gehen an den Stangen mit (nur Anzeige).
+func _follow_rider() -> void:
+	var rider := str(data.get("rider", ""))
+	if rider == "" or world == null or world.players_root == null:
+		return
+	for pl in world.players_root.get_children():
+		if pl is Player and (pl as Player).player_name == rider:
+			var n: Node3D = (pl as Player).avatar if (pl as Player).avatar else pl
+			global_position = Vector3(n.global_position.x, (pl as Player).global_position.y, n.global_position.z)
+			rotation.y = (pl as Player).rotation.y
+			break
+	var b := ShabtiSim.litter_bearers(world.state, oid)
+	for i in b.size():
+		if world.shabti_views.has(b[i]):
+			var sv: Node3D = world.shabti_views[b[i]]
+			sv.global_position = to_global(Cfg.LITTER_POLES[i])
+			sv.rotation.y = rotation.y + PI
+			sv.set_meta("target_pos", sv.position)
 
 ## Horn des Pharaos [V Karte]: langes Messinghorn auf einem Holzgestell
 var _horn: Node3D
@@ -1139,6 +1235,21 @@ func apply(d: Dictionary) -> void:
 				b.material_override = WorldBuilder.brick_material(int((data.bricks as Array)[i]))
 		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe":
 			MachineModels.apply(self)
+		"herd":
+			var st := str(data.get("stage", ""))
+			if _herd_glow:
+				_herd_glow.emission_energy_multiplier = 0.2 + 3.0 * float(data.get("heat", 0.0)) if st == "brau" else 0.2
+			var col := HerdSim.mix_color(str(data.get("a", "")), str(data.get("b", "")), float(data.get("share", 0.5)))
+			for g in _herd_glasses:
+				(g.material_override as StandardMaterial3D).albedo_color = col if st == "fertig" else Color(0.85, 0.92, 0.95)
+		"saenfte":
+			# mit Fahrgast keine Kollision (die Figur sitzt mittendrin), danach wieder fest
+			collision_layer = (WorldBuilder.L_WORLD | WorldBuilder.L_INTERACT) if str(d.get("rider", "")) == "" else 0
+		"tablett":
+			var tcol := HerdSim.mix_color(str(data.get("a", "")), str(data.get("b", "")), float(data.get("share", 0.5)))
+			for i in _tray_glasses.size():
+				_tray_glasses[i].visible = i < int(data.get("left", 0))
+				(_tray_glasses[i].material_override as StandardMaterial3D).albedo_color = tcol
 		"polierstein":
 			_polish_brick.visible = int(data.brick) != 0
 			if int(data.brick) != 0:
@@ -1172,6 +1283,8 @@ func rep() -> void:
 	_rep = 1.0
 
 func _process(delta: float) -> void:
+	if type == "saenfte" and world and world.state:
+		_follow_rider()
 	if _cat_head and world and world.state:
 		var purring := float(data.get("purr_until", 0.0)) > world.state.play_time
 		_purr_fx += delta * (18.0 if purring else 1.2)
@@ -1436,6 +1549,40 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "Fährt bis Stufe %d hinauf" % top if top >= 1 else "Vor dem Aufzug ist noch keine Stufe fertig"
 			if top >= 1:
 				t.lines.append(["E", "Einsteigen und hochfahren"])
+		"herd":
+			var hl := HerdSim.herd_lines(data)
+			match str(data.get("stage", "")):
+				"":
+					t.sub = str(Cfg.PLANS.herd.short)
+					t.lines.append(["E", "Getränk brauen"])
+				"brau":
+					t.sub = hl[0]
+					t.notes = hl.slice(1)
+					t.lines.append(["Rechtsklick", "Ins Feuer pusten"])
+				"fertig":
+					t.sub = hl[0]
+					t.lines.append(["E", "Tablett nehmen"])
+		"saenfte":
+			var rider := str(data.get("rider", ""))
+			var nb := ShabtiSim.litter_bearers(ws, oid).size()
+			if rider == pname:
+				t.sub = "Du sitzt im Schatten · Tempo %s m/s" % PowerSim._n(float(data.get("speed", 0.0)))
+				t.lines.append(["E / Leertaste", "Aussteigen"])
+			elif rider != "":
+				t.sub = "%s lässt sich tragen" % rider
+			else:
+				var why := ShabtiSim.litter_block(ws, oid) if ws.objects.has(oid) else ""
+				t.sub = "Träger %d / %d" % [nb, Cfg.LITTER_BEARERS] + (" · " + why if why != "" else " · bereit")
+				if why == "":
+					t.lines.append(["E", "Einsteigen"])
+		"tablett":
+			var tl := HerdSim.tray_lines(data)
+			t.sub = tl[0]
+			t.notes = tl.slice(1)
+			if HerdSim.belly(ws, pname) >= Cfg.BELLY_MAX:
+				t.notes.append("Dein Bauch ist voll")
+			elif tool == Player.TOOL_HANDS:
+				t.lines.append(["Linksklick", "Ein Glas trinken"])
 		"wasserkrug":
 			var lp: Player = world.local_player if world else null
 			if lp and lp.drink_cd > 0.0:
@@ -1469,7 +1616,9 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub += " · Shabti: " + ", ".join(workers)
 		if tool == Player.TOOL_HANDS and (p.get("carried", []) as Array).size() > 0 and workers.size() < slots:
 			t.lines.push_front(["Linksklick", "Shabti an die Arbeit"])
-	if tool == Player.TOOL_HAMMER and Cfg.PLANS.has(type) and not WorldState.is_monument(type):
+	if tool == Player.TOOL_HAMMER and type == "tablett":
+		t.lines.append(["Q GEDRÜCKT HALTEN", "Wegräumen"])
+	elif tool == Player.TOOL_HAMMER and Cfg.PLANS.has(type) and not WorldState.is_monument(type):
 		var n := int(ws.plans_bought.get(type, 1)) - 1
 		var paid := Cfg.plan_price(type, maxi(n, 0))
 		var refund := paid if ws.play_time - float(data.get("t", 0.0)) <= Cfg.SELL_FULL_REFUND_S else paid / 2

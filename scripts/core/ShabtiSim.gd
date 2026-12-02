@@ -186,6 +186,7 @@ static func job_slots(type: String) -> int:
 		"polierrad", "goldtiegel": return 4
 		"wasserrad": return 2
 		"siebschale": return 1
+		"saenfte": return Cfg.LITTER_BEARERS
 	return 0
 
 ## Pyramidenoberfläche (Höhe), damit Shabti die Stufen hinauflaufen.
@@ -319,7 +320,8 @@ static func tick(ws: WorldState, dt: float) -> Array:
 	return ev
 
 ## Peitsche: Shabti in Reichweite vor dem Aufseher werden angetrieben. Gibt die getroffenen IDs zurück.
-static func whip(ws: WorldState, origin: Vector3, dir: Vector3) -> Array:
+## extra: IDs, die auf jeden Fall getroffen werden (die Träger der Sänfte, in der der Aufseher sitzt)
+static func whip(ws: WorldState, origin: Vector3, dir: Vector3, extra: Array = []) -> Array:
 	var hit := []
 	var d := Vector3(dir.x, 0, dir.z).normalized()
 	for sid in ws.shabti:
@@ -328,7 +330,7 @@ static func whip(ws: WorldState, origin: Vector3, dir: Vector3) -> Array:
 			continue
 		var to: Vector3 = (sh.pos as Vector3) - origin
 		to.y = 0
-		if to.length() > Cfg.WHIP_REACH or (to.length() > 1.2 and d.dot(to.normalized()) < 0.55):
+		if not sid in extra and (to.length() > Cfg.WHIP_REACH or (to.length() > 1.2 and d.dot(to.normalized()) < 0.55)):
 			continue
 		hit.append(sid)
 		if bool(sh.strike) or float(sh.get("protest_until", 0.0)) > ws.play_time:
@@ -347,6 +349,52 @@ static func whip(ws: WorldState, origin: Vector3, dir: Vector3) -> Array:
 			sh.whip_until = ws.play_time + Cfg.WHIP_TIME
 		sh.whip_log = log
 	return hit
+
+# --- Sänfte [V Karte: vier Shabti tragen dich, die Peitsche treibt sie an; Rest A] ----------------
+## Platz des i-ten Trägers an den Tragstangen (Welt)
+static func litter_spot(o: Dictionary, i: int) -> Vector3:
+	return (o.pos as Vector3) + (Cfg.LITTER_POLES[i] as Vector3).rotated(Vector3.UP, float(o.rot))
+
+## Träger der Sänfte in fester Reihenfolge (höchstens vier)
+static func litter_bearers(ws: WorldState, oid: int) -> Array:
+	var out := []
+	for sid in ws.shabti:
+		if int(ws.shabti[sid].job) == oid and str(ws.shabti[sid].carried_by) == "" and out.size() < Cfg.LITTER_BEARERS:
+			out.append(sid)
+	return out
+
+## Warum die Sänfte nicht losgehen kann ("" = bereit)
+static func litter_block(ws: WorldState, oid: int) -> String:
+	var o: Dictionary = ws.objects[oid]
+	var b := litter_bearers(ws, oid)
+	if b.size() < Cfg.LITTER_BEARERS:
+		return "Braucht %d Shabti als Träger (%d/%d) – setz sie mit Linksklick an die Sänfte." % [Cfg.LITTER_BEARERS, b.size(), Cfg.LITTER_BEARERS]
+	for sid in b:
+		var sh: Dictionary = ws.shabti[sid]
+		if bool(sh.strike):
+			return "Die Träger streiken – erst Lohn, dann Sänfte."
+		if float(sh.get("protest_until", 0.0)) > ws.play_time:
+			return "Die Träger protestieren gegen die Peitsche."
+		if str(sh.get("conga", "")) != "":
+			return "Die Träger tanzen gerade Polonaise."
+	if str(o.get("rider", "")) == "":
+		for i in b.size():
+			var to: Vector3 = (ws.shabti[b[i]].pos as Vector3) - litter_spot(o, i)
+			to.y = 0.0
+			if to.length() > Cfg.LITTER_READY_DIST:
+				return "Die Träger sind noch auf dem Weg zur Sänfte."
+	return ""
+
+## Tempo der Sänfte in m/s: Der langsamste Träger gibt es vor; angetriebene laufen schneller [A]
+static func litter_speed(ws: WorldState, oid: int) -> float:
+	if litter_block(ws, oid) != "":
+		return 0.0
+	var v := INF
+	for sid in litter_bearers(ws, oid):
+		var sh: Dictionary = ws.shabti[sid]
+		var whipped := float(sh.get("whip_until", 0.0)) > ws.play_time
+		v = minf(v, speed(ws, sh) * (Cfg.WHIP_BOOST if whipped else 1.0))
+	return v
 
 ## Antwort-Art eines Shabti auf die Peitsche: 0 angetrieben, 1 Streik, 2 Protest
 static func whip_kind(ws: WorldState, sh: Dictionary) -> int:
@@ -391,6 +439,20 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 			sh.status = "Hält das Feuer heiß (%d %%)" % int(round(float(o.heat) * 100.0))
 		"siebschale":
 			_job_sieve(ws, sid, sh, o, dt, ev)
+		"saenfte":
+			var i := _crew_index(ws, sid, job)
+			if i >= Cfg.LITTER_BEARERS:
+				sh.status = "Kein Platz mehr an den Tragstangen"
+				return
+			var spot := litter_spot(o, i)
+			if str(o.get("rider", "")) != "":
+				sh.pos = spot          # die Träger gehen mit der Sänfte mit
+				sh.status = "Trägt %s in der Sänfte" % str(o.rider)
+			elif _move(ws, sh, spot, dt):
+				sh.pos = spot          # die letzten Schritte: an die Tragstange treten
+				sh.status = "Wartet an der Sänfte"
+			else:
+				sh.status = "Läuft zur Sänfte"
 		"handkurbel", "tretrad", "wasserrad":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name

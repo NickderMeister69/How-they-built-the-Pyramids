@@ -811,6 +811,8 @@ func req_sell(oid: int) -> void:
 func sell_block(o: Dictionary, oid: int) -> String:
 	if o.type in ["basar", "schabti_markt"] or WorldState.is_monument(o.type):
 		return "Das bleibt stehen."
+	if o.type == "saenfte" and str(o.get("rider", "")) != "":
+		return "Da sitzt gerade jemand drin."
 	if bool(o.get("starter", false)) and state.placed_count < 1000:
 		return "Startausstattung kann erst ab 1.000 Ziegeln entfernt werden."
 	if WorldState.is_deck(o.type) and state.objects.has(oid):
@@ -860,6 +862,8 @@ func _sell(s: int, oid: int) -> void:
 	state.coins += refund
 	state.remove_object(oid)
 	ev_obj_remove.rpc(oid, state.coins, state.plans_bought)
+	if o.type == "tablett":
+		return   # ein Tablett wird nur weggeräumt
 	ev_feed.rpc("%s abgerissen (+%s)" % [Cfg.PLANS[o.type].name if Cfg.PLANS.has(o.type) else o.type, Ui.fmt(refund)])
 
 # ============================================================== Gebäude tragen (E halten) [V]
@@ -873,6 +877,8 @@ func req_carry(oid: int) -> void:
 	if pname == "" or not _near(s, o.pos, Cfg.MOVE_REACH):
 		return
 	var why := carry_block(pname, oid)
+	if why == "" and o.type == "saenfte" and str(o.get("rider", "")) != "":
+		why = "Da sitzt gerade jemand drin."
 	if why == "" and WorldState.is_deck(o.type) and _deck_has_player(oid):
 		why = "Geht nicht – auf dem Gerüst steht noch jemand."
 	if why == "" and oid in stations.values():
@@ -1609,6 +1615,7 @@ func _tick_power(delta: float) -> void:
 	for oid in PowerSim.tick(state, delta) + MachineSim.tick(state, delta) + GoldSim.tick(state, delta):
 		if state.objects.has(oid):
 			_send_obj(oid)
+	_tick_herd(delta)
 	if state.trader_dirty:
 		state.trader_dirty = false
 		_trader_check()
@@ -2124,7 +2131,9 @@ func req_whip(origin: Vector3, dir: Vector3) -> void:
 	if name_of(s) == "" or p == null or not _whip_ok(s):
 		return
 	origin = p.global_position + Vector3(0, 1.6, 0)   # nicht dem Client glauben
-	var hit := ShabtiSim.whip(state, origin, dir)
+	# aus der Sänfte heraus trifft der Knall immer die eigenen Träger [A]
+	var lit := state.litter_of(name_of(s))
+	var hit := ShabtiSim.whip(state, origin, dir, ShabtiSim.litter_bearers(state, lit) if lit >= 0 else [])
 	var replies := []
 	var kinds := []
 	for sid in hit:
@@ -2219,6 +2228,7 @@ func _physics_process(delta: float) -> void:
 	_move_trolleys(delta)
 	_tick_shabti(delta)
 	_tick_conga(delta)
+	_tick_litter(delta)
 	_tick_summit(delta)
 	_loose_t += delta
 	if _loose_t >= LOOSE_SYNC_INTERVAL:
@@ -2450,6 +2460,194 @@ func req_horn(oid: int) -> void:
 func ev_horn(until: float, pos: Vector3) -> void:
 	state.horn_until = until
 	Sfx.play_at("horn", pos, self)
+
+# ============================================================== Sänfte [V Karte; Ablauf A]
+var _litter_t := 0.0
+
+## E an der Sänfte: einsteigen bzw. aussteigen
+@rpc("any_peer", "call_local", "reliable")
+func req_litter(oid: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "":
+		return
+	var own := state.litter_of(pname)
+	if own >= 0:
+		_litter_off(own, "")
+		return
+	if not state.objects.has(oid):
+		return
+	var o: Dictionary = state.objects[oid]
+	if o.type != "saenfte" or not _near(s, o.pos, Cfg.INTERACT_REACH + 1.0):
+		return
+	if str(o.rider) != "":
+		ev_toast.rpc_id(s, "%s sitzt schon drin." % str(o.rider))
+		return
+	if state.held_of(pname) >= 0 or state.pushed_trolley(pname) >= 0 or _held_drum(pname) >= 0 			or not (state.ensure_player(pname).get("carried", []) as Array).is_empty():
+		ev_toast.rpc_id(s, "Mit vollen Händen kommst du nicht in die Sänfte.")
+		return
+	var why := ShabtiSim.litter_block(state, oid)
+	if why != "":
+		ev_toast.rpc_id(s, why)
+		return
+	o.rider = pname
+	o.speed = ShabtiSim.litter_speed(state, oid)
+	_send_obj(oid)
+	ev_sfx.rpc("click", o.pos)
+	ev_feed.rpc("%s lässt sich in der Sänfte tragen." % pname)
+
+func _litter_off(oid: int, why: String) -> void:
+	var o: Dictionary = state.objects[oid]
+	var pname := str(o.rider)
+	o.rider = ""
+	o.speed = 0.0
+	_send_obj(oid)
+	if why != "":
+		for id in roster:
+			if str(roster[id].name) == pname:
+				ev_toast.rpc_id(id, why)
+
+## Server: Die Sänfte folgt ihrem Fahrgast, die Träger gehen mit (ShabtiSim). Protest oder Streik → absetzen.
+func _tick_litter(delta: float) -> void:
+	_litter_t += delta
+	var send := _litter_t >= 0.1
+	if send:
+		_litter_t = 0.0
+	for oid in state.objects:
+		var o: Dictionary = state.objects[oid]
+		if o.type != "saenfte" or str(o.get("rider", "")) == "":
+			continue
+		var p: Node3D = null
+		for id in roster:
+			if str(roster[id].name) == str(o.rider):
+				p = player_node(id)
+		if p == null:
+			_litter_off(oid, "")
+			continue
+		var why := ShabtiSim.litter_block(state, oid)
+		if why != "":
+			_litter_off(oid, "Die Träger setzen dich ab: " + why)
+			continue
+		o.pos = p.global_position
+		o.rot = p.rotation.y
+		var v := ShabtiSim.litter_speed(state, oid)
+		if send or not is_equal_approx(v, float(o.speed)):
+			o.speed = v
+			_send_obj(oid)
+
+# ============================================================== Teeküche [V v2 0:55:46–0:56:50]
+var _herd_rng := RandomNumberGenerator.new()
+
+## Gießen fertig: Zutaten a und b, Füllung und Anteil von a kommen aus dem Minispiel des Spielers.
+## Der Server begrenzt die Werte und rechnet Rezept und Güte selbst aus.
+@rpc("any_peer", "call_local", "reliable")
+func req_herd_brew(oid: int, a: String, b: String, fill: float, share_a: float) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "herd" or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	var picks := ["schattentee", "dattelkuehle", "sirupsprung", ""]
+	var res := HerdSim.start_brew(state, o, a, b, fill, share_a, str(picks[_herd_rng.randi() % picks.size()]))
+	if res.has("err"):
+		ev_toast.rpc_id(s, str(res.err))
+		return
+	_send_obj(oid)
+	ev_sfx.rpc("pour", o.pos)
+	if res.new:
+		ev_recipes.rpc(state.recipes)
+		ev_feed.rpc("%s hat ein neues Rezept entdeckt: %s!" % [pname, HerdSim.drink_name(str(res.drink))])
+
+@rpc("authority", "call_local", "reliable")
+func ev_recipes(r: Array) -> void:
+	state.recipes = r.duplicate()
+
+## Rechtsklick auf die Teeküche: ins Feuer pusten [V]
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func req_herd_blow(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "herd" or str(o.get("stage", "")) != "brau" or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+		return
+	if state.play_time - float(_last_heat.get(s, -10.0)) < 0.18:
+		return
+	_last_heat[s] = state.play_time
+	HerdSim.blow(o)
+	_send_obj(oid)
+	ev_sfx.rpc("kiln", o.pos)
+
+## E an der fertigen Teeküche: Das Tablett landet in deinen Händen (wie ein aufgehobenes Gebäude).
+@rpc("any_peer", "call_local", "reliable")
+func req_herd_tray(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "herd" or str(o.get("stage", "")) != "fertig" or not _near(s, o.pos):
+		return
+	if state.held_of(pname) >= 0 or state.pushed_trolley(pname) >= 0 or _held_drum(pname) >= 0 			or not (state.ensure_player(pname).get("carried", []) as Array).is_empty():
+		ev_toast.rpc_id(s, "Du hast die Hände schon voll.")
+		return
+	var t := HerdSim.take_tray(o)
+	_send_obj(oid)
+	var tid := state.add_object("tablett", (o.pos as Vector3) + Vector3(0, 0, 1.5).rotated(Vector3.UP, float(o.rot)), float(o.rot))
+	state.objects[tid].merge(t, true)
+	ev_obj_add.rpc(tid, state.objects[tid], state.coins, state.plans_bought)
+	state.pick_up(tid, pname)
+	ev_held.rpc(tid, pname)
+
+## Linksklick auf ein abgestelltes Tablett: ein Glas trinken [V „Maustaste: trinken“]
+@rpc("any_peer", "call_local", "reliable")
+func req_tray_drink(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var o: Dictionary = state.objects[oid]
+	if pname == "" or o.type != "tablett" or not _near(s, o.pos):
+		return
+	var why := HerdSim.drink(state, pname, o)
+	if why != "":
+		ev_toast.rpc_id(s, why)
+		return
+	_send_inv(pname)
+	ev_drank.rpc_id(s, str(o.drink), str(o.fx), float(o.q))
+	ev_sfx.rpc("pour", o.pos)
+	if int(o.left) <= 0:
+		state.remove_object(oid)
+		ev_obj_remove.rpc(oid, state.coins, state.plans_bought)
+	else:
+		_send_obj(oid)
+
+## Nur beim Trinkenden: sofortige Wirkung (Hitze ist lokal) und Meldung
+@rpc("authority", "call_local", "reliable")
+func ev_drank(drink: String, fx: String, q: float) -> void:
+	if local_player and fx == "dattelkuehle":
+		local_player.cool(Cfg.DRINK_COOL_NOW)
+	var msg := "%s · %s" % [HerdSim.drink_name(drink), HerdSim.grade_text(q)]
+	if drink == HerdSim.MYSTERY:
+		msg += " · " + (str(Cfg.HERD_RECIPES[fx].fx) if Cfg.HERD_RECIPES.has(fx) else "nichts passiert")
+	if q < Cfg.HERD_SIDE_BELOW:
+		msg += " · Nebenwirkung: %s" % Cfg.DRINK_SIDE.name
+	notify.emit(msg)
+	blessings_changed.emit()
+
+func _tick_herd(delta: float) -> void:
+	var r := HerdSim.tick(state, delta)
+	for oid in r.changed:
+		if state.objects.has(oid):
+			_send_obj(oid)
+	for oid in r.done:
+		var o: Dictionary = state.objects[oid]
+		ev_sfx.rpc("buy", o.pos)
+		ev_feed.rpc("Die Teeküche ist fertig: %s – E nimmt das Tablett." % HerdSim.drink_name(str(o.drink)))
 
 ## Bastet [V]: streicheln, dann schnurrt sie und Formen in der Nähe trocknen schneller
 @rpc("any_peer", "call_local", "reliable")

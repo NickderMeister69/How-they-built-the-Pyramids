@@ -1,5 +1,39 @@
 # Entwicklungsstand
 
+**Version 0.9.7 · 02.12.2026 · Teeküche, Sänfte, Horn ab 500 Ziegeln**
+
+## Neu in 0.9.7 (getestet)
+
+- **Horn des Pharaos frei ab 500 Ziegeln** [V vI 0:12:29]. Bis 0.9.6 war es von Anfang an baubar.
+- **Teeküche** (Reiter „Ausruhen & Trainieren“, 150 [V]). Eigener Name: Der Originalname ist eine wörtliche Vorlage für „Mittagsherd“ und steht auf Nicks Namensliste (Punkt 10). Ablauf wie im Original [V v2 0:55:46–0:56:50], Texte eigen:
+  - E öffnet den **Teamvorrat**: Nilwasser (frei), Datteln, Teeblätter, Sirup. Gerste, Ziegenmilch, Zwiebeln und Rettich, Honig sind grau („Händler“) – der Nilhändler bietet sie noch nicht an.
+  - Zwei Zutaten wählen, „Eingießen“: **Linksklick gießt Zutat 1, Rechtsklick Zutat 2, Leertaste beendet**. Ziel: bis zum roten Strich füllen und die Farbe des Musterglases treffen. Anzeige „Farbe X % · Füllung Y %“.
+  - **Güte** = 41 % Füllung + 59 % Farbe [A]. Damit ergibt „Farbe 0 % · Füllung 96 %“ wie im Video 39 %. Stufen (eigene Namen): Dünn < 45 %, Trinkbar < 70 %, Lecker < 90 %, Köstlich.
+  - **Brauen**: Hitze startet bei 18 % [V], fällt 5 %/s [A]. Rechtsklick aufs Feuer +12 % [A]. Bei voller Glut 6 s [A], mit Pusten etwa 8 s wie im Video [B]. Tooltip: Fortschritt, Güte, Hitze, „Braucht Hitze – ins Feuer pusten“. Die Glut im Modell leuchtet mit der Hitze.
+  - **Tablett**: Fertig nimmt man es mit E in die Hände (getragen wie ein Gebäude), LMB stellt es ab, T hebt es wieder auf. 4 Gläser [V]. Jeder trinkt mit Linksklick. Leer verschwindet es [A].
+  - **Bauch voll nach zwei Gläsern** [V]. Ein Glas ist verdaut, wenn seine Wirkung vorbei ist [A].
+  - **Rezeptbuch**: 6 Einträge [V]. Bekannt ist am Anfang nur der Tee [V]. Ein Rezept gilt fürs ganze Team als entdeckt, sobald es jemand braut (Meldung, wird gespeichert). Drei Einträge brauchen Händlerware und bleiben „???“.
+  - **Getränke** (Namen eigen, Wirkung [V], Zutaten und Dauer [A]):
+    - Schattentee (Wasser + Teeblätter): kein Umkippen in der Hitze, Setzweite +15 % (Original: „Setzen +15 %“ – was genau gemeint ist, zeigt das Video nicht), 3 Min.
+    - Dattelkühle (Wasser + Datteln): sofort 30 % kühler [A], Hitze steigt halb so schnell [V], 3 Min.
+    - Sirupsprung (Teeblätter + Sirup): Springen +35 %, Laufen +10 % [V], 2 Min.
+    - Alles andere: Rätselbrühe, 1 Min. eine zufällige der drei Wirkungen oder gar nichts [A].
+    - Unter 45 % Güte kommt die **Nebenwirkung** „Wackelbeine“ dazu (Laufen −20 %, 45 s) [A; im Video rot, „Watery 39 %“].
+  - **Segensleiste** links zeigt die eigenen Getränke mit Restzeit, die Nebenwirkung rot.
+  - Getränkewirkungen stehen im Spielerdatensatz (`drinks`, `belly`) und gelten auf Server und Client gleich. Nur die sofortige Abkühlung läuft beim Trinkenden selbst (Hitze ist lokal).
+  - Neue Kernlogik: `scripts/core/HerdSim.gd`. Menü mit Gieß-Minispiel: `scripts/ui/HerdMenu.gd`.
+- **Prunksänfte** (Reiter „Spaß und Chaos“, 250, frei ab 400 [V vI 0:12:29, 0:19:07]). Eigener Name statt der Übersetzung des Originalnamens. Belegt ist nur die Karte („Vier Shabti tragen dich; ein Peitschenknall treibt sie an“). Gebaut und benutzt wird sie in keinem Video, deshalb ist der ganze Ablauf [A]:
+  - Vier Shabti als Träger an die Sänfte setzen, wie an einen Arbeitsplatz (Linksklick mit einem Shabti in der Hand). Sie laufen zu ihren Plätzen an den Tragstangen.
+  - E: einsteigen, sobald alle vier dort stehen. Sonst sagt eine Meldung, was fehlt (Träger, Streik, Protest, Polonaise, noch unterwegs). Mit vollen Händen geht es nicht.
+  - Der Fahrgast lenkt wie zu Fuß. Das Tempo bestimmt der langsamste Träger (Shabti-Tempo statt Laufen, kein Sprint, kein Klettern, kein Springen).
+  - Unter dem Baldachin ist Schatten (Hitze sinkt).
+  - Peitsche aus der Sänfte: Der Knall trifft immer alle vier Träger, sie laufen 8 s lang 50 % schneller (Peitschenwerte wie bisher). Wer übertreibt, löst den Protest aus, und die Träger setzen den Fahrgast ab.
+  - Aussteigen mit E oder Leertaste. Die Figur tritt seitlich heraus.
+  - Andere Spieler sehen die Figur sitzend. Sänfte und Träger folgen ihr flüssig (Anzeige pro Rechner, die Lage kommt vom Server).
+  - Modell: roter Tragsessel mit Kissen, Lehne und Armlehnen auf zwei Tragstangen mit Goldkappen, Baldachin auf vier Goldpfosten mit blau-goldenen Streifen.
+  - Lässt sich versetzen und abreißen, solange niemand drinsitzt.
+- Protokoll 23. Spielstand-Version unverändert (das Rezeptbuch `recipes` wird mit Standardwert gelesen).
+
 **Version 0.9.6 · 02.12.2026 · Blockade-Hinweis**
 
 ## Neu in 0.9.6 (getestet)
@@ -474,7 +508,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
 1. **Transport-Rest:** Straßenband; Formen auf Bändern. Weitere Händlerkarten (im Video nur drei gesehen).
-2. **Shabti-Feinheiten:** Mittagsherd/Getränke (Zufriedenheit), weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt).
+2. **Shabti-Feinheiten:** weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt). Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. **Veredeln-Feinheiten:** Druckerpresse-Upgrades (F) und Qualität 85–100 % [V], Glasurofen-Upgrades – Werte im Video noch nicht gesehen.
 4. **Gold-Feinheiten:**
    - Upgrade-Menüs für Siebschale und Wiegesieb: Die Namen der Werte waren im Video nicht zu sehen.
@@ -483,10 +517,10 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
-8. **Rest von „Spaß und Chaos“**: Sänfte des Pharaos (250, frei ab 400 [V vI 0:12:29, 0:19:07]). Bau und Benutzung kommen in keinem Video vor, nur die Karte → Bedienung und Werte wären [A]. Dazu: Horn des Pharaos frei ab 500 [V vI 0:12:29], bei uns 0 (siehe REFERENZ_VIDEOS, Abschnitt „Sänfte des Pharaos und Mittagsherd“).
-9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150). Seit der Auswertung nach 0.9.6 weitgehend belegt (v2 0:55:46–0:56:50): Vorräte, zwei Zutaten, Gieß-Minispiel mit Güte, Pusten für Hitze, Tablett mit 4 Gläsern, „Bauch voll“ nach 2 Gläsern, drei Getränkewirkungen und eine Nebenwirkung. Offen: welche Zutaten welches Getränk ergeben, fünf Rezepte, Preise der Händler-Zutaten. Getränkenamen sind Originalnamen → eigene Namen nötig.
+8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
+9. **Teeküche – Rest** (seit 0.9.7 gebaut): Händlerware (Gerste, Ziegenmilch, Zwiebeln und Rettich, Honig) und die drei Rezepte dazu fehlen – Preise und Wirkungen sind in keinem Video zu sehen. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
 
-10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“.
+10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“. Seit 0.9.7 heißt der „Mittagsherd“ (Übersetzung von „Lunch Hearth“) vorläufig **Teeküche** – Nick entscheidet mit der Liste.
 11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
 
 12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.

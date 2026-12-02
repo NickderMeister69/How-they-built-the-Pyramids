@@ -238,6 +238,8 @@ func _client_run() -> void:
 	await _trader_run()
 	await _reroll_run()
 	await _fun_run()
+	await _herd_run()
+	await _litter_run()
 	await _ramp_run()
 	await _crown_run()
 	await _deck_run()
@@ -256,6 +258,18 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	if text == "TEST_COINS":
 		world.state.coins += 2000
 		world.ev_coins.rpc(world.state.coins)
+	elif text == "TEST_LITTER":
+		# vier neue Shabti als Träger an die erste Sänfte, direkt an ihre Plätze
+		var lit := -1
+		for oid in world.state.objects:
+			if world.state.objects[oid].type == "saenfte":
+				lit = oid
+		if lit >= 0:
+			ShabtiSim.refresh_offers(world.state)
+			for i in Cfg.LITTER_BEARERS:
+				var sid := ShabtiSim.buy(world.state, 0, ShabtiSim.litter_spot(world.state.objects[lit], i))
+				world.state.shabti[sid].job = lit
+				world.ev_shabti_add.rpc(sid, world.state.shabti[sid], world.state.coins, world.state.offers)
 	elif text == "TEST_SHIP_HOLD":
 		world._ship_t = -600.0   # Mutterschiff wartet (nach der Krönung holt es sonst laufend Dinge ab)
 	elif text == "TEST_SHIP_GO":
@@ -834,6 +848,73 @@ func _carry_lift_run() -> void:
 	check(_first("schlittenaufzug") < 0, "Aufzug wieder abgerissen (Client)")
 	world.req_chat.rpc_id(1, "TEST_SHIP_GO")
 	await wait(0.3)
+
+## 0.9.7 Sänfte: vier Träger, einsteigen, sie folgt dem Fahrgast, Peitsche treibt an, aussteigen
+func _litter_run() -> void:
+	var ws := world.state
+	await goto(Vector3(-52.0, 0.1, -77.0))
+	world.req_build.rpc_id(1, "saenfte", Vector3(-52, 0, -80), 0.0)
+	await wait(0.6)
+	var lit := _first("saenfte")
+	check(lit >= 0, "Sänfte gebaut (Client)")
+	if lit < 0:
+		return
+	world.req_litter.rpc_id(1, lit)
+	await wait(0.4)
+	check(str(ws.objects[lit].rider) == "", "Ohne Träger kein Einsteigen")
+	world.req_chat.rpc_id(1, "TEST_LITTER")
+	await wait(0.8)
+	check(ShabtiSim.litter_bearers(ws, lit).size() == 4, "Vier Träger an der Sänfte (Client)")
+	world.req_litter.rpc_id(1, lit)
+	await wait(0.5)
+	check(str(ws.objects[lit].rider) == world.my_name() and float(ws.objects[lit].speed) > 0.0,
+		"Eingestiegen, Tempo %.2f m/s vom Server (Client)" % float(ws.objects[lit].speed))
+	var v0 := float(ws.objects[lit].speed)
+	await goto(Vector3(-56.0, 0.1, -72.0))
+	await wait(0.4)
+	var lp: Vector3 = ws.objects[lit].pos
+	check(Vector2(lp.x + 56.0, lp.z + 72.0).length() < 1.0, "Die Sänfte folgt dem Fahrgast (Client)")
+	world.req_whip.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), Vector3(0, 0, 1))
+	await wait(0.5)
+	check(float(ws.objects[lit].speed) > v0 * 1.3, "Peitschenknall aus der Sänfte: schneller (%.2f → %.2f m/s)" % [v0, float(ws.objects[lit].speed)])
+	world.req_litter.rpc_id(1, lit)
+	await wait(0.5)
+	check(str(ws.objects[lit].rider) == "" and ws.litter_of(world.my_name()) < 0, "Ausgestiegen (Client)")
+
+## 0.9.7 Teeküche: brauen, pusten, Tablett nehmen, abstellen, trinken – alles als Gast
+func _herd_run() -> void:
+	var ws := world.state
+	await goto(Vector3(-42.0, 0.1, -88.5))
+	world.req_build.rpc_id(1, "herd", Vector3(-42, 0, -91), 0.0)
+	await wait(0.6)
+	var herd := _first("herd")
+	check(herd >= 0, "Teeküche gebaut (Client)")
+	if herd < 0:
+		return
+	world.req_herd_brew.rpc_id(1, herd, "wasser", "datteln", 1.0, 0.6)
+	await wait(0.5)
+	check(str(ws.objects[herd].stage) == "brau" and ws.recipes.has("dattelkuehle"), "Dattelkühle auf dem Feuer, Rezept im Buch (Client)")
+	var t := 0.0
+	while str(ws.objects[herd].stage) == "brau" and t < 20.0:
+		world.req_herd_blow.rpc_id(1, herd)
+		await wait(0.2)
+		t += 0.2
+	check(str(ws.objects[herd].stage) == "fertig", "Mit Pusten fertig gebraut nach %.1f s (Client)" % t)
+	world.req_herd_tray.rpc_id(1, herd)
+	await wait(0.5)
+	var tray := ws.held_of(world.my_name())
+	check(tray >= 0 and str(ws.held[tray].o.type) == "tablett" and str(ws.objects[herd].stage) == "", "Tablett in den Händen, Herd wieder frei (Client)")
+	if tray < 0:
+		return
+	world.req_put.rpc_id(1, Vector3(-38.5, 0, -88.5), 0.0)
+	await wait(0.5)
+	check(ws.objects.has(tray) and ws.held_of(world.my_name()) < 0, "Tablett abgestellt (Client)")
+	for i in 3:
+		world.req_tray_drink.rpc_id(1, tray)
+		await wait(0.4)
+	check(ws.objects.has(tray) and int(ws.objects[tray].left) == 2 and HerdSim.belly(ws, world.my_name()) == 2,
+		"Zwei Gläser getrunken, beim dritten ist der Bauch voll (Client)")
+	check(is_equal_approx(HerdSim.heat_mult(ws, world.my_name()), Cfg.DRINK_HEAT_MULT), "Dattelkühle wirkt beim Gast: Hitze ×0,5")
 
 func _fun_run() -> void:
 	await goto(Vector3(-31.5, 0.1, -86.0))

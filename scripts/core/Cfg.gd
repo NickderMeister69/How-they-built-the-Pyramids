@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.6"
+const GAME_VERSION := "0.9.7"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 22
+const NET_PROTOCOL := 23
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -173,6 +173,12 @@ const CARRY_MODEL := 0.3              # [A] m größte Kante des verkleinerten M
 const DECK_PRICE_MULT := 1.08         # [V] Folgepreis ×1,08: 40→43; 14 Erstattungen in v5/vS passen genau zu round(70·1,08ⁿ)/2
 const THROW_FLIGHT := 0.8             # s Flugzeit (nur Anzeige)
 const PALM_FLIGHT := 2.4
+## Sänfte [V Karte vI 0:12:29: „Vier Shabti tragen dich; ein Peitschenknall treibt sie an“, 250, frei ab 400].
+## Bau und Benutzung zeigt kein Video → Ablauf, Tempo und Aussehen [A]. Name eigen.
+const LITTER_BEARERS := 4             # [V] vier Träger
+## Plätze der Träger an den Tragstangen (lokal, vorn ist −z) [A]
+const LITTER_POLES := [Vector3(-0.55, 0, -1.6), Vector3(0.55, 0, -1.6), Vector3(-0.55, 0, 1.6), Vector3(0.55, 0, 1.6)]
+const LITTER_READY_DIST := 1.5        # [A] so nah müssen die Träger an ihren Plätzen stehen, bevor es losgeht
 const CONGA_RANGE := 10.0             # [A] m: so weit hören die Shabti die Trommel
 const CONGA_GAP := 1.5                # [A] m Abstand in der Polonaise
 const CONGA_SPEED := 5.0              # [A] m/s
@@ -189,6 +195,53 @@ const CHEER_LINES := ["Für den Pharao!", "Wird gemacht!", "Ziegel um Ziegel!", 
 const STRIKE_LINES := ["Erst Lohn, dann Arbeit!", "Ohne Münzen kein Ziegel!", "Wir streiken!"]
 const HEAT_JUG := -20.0              # [A] Spielerwunsch 0.8.6: ein Schluck = −20 % Hitze
 const DRINK_COOLDOWN := 120.0        # [A] Spielerwunsch 0.8.6: nur alle 2 Minuten trinken
+## Teeküche [V v2 0:55:46–0:56:50]: Zutaten wählen, gießen, brauen, Tablett mit Gläsern. Namen eigen.
+const HERD_POUR_RATE := 0.4           # [A] Füllung je Sekunde, solange eine Maustaste gießt (Strich = 1,0)
+const HERD_FILL_MAX := 1.3            # [A] mehr passt nicht ins Glas
+## Anteil der Füllung an der Güte, der Rest ist die Farbe [A]. So ergibt „Farbe 0 % · Füllung 96 %“ wie im Video 39 % [V v2 0:56:11].
+const HERD_W_FILL := 0.41
+const HERD_COLOUR_TOL := 0.25         # [A] Mischverhältnis so weit daneben → Farbe 0 %
+const HERD_BREW_TIME := 6.0           # [A] s bei voller Glut; mit Pusten 8–10 s wie im Video [B v2 0:56:13–0:56:22]
+const HERD_HEAT_START := 0.18         # [V] „Hitze 18 %“ direkt nach dem Gießen
+const HERD_HEAT_LOSS := 0.05          # [A] je Sekunde
+const HERD_BLOW_HEAT := 0.12          # [A] je Pusten (Rechtsklick)
+const HERD_HEAT_LOW := 0.3            # [A] darunter steht „braucht Hitze“ im Tooltip
+const HERD_GLASSES := 4               # [V] Tablett mit 4 Gläsern
+const BELLY_MAX := 2                  # [V] nach zwei Gläsern ist der Bauch voll
+const HERD_SIDE_BELOW := 0.45         # [A] unter dieser Güte gibt es die Nebenwirkung (im Video bei 39 %)
+## Gütestufen [V: Güte mit Prozentwert und Namen; Namen eigen, Grenzen A]
+const HERD_GRADES := [[0.45, "Dünn"], [0.7, "Trinkbar"], [0.9, "Lecker"], [9.0, "Köstlich"]]
+## Teamvorrat [V v2 0:55:56]: Wasser frei, drei Zutaten vorrätig, vier nur beim Händler (dort noch nicht im Angebot)
+const HERD_INGREDIENTS := {
+	"wasser": {"name": "Nilwasser", "col": Color(0.62, 0.80, 0.92)},
+	"datteln": {"name": "Datteln", "col": Color(0.50, 0.28, 0.12)},
+	"tee": {"name": "Teeblätter", "col": Color(0.55, 0.22, 0.08)},
+	"sirup": {"name": "Sirup", "col": Color(0.96, 0.80, 0.18)},
+	"gerste": {"name": "Gerste", "col": Color(0.85, 0.74, 0.48), "trader": true},
+	"ziegenmilch": {"name": "Ziegenmilch", "col": Color(0.96, 0.95, 0.90), "trader": true},
+	"zwiebeln": {"name": "Zwiebeln und Rettich", "col": Color(0.80, 0.70, 0.85), "trader": true},
+	"honig": {"name": "Honig", "col": Color(0.88, 0.58, 0.12), "trader": true},
+}
+## Rezepte: a + b im Verhältnis mix (Anteil von a) [A]. Wirkungen [V], Namen eigen, Zuordnung zu den Zutaten [A].
+## Das Teerezept kennt man von Anfang an [V „ein bekanntes Rezept“].
+const HERD_RECIPES := {
+	"schattentee": {"name": "Schattentee", "a": "wasser", "b": "tee", "mix": 0.7, "time": 180.0, "known": true,
+		"fx": "Kein Umkippen in der Hitze · Setzweite +15 %"},
+	"dattelkuehle": {"name": "Dattelkühle", "a": "wasser", "b": "datteln", "mix": 0.6, "time": 180.0,
+		"fx": "Sofort 30 % kühler · Hitze steigt nur halb so schnell"},
+	"sirupsprung": {"name": "Sirupsprung", "a": "tee", "b": "sirup", "mix": 0.5, "time": 120.0,
+		"fx": "Springen +35 % · Laufen +10 %"},
+}
+const HERD_RECIPE_SLOTS := 6          # [V] sechs Einträge im Rezeptbuch; drei brauchen Händlerware (Wirkung unbekannt)
+## Alles andere ergibt eine Brühe mit unklarer Wirkung [V]: eine der drei Wirkungen oder keine, kürzer [A]
+const HERD_MYSTERY := {"name": "Rätselbrühe", "time": 60.0, "fx": "Wirkt … vielleicht"}
+const DRINK_SIDE := {"name": "Wackelbeine", "time": 45.0, "fx": "Laufen −20 %"}   # [V rot, 0:37 Rest; Name eigen, Wirkung A]
+const DRINK_COOL_NOW := -30.0         # [A] „kühlt sofort“ [V]
+const DRINK_HEAT_MULT := 0.5          # [V] Hitze ×0,5
+const DRINK_JUMP_MULT := 1.35         # [V] Sprung +35 %
+const DRINK_WALK_MULT := 1.10         # [V] Laufen +10 %
+const DRINK_REACH_MULT := 1.15        # [V „Setzen +15 %“ – was genau gemeint ist, zeigt das Video nicht; bei uns die Setzweite A]
+const DRINK_SIDE_WALK := 0.8          # [A]
 const HEAT_RESTED_MULT := 0.8        # [V] "Ausgeruht · Hitzeaufnahme -20 %"
 const RESTED_TIME := 120.0           # [A]
 
@@ -327,13 +380,24 @@ const PLANS := {
 		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
 	"schilfliege": {"name": "Schilfliege", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
 		"short": "E: kurz hinlegen und ausgeruht aufstehen.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
+	# Teeküche [V Preis 150 (v5 2:25:54), Ablauf v2 0:55:46–0:56:50]; Name und Texte eigen, Folgepreis [A]
+	"herd": {"name": "Teeküche", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
+		"short": "Brau aus zwei Zutaten ein Getränk – jedes Glas gibt dem, der es trinkt, einen Segen.",
+		"desc": "E: Zutaten aus dem Teamvorrat wählen und ins Glas gießen (Wasser kostet nichts). Rechtsklick facht das Feuer an, dann braut es schneller. Fertig gibt es ein Tablett mit vier Gläsern: nimm es mit E, stell es ab, wo die anderen sind, und jeder trinkt per Linksklick. Jedes Getränk wirkt eine Weile – ein schlecht gemischtes hat eine Nebenwirkung."},
+	"tablett": {"name": "Tablett", "cat": "ausruhen", "cost": 0, "step": 0, "unlock": 0, "hidden": true,
+		"short": "Gläser zum Verteilen.", "desc": "Kommt aus der Teeküche."},
 	"garderobe": {"name": "Garderobe", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
 		"short": "Wähl vor dem Bronzespiegel deine Schuh- und Handschuhfarbe.",
 		"desc": "E: Vor den Bronzespiegel treten und Handschuh- und Schuhfarbe wählen. Alle sehen, was du trägst."},
 	# --- Spaß und Chaos [V v5 0:54: Name, Preis; Texte eigen] -----------------------------------
-	"horn": {"name": "Horn des Pharaos", "cat": "spass", "cost": 350, "step": 100, "unlock": 0,
+	# Horn: frei ab 500 Ziegeln [V vI 0:12:29] (bis 0.9.6 fälschlich ab 0)
+	"horn": {"name": "Horn des Pharaos", "cat": "spass", "cost": 350, "step": 100, "unlock": 500,
 		"short": "Ein kräftiger Ton spornt das ganze Team an.",
 		"desc": "E: hineinblasen. Eine Minute lang trocknen alle Formen 25 % schneller und alle laufen 15 % schneller; danach braucht das Horn 3 Minuten Pause (Werte geschätzt)."},
+	# Sänfte [V Preis 250, frei ab 400 (vI 0:12:29, 0:19:07)]; Name eigen, Folgepreis und Bedienung [A]
+	"saenfte": {"name": "Prunksänfte", "cat": "spass", "cost": 250, "step": 80, "unlock": 400,
+		"short": "Vier Shabti tragen dich – ein Peitschenknall macht ihnen Beine.",
+		"desc": "Setz vier Shabti als Träger an die Sänfte (Linksklick mit einem Shabti in der Hand). E: einsteigen. Du lenkst, die Träger laufen in ihrem eigenen Tempo – der langsamste gibt es vor. Knall mit der Peitsche, dann laufen alle vier eine Weile schneller; übertreib es, und sie setzen dich ab. Unter dem Baldachin ist Schatten. E oder Leertaste: aussteigen (Werte geschätzt)."},
 	"bastet": {"name": "Bastet, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 0,
 		"short": "Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen.",
 		"desc": "E: streicheln. 30 Sekunden lang schnurrt sie, und Formen in 6 m trocknen 50 % schneller (Werte geschätzt)."},

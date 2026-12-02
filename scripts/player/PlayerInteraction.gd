@@ -158,6 +158,10 @@ func _process(delta: float) -> void:
 			_blow_cd = 0.2
 			player.viewmodel.blow()
 			w.req_tiegel_blow.rpc_id(1, target_oid)
+		elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "herd":
+			_blow_cd = 0.2
+			player.viewmodel.blow()
+			w.req_herd_blow.rpc_id(1, target_oid)
 		elif fan or (target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "rack"):
 			_blow_cd = 0.2
 			player.viewmodel.blow()
@@ -617,6 +621,10 @@ func _beam_target(w: World) -> Array:
 	return []
 
 func _interact(w: World) -> void:
+	var lit := w.state.litter_of(player.player_name)
+	if lit >= 0:
+		w.req_litter.rpc_id(1, lit)   # aus der Sänfte aussteigen
+		return
 	var drum := w._held_drum(player.player_name)
 	if drum >= 0 and not (target_kind == "object" and target_oid == drum):
 		w.req_conga_take.rpc_id(1, drum)   # Trommel abstellen
@@ -648,12 +656,18 @@ func _interact(w: World) -> void:
 		"garderobe": w.ui_request.emit("garderobe", target_oid)
 		"bastet": w.req_pet.rpc_id(1, target_oid)
 		"schlittenaufzug": w.req_lift.rpc_id(1, target_oid)
+		"saenfte": w.req_litter.rpc_id(1, target_oid)
 		"palmenschleuder":
 			w.req_palm.rpc_id(1, target_oid)
 			player.launch(w.palm_target(w.views[target_oid].global_position))
 		"schattenhuette": w.req_station.rpc_id(1, target_oid)
 		"nilkai": w.ui_request.emit("trader", target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)
+		"herd":
+			match str(w.views[target_oid].data.get("stage", "")):
+				"": w.ui_request.emit("herd", target_oid)
+				"fertig": w.req_herd_tray.rpc_id(1, target_oid)
+				_: w.notify.emit("Das braut noch – Rechtsklick facht das Feuer an.")
 		"wasserkrug":
 			if player.drink_cd > 0.0:
 				w.notify.emit("Du hast gerade erst getrunken – wieder in %s." % TraderMenu._mmss(player.drink_cd))
@@ -709,6 +723,9 @@ func _primary(w: World, stack_n: int) -> void:
 				return
 			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "nilkai":
 				w.req_kai_deliver.rpc_id(1, target_oid)
+				return
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "tablett":
+				w.req_tray_drink.rpc_id(1, target_oid)
 				return
 			if (w.state.ensure_player(player.player_name).get("carried", []) as Array).size() > 0 and target_kind == "object" \
 					and w.views.has(target_oid) and ShabtiSim.job_slots(w.views[target_oid].type) > 0:

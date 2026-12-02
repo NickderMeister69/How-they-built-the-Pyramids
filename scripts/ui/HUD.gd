@@ -671,13 +671,18 @@ var _bless_key := ""
 func _refresh_blessings() -> void:
 	if world == null or world.state == null:
 		return
+	if _bless_state_key() != _bless_key:
+		_on_blessings()
+
+func _bless_state_key() -> String:
 	var key := str(world.state.blessings)
 	for oid in world.state.objects:
 		var o: Dictionary = world.state.objects[oid]
 		if WorldState.is_monument(o.type):
 			key += "|%d:%d:%s" % [oid, int(o.filled), str(o.get("qsum", 0))]
-	if key != _bless_key:
-		_on_blessings()
+	for r in HerdSim.drink_rows(world.state, world.my_name()):
+		key += "|%s:%d" % [r[0], int(r[2])]
+	return key
 
 func _on_blessings() -> void:
 	_bless_key = ""
@@ -694,11 +699,10 @@ func _on_blessings() -> void:
 		if WorldState.is_monument(o.type) and not world.state.blessings.has(o.type):
 			var p: Dictionary = Cfg.PLANS[o.type]
 			rows.append([str(p.name), "Im Bau %d / %d · %s, wenn fertig" % [int(o.filled), int(p.need), str(p.effect) % int(round(float(p.base) * WorldState.monument_quality(o)))]])
-	_bless_key = str(world.state.blessings)
-	for oid in world.state.objects:
-		var o: Dictionary = world.state.objects[oid]
-		if WorldState.is_monument(o.type):
-			_bless_key += "|%d:%d:%s" % [oid, int(o.filled), str(o.get("qsum", 0))]
+	# Getränke aus der Teeküche [V Segensleiste mit Restzeit; Nebenwirkung rot]
+	for r in HerdSim.drink_rows(world.state, world.my_name()):
+		rows.append([str(r[0]) + " · " + TraderMenu._mmss(float(r[2])), str(r[1]), r[3]])
+	_bless_key = _bless_state_key()
 	if rows.is_empty():
 		return
 	_blessings.add_child(Ui.outlined("SEGEN", 14))
@@ -707,8 +711,9 @@ func _on_blessings() -> void:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 0)
 		pc.add_child(v)
-		v.add_child(Ui.label(r[0], 13, Color(0.95, 0.9, 0.8)))
-		v.add_child(Ui.label(r[1], 14, Color(0.6, 0.85, 1.0)))
+		var bad: bool = r.size() > 2 and r[2]
+		v.add_child(Ui.label(r[0], 13, Color(1.0, 0.55, 0.5) if bad else Color(0.95, 0.9, 0.8)))
+		v.add_child(Ui.label(r[1], 14, Color(1.0, 0.4, 0.35) if bad else Color(0.6, 0.85, 1.0)))
 
 func _on_feed(text: String) -> void:
 	var pc := _panel(_feed, true)

@@ -1,13 +1,13 @@
-# Übergabe (Stand 02.12.2026 – Claude Code in VS Code, 0.9.6 fertig, nicht committet)
+# Übergabe (Stand 02.12.2026 – Claude Code in VS Code, 0.9.7 fertig, nicht committet)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Stand
-- Letzter Commit: **v0.9.5** (`9a7d1cd`, Nick über VS Code): Gebäude versetzen (Taste T halten), Schrägaufzug, Ziegel in Originalgröße, neue Shabti-Figuren.
-- **0.9.6 ist fertig und getestet, aber noch nicht committet:** roter Blockade-Hinweis (Gebäude rot, rote Säulen, Warnzeile mit Blocker, Anzahl und Tipp). 351/351 Logik. Bericht: `docs/BERICHT_0.9.6.md`.
+- Letzter Commit: **v0.9.6** (`173f734`): Blockade-Hinweis.
+- **0.9.7 ist fertig und getestet, aber noch nicht committet:** Horn ab 500 Ziegeln, Teeküche (Original „Mittagsherd“/„Lunch Hearth“), Prunksänfte. Bericht: `docs/BERICHT_0.9.7.md`.
 - OpenCode-Aufgabe **A-015** ist OFFEN (wartet auf Nicks Start).
-- **Offen von Nick:** Rückmeldung zu den Sounds (`build\sounds\*.wav`); Tragen (T halten) und Aufzugfahrt von Hand prüfen.
-- Nick committet über VS Code: die Commit-Nachricht als mehrzeiligen Text für das Nachrichtenfeld liefern.
+- **Offen von Nick:** Rückmeldung zu den Sounds (`build\sounds\*.wav`); Tragen (T halten), Aufzugfahrt, Gieß-Minispiel und Sänfte von Hand prüfen; Namen „Teeküche“ und „Prunksänfte“ bestätigen oder ersetzen (Punkt 10).
+- Nick committet über VS Code oder cmd: eine Commit-Zeile nach CLAUDE.md liefern.
 - Nicks Spielername in `settings.cfg` steht durch frühere Netzwerktests auf „Gast“ (seit 0.9.4 passiert das nicht mehr). Nick kann ihn im Menü ändern.
 
 ## Nicks Auftrag (02.12.2026)
@@ -33,8 +33,9 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 
 ## Nächste Schritte (in dieser Reihenfolge)
 1. ~~Gerüstplattformen~~ (0.9.4), ~~Gebäude versetzen und Schrägaufzug~~ (0.9.5), ~~Blockade-Hinweis~~ (0.9.6).
-2. **Sänfte des Pharaos (250, frei ab 400)** und Korrektur **Horn frei ab 500**: Videos sind ausgewertet (REFERENZ_VIDEOS, Abschnitt „Sänfte des Pharaos und Mittagsherd“). Die Sänfte wird nie gebaut, also Bedienung und Werte [A]. Vorschlag für 0.9.7.
-3. **Mittagsherd** (Punkt 9): jetzt größtenteils belegt (v2 0:55:46–0:56:50), eigene Getränkenamen nötig. Danach Punkte 2, 3, 4 (Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden.
+2. ~~Sänfte, Horn ab 500, Mittagsherd~~ (0.9.7, Herd heißt vorläufig „Teeküche“).
+   Videoauswertungen über den Agenten `video-auswertung` (Sonnet) starten, nicht über `general-purpose`.
+3. Als Nächstes Punkte 2, 3, 4 aus DEVELOPMENT_STATUS (Shabti-Feinheiten, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden. Für die Teeküche fehlen Händlerware und drei Rezepte (Punkt 9) – ebenfalls erst in den Videos suchen.
 4. OpenCode-Aufgabe **A-015** ist geschrieben (Gerüste, Schrägaufzug, Taste T). Nick startet OpenCode, Claude reviewt.
 5. **Punkt 10 (eigene Namen)**: Nick eine Vorschlagsliste vorlegen, Nick entscheidet.
 6. Pro Version den vollen Ablauf aus CLAUDE.md durchziehen und den Bericht `docs/BERICHT_X.Y.Z.md` schreiben (wird von einer zweiten Claude-Sitzung geprüft). Am Ende die Commit-Zeile an Nick geben.

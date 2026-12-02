@@ -166,7 +166,7 @@ func setup(pname: String, color: Color) -> void:
 	_body_root.add_child(_tool_node)
 
 func set_pitch(p: float) -> void:
-	if _head and _station in ["", "sit"]:
+	if _head and _station in ["", "sit", "litter"]:
 		_head.rotation.x = p * 0.6
 
 ## Pose an einer Station: "bench" (liegt auf der Hantelbank), "tread" (läuft auf dem Laufband) oder "".
@@ -182,6 +182,10 @@ func set_station(kind: String) -> void:
 	elif kind == "sit":
 		# auf der Bank sitzen: etwas tiefer, leicht zurückgelehnt
 		_body_root.position = Vector3(0, -0.42, 0.05)
+		_body_root.basis = Basis(Vector3.RIGHT, -0.12)
+	elif kind == "litter":
+		# in der Sänfte: auf dem Sitz in Höhe der Tragstangen, leicht zurückgelehnt
+		_body_root.position = Vector3(0, 0.12, 0.1)
 		_body_root.basis = Basis(Vector3.RIGHT, -0.12)
 	_stack_root.visible = kind == ""
 	_tool_node.visible = kind == ""
@@ -256,7 +260,7 @@ func _process(delta: float) -> void:
 	_rep = maxf(0.0, _rep - delta * 2.5)
 	if _station == "bench":
 		return   # die Hände sitzen dann an der Hantelstange (WorldObjectView)
-	if _station == "sit":
+	if _station in ["sit", "litter"]:
 		for i in _hands.size():
 			_hands[i].position = Vector3((i * 2 - 1) * 0.34, 0.62, -0.32)
 		return

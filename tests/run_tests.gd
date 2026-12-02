@@ -158,6 +158,8 @@ func _initialize() -> void:
 	_lift_tests()
 	_move_tests()
 	_blocker_tests()
+	_herd_tests()
+	_litter_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1617,3 +1619,131 @@ func _ramp_tests() -> void:
 	check(cell0 < 0, "Testfeld für den Boden liegt außerhalb der Pyramide")
 	var p := Cfg.PLANS.steinrampe
 	check(p.cat == "pyramide" and int(p.cost) == 25 and bool(p.grid), "Bauplan Steinrampe im Reiter Pyramide, 25 Münzen [V]")
+
+# ============================================================== 0.9.7: Horn-Korrektur und Teeküche
+func _herd_tests() -> void:
+	check(int(Cfg.PLANS.horn.unlock) == 500, "Horn des Pharaos frei ab 500 Ziegeln [V vI 0:12:29]")
+	check(int(Cfg.PLANS.herd.cost) == 150 and Cfg.PLANS.herd.cat == "ausruhen", "Teeküche: 150 im Reiter „Ausruhen & Trainieren“ [V]")
+	check(Cfg.PLANS.tablett.get("hidden", false), "Tablett ist kein Bauplan in der Liste")
+	# Rezepte und Güte
+	check(HerdSim.recipe_for("tee", "wasser") == "schattentee" and HerdSim.recipe_for("wasser", "tee") == "schattentee", "Rezept unabhängig von der Reihenfolge")
+	check(HerdSim.recipe_for("datteln", "datteln") == "", "Unbekannte Mischung → Rätselbrühe")
+	var q39 := HerdSim.quality(0.96, 0.0)
+	check(int(round(q39 * 100.0)) == 39 and HerdSim.grade(q39) == "Dünn", "Farbe 0 %% · Füllung 96 %% → 39 %% wie im Video (%.3f)" % q39)
+	check(is_equal_approx(HerdSim.quality(1.0, 1.0), 1.0) and HerdSim.grade(1.0) == "Köstlich", "Volltreffer: 100 %, Köstlich")
+	check(HerdSim.fill_score(1.2) < HerdSim.fill_score(1.0), "Übergelaufen gibt Abzug")
+	check(is_equal_approx(HerdSim.colour_score("schattentee", "wasser", 0.7), 1.0) and is_equal_approx(HerdSim.colour_score("schattentee", "tee", 0.3), 1.0),
+		"Farbe trifft das Musterglas, egal in welcher Reihenfolge gewählt")
+	check(HerdSim.colour_score("schattentee", "wasser", 1.0) == 0.0, "Nur eine Zutat gegossen → Farbe 0 %")
+	# Brauen
+	var ws := WorldState.new()
+	ws.setup_new_world("Herd")
+	check(ws.recipes == ["schattentee"], "Neue Welt kennt nur das Teerezept [V]")
+	var hid := ws.add_object("herd", Vector3(0, 0, -95), 0.0)
+	var o: Dictionary = ws.objects[hid]
+	check(HerdSim.start_brew(ws, o, "wasser", "honig", 1.0, 0.5).has("err") and str(o.stage) == "", "Händlerware ist nicht im Vorrat")
+	var res := HerdSim.start_brew(ws, o, "wasser", "datteln", 1.0, 0.6)
+	check(str(o.stage) == "brau" and res.new and ws.recipes.has("dattelkuehle") and is_equal_approx(float(o.q), 1.0), "Dattelkühle angesetzt, Rezept entdeckt, Güte 100 %")
+	check(is_equal_approx(float(o.heat), Cfg.HERD_HEAT_START), "Hitze startet bei 18 %% [V]")
+	check(HerdSim.start_brew(ws, o, "wasser", "tee", 1.0, 0.7).has("err"), "Zweites Getränk erst, wenn das erste fertig ist")
+	for i in 20:
+		HerdSim.tick(ws, 0.1)
+	var slow := float(o.prog)
+	check(slow > 0.0 and slow < 0.2 and str(o.stage) == "brau", "Ohne Pusten braut es kaum (%.2f nach 2 s)" % slow)
+	var t := 0.0
+	while str(o.stage) == "brau" and t < 30.0:
+		HerdSim.blow(o)
+		HerdSim.blow(o)
+		HerdSim.tick(ws, 0.2)
+		t += 0.2
+	check(str(o.stage) == "fertig" and t > 5.0 and t < 11.0, "Mit Pusten fertig nach %.1f s (Video 8–10 s)" % (t + 2.0))
+	check(HerdSim.start_brew(ws, o, "wasser", "tee", 1.0, 0.7).err == "Erst das Tablett nehmen.", "Fertig: erst das Tablett nehmen [V]")
+	var tray_d := HerdSim.take_tray(o)
+	check(int(tray_d.left) == 4 and str(o.stage) == "", "Tablett mit 4 Gläsern, Herd wieder frei [V]")
+	var tid := ws.add_object("tablett", Vector3(3, 0, -95), 0.0)
+	var tray: Dictionary = ws.objects[tid]
+	tray.merge(tray_d, true)
+	# Trinken: Wirkung, Bauch voll nach zwei Gläsern
+	var m0 := ws.move_mult("Nick")
+	check(HerdSim.drink(ws, "Nick", tray) == "" and HerdSim.active(ws, "Nick", "dattelkuehle") and is_equal_approx(HerdSim.heat_mult(ws, "Nick"), 0.5),
+		"Dattelkühle: Hitze ×0,5 [V]")
+	check(not HerdSim.active(ws, "Nick", HerdSim.SIDE), "Gut gemischt: keine Nebenwirkung")
+	check(HerdSim.drink(ws, "Nick", tray) == "" and HerdSim.belly(ws, "Nick") == 2, "Zweites Glas")
+	check(HerdSim.drink(ws, "Nick", tray) != "" and int(tray.left) == 2, "Nach zwei Gläsern ist der Bauch voll [V]")
+	check(is_equal_approx(ws.move_mult("Nick"), m0), "Dattelkühle ändert das Laufen nicht")
+	ws.play_time += float(Cfg.HERD_RECIPES.dattelkuehle.time) + 1.0
+	check(HerdSim.belly(ws, "Nick") == 0 and not HerdSim.active(ws, "Nick", "dattelkuehle"), "Nach der Wirkdauer ist der Bauch wieder leer")
+	# Sirupsprung schlecht gemischt: Wirkung plus Nebenwirkung
+	HerdSim.start_brew(ws, o, "sirup", "tee", 0.96, 1.0)
+	check(float(o.q) < Cfg.HERD_SIDE_BELOW, "Nur Sirup gegossen: dünnes Getränk (%d %%)" % int(float(o.q) * 100))
+	o.prog = 1.0
+	HerdSim.tick(ws, 0.1)
+	var tray2 := HerdSim.take_tray(o)
+	var r0 := ws.place_reach("Nick")
+	HerdSim.drink(ws, "Nick", tray2)
+	check(is_equal_approx(HerdSim.jump_mult(ws, "Nick"), 1.35) and is_equal_approx(ws.move_mult("Nick"), m0 * 1.10 * Cfg.DRINK_SIDE_WALK),
+		"Sirupsprung: Springen +35 %, Laufen +10 %; Wackelbeine bremsen")
+	check(HerdSim.drink_rows(ws, "Nick").size() == 2 and HerdSim.drink_rows(ws, "Nick").any(func(r): return r[3]), "Segensleiste zeigt Getränk und rote Nebenwirkung")
+	ws.play_time += float(Cfg.DRINK_SIDE.time) + 1.0
+	check(not HerdSim.active(ws, "Nick", HerdSim.SIDE) and HerdSim.active(ws, "Nick", "sirupsprung"), "Die Nebenwirkung hält kürzer als der Segen")
+	# Schattentee: kein Umkippen, Setzweite +15 %
+	HerdSim.start_brew(ws, o, "tee", "wasser", 1.0, 0.3)
+	o.prog = 1.0
+	HerdSim.tick(ws, 0.1)
+	var tray3 := HerdSim.take_tray(o)
+	HerdSim.drink(ws, "Nick", tray3)
+	check(HerdSim.no_faint(ws, "Nick") and is_equal_approx(ws.place_reach("Nick"), r0 * 1.15), "Schattentee: kein Umkippen, Setzweite +15 %")
+	# Rätselbrühe mit zufälliger Wirkung (hier: keine)
+	var r2 := HerdSim.start_brew(ws, o, "datteln", "datteln", 1.0, 0.5, "")
+	check(str(r2.drink) == HerdSim.MYSTERY and not r2.new, "Rätselbrühe wird kein Rezept")
+	# Rezeptbuch im Spielstand
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(back.recipes.has("dattelkuehle") and back.recipes.has("sirupsprung"), "Entdeckte Rezepte werden gespeichert")
+	check(WorldState.can_carry_type("tablett"), "Tablett lässt sich tragen")
+
+# ============================================================== 0.9.7: Sänfte (Karte V, Ablauf A)
+func _litter_tests() -> void:
+	var pl: Dictionary = Cfg.PLANS.saenfte
+	check(int(pl.cost) == 250 and int(pl.unlock) == 400 and pl.cat == "spass", "Sänfte: 250, frei ab 400, Reiter „Spaß und Chaos“ [V]")
+	check(str(pl.name).find("Pharao") < 0, "Sänfte hat einen eigenen Namen (%s)" % pl.name)
+	check(ShabtiSim.job_slots("saenfte") == 4 and WorldState.can_carry_type("saenfte"), "Vier Trägerplätze [V], lässt sich versetzen")
+	var ws := WorldState.new()
+	ws.setup_new_world("Sänfte")
+	ws.coins = 100000
+	var lit := ws.add_object("saenfte", Vector3(0, 0, -95), 0.0)
+	check(ShabtiSim.litter_block(ws, lit).begins_with("Braucht 4"), "Ohne Träger geht es nicht")
+	ShabtiSim.refresh_offers(ws)
+	var sids := []
+	for i in 4:
+		var sid := ShabtiSim.buy(ws, 0, Vector3(5.0 + i, 0, -95))
+		ws.shabti[sid].job = lit
+		sids.append(sid)
+	check(ShabtiSim.litter_block(ws, lit).find("auf dem Weg") >= 0, "Träger müssen erst zur Sänfte laufen")
+	for i in 40:
+		ShabtiSim.tick(ws, 0.25)
+	check(ShabtiSim.litter_block(ws, lit) == "", "Vier Träger stehen an den Tragstangen")
+	var slow := INF
+	for sid in sids:
+		slow = minf(slow, ShabtiSim.speed(ws, ws.shabti[sid]))
+	check(is_equal_approx(ShabtiSim.litter_speed(ws, lit), slow), "Der langsamste Träger gibt das Tempo vor (%.2f m/s)" % slow)
+	ws.objects[lit].rider = "Nick"
+	check(ws.litter_of("Nick") == lit and ws.litter_of("Anna") < 0, "Fahrgast gefunden")
+	ws.objects[lit].pos = Vector3(12, 0, -90)
+	ws.objects[lit].rot = 0.7
+	ShabtiSim.tick(ws, 0.1)
+	var ok := true
+	var b := ShabtiSim.litter_bearers(ws, lit)
+	for i in b.size():
+		if (ws.shabti[b[i]].pos as Vector3).distance_to(ShabtiSim.litter_spot(ws.objects[lit], i)) > 0.01:
+			ok = false
+	check(ok and b.size() == 4, "Die Träger gehen mit der Sänfte mit")
+	# Peitsche aus der Sänfte: trifft alle vier, auch die hinten [A]
+	var hit := ShabtiSim.whip(ws, Vector3(12, 1.6, -90), Vector3(0, 0, -1), b)
+	check(hit.size() >= 4 and is_equal_approx(ShabtiSim.litter_speed(ws, lit), slow * Cfg.WHIP_BOOST), "Peitschenknall: alle vier laufen 50 % schneller")
+	for k in Cfg.WHIP_PROTEST_COUNT - 1:
+		ShabtiSim.whip(ws, Vector3(12, 1.6, -90), Vector3(0, 0, -1), b)
+	check(ShabtiSim.litter_block(ws, lit).find("protestieren") >= 0 and ShabtiSim.litter_speed(ws, lit) == 0.0, "Übertrieben: Die Träger protestieren, die Sänfte steht")
+	ws.play_time += Cfg.WHIP_PROTEST_TIME + 1.0
+	check(ShabtiSim.litter_speed(ws, lit) > 0.0, "Nach dem Protest geht es weiter")
+	ws.shabti[b[0]].job = -1
+	check(ShabtiSim.litter_speed(ws, lit) == 0.0, "Mit drei Trägern steht die Sänfte")

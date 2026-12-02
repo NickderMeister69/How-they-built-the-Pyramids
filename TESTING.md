@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.7)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 397/397. Neu: `_herd_tests` (Horn ab 500, Teeküche 150/Reiter, Rezept unabhängig von der Reihenfolge, Farbe 0 %/Füllung 96 % → 39 %, Händlerware abgelehnt, Rezept entdeckt, Hitze 18 %, ohne Pusten kaum Fortschritt, mit Pusten 8,2 s, erst Tablett nehmen, 4 Gläser, Bauch voll nach 2, alle Wirkungen und Nebenwirkung, Rezeptbuch gespeichert), `_litter_tests` (Preis/Freischaltung/eigener Name, ohne Träger gesperrt, Träger laufen hin, langsamster bestimmt Tempo, Träger gehen mit, Peitsche ×1,5, Protest stoppt, drei Träger reichen nicht) |
+| 2-Instanzen-Netzwerktest | ✅ 149/149 Client, Prüfsummen identisch (447064621), `fails=0`. Neu: `_herd_run` (bauen, brauen, pusten, Tablett nehmen/abstellen, trinken bis Bauch voll, Wirkung beim Gast), `_litter_run` (ohne Träger abgelehnt, `TEST_LITTER`, einsteigen, Sänfte folgt, Peitsche 2,91 → 4,37 m/s, aussteigen) |
+| Screenshot | ✅ `docs/screenshots/v097_teekueche.png`, `docs/screenshots/v097_saenfte.png` |
+| EXE | ✅ gebaut 03.12.2026 00:03 (112.507.280 Byte), startet headless mit Exitcode 0 |
+| Nicht automatisch getestet | Gieß-Minispiel mit echter Maus, Fahren in der Sänfte mit Tastatur, Sitzpose in Third-Person |
+
 ## Testbericht – 02.12.2026 (Version 0.9.6)
 
 | Test | Ergebnis |
