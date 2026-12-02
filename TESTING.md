@@ -39,7 +39,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 | Logik-Tests | ✅ 275/275 (nach den Textänderungen außerhalb von `Cfg.gd` erneut gelaufen). Shabti-Status-Test prüft jetzt „Ohne Aufgabe“. Neu: Basar-Texte haben genau einen Platzhalter; jeder Bauplan hat Kurztext und Beschreibung; Namensvorschläge vollständig; Originaltitel kommt in `EndingView.gd`/`Cfg.gd` nicht vor |
 | 2-Instanzen-Netzwerktest | ✅ 109/109 Client, Prüfsummen identisch (keine neuen Netzwerkabläufe, nur Texte) |
 | Rendering | ✅ `docs/screenshots/v092_prestige.png` (Schlusskarte mit „PYRAMIDCOOP · gemeinsam gebaut“, Name „Lehmgebirge“) |
-| EXE | ✅ `tools\build.ps1` ohne Fehler (Exportvorlagen 4.7.2 nachinstalliert), `PyramidCoop.exe` startet headless mit Exitcode 0 |
+| EXE | ✅ `tools\build.ps1` ohne Fehler (Exportvorlagen 4.7.2 nachinstalliert), `PyramidCoop.exe` nach allen Textänderungen neu gebaut (01:06), startet headless mit Exitcode 0. 2. Netzwerktest danach: 109/109, Prüfsummen identisch |
 | Nicht automatisch getestet | Neue Texte im Bauplan-Menü, beim Händler und im Basar von Hand durchlesen (Länge/Umbruch) |
 
 ## Testbericht – 02.12.2026 (Version 0.9.1)
