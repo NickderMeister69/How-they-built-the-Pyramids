@@ -2765,6 +2765,46 @@ func _broadcast_loose() -> void:
 	if ids.size() > 0:
 		ev_loose_poses.rpc(ids, ps, rs)
 
+# ============================================================== Blockade-Anzeige [V v2 1:11:52]
+var _block_mm: MultiMeshInstance3D
+var _block_oids: Array = []
+
+## Rote Säulen über blockierten Plätzen der Schicht l, blockierende Gebäude rot (nur Anzeige, jeder Rechner selbst)
+func show_blockers(l: int) -> void:
+	var info := state.layer_blockers(l) if l < state.layout.layers else {"cells": [], "list": []}
+	var oids := []
+	for e in info.list:
+		if str(e[0]) == "object":
+			oids.append(int(e[1]))
+	for oid in _block_oids:
+		if views.has(oid) and not oids.has(oid):
+			views[oid].set_blocked(false)
+	for oid in oids:
+		if views.has(oid):
+			views[oid].set_blocked(true)
+	_block_oids = oids
+	if _block_mm == null:
+		_block_mm = MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		var bm := BoxMesh.new()
+		bm.size = Vector3(Cfg.BRICK * 0.9, Cfg.BRICK * 1.6, Cfg.BRICK * 0.9)
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(1.0, 0.15, 0.1, 0.28)
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		bm.material = mat
+		mm.mesh = bm
+		_block_mm.multimesh = mm
+		_block_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_block_mm)
+	var cells: Array = info.cells
+	var mm2 := _block_mm.multimesh
+	mm2.instance_count = cells.size()
+	for i in cells.size():
+		mm2.set_instance_transform(i, Transform3D(Basis(), state.layout.id_center(int(cells[i])) + Vector3(0, Cfg.BRICK * 0.3, 0)))
+
 func _interpolate_loose(delta: float) -> void:
 	for v in views.values():
 		if v.has_meta("target_pos"):

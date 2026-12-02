@@ -32,6 +32,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 02.12.2026 (Version 0.9.6)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 351/351. Neu: `_blocker_tests` (ohne Blocker keine Warnung, Lagerhaus auf Schicht 1 mit richtiger Platzzahl genannt, Text mit Gebäude/Anzahl/Schicht/Taste, zweiter Blocker → Gesamtzahl in Klammern, nur noch blockierte Plätze → „steht auf den letzten …“, aufgehoben → Warnung weg) |
+| 2-Instanzen-Netzwerktest | ✅ 135/135 Client, Prüfsummen identisch (1843737818), `fails=0`. Keine neuen Prüfungen: Der Blockade-Hinweis ist reine Anzeige und geht nicht übers Netz |
+| Screenshot | ✅ `docs/screenshots/v096_blockade.png` (Lagerhaus rot, rote Säulen, Warnzeile) |
+
 ## Testbericht – 02.12.2026 (Version 0.9.5)
 
 | Test | Ergebnis |

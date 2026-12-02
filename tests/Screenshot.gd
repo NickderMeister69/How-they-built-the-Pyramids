@@ -61,6 +61,12 @@ func _run() -> void:
 		for i in 3:
 			ws.loose[ws.new_id()] = {"mat": Cfg.MAT_PLAIN, "pos": Vector3(1.0 + i * 1.6, Cfg.LOOSE_BRICK * 0.5, -65.0 - i * 0.7), "rot": Vector3(0, 0.3 * i, 0)}
 		world._apply_full_state()
+	# 0.9.6: Blockade-Hinweis – Lagerhaus und Band auf der aktuellen Schicht (mit --demo 7300: Schicht 4)
+	if args.has("block") and world.is_server():
+		var ws := world.state
+		ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(5, -20, 3)), 0.0)
+		BeltSim.add_tile(ws, BeltSim.key(-2, -21, 3), "schilfband", 1)
+		world._apply_full_state()
 	# 0.9.5: Schrägaufzug am Fuß der Südseite (mit --demo 7300) und ein getragener Ventilator in den Händen
 	if args.has("lift") and world.is_server():
 		var ws := world.state

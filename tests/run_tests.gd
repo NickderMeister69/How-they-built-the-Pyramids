@@ -157,6 +157,7 @@ func _initialize() -> void:
 	_brick_size_tests()
 	_lift_tests()
 	_move_tests()
+	_blocker_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1403,6 +1404,40 @@ func _lift_tests() -> void:
 		if ws2.layout.decode(i).x == 0:
 			ws2.apply_place(i, Cfg.MAT_PLAIN)
 	check(ws2.lift_top(pl.pos, pl.rot).z == 1, "Nur Schicht 1 fertig: bis Stufe 1")
+
+func _blocker_tests() -> void:
+	# 0.9.6: Blockade-Hinweis [V v2 1:07:26, 1:11:52, 1:12:09] – Texte eigen
+	var ws := WorldState.new()
+	ws.setup_new_world("Blockade")
+	check(ws.blocker_text(0, "T") == "" and (ws.layer_blockers(0).list as Array).is_empty(), "Ohne Blocker: keine Warnung")
+	var lg := ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(3, 3, 0)), 0.0)
+	var n_lager := 0
+	for k in ws.object_tiles(ws.objects[lg]):
+		var c := BeltSim.unkey(k)
+		if BeltSim.pyramid_cell(ws, c.x, c.y, c.z) >= 0:
+			n_lager += 1
+	var info := ws.layer_blockers(0)
+	check(n_lager > 0 and (info.list as Array).size() == 1 and str(info.list[0][0]) == "object" and int(info.list[0][1]) == lg and int(info.list[0][2]) == n_lager,
+		"Lager auf Schicht 1 blockiert %d Plätze und wird als Blocker genannt" % n_lager)
+	var t := ws.blocker_text(0, "T")
+	check(t.begins_with("Lagerhaus blockiert %d Ziegel auf Schicht 1" % n_lager) and t.contains("T halten zum Versetzen"), "Warnzeile nennt Gebäude, Anzahl, Schicht und die Tragen-Taste")
+	BeltSim.add_tile(ws, BeltSim.key(-5, -5, 0), "schilfband", 1)
+	info = ws.layer_blockers(0)
+	t = ws.blocker_text(0, "T")
+	check((info.list as Array).size() == 2 and (info.cells as Array).size() == n_lager + 1 and t.contains("(%d Ziegel durch 2 Dinge blockiert)" % (n_lager + 1)), "Zweiter Blocker (Band): Gesamtzahl in Klammern")
+	# alle anderen Plätze der Schicht füllen → „letzte Plätze“
+	ws.remove_object(lg)
+	ws.belts.clear()
+	ws.rebuild_caches()
+	lg = ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(3, 3, 0)), 0.0)
+	for i in ws.layout.total:
+		if ws.layout.decode(i).x == 0 and not ws.blocked.has(i):
+			ws.apply_place(i, Cfg.MAT_PLAIN)
+	info = ws.layer_blockers(0)
+	t = ws.blocker_text(0, "T")
+	check(int(info.free) == 0 and t.begins_with("Lagerhaus steht auf den letzten %d Plätzen von Schicht 1" % n_lager), "Nur noch blockierte Plätze: „steht auf den letzten …“")
+	ws.pick_up(lg, "Anna")
+	check(ws.blocker_text(0, "T") == "", "Lager aufgehoben → Warnung weg")
 
 func _move_tests() -> void:
 	check(WorldState.can_carry_type("fan") and WorldState.can_carry_type("lager") and WorldState.can_carry_type("arbeitsposten") and WorldState.can_carry_type("geruest"), "Ventilator, Lager, Arbeitsposten, Gerüst lassen sich tragen [V]")

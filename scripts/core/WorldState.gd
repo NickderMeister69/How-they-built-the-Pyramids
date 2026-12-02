@@ -453,6 +453,63 @@ func blocked_in_layer(l: int) -> int:
 			n += 1
 	return n
 
+## Wer blockiert Ziegelplätze der Schicht l? [V v2 1:07:26, 1:11:52, 1:12:09]
+## {"cells": [Zellen], "free": freie, nicht blockierte Plätze, "list": [[art, id, anzahl], …] (meiste zuerst)}
+## art: "object" (Objekt-ID), "belt"/"shaft" (Feldschlüssel)
+func layer_blockers(l: int) -> Dictionary:
+	var counts := {}
+	var cells := []
+	var add := func(kind: String, id: int, k: int) -> void:
+		var c := BeltSim.unkey(k)
+		var cell := BeltSim.pyramid_cell(self, c.x, c.y, c.z)
+		if cell < 0 or placed[cell] != 0 or layout.decode(cell).x != l or cells.has(cell):
+			return
+		cells.append(cell)
+		var key := "%s:%d" % [kind, id]
+		counts[key] = [kind, id, int(counts.get(key, [kind, id, 0])[2]) + 1]
+	for k in obj_tiles:
+		add.call("object", int(obj_tiles[k]), k)
+	for k in belts:
+		add.call("belt", k, k)
+	for k in shafts:
+		add.call("shaft", k, k)
+	var list := counts.values()
+	list.sort_custom(func(a, b): return int(a[2]) > int(b[2]))
+	var free := layout.layer_size(l) - layer_counts[l] - cells.size() if l < layout.layers else 0
+	return {"cells": cells, "free": free, "list": list}
+
+## Anzeigename eines Blockers aus layer_blockers
+func blocker_name(e: Array) -> String:
+	match str(e[0]):
+		"object":
+			return _plan_name(str(objects[int(e[1])].type)) if objects.has(int(e[1])) else "Gebäude"
+		"belt":
+			return _plan_name(str(belts[int(e[1])].t)) if belts.has(int(e[1])) else "Band"
+		"shaft":
+			return _plan_name(str(shafts[int(e[1])].t)) if shafts.has(int(e[1])) else "Welle"
+	return "?"
+
+## Warnzeile unter der Schicht-Leiste (eigene Texte); carry_key = Taste fürs Aufheben. "" = nichts blockiert
+func blocker_text(l: int, carry_key: String) -> String:
+	if l >= layout.layers:
+		return ""
+	var info := layer_blockers(l)
+	var list: Array = info.list
+	if list.is_empty():
+		return ""
+	var first: Array = list[0]
+	var name := blocker_name(first)
+	var total: int = (info.cells as Array).size()
+	var how := "%s halten zum Versetzen" % carry_key if str(first[0]) == "object" else "mit dem Hammer Q halten zum Abreißen"
+	if int(info.free) <= 0:
+		if list.size() == 1:
+			return "%s steht auf den letzten %d Plätzen von Schicht %d – %s, damit die Schicht fertig wird" % [name, total, l + 1, how]
+		return "%s und %d weitere Dinge stehen auf den letzten %d Plätzen von Schicht %d – weg damit, damit die Schicht fertig wird" % [name, list.size() - 1, total, l + 1]
+	var t := "%s blockiert %d Ziegel auf Schicht %d – %s" % [name, int(first[2]), l + 1, how]
+	if list.size() > 1:
+		t += " (%d Ziegel durch %d Dinge blockiert)" % [total, list.size()]
+	return t
+
 static func is_monument(type: String) -> bool:
 	return Cfg.PLANS.has(type) and Cfg.PLANS[type].cat == "monumente"
 

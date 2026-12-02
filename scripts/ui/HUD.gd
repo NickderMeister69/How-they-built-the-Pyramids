@@ -454,9 +454,9 @@ func _process(_d: float) -> void:
 	if _block_t <= 0.0:
 		_block_t = 0.5
 		var cl := world.state.current_layer()
-		var nb := world.state.blocked_in_layer(cl) if cl < world.state.layout.layers else 0
-		# [V] „Lager blockiert 6 Ziegel auf Schicht 2 – …“
-		_block_warn.text = "" if nb == 0 else "Lager/Bänder blockieren %d Ziegel auf Schicht %d – mit dem Hammer Q gedrückt halten zum Abreißen" % [nb, cl + 1]
+		# [V v2 1:07:26, 1:11:52, 1:12:09]: wer blockiert, wie viele, was tun – Texte eigen
+		_block_warn.text = world.state.blocker_text(cl, Settings.key_name("carry"))
+		world.show_blockers(cl)
 	# Hitze
 	_shade_label.text = "IM SCHATTEN" if lp.in_shade else "IN DER SONNE · %d %%" % int(lp.heat)
 	(_shade_label.get_parent().get_node("ShadeIcon") as Icon).kind = "shade" if lp.in_shade else "sun"

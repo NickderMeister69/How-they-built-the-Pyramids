@@ -1,5 +1,19 @@
 # Entwicklungsstand
 
+**Version 0.9.6 · 02.12.2026 · Blockade-Hinweis**
+
+## Neu in 0.9.6 (getestet)
+
+- **Blockade-Hinweis wie im Original** [V v2 1:07:26, 1:11:52, 1:12:09], Texte eigen:
+  - Die rote Zeile unter der Schicht-Leiste nennt jetzt, **wer** blockiert: das Ding mit den meisten Plätzen, Anzahl, Schicht und was zu tun ist.
+    Beispiel: „Lagerhaus blockiert 9 Ziegel auf Schicht 4 – T halten zum Versetzen“. Bei Bändern und Wellen heißt es „mit dem Hammer Q halten zum Abreißen“.
+  - Bei mehreren Blockern steht die Gesamtzahl dahinter („(10 Ziegel durch 2 Dinge blockiert)“).
+  - Sind nur noch blockierte Plätze übrig: „… steht auf den letzten N Plätzen von Schicht X – …, damit die Schicht fertig wird“.
+  - Blockierende Gebäude werden rot eingefärbt, über den blockierten Plätzen stehen durchscheinende rote Säulen.
+  - Vorher gab es nur die Sammelmeldung „Lager/Bänder blockieren N Ziegel …“ ohne Einfärbung.
+- OpenCode-Aufgabe A-015 angelegt (Bauplan-Liste: Gerüste und Schrägaufzug; Steuerung: Taste T).
+- Protokoll 22. Spielstand-Version unverändert.
+
 **Version 0.9.5 · 02.12.2026 · Gebäude versetzen, Schrägaufzug, Ziegel in Originalgröße**
 
 ## Neu in 0.9.5 (getestet)
@@ -468,7 +482,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
-7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Zum Tragen fehlt noch der rote **Blockade-Hinweis** des Originals: Gebäude, die Ziegelplätze einer Schicht blockieren, werden rot, dazu eine Meldung „… blockiert N Ziegel auf Schicht X – E halten, um es zu versetzen“ [V v2 1:07:26, 1:11:52].
+7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Sänfte des Pharaos (250).
 9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) – welche Zutaten und Segen es gibt, zeigt das Video nicht.
 
@@ -502,8 +516,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.5):
-- 345/345 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.6):
+- 351/351 Logik-Tests
 - 135/135 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

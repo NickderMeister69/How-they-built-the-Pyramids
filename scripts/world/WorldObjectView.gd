@@ -85,6 +85,27 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe": MachineModels.build(self)
 	apply(d)
 
+## Rot einfärben, solange das Gebäude Ziegelplätze der aktuellen Schicht blockiert [V v2 1:11:52]
+static var _red_mat: StandardMaterial3D
+var _blocked := false
+
+func set_blocked(on: bool) -> void:
+	if on == _blocked:
+		return
+	_blocked = on
+	if _red_mat == null:
+		_red_mat = StandardMaterial3D.new()
+		_red_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_red_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_red_mat.albedo_color = Color(1.0, 0.12, 0.08, 0.45)
+	_tint(self, _red_mat if on else null)
+
+func _tint(n: Node, m: Material) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D:
+			(c as MeshInstance3D).material_overlay = m
+		_tint(c, m)
+
 ## Verkleinertes Modell ohne Kollision, z. B. das getragene Gebäude in den Händen [V]. width = Breite in m.
 static func miniature(parent: Node3D, d: Dictionary, p_world: World, width: float) -> Node3D:
 	var pivot := Node3D.new()

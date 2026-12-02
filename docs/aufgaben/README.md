@@ -28,3 +28,4 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-012 | Bauplan-Liste: „Spaß und Chaos“ und Sonnensegel (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (eine Kleinigkeit korrigiert) |
 | A-013 | Bauplan-Liste: Wurfmaschinen, Maurermeißel, Reiter „Pyramide“ (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (desc statt short, Zahlenformat korrigiert) |
 | A-014 | Eigene Kartentexte in Bauplan- und Upgrade-Liste (`docs/BAUPLAENE.md`, `docs/UPGRADES.md`) | Claude (statt OpenCode) | ABGENOMMEN |
+| A-015 | Bauplan-Liste: Gerüste und Schrägaufzug; Steuerung: Taste T (`docs/BAUPLAENE.md`, `docs/STEUERUNG.md`) | OpenCode | OFFEN |
