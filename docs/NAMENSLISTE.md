@@ -1,5 +1,7 @@
 # Namensliste (offene Aufgabe 10) – Vorschläge, Nick entscheidet
 
+> **Entschieden am 03.12.2026:** Nick hat die Liste mit „passt“ bestätigt. Alle Vorschläge gelten als ✓ und werden in 0.9.9 umgesetzt (nur Anzeigenamen, IDs bleiben).
+
 Regel aus CLAUDE.md: Namen nicht wörtlich und nicht übersetzt aus dem Original übernehmen.
 Video v5 zeigt die deutsche Fassung des Originals, viele unserer Namen sind deshalb wörtlich übernommen.
 
