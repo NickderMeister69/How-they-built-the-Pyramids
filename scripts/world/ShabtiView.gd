@@ -10,40 +10,76 @@ var _load_root: Node3D
 var _fig: Node3D
 var _bob := 0.0
 
+## Shabti-Figur aus Grundformen (eigenes Aussehen): Mumienform in der Materialfarbe, verschränkte Arme,
+## Goldkragen, rundes Gesicht mit Augen, Kopftuch mit Laschen und Goldstreifen [V: blau-goldenes Kopftuch].
+## Vorne ist +Z.
 static func figure(color: Color, scale := 1.0) -> Node3D:
 	var root := Node3D.new()
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.28 * scale
-	cap.height = 1.15 * scale
-	body.mesh = cap
-	body.material_override = WorldBuilder.mat(color)
-	body.position.y = 0.58 * scale
-	root.add_child(body)
-	var head := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.22 * scale
-	sm.height = 0.44 * scale
-	head.mesh = sm
-	head.material_override = WorldBuilder.mat(Color(0.86, 0.66, 0.42))
-	head.position.y = 1.28 * scale
-	root.add_child(head)
-	# Nemes-Kopftuch blau-gold [V]
-	var nemes := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.52, 0.42, 0.34) * scale
-	nemes.mesh = bm
-	nemes.material_override = WorldBuilder.mat(Color(0.18, 0.28, 0.72))
-	nemes.position = Vector3(0, 1.22, -0.08) * scale
-	root.add_child(nemes)
-	var band := MeshInstance3D.new()
-	var bb := BoxMesh.new()
-	bb.size = Vector3(0.54, 0.07, 0.36) * scale
-	band.mesh = bb
-	band.material_override = WorldBuilder.mat(Color(0.95, 0.76, 0.25))
-	band.position = Vector3(0, 1.34, -0.07) * scale
-	root.add_child(band)
+	var s := scale
+	var gold := Color(0.95, 0.76, 0.25)
+	var cloth := Color(0.18, 0.28, 0.72)
+	var face := Color(0.86, 0.66, 0.42)
+	# Sockel und Körper (unten schmaler)
+	_cyl(root, 0.2 * s, 0.22 * s, 0.1 * s, Vector3(0, 0.05, 0) * s, color.darkened(0.25))
+	_cyl(root, 0.25 * s, 0.19 * s, 0.95 * s, Vector3(0, 0.575, 0) * s, color)
+	# verschränkte Arme vorne auf der Brust
+	for side in [-1.0, 1.0]:
+		var arm := _box(root, Vector3(0.36, 0.09, 0.09) * s, Vector3(0, 0.8, 0.22) * s, color.lightened(0.12))
+		arm.rotation.z = 0.45 * side
+	# Kragen
+	_cyl(root, 0.27 * s, 0.27 * s, 0.07 * s, Vector3(0, 1.05, 0) * s, gold)
+	# Kopf mit Gesicht
+	_sphere(root, 0.22 * s, Vector3(0, 1.25, 0.03) * s, face)
+	for side in [-1.0, 1.0]:
+		_sphere(root, 0.06 * s, Vector3(0.08 * side, 1.28, 0.2) * s, Color(0.97, 0.96, 0.92))
+		_sphere(root, 0.032 * s, Vector3(0.08 * side, 1.28, 0.245) * s, Color(0.08, 0.06, 0.05))
+	# Kopftuch: Haube oben und hinten, zwei Laschen vor den Schultern, Goldstreifen
+	_box(root, Vector3(0.48, 0.12, 0.3) * s, Vector3(0, 1.45, -0.08) * s, cloth)
+	_box(root, Vector3(0.48, 0.44, 0.16) * s, Vector3(0, 1.22, -0.15) * s, cloth)
+	_box(root, Vector3(0.5, 0.05, 0.32) * s, Vector3(0, 1.39, -0.08) * s, gold)
+	for side in [-1.0, 1.0]:
+		_box(root, Vector3(0.1, 0.44, 0.16) * s, Vector3(0.22 * side, 1.12, 0.06) * s, cloth)
+		for k in 3:
+			_box(root, Vector3(0.11, 0.035, 0.17) * s, Vector3(0.22 * side, 0.97 + k * 0.13, 0.06) * s, gold)
+	for k in 3:
+		_box(root, Vector3(0.49, 0.035, 0.17) * s, Vector3(0, 1.06 + k * 0.12, -0.15) * s, gold)
 	return root
+
+static func _box(root: Node3D, size: Vector3, pos: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = WorldBuilder.mat(c)
+	mi.position = pos
+	root.add_child(mi)
+	return mi
+
+static func _cyl(root: Node3D, r_top: float, r_bot: float, h: float, pos: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r_top
+	cm.bottom_radius = r_bot
+	cm.height = h
+	cm.radial_segments = 16
+	mi.mesh = cm
+	mi.material_override = WorldBuilder.mat(c)
+	mi.position = pos
+	root.add_child(mi)
+	return mi
+
+static func _sphere(root: Node3D, r: float, pos: Vector3, c: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	sm.radial_segments = 16
+	sm.rings = 8
+	mi.mesh = sm
+	mi.material_override = WorldBuilder.mat(c)
+	mi.position = pos
+	root.add_child(mi)
+	return mi
 
 func setup(p_sid: int, d: Dictionary) -> void:
 	sid = p_sid

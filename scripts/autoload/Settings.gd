@@ -36,7 +36,7 @@ func _ready() -> void:
 const DEFAULT_KEYS := {
 	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
 	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "primary": -MOUSE_BUTTON_LEFT, "secondary": -MOUSE_BUTTON_RIGHT,
-	"interact": KEY_E, "inspect": KEY_F, "drop": KEY_G, "rotate": KEY_R, "demolish": KEY_Q,
+	"interact": KEY_E, "inspect": KEY_F, "drop": KEY_G, "rotate": KEY_R, "demolish": KEY_Q, "carry": KEY_T,
 	"tool_hands": KEY_1, "tool_bowl": KEY_2, "tool_hammer": KEY_3, "tool_whip": KEY_4, "hammer_b": KEY_B,
 	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE,
 	"tab_switch": KEY_Q, "lock": KEY_SPACE,
@@ -48,7 +48,7 @@ const BINDABLE := [
 	["jump", "Springen / Klettern"], ["sprint", "Rennen"],
 	["primary", "Hauptaktion (nehmen, gießen, setzen, bauen)"], ["secondary", "Zweitaktion (pusten, werfen, Baupläne)"],
 	["interact", "Benutzen"], ["inspect", "Upgrades / Profil"], ["drop", "Fallen lassen"],
-	["rotate", "Drehen"], ["demolish", "Abreißen / Shabti absetzen (halten)"],
+	["rotate", "Drehen"], ["demolish", "Abreißen / Shabti absetzen (halten)"], ["carry", "Gebäude aufheben (halten)"],
 	["tool_hands", "Hände"], ["tool_bowl", "Lehmschale"], ["tool_hammer", "Baumeisterhammer"], ["hammer_b", "Baumeisterhammer (2. Taste)"],
 	["tool_whip", "Peitsche"], ["view_toggle", "Ansicht wechseln (Ego / Third-Person)"],
 	["players", "Übersicht (halten)"], ["chat", "Chat"], ["pause", "Pausemenü"],
@@ -136,7 +136,7 @@ func key_name(action: String) -> String:
 	return code_name(binding(action))
 
 ## Feste Tastennamen in Texten und Tooltips auf die eigene Belegung umstellen.
-const LABEL_ACTION := {"E": "interact", "F": "inspect", "Q": "demolish", "R": "rotate", "G": "drop", "B": "hammer_b", "V": "view_toggle",
+const LABEL_ACTION := {"E": "interact", "F": "inspect", "Q": "demolish", "R": "rotate", "G": "drop", "T": "carry", "B": "hammer_b", "V": "view_toggle",
 	"Linksklick": "primary", "Linke Maustaste": "primary", "Rechtsklick": "secondary", "Rechte Maustaste": "secondary",
 	"Leertaste": "jump", "Space": "jump", "Tab": "players", "Esc": "pause"}
 

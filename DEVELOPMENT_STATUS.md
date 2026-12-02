@@ -4,9 +4,9 @@
 
 ## Neu in 0.9.5 (getestet)
 
-- **Gebäude versetzen (E gedrückt halten)** [V v5 0:21:29–0:21:31, v2 1:06:29, vS 0:16:44]:
+- **Gebäude versetzen (T gedrückt halten)** [V v5 0:21:29–0:21:31, v2 1:06:29, vS 0:16:44]:
+  - **Taste T statt E** (Nicks Wunsch, bewusste Abweichung vom Original): Auf E kommt man zu leicht. Im Menü „Steuerung“ als „Gebäude aufheben (halten)“ umstellbar. E bleibt fürs Benutzen und wirkt wie vorher sofort.
   - Geht mit jedem Werkzeug. Nach 0,5 s [B: im Original unter 1 s] trägt man das Gebäude, samt Inhalt (ein volles Lager bleibt voll [V]).
-  - Kurz E drücken benutzt das Gebäude wie bisher; die Aktion kommt jetzt beim Loslassen.
   - Beim Tragen: kleines Modell zwischen den Händen [V], am Ziel eine Vorschau in voller Größe, grün = frei, rot = blockiert, mit Grund [V].
   - Tasten: LMB absetzen, R drehen, Q gedrückt halten einpacken. Einpacken erstattet wie Abreißen [V „Einpacken +24“].
   - Absetzen prüft der Server mit denselben Regeln wie beim Bauen (gemeinsame `World.place_spot`).
@@ -24,6 +24,13 @@
   - Lose (geworfene, fallen gelassene) Ziegel sind jetzt 1,15 m groß statt 2,45 m. Sie passen in eine Ziegelform, etwa halb so groß wie ein Pyramidenfeld.
   - Der Ziegel in der Hand ist schmaler (knapp 1/5 der Bildbreite) und sitzt wie im Original rechts unter der Bildmitte. Mehrere Ziegel stapeln sich weiter als Säule (Original: 7/7 bis zum oberen Bildrand).
   - Der Stapel auf der Figur ist kleiner.
+- **Shabti-Figuren neu** (Nicks Hinweis „sehen komisch aus“), eigenes Aussehen aus Grundformen:
+  - Körper in der Materialfarbe, verschränkte Arme, Goldkragen.
+  - Gut sichtbares Gesicht mit Augen.
+  - Kopftuch mit Laschen und Goldstreifen.
+  - Vorher verdeckte ein blauer Kasten fast den ganzen Kopf.
+  - Gilt am Markt und bei der Arbeit. Am Stand stehen die Figuren jetzt größer.
+- **Shabti-Markt-Tooltip:** zeigt jetzt „E – Shabti anwerben“ wie der Ziegelbasar „E – Einkaufen“ (vorher nur der Name).
 - Hilfe ergänzt. Protokoll 21. Spielstand-Version unverändert (getragene Gebäude stehen im Spielstand an ihrem Platz).
 
 **Version 0.9.4 · 02.12.2026 · Baugerüste, „Shabti“ statt „Schabti“**
@@ -496,7 +503,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Letzte Tests
 
 Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.5):
-- 343/343 Logik-Tests
+- 345/345 Logik-Tests
 - 135/135 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

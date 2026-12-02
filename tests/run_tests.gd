@@ -1407,7 +1407,19 @@ func _lift_tests() -> void:
 func _move_tests() -> void:
 	check(WorldState.can_carry_type("fan") and WorldState.can_carry_type("lager") and WorldState.can_carry_type("arbeitsposten") and WorldState.can_carry_type("geruest"), "Ventilator, Lager, Arbeitsposten, Gerüst lassen sich tragen [V]")
 	check(not WorldState.can_carry_type("basar") and not WorldState.can_carry_type("obelisk") and not WorldState.can_carry_type("karren") and not WorldState.can_carry_type("conga"), "Basar, Monumente, Karren, Trommel bleiben stehen")
-	check(Cfg.MOVE_HOLD < 1.0, "Aufheben: E kürzer als 1 s halten [B]")
+	check(Cfg.MOVE_HOLD < 1.0, "Aufheben: kürzer als 1 s halten [B]")
+	# Tasten: Aufheben liegt nicht auf E (Nicks Wunsch), sondern auf T; keine Standardtaste doppelt
+	var st = root.get_node_or_null("Settings")
+	if st:
+		check(int(st.DEFAULT_KEYS.carry) == KEY_T and int(st.DEFAULT_KEYS.interact) == KEY_E and st.LABEL_ACTION.get("T", "") == "carry", "Gebäude aufheben: Standard T, E bleibt Benutzen")
+		var seen := {}
+		var dup := ""
+		for pair in st.BINDABLE:
+			var code := int(st.DEFAULT_KEYS[pair[0]])
+			if seen.has(code):
+				dup = "%s/%s" % [seen[code], pair[0]]
+			seen[code] = pair[0]
+		check(dup == "", "Keine Standardtaste doppelt belegt %s" % dup)
 	var ws := WorldState.new()
 	ws.setup_new_world("Tragen")
 	var lid := ws.add_object("lager", Vector3(20, 0, -40), 0.0)

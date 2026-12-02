@@ -3,7 +3,7 @@
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Stand
-- Letzter Commit: **v0.9.4** (`a72e023`, Nick über VS Code). **0.9.5 ist fertig und getestet, aber noch nicht committet:** Gebäude versetzen (E halten), Schrägaufzug ([A]-Werte), Ziegel in Originalgröße (Nicks Wunsch), Aufzugschienen auf den Stufenkanten (Nicks Hinweis). 343/343 Logik, 135/135 Netzwerk. Bericht: `docs/BERICHT_0.9.5.md`.
+- Letzter Commit: **v0.9.4** (`a72e023`, Nick über VS Code). **0.9.5 ist fertig und getestet, aber noch nicht committet:** Gebäude versetzen (E halten), Schrägaufzug ([A]-Werte), Ziegel in Originalgröße (Nicks Wunsch), Aufzugschienen auf den Stufenkanten (Nicks Hinweis). Nachgebessert: Aufheben auf Taste T statt E, neue Shabti-Figuren, Markt-Tooltip mit „E – Shabti anwerben“. 345/345 Logik, 135/135 Netzwerk. Bericht: `docs/BERICHT_0.9.5.md`.
 - **Offen von Nick:** Rückmeldung zu den Sounds (`build\sounds\*.wav`); Gefühl beim E-Halten und bei der Aufzugfahrt von Hand prüfen.
 - Nick committet über VS Code: die Commit-Nachricht als mehrzeiligen Text für das Nachrichtenfeld liefern.
 - Nicks Spielername in `settings.cfg` steht durch frühere Netzwerktests auf „Gast“ (seit 0.9.4 passiert das nicht mehr). Nick kann ihn im Menü ändern.
@@ -33,7 +33,7 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 1. ~~Gerüstplattformen~~ (0.9.4), ~~Gebäude versetzen und Schrägaufzug~~ (0.9.5). Rest dazu: **roter Blockade-Hinweis** (offene Aufgabe 7, [V v2 1:07:26, 1:11:52], Texte eigen).
 2. **Sänfte des Pharaos (250)**: ebenfalls in den Videos suchen (v5 ab ca. 0:54:06, Seite „Spaß und Chaos“).
 3. **Punkte 2, 3, 4, 9** (Mittagsherd, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte jetzt in den Videos suchen und nichts erfinden.
-4. OpenCode-Aufgabe schreiben: `docs/BAUPLAENE.md` um die Baugerüste ergänzen (Werte aus `Cfg.gd`).
+4. OpenCode-Aufgabe schreiben: `docs/BAUPLAENE.md` um Baugerüste und Schrägaufzug ergänzen, `docs/STEUERUNG.md` um Taste T (Gebäude aufheben) (Werte aus `Cfg.gd`/`Settings.gd`).
 5. **Punkt 10 (eigene Namen)**: Nick eine Vorschlagsliste vorlegen, Nick entscheidet.
 6. Pro Version den vollen Ablauf aus CLAUDE.md durchziehen und den Bericht `docs/BERICHT_X.Y.Z.md` schreiben (wird von einer zweiten Claude-Sitzung geprüft). Am Ende die Commit-Zeile an Nick geben.
 

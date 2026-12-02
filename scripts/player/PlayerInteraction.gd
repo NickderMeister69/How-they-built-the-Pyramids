@@ -33,25 +33,20 @@ var _beam_cd := 0.0
 
 const DEMOLISH_HOLD := 0.8
 
-## Gebäude tragen [V]: E gedrückt halten hebt auf; kurzes E behält die bisherige Aktion (beim Loslassen)
+## Gebäude tragen: Taste „carry“ (Standard T, im Original E) gedrückt halten hebt auf – E bleibt fürs Benutzen (Nicks Wunsch)
 var move_progress := 0.0
-var _e_oid := -1          # Gebäude, auf dem E gerade gehalten wird
+var _e_oid := -1          # Gebäude, auf dem die Tragen-Taste gerade gehalten wird
 var carry_oid := -1       # Gebäude, das der Spieler trägt (aus state.held)
 var _carry_spot := {}     # letzte Vorschau-Lage {pos, rot} oder {err}
 
 func hold_progress() -> float:
 	return maxf(demolish_progress, move_progress)
 
-## Lässt sich das Ziel-Gebäude aufheben? (Polierstein mit Ziegel: E halten poliert – dann nicht)
+## Lässt sich das Ziel-Gebäude aufheben?
 func _carryable(w: World, oid: int) -> bool:
 	if not w.views.has(oid) or not w.state.objects.has(oid):
 		return false
-	var v = w.views[oid]
-	if not WorldState.can_carry_type(v.type):
-		return false
-	if v.type in ["polierstein", "schreiberbank"] and int(v.data.get("brick", 0)) == Cfg.MAT_PLAIN:
-		return false
-	return true
+	return WorldState.can_carry_type(w.views[oid].type)
 
 func _ready() -> void:
 	_build_ghost = MeshInstance3D.new()
@@ -115,7 +110,7 @@ func _process(delta: float) -> void:
 		tip = tip.duplicate(true)
 		if not tip.has("lines"):
 			tip.lines = []
-		tip.lines.append(["E gedrückt halten", "Aufheben"])
+		tip.lines.append(["%s gedrückt halten" % Settings.key_name("carry"), "Aufheben"])
 	var beam := _beam_target(w)
 	if not beam.is_empty():
 		tip = {"title": "Hochbeamen", "sub": "Das Mutterschiff mag keine Unordnung.", "lines": [["Linksklick", "Halten und übers Lager ziehen"]]}
@@ -124,14 +119,11 @@ func _process(delta: float) -> void:
 		move_progress = 0.0
 		_e_oid = -1
 		return
-	# E gehalten: nach MOVE_HOLD aufheben; früh losgelassen → die normale E-Aktion
+	# Tragen-Taste gehalten: nach MOVE_HOLD aufheben; früh losgelassen → nichts
 	if _e_oid >= 0:
-		if not Input.is_action_pressed("interact"):
-			var short := move_progress < 1.0
+		if not Input.is_action_pressed("carry"):
 			_e_oid = -1
 			move_progress = 0.0
-			if short:
-				_interact(w)
 		elif target_kind != "object" or target_oid != _e_oid:
 			_e_oid = -1
 			move_progress = 0.0
@@ -589,11 +581,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("drop") and player.tool == Player.TOOL_HANDS and stack_n > 0:
 		_throw(w, 0.15)
 	elif event.is_action_pressed("interact"):
-		if target_kind == "object" and _carryable(w, target_oid) and w.carry_block(player.player_name, target_oid) == "":
-			_e_oid = target_oid    # erst beim Loslassen entscheiden: kurz = Aktion, lang = aufheben
-			move_progress = 0.0
-		else:
-			_interact(w)
+		_interact(w)
+	elif event.is_action_pressed("carry"):
+		if target_kind == "object" and _carryable(w, target_oid):
+			var why := w.carry_block(player.player_name, target_oid)
+			if why == "":
+				_e_oid = target_oid
+				move_progress = 0.0
+			else:
+				w.notify.emit(why)
 	elif event.is_action_pressed("rotate") and build_plan != "":
 		build_rot = fmod(build_rot + PI * 0.25, TAU)
 		belt_dir = (belt_dir + 1) % 4

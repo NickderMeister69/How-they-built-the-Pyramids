@@ -894,7 +894,7 @@ func _build_market() -> void:
 		_part(Vector3(0.5, 0.06, 2.0), Vector3(-2.0 + i * 0.5, 3.05, 0.4), Color(0.22, 0.62, 0.62) if i % 2 == 0 else Color(0.95, 0.95, 0.92))
 	_sign("SHABTI-MARKT", Vector3(0, 3.55, -0.55), 64)
 	for i in 3:
-		var fig := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[i], 0.55)
+		var fig := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[i], 0.75)
 		fig.position = Vector3(-1.4 + i * 1.4, 1.1, 0.6)
 		add_child(fig)
 	_collider(Vector3(4.5, 1.2, 1.4), Vector3(0, 0.6, 0.6))
@@ -1296,6 +1296,9 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 		"basar":
 			t.sub = "Team-Verbesserungen und persönliche Upgrades"
 			t.lines.append(["E", "Einkaufen"])
+		"schabti_markt":
+			t.sub = "Shabti anwerben – sie schleppen, schlammen und bauen für euch"
+			t.lines.append(["E", "Shabti anwerben"])
 		"hantelbank", "laufband":
 			var stat := "strength" if type == "hantelbank" else "speed"
 			t.sub = "%s Lv %d · %d / %d XP" % ["Stärke" if stat == "strength" else "Tempo", int(p[stat]),

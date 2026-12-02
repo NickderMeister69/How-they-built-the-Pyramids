@@ -8,6 +8,7 @@ Nichts ist committet; Grundlage ist `git diff` gegen `a72e023` (v0.9.4).
 2. Mitten in der Arbeit: „Die Ziegel sollen nicht so groß sein, wenn ich sie hinwerfe, und auch nicht so groß in der Hand – halte dich an das Original.“
 3. Frage: Gibt es schon mehr Stapeln mit Stärke, Setzweite und mehrere Ziegel pro Klick? → Ja, alles seit früheren Versionen drin (Stärke +2 je Stufe, „Lange Arme“, „Weite Reichweite“, „Zusätzliche Hände“, vergoldete Handschuhe). Nichts geändert.
 4. Nach dem Screenshot: „Der Aufzug geht durch die Blöcke, ändere das.“ → Schienen liegen jetzt auf den Stufenkanten (siehe 3.2).
+5. Nach der ersten Fassung von 0.9.5: Aufheben nicht auf E, sondern z. B. G; Shabti sehen im Markt komisch aus; am Shabti-Markt fehlt die Taste zum Kaufen → siehe 3.5.
 
 ## 2. Videoauswertung
 - **Ziegelgröße:** selbst angesehen v3 1:50, 3:40, 3:45, 6:14, 11:44, 20:10 und einen Kontaktbogen v3 6:20–11:20 (`build/video_frames/ziegel/`).
@@ -37,14 +38,14 @@ Nichts ist committet; Grundlage ist `git diff` gegen `a72e023` (v0.9.4).
 - `World.req_build` nutzt jetzt ebenfalls `place_spot` (Raster, Rampe, Gerüst, Aufzug, Uferregeln). Die Logik ist unverändert, nur zusammengefasst.
 - `req_sell` aufgeteilt in `sell_block` (Gründe), `sell_refund` und `_sell`. Neu: Basar/Shabti-Markt melden jetzt „Das bleibt stehen.“ statt still nichts zu tun.
 - `PlayerInteraction`:
-  - E auf einem tragbaren Gebäude startet einen Halte-Timer (`Cfg.MOVE_HOLD` 0,5 s [B]). Wird E früher losgelassen, läuft die normale E-Aktion. Diese kommt also jetzt beim Loslassen statt beim Drücken (nur bei tragbaren Gebäuden).
-  - Polierstein und Schreiberbank mit Ziegel darauf: E halten poliert weiter, kein Aufheben.
+  - Die Tragen-Taste startet auf einem tragbaren Gebäude einen Halte-Timer (`Cfg.MOVE_HOLD` 0,5 s [B]). Seit 3.5 ist das T. In der ersten Fassung war es E, und die normale E-Aktion kam erst beim Loslassen.
+  - (Erste Fassung: Polierstein und Schreiberbank mit Ziegel nahmen E halten fürs Polieren. Seit 3.5 unnötig, Aufheben liegt auf T.)
   - Beim Tragen: Vorschau-Box in voller Größe grün/rot mit Grund, LMB/R/Q. Werkzeug wird auf Hände gestellt.
 - Anzeige:
   - `ViewModel.set_carry`: Miniatur des echten Modells (`WorldObjectView.miniature`, nach größter Kante auf 0,3 m skaliert, ohne Kollision).
   - `Avatar.set_held`: Miniatur vor der Brust für andere Spieler.
-  - HUD-Leiste „Trägt · …“; Fortschrittsbalken für E halten.
-  - Tooltip-Zeile „E gedrückt halten – Aufheben“.
+  - HUD-Leiste „Trägt · …“; Fortschrittsbalken fürs Halten.
+  - Tooltip-Zeile „T gedrückt halten – Aufheben“ (erste Fassung: E, siehe 3.5).
 
 ### 3.2 Schrägaufzug
 - Cfg: Plan `schlittenaufzug`, Anzeigename „Schrägaufzug“, 200 [V], frei ab 800 [V], Folgepreis ×1,08 [A], `LIFT_SPEED` 5 m/s [A], `LIFT_MIN_TIME` 2 s [A].
@@ -60,8 +61,23 @@ Nichts ist committet; Grundlage ist `git diff` gegen `a72e023` (v0.9.4).
 - Stapel auf der Figur (`Avatar`): 0,36er Würfel statt 0,5 × 0,32 × 0,4, höchstens 6.
 - Vorher/Nachher: `build/shots/v095_ziegel_vorher.png`, `docs/screenshots/v095_ziegel.png`. Handziegel nachher 55–71 % der Bildbreite (Original 54–73 %).
 
+### 3.5 Nachbesserung nach Nicks Rückmeldung
+- **Taste für Aufheben:** neue Aktion `carry`, Standard **T** („Tragen“), im Menü „Steuerung“ umstellbar. G ging nicht, weil G schon „Ziegel fallen lassen“ ist; mit Ziegeln in der Hand hätte man beim Zielen auf ein Gebäude die Ziegel fallen lassen.
+  - E wirkt wieder sofort beim Drücken (die Verzögerung bis zum Loslassen ist raus).
+  - Polierstein/Schreiberbank brauchen keine Sonderregel mehr.
+  - Geht Aufheben nicht (Hände voll, Gerüst belegt), steht der Grund als Meldung da.
+  - `Settings.LABEL_ACTION` kennt „T“, Tooltip und Hilfe zeigen die eigene Belegung.
+- **Shabti-Figuren** (`ShabtiView.figure`), eigenes Aussehen:
+  - Körper als sich verjüngender Zylinder in der Materialfarbe, Sockel, verschränkte Arme, Goldkragen.
+  - Kopf mit Augen (weiß/schwarz).
+  - Kopftuch aus Haube, Rückenteil und zwei Laschen mit Goldstreifen [V: blau-gold].
+  - Vorher verdeckte ein blauer Kasten den Kopf fast ganz. Am Stand Größe 0,75 statt 0,55.
+- **Shabti-Markt-Tooltip:** eigener Eintrag mit „E – Shabti anwerben“ (wie „E – Einkaufen“ am Ziegelbasar).
+- Screenshot: `docs/screenshots/v095_markt.png`, vorher: `build/shots/v095_markt_vorher.png`.
+- `docs/STEUERUNG.md` (OpenCode) kennt Taste T noch nicht → als OpenCode-Aufgabe vormerken.
+
 ### 3.4 Tests, Version, Doku
-- `tests/run_tests.gd`: `_brick_size_tests` (3), `_lift_tests` (12), `_move_tests` (12).
+- `tests/run_tests.gd`: `_brick_size_tests` (3), `_lift_tests` (12), `_move_tests` (14, davon 2 zur Tastenbelegung: T als Standard, keine Standardtaste doppelt).
 - `tests/AutoTest.gd`:
   - `_carry_lift_run` nach `_deck_run`: Ventilator bauen, aufheben, Basar abgelehnt, absetzen gedreht, Aufzug bauen (200, Richtung), Stufe 6 am Rand, Fahrt mit getragenem Ventilator, oben angekommen, auf der Pyramide absetzen abgelehnt, einpacken mit Erstattung, Aufzug abreißen.
   - Test-Befehle `TEST_SHIP_HOLD`/`TEST_SHIP_GO` halten das Mutterschiff an (siehe 4a).
@@ -73,10 +89,10 @@ Nichts ist committet; Grundlage ist `git diff` gegen `a72e023` (v0.9.4).
 | Test | Ergebnis |
 |---|---|
 | Ladeprüfung | 0 Fehler, kein SCRIPT ERROR |
-| Logik-Tests | 343/343 PASS (vorher 316) |
-| Netzwerktest | 135/135 Client (vorher 124), HOST_HASH = CLIENT_HASH = 1667530175, `fails=0`, kein SCRIPT ERROR. Letzter Lauf nach allen Korrekturen (Miniatur, Schienen, HUD-Leiste) |
+| Logik-Tests | 345/345 PASS (vorher 316) |
+| Netzwerktest | 135/135 Client (vorher 124), HOST_HASH = CLIENT_HASH = 2146733237, `fails=0`, kein SCRIPT ERROR. Letzter Lauf nach allen Korrekturen (Miniatur, Schienen, HUD-Leiste, Taste T, Shabti-Figuren) |
 | Screenshots | `docs/screenshots/v095_ziegel.png`, `docs/screenshots/v095_aufzug.png` (Seitenansicht: Schienen auf den Stufenkanten, Ventilator klein in der Hand, Leiste „Trägt · Standventilator“) |
-| EXE | gebaut 02.12.2026 16:08 (112.416.664 Byte), startet headless mit Exitcode 0 |
+| EXE | gebaut 02.12.2026 16:25 (112.417.848 Byte), startet headless mit Exitcode 0 |
 
 ## 4a. Probleme unterwegs
 1. Namenskonflikt: `req_pickup` gab es schon (lose Ziegel). Die neue Funktion heißt deshalb `req_carry`.

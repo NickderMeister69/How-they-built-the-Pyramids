@@ -36,10 +36,10 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 
 | Test | Ergebnis |
 |---|---|
-| Logik-Tests | ✅ 343/343. Neu: `_brick_size_tests` (loser Ziegel ≈ halbes Feld, Handziegel kleiner, Stapel bis 7+), `_lift_tests` (Preis 200/frei ab 800, eigener Name, Lage vor Schicht 0 und Richtung, Ablehnungen, Zielstufe 3 bei drei Schichten, Fahrzeit, zweiter Aufzug abgelehnt, Lücke → nur Stufe 1), `_move_tests` (tragbare/nicht tragbare Typen, Aufheben/Absetzen, Felder frei/belegt, Inhalt bleibt, Speichern/Laden beim Tragen, Shabti wartet am getragenen Posten) |
-| 2-Instanzen-Netzwerktest | ✅ 135/135 Client, Prüfsummen identisch (1667530175), `fails=0`. Neu (`_carry_lift_run`, nach `_deck_run`): Ventilator aufheben, Basar abgelehnt, gedreht absetzen; Schrägaufzug für 200 mit Richtung zur Pyramide, Zielstufe 6 am Rand; Fahrt mit getragenem Ventilator, oben angekommen (0,0 m Abweichung); auf der Pyramide absetzen abgelehnt; einpacken mit Erstattung; Aufzug abreißen |
-| Rendering | ✅ `docs/screenshots/v095_ziegel.png` (Handziegel und lose Ziegel neben der Form), `docs/screenshots/v095_aufzug.png` (Schrägaufzug, Schienen auf den Stufenkanten, getragener Ventilator klein in der Hand) |
-| EXE | ✅ gebaut 02.12.2026 16:08 (112.416.664 Byte), startet headless mit Exitcode 0 |
+| Logik-Tests | ✅ 345/345. Neu: Tastenbelegung (Aufheben auf T, E bleibt Benutzen, keine Standardtaste doppelt), `_brick_size_tests` (loser Ziegel ≈ halbes Feld, Handziegel kleiner, Stapel bis 7+), `_lift_tests` (Preis 200/frei ab 800, eigener Name, Lage vor Schicht 0 und Richtung, Ablehnungen, Zielstufe 3 bei drei Schichten, Fahrzeit, zweiter Aufzug abgelehnt, Lücke → nur Stufe 1), `_move_tests` (tragbare/nicht tragbare Typen, Aufheben/Absetzen, Felder frei/belegt, Inhalt bleibt, Speichern/Laden beim Tragen, Shabti wartet am getragenen Posten) |
+| 2-Instanzen-Netzwerktest | ✅ 135/135 Client, Prüfsummen identisch (2146733237), `fails=0`. Neu (`_carry_lift_run`, nach `_deck_run`): Ventilator aufheben, Basar abgelehnt, gedreht absetzen; Schrägaufzug für 200 mit Richtung zur Pyramide, Zielstufe 6 am Rand; Fahrt mit getragenem Ventilator, oben angekommen (0,0 m Abweichung); auf der Pyramide absetzen abgelehnt; einpacken mit Erstattung; Aufzug abreißen |
+| Rendering | ✅ `docs/screenshots/v095_ziegel.png` (Handziegel und lose Ziegel neben der Form), `docs/screenshots/v095_aufzug.png` (Schrägaufzug, Schienen auf den Stufenkanten, getragener Ventilator klein in der Hand), `docs/screenshots/v095_markt.png` (neue Shabti-Figuren, Tooltip „E – Shabti anwerben“) |
+| EXE | ✅ gebaut 02.12.2026 16:25 (112.417.848 Byte), startet headless mit Exitcode 0 |
 | Nicht automatisch getestet | E halten, Vorschau, Drehen und Aufzugfahrt von Hand mit Maus/Tastatur; Klettern beim Tragen; Miniatur auf der Figur anderer Spieler (nur im Code, kein Screenshot) |
 
 ## Testbericht – 02.12.2026 (Version 0.9.4)
