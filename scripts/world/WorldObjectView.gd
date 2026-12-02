@@ -1126,7 +1126,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					if not PowerSim.near_bank(data.pos, Cfg.TONSCHOEPFER_BANK):
 						t.sub += " · zu weit vom Flussufer"
 				"blasebalg":
-					t.sub = "Formen in seinem Kegel trocknen schneller"
+					t.sub = "Formen davor trocknen schneller"
 				"zahnradhand":
 					t.sub = "Pflückt fertige Ziegel aus dem Regal vorne, legt sie hinten ab"
 		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe":
@@ -1170,13 +1170,13 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			elif left > 0.0:
 				t.sub = "Muss noch %s verschnaufen" % TraderMenu._mmss(left)
 			else:
-				t.sub = "Ein Stoß: Das ganze Team trocknet und läuft schneller."
+				t.sub = str(Cfg.PLANS.horn.short)
 				t.lines.append(["E", "Ins Horn blasen"])
 		"bastet":
 			if float(data.get("purr_until", 0.0)) > ws.play_time:
 				t.sub = "Schnurrt … Formen in %s m trocknen 50 %% schneller (%s)" % [PowerSim._n(Cfg.BASTET_RANGE), TraderMenu._mmss(float(data.purr_until) - ws.play_time)]
 			else:
-				t.sub = "Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller."
+				t.sub = str(Cfg.PLANS.bastet.short)
 			t.lines.append(["E", "Streicheln"])
 		"ziegeltribok", "taubenschlag":
 			var nb := (data.bricks as Array).size()
@@ -1197,13 +1197,13 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			elif str(data.get("by", "")) != "":
 				t.sub = "%s trommelt gerade" % str(data.by)
 			else:
-				t.sub = "Schlag die Trommel, und die Shabti tanzen in einer Polonaise hinter dir her."
+				t.sub = str(Cfg.PLANS.conga.short)
 				t.lines.append(["E", "Aufheben"])
 		"garderobe":
-			t.sub = "Probier deine Schuhe und Handschuhe an einem Bronzespiegel an."
+			t.sub = str(Cfg.PLANS.garderobe.short)
 			t.lines.append(["E", "Vor den Spiegel treten"])
 		"palmenschleuder":
-			t.sub = "Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern."
+			t.sub = str(Cfg.PLANS.palmenschleuder.short)
 			t.lines.append(["E", "Einsteigen und abheben"])
 		"wasserkrug":
 			var lp: Player = world.local_player if world else null

@@ -1618,7 +1618,7 @@ func req_shabti_drop(pos: Vector3) -> void:
 	sh.carried_by = ""
 	sh.job = -1
 	sh.pos = pos
-	sh.status = "Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft"
+	sh.status = "Ohne Aufgabe – stell einen Arbeitsposten oder ein Gebäude mit Mannschaft auf"
 	ev_shabti.rpc(sid, sh)
 	_send_inv(pname)
 

@@ -217,7 +217,7 @@ func _on_result(r_oid: int, res: Dictionary) -> void:
 	if res.fever:
 		_fever_t = Cfg.SIEB_FEVER_TIME
 		_banner.text = "GOLDFIEBER!"
-		_banner_sub.text = "Das Gold wird schneller weggespült – bleib im Rhythmus!"
+		_banner_sub.text = "Die Strömung reißt das Gold schneller mit – halt den Takt!"
 		Sfx.play("buy")
 	if res.nugget:
 		Sfx.play("coin")

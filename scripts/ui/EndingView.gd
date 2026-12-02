@@ -254,7 +254,7 @@ func _show_final() -> void:
 	var sp := Control.new()
 	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(sp)
-	var logo := Ui.label("HOW THEY BUILT THE PYRAMIDS · Koop-Nachbau", 13, GOLD)
+	var logo := Ui.label("PYRAMIDCOOP · gemeinsam gebaut", 13, GOLD)
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(logo)
 	_hint.text = "[F10] Karte speichern · [Esc] Weiter"

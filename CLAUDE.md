@@ -1,0 +1,58 @@
+# CLAUDE.md – Anweisungen für Claude Code
+
+Eigenständiges Koop-Aufbauspiel **PyramidCoop** in **Godot 4.7.2** für Windows, 1–8 Spieler online. Mechaniken und Werte orientieren sich an „How They Built the Pyramids“ (Pattez Games); Texte, Namen und Aussehen sind eigene.
+Besitzer: Nick. Sprache für Antworten, Doku, Code-Kommentare und Spieltexte: **Deutsch**.
+
+## Harte Regeln
+- **Keine Git-Commits, kein Push.** Commit und Push macht ausschließlich Nick. Dateien nur bearbeiten und Änderungen vorbereiten.
+- Am Ende jeder Version **eine einzige Commit-Zeile** liefern, die Nick in cmd einfügen kann (er führt vorher `git add .` aus):
+  `git commit -m "vX.Y.Z: Kurzbeschreibung; NNN/NNN Logik, NN/NN Netzwerk" -m "Co-Authored-By: …" -m "Claude-Session: …"`
+  Keine mehrzeiligen Commit-Texte mit Stichpunkten.
+- **`.gitignore` nie überschreiben** (Nick pflegt sie selbst; höchstens eine Zeile anhängen und das sagen).
+- **Original ist die Referenz für Mechaniken und Werte.** Keine eigenen Systeme erfinden. Werte aus Videos markieren: `[V]` = belegt, `[A]` = Annahme/geschätzt, `[B]` = Beobachtung. Unsicherheiten offen dokumentieren.
+- **Texte, Namen und Aussehen formulieren wir selbst.** Keine Kartentexte, Tooltips, Titel oder Logos wörtlich (auch nicht übersetzt) aus dem Original übernehmen; den Originaltitel nicht im Spiel zeigen. Zitate aus den Videos dürfen nur in Kommentaren und in `docs/REFERENZ_VIDEOS.md` als Beleg für Werte stehen.
+- Assets nur selbst gebaut (Grundformen, prozedurale Sounds) – keine Originaldateien.
+- Infrastruktur-Budget 0 € (Host-basiertes ENet, keine Server-Kosten). Keine dauerhaft kostenlose Infrastruktur versprechen.
+- Nichts als fertig melden, was nicht getestet ist.
+- **Spiel nicht mit Fenster starten**, außer Nick bittet darum oder für einen Screenshot (`tools\shot.ps1`). Tests laufen immer `--headless` (`tools\test.ps1`, `tools\nettest.ps1`).
+
+## Befehle (PowerShell im Projektordner)
+Godot 4.7.2 liegt schon unter `build\godot\` (`Godot_v4.7.2-stable_win64_console.exe`, Kurzform `build\godot\godot.cmd`); die Skripte finden es automatisch (`tools/godot.ps1`). Für Builds müssen die Exportvorlagen 4.7.2 installiert sein (Godot-Editor → Editor → Exportvorlagen verwalten).
+
+| Zweck | Befehl |
+|---|---|
+| Logik-Tests + Ladeprüfung | `powershell -ExecutionPolicy Bypass -File tools\test.ps1` (Ziel: `ERGEBNIS: 0 Fehler`) |
+| Netzwerktest (2 Instanzen, ~4 Min.) | `powershell -ExecutionPolicy Bypass -File tools\nettest.ps1` (HOST_HASH = CLIENT_HASH, `fails=0`) |
+| Windows-EXE bauen | `powershell -ExecutionPolicy Bypass -File tools\build.ps1` → `PyramidCoop.exe` im Hauptordner |
+| Screenshot | `powershell -ExecutionPolicy Bypass -File tools\shot.ps1 name --host shot_x --fly 1 --cam x,y,z,yaw,pitch` |
+
+Nach einer **neuen `class_name`** immer zuerst `godot --headless --path . --editor --quit` (Klassen-Cache), sonst „Identifier not found“.
+Unter `-s` (Logik-Tests) gibt es **keine Autoloads** (`Settings`, `Sfx`, `Net`): Kernlogik in `scripts/core/` darf sie nicht benutzen; Tests greifen über `root.get_node("Settings")` zu.
+
+## Arbeitsablauf je Version
+1. Neue Funktion bauen (klein, prüfbar). Werte als Konstanten in `scripts/core/Cfg.gd` mit `[V]/[A]`.
+2. Logik-Tests in `tests/run_tests.gd` ergänzen (eigene `_xyz_tests()`-Funktion, `check(bedingung, "Text")`).
+3. Netzwerk-Ablauf in `tests/AutoTest.gd` ergänzen (läuft als Gast gegen einen Host; Test-Hilfen per Chat-Befehl `TEST_…` im Host-Teil).
+4. Screenshot ansehen (Hook in `tests/Screenshot.gd`).
+5. `GAME_VERSION`/`NET_PROTOCOL` in `Cfg.gd` und `export_presets.cfg` hochzählen; `SAVE_VERSION` + Migration in `SaveSystem.migrate` nur bei Spielstand-Änderungen.
+6. Doku: `DEVELOPMENT_STATUS.md` (Abschnitt „Neu in X.Y.Z“, offene Aufgaben, Testzahlen), `TESTING.md` (Testbericht), `docs/FEATURE_MATRIX.md`, Hilfe-Text in `scripts/ui/SettingsMenu.gd` (`help_text()`).
+7. EXE bauen, Commit-Zeile an Nick.
+
+## Architektur in Kürze (Details: `ARCHITECTURE.md`)
+- `scripts/core/` reine Logik ohne Nodes: `WorldState` (ganzer Spielzustand, Speichern/Laden), `Cfg` (alle Werte), `BeltSim`, `PowerSim`, `MachineSim`, `ShabtiSim`, `GoldSim`, `Prestige`, `SaveSystem`, `PyramidLayout`.
+- `scripts/world/World.gd`: Netzwerk. **Server-autoritativ**: `req_*` = `any_peer, call_local` (Client fragt, Server prüft), `ev_*` = `authority, call_local` (Server verteilt). Nie Client-Werten trauen (Position über `_near()` prüfen).
+- `scripts/world/WorldObjectView.gd`: Modelle (aus Grundformen) und Tooltips aller Gebäude. `scripts/player/`: Spieler, Interaktion, Avatar, Ego-Hände. `scripts/ui/`: Menüs.
+- Objekt-Feld `t` = **Bauzeitpunkt** (für Abriss-Erstattung) – nicht für Timer zweckentfremden (eigene Felder wie `wt`).
+- Pyramide: 26 Schichten, 23.426 Einzelziegel, MultiMesh je Schicht. Spieler setzen frei, Shabti/Maschinen nur gestützt; der Schlussstein nur per Krönung.
+
+## OpenCode (zweiter Agent, lokales Modell)
+- OpenCode bekommt nur Doku-Aufgaben in `docs/aufgaben/A-xxx.md` (Regeln in `AGENTS.md`), Status-Tabelle in `docs/aufgaben/README.md`.
+- Claude schreibt die Aufgabe, Nick startet OpenCode, Claude reviewt („Review (Claude)“-Abschnitt in der Aufgabe, Status auf ABGENOMMEN).
+- Dateien, die OpenCode gerade bearbeitet („Erlaubte Dateien“), nicht anfassen. Werte in seinen Ergebnissen immer gegen `Cfg.gd` prüfen (A-011 hatte erfundene Werte).
+
+## Wo steht was
+- `DEVELOPMENT_STATUS.md` – Stand, Versionsgeschichte, **offene Aufgaben**, bekannte Probleme.
+- `docs/REFERENZ_VIDEOS.md` – alles, was aus den 6 Videos (Ordner `Videos/`, nicht im Git) abgelesen wurde, mit Zeitstempeln. Vor neuen Funktionen hier nachsehen.
+- `docs/FEATURE_MATRIX.md` – Original vs. Nachbau.
+- `docs/BAUPLAENE.md`, `docs/SHABTI.md`, `docs/MONUMENTE.md`, `docs/STEUERUNG.md`, `docs/MASCHINEN.md` – Spielerdoku (von OpenCode gepflegt).
+- `docs/UEBERGABE.md` – Übergabe aus der claude.ai-Sitzung (aktueller Stand, nächste Schritte).

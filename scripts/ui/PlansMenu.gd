@@ -92,7 +92,7 @@ func _ready() -> void:
 	_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_desc.custom_minimum_size = Vector2(1100, 48)
 	v.add_child(_desc)
-	var foot := Ui.label("[1–0] Karte wählen · [Q] [E] / Pfeile wechseln Reiter · [F] suchen, [Enter] nimmt die erste · [Rechtsklick] / [Esc] schließen", 12, Color(0.5, 0.4, 0.3))
+	var foot := Ui.label("[1–0] Karte · [Q] [E] / Pfeiltasten: Reiter · [F] Suche, [Enter] wählt den ersten Treffer · [Rechtsklick] / [Esc] zurück", 12, Color(0.5, 0.4, 0.3))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(foot)
 	world.coins_changed.connect(func(_c): _refresh())

@@ -83,7 +83,7 @@ func _build_market() -> void:
 	var team := Ui.label("Euer Team: %d Shabti · Lohn %s Münzen / Minute" % [ws.shabti.size(), Ui.fmt(ShabtiSim.wage_total(ws))], 16)
 	team.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(team)
-	var foot := Ui.label("Gekaufte Shabti stehen vor dem Markt · Linksklick aufheben · Linksklick auf Arbeitsposten oder Gebäude: an die Arbeit · Q absetzen · F Profil", 13, Color(0.45, 0.35, 0.25))
+	var foot := Ui.label("Gekaufte Shabti warten vor dem Markt · Linksklick nimmt sie auf · Linksklick auf Arbeitsposten oder Gebäude setzt sie ein · Q abstellen · F Profil", 13, Color(0.45, 0.35, 0.25))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(foot)
 

@@ -203,7 +203,7 @@ func _run() -> void:
 		if args.has("ending"):
 			var cap := ws.capstone_id()
 			ws.apply_place(cap, Cfg.MAT_GOLD, me)
-			ws.crowned = {"name": str(args.get("pname", "Schlammberg")), "by": me, "date": "2026-12-01", "time": ws.play_time, "cap": Cfg.MAT_GOLD}
+			ws.crowned = {"name": str(args.get("pname", "Lehmgebirge")), "by": me, "date": "2026-12-01", "time": ws.play_time, "cap": Cfg.MAT_GOLD}
 			ws.crowned.prestige = Prestige.compute(ws)
 			world._apply_full_state()
 			world.ev_crowned.rpc(ws.crowned)

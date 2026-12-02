@@ -58,6 +58,8 @@ Die Windows-Firewall fragt beim ersten Hosten nach – **Zugriff erlauben**. Kos
 
 ## Entwickeln
 
+Mit Claude Code: Regeln und Abläufe stehen in `CLAUDE.md`, der Übergabestand in `docs/UEBERGABE.md`. Tests, Netzwerktest und Build laufen über die Skripte in `tools\` (PowerShell).
+
 - Godot **4.7.2** (Standard-Version, kein .NET) öffnen → `project.godot` importieren → F5.
 - Tests: siehe [TESTING.md](TESTING.md). Architektur: [ARCHITECTURE.md](ARCHITECTURE.md). Stand: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Referenzanalyse: [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
 - Windows-Build: `godot --headless --export-release "Windows Desktop" PyramidCoop.exe` (landet im Hauptordner, per `.gitignore` vom Commit ausgenommen) (Exportvorlagen 4.7.2 nötig).

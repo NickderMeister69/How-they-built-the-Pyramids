@@ -522,7 +522,7 @@ func _update_item(lp: Player) -> void:
 				icon.kind = "shabti"
 				_item_tag.text = "SHABTI"
 				_item_title.text = "Shabti · %s (next) 1/%d" % [world.state.shabti[int(carried[0])].name, carried.size()]
-				_item_hint.text = "[Linksklick] an die Arbeit · [Q] absetzen · [Mausrad] nächster · [F] Profil"
+				_item_hint.text = "[Linksklick] einsetzen · [Q] abstellen · [Mausrad] wechseln · [F] Profil"
 				_item_count.text = "%d" % carried.size()
 			elif int(inv.get("gold", 0)) > 0 and n == 0:
 				# [V „Gold · gilds 1 brick · [LMB] in Tiegel oder Truhe legen · 31 / 100“]
@@ -531,7 +531,7 @@ func _update_item(lp: Player) -> void:
 				var g := int(inv.gold)
 				var bricks := g / Cfg.GOLD_PER_BRICK
 				_item_title.text = "Gold · vergoldet %d Ziegel" % bricks
-				_item_hint.text = "[Linksklick] in Tiegel oder Truhe legen"
+				_item_hint.text = "[Linksklick] in den Tiegel oder die Truhe"
 				_item_count.text = "%d / %d" % [g, Cfg.GOLD_CARRY_CAP]
 			elif tid >= 0:
 				icon.kind = "brick"
@@ -576,7 +576,7 @@ func _update_item(lp: Player) -> void:
 					_item_count.text = Ui.fmt(Cfg.plan_price(plan, int(world.state.plans_bought.get(plan, 0))))
 			else:
 				_item_title.text = "Baumeisterhammer"
-				_item_hint.text = "Rechtsklick Baupläne · Q halten zum Abreißen"
+				_item_hint.text = "Rechtsklick: Bauplan-Liste · Q gedrückt halten: abreißen"
 				_item_count.text = ""
 		Player.TOOL_WHIP:
 			icon.kind = "whip"

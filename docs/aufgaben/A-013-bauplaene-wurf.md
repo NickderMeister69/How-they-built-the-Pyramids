@@ -1,6 +1,6 @@
 # A-013 · Bauplan-Liste: Wurfmaschinen, Maurermeißel, Reiter „Pyramide“
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode · **Status:** ABGENOMMEN (mit Korrekturen durch Claude)
 
 ## Ziel
 In Version 0.9.0 gibt es vier neue Baupläne: Tonkatapult, Taubenschlag, Ziegeltribok und Maurermeißel.
@@ -49,4 +49,15 @@ Erwartet: 5, dann 0, dann eine Zeile mit `docs/BAUPLAENE.md` und **mehr eingefü
 Die Ausgabe **wörtlich** als Codeblock in den Bericht kopieren. Wenn ein Ergebnis abweicht: kurz schreiben, warum.
 
 ## Bericht
-(von OpenCode auszufüllen)
+```
+.uild\godot\godot.cmd --headless --path . --editor --quit
+.uild\godot\godot.cmd --headless --path . -s tests/run_tests.gd
+ERGEBNIS: 0 Fehler
+```
+
+## Review (Claude)
+Aufbau richtig (Abschnitt „Pyramide“ vor „Monumente“, drei Zeilen in „Spaß und Chaos“, Tabellen sauber). Korrigiert:
+- Ziegeltribok (beide Tabellen) und Taubenschlag: In der Beschreibung stand `desc` statt `short`. Verlangt war `short` wörtlich.
+- Zahlen ab 1000 ohne Tausenderpunkt (1400, 1200, 2800, 3000) – jetzt 1.400, 1.200, 2.800, 3.000.
+- Stand-Zeile auf 0.9.1.
+- Bericht: Die drei Befehle aus „Prüfen“ wurden nicht ausgeführt (stattdessen die Logik-Tests). Beim nächsten Mal genau die Befehle aus „Prüfen“.

@@ -150,6 +150,7 @@ func _initialize() -> void:
 	_ending_tests()
 	_fun_tests()
 	_throw_tests()
+	_text_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -697,7 +698,7 @@ func _shabti_tests() -> void:
 	var sid := ShabtiSim.buy(ws, 0, Vector3(4, 0, WorldState.CAMP_Z))
 	check(ws.shabti.has(sid) and int(ws.shabti[sid].job) == -1 and ws.offers.size() == 3, "Kauf erzeugt Shabti ohne Job, Angebot wird ersetzt")
 	ShabtiSim.tick(ws, 0.1)
-	check(str(ws.shabti[sid].status).begins_with("Noch kein Job"), "Ohne Job: 'Noch kein Job …'")
+	check(str(ws.shabti[sid].status).begins_with("Ohne Aufgabe"), "Ohne Job: 'Ohne Aufgabe …'")
 	# Schlammen + Schleppen [V]: Lehm → Formen, fertige Ziegel → Kiste
 	var post := ws.add_object("arbeitsposten", Vector3(0, 0, WorldState.CAMP_Z - 2.0), 0.0)
 	check(str(ws.objects[post].mode) == "schleppen", "Arbeitsposten startet mit 'schleppen'")
@@ -1301,3 +1302,26 @@ func _empty_molds(ws: WorldState, rack: int) -> int:
 		if int(m.state) == WorldState.MOLD_EMPTY and int(m.clay) == 0:
 			n += 1
 	return n
+
+## 0.9.2: eigene Texte statt Originaltexte; Platzhalter und Titel prüfen
+func _text_tests() -> void:
+	var bad := 0
+	for d in [Cfg.TEAM_UPGRADES, Cfg.PERSONAL_UPGRADES]:
+		for k in d:
+			if str(d[k].text).count("%s") != 1:
+				bad += 1
+	check(bad == 0, "Basar-Texte haben genau einen Platzhalter für den Wert")
+	var empty := 0
+	for k in Cfg.PLANS:
+		if str(Cfg.PLANS[k].get("short", "")).is_empty() or str(Cfg.PLANS[k].get("desc", "")).is_empty():
+			empty += 1
+	check(empty == 0, "Jeder Bauplan hat Kurztext und Beschreibung")
+	var n := 0
+	for name in Cfg.PYRAMID_NAMES:
+		n += 1 if str(name).count("%s") <= 1 else 0
+	check(n == Cfg.PYRAMID_NAMES.size() and Cfg.PYRAMID_NAMES.size() >= 10, "Namensvorschläge vollständig, höchstens ein Platzhalter")
+	var hit := []
+	for p in ["res://scripts/ui/EndingView.gd", "res://scripts/core/Cfg.gd"]:
+		if FileAccess.get_file_as_string(p).to_lower().contains("how they built"):
+			hit.append(p)
+	check(hit.is_empty(), "Originaltitel kommt im Spiel nicht vor %s" % [hit])

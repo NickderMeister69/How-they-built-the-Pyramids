@@ -5,84 +5,84 @@
 ### Bronzehanteln
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Trainings-XP für alle ×1. |
-| 1 | 600 | Trainings-XP für alle ×2. |
-| 2 | 1.500 | Trainings-XP für alle ×5. |
-| 3 | 4.000 | Trainings-XP für alle ×10. |
-| 4 | 10.000 | Trainings-XP für alle ×20. |
-| 5 | 25.000 | Trainings-XP für alle ×40. |
+| 0 | – | Alle sammeln beim Training ×1 Erfahrung. |
+| 1 | 600 | Alle sammeln beim Training ×2 Erfahrung. |
+| 2 | 1.500 | Alle sammeln beim Training ×5 Erfahrung. |
+| 3 | 4.000 | Alle sammeln beim Training ×10 Erfahrung. |
+| 4 | 10.000 | Alle sammeln beim Training ×20 Erfahrung. |
+| 5 | 25.000 | Alle sammeln beim Training ×40 Erfahrung. |
 
 ### Sonnentrocknungs-Wissen
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Jede Form trocknet 0 % schneller. |
-| 1 | 200 | Jede Form trocknet 20 % schneller. |
-| 2 | 500 | Jede Form trocknet 40 % schneller. |
-| 3 | 1.200 | Jede Form trocknet 60 % schneller. |
-| 4 | 3.000 | Jede Form trocknet 80 % schneller. |
-| 5 | 7.500 | Jede Form trocknet 100 % schneller. |
+| 0 | – | Formen trocknen um 0 % schneller. |
+| 1 | 200 | Formen trocknen um 20 % schneller. |
+| 2 | 500 | Formen trocknen um 40 % schneller. |
+| 3 | 1.200 | Formen trocknen um 60 % schneller. |
+| 4 | 3.000 | Formen trocknen um 80 % schneller. |
+| 5 | 7.500 | Formen trocknen um 100 % schneller. |
 
 ### Shabti-Zauber
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Shabti laufen und tragen 0 % mehr. |
-| 1 | 600 | Shabti laufen und tragen 25 % mehr. |
-| 2 | 1.800 | Shabti laufen und tragen 50 % mehr. |
-| 3 | 5.000 | Shabti laufen und tragen 75 % mehr. |
+| 0 | – | Shabti: +0 % Tempo und Traglast. |
+| 1 | 600 | Shabti: +25 % Tempo und Traglast. |
+| 2 | 1.800 | Shabti: +50 % Tempo und Traglast. |
+| 3 | 5.000 | Shabti: +75 % Tempo und Traglast. |
 
 ### Geschmierte Rollen
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Jedes Förderband läuft 0 % schneller. |
-| 1 | 400 | Jedes Förderband läuft 25 % schneller. |
-| 2 | 1.200 | Jedes Förderband läuft 50 % schneller. |
-| 3 | 3.600 | Jedes Förderband läuft 75 % schneller. |
+| 0 | – | Förderbänder: +0 % Tempo. |
+| 1 | 400 | Förderbänder: +25 % Tempo. |
+| 2 | 1.200 | Förderbänder: +50 % Tempo. |
+| 3 | 3.600 | Förderbänder: +75 % Tempo. |
 
 ### Weite Reichweite
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Ziegel bis 9 m Entfernung zuwerfen · 1,5 m weiter platzieren. |
-| 1 | 300 | Ziegel bis 12 m Entfernung zuwerfen · 1,5 m weiter platzieren. |
-| 2 | 800 | Ziegel bis 15 m Entfernung zuwerfen · 1,5 m weiter platzieren. |
-| 3 | 2.000 | Ziegel bis 18 m Entfernung zuwerfen · 1,5 m weiter platzieren. |
-| 4 | 5.000 | Ziegel bis 21 m Entfernung zuwerfen · 1,5 m weiter platzieren. |
+| 0 | – | Wurfweite für Ziegel: 9 m · Setzweite +1,5 m. |
+| 1 | 300 | Wurfweite für Ziegel: 12 m · Setzweite +1,5 m. |
+| 2 | 800 | Wurfweite für Ziegel: 15 m · Setzweite +1,5 m. |
+| 3 | 2.000 | Wurfweite für Ziegel: 18 m · Setzweite +1,5 m. |
+| 4 | 5.000 | Wurfweite für Ziegel: 21 m · Setzweite +1,5 m. |
 
 ## Persönliche Upgrades
 
 ### Papyrus-Handfächer
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Halte die rechte Maustaste, um jeder trocknenden Form vor dir mit 0-fachem Tempo Luft zuzufächeln. |
-| 1 | 15 | Halte die rechte Maustaste, um jeder trocknenden Form vor dir mit 2,5-fachem Tempo Luft zuzufächeln. |
-| 2 | 150 | Halte die rechte Maustaste, um jeder trocknenden Form vor dir mit 4-fachem Tempo Luft zuzufächeln. |
+| 0 | – | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 0-mal so schnell. |
+| 1 | 15 | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 2,5-mal so schnell. |
+| 2 | 150 | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 4-mal so schnell. |
 
 ### Amphore
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Trag 1 kg Ton. |
-| 1 | 60 | Trag 3 kg Ton. |
-| 2 | 250 | Trag 8 kg Ton. |
-| 3 | 900 | Trag 12 kg Ton. |
-| 4 | 2.500 | Trag 16 kg Ton. |
-| 5 | 6.000 | Trag 24 kg Ton. |
-| 6 | 15.000 | Trag 32 kg Ton. |
+| 0 | – | Fasst 1 kg Ton. |
+| 1 | 60 | Fasst 3 kg Ton. |
+| 2 | 250 | Fasst 8 kg Ton. |
+| 3 | 900 | Fasst 12 kg Ton. |
+| 4 | 2.500 | Fasst 16 kg Ton. |
+| 5 | 6.000 | Fasst 24 kg Ton. |
+| 6 | 15.000 | Fasst 32 kg Ton. |
 
 ### Lange Arme
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Setze Ziegel aus 6 m Entfernung. |
-| 1 | 25 | Setze Ziegel aus 10 m Entfernung. |
-| 2 | 200 | Setze Ziegel aus 13 m Entfernung. |
-| 3 | 800 | Setze Ziegel aus 16 m Entfernung. |
-| 4 | 3.000 | Setze Ziegel aus 20 m Entfernung. |
+| 0 | – | Setzweite für Ziegel: 6 m. |
+| 1 | 25 | Setzweite für Ziegel: 10 m. |
+| 2 | 200 | Setzweite für Ziegel: 13 m. |
+| 3 | 800 | Setzweite für Ziegel: 16 m. |
+| 4 | 3.000 | Setzweite für Ziegel: 20 m. |
 
 ### Zusätzliche Hände
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| 0 | – | Jeder Klick setzt 1 Ziegel auf einmal (nur deine eigenen). |
-| 1 | 300 | Jeder Klick setzt 2 Ziegel auf einmal (nur deine eigenen). |
-| 2 | 1.200 | Jeder Klick setzt 3 Ziegel auf einmal (nur deine eigenen). |
-| 3 | 4.000 | Jeder Klick setzt 4 Ziegel auf einmal (nur deine eigenen). |
-| 4 | 12.000 | Jeder Klick setzt 5 Ziegel auf einmal (nur deine eigenen). |
+| 0 | – | 1 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| 1 | 300 | 2 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| 2 | 1.200 | 3 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| 3 | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| 4 | 12.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Stand: Version 0.8.0 (aus `GAME_VERSION` in Cfg.gd)
+Stand: Version 0.9.2 (aus `GAME_VERSION` in Cfg.gd)

@@ -385,7 +385,7 @@ func _update_chisel(w: World, hit: Dictionary, reach: float) -> void:
 	w.pyramid.show_ghost(cell, ok)
 	var owned := int(w.state.plans_bought.get("meissel", 0)) > 0
 	tip = {"title": "Maurermeißel · %s" % Cfg.MAT_NAMES[int(w.state.placed[cell])],
-		"sub": ("Der Ziegel ist verloren." if owned else "Einmalig %s Münzen, danach kostenlos. Der Ziegel ist verloren." % Ui.fmt(int(Cfg.PLANS.meissel.cost))) if ok else "Darauf liegt noch ein Ziegel",
+		"sub": ("Der Ziegel geht dabei verloren." if owned else "Einmalig %s Münzen, danach gratis. Der Ziegel geht dabei verloren." % Ui.fmt(int(Cfg.PLANS.meissel.cost))) if ok else "Darauf liegt noch ein Ziegel",
 		"lines": [["Linksklick", "Herausschlagen"]] if ok else []}
 
 func _update_build_ghost(w: World, hit: Dictionary) -> void:

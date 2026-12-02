@@ -3,89 +3,98 @@
 ## Ton und Formen
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Formenregal ×4 | 65 | +5 | sofort | Vier Formen für je einen Ziegel. |
-| Standventilator | 150 | +50 | 50 | Trocknung +100 % vor ihm. |
-| Tontrichter | 400 | +150 | 300 | Schluckt 20 kg Ton und schleudert ihn in nahe Formen. |
-| Lehmhaufen | 150 | +50 | 400 | Lagert 40 kg Ton; Bänder füllen es und tragen ihn ab. |
-| Nil-Schlammrad | 977 | +200 | 2.000 | Schöpft Grubenlehm von allein und schleudert ihn in Formen. |
-| Tonschöpfer | 2.400 | +400 | 6.000 | Der große Bruder des Schlammrads: antreiben und eine Fabrik füttern. |
-| Topfblasebalg | 900 | +150 | 2.500 | Braucht eine drehende Welle: Formen in seinem Kegel trocknen schneller. |
-| Brennofen | 1.200 | +200 | 2.000 | Formen im Umkreis von 2,4 m trocknen 4× so schnell. |
-| Sonnenobelisk | 600 | +200 | Bauplan vom Nilhändler | Jede Form im Umkreis von 7 m trocknet 60 % schneller. |
+| Formenregal ×4 | 65 | +5 | sofort | Ein Gestell mit vier Ziegelformen. |
+| Standventilator | 150 | +50 | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
+| Tontrichter | 400 | +150 | 300 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
+| Lehmhaufen | 150 | +50 | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
+| Nil-Schlammrad | 977 | +200 | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
+| Tonschöpfer | 2.400 | +400 | 6.000 | Wie das Schlammrad, nur größer: liefert Ton für ganze Bandstraßen. |
+| Topfblasebalg | 900 | +150 | 2.500 | Bläst per Wellenkraft Luft auf die Formen davor. |
+| Brennofen | 1.200 | +200 | 2.000 | Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell. |
+| Sonnenobelisk | 600 | +200 | Bauplan vom Nilhändler | Formen bis 7 m entfernt trocknen 60 % schneller. |
 
 ## Transportieren
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Königlicher Karren | 250 | +100 | sofort | Schieb 90 Ziegel auf einmal. |
-| Arbeitsposten | 260 | +40 | 400 | Gib deinen Shabti einen Job: schleppen, schlammen oder bauen – sogar oben auf der Pyramide. |
-| Ziegelkiste | 40 | +4 | sofort | Lagert 40 Ziegel; fertige Formen daneben werfen ihre rein. |
-| Lagerhaus | 400 | +20 | 1.000 | Ein Speicher für 400 Ziegel, den Förderbänder füllen und leeren. |
-| Königlicher Rollsteig | 20 | +0 | 200 | Ein Laufband: Tritt drauf und gleite in Pfeilrichtung davon. |
-| Zahnradhand | 1.800 | +200 | 3.000 | Eine angetriebene Klaue, die Ziegel aus den Formen vor ihr pflückt. |
+| Königlicher Karren | 250 | +100 | sofort | Ein Schiebewagen für bis zu 90 Ziegel. |
+| Arbeitsposten | 260 | +40 | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
+| Ziegelkiste | 40 | +4 | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
+| Lagerhaus | 400 | +20 | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
+| Königlicher Rollsteig | 20 | +0 | 200 | Ein rollender Weg, der dich in Pfeilrichtung trägt. |
+| Zahnradhand | 1.800 | +200 | 3.000 | Greift per Wellenkraft fertige Ziegel aus den Formen vor sich. |
 
 ## Förderbänder
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Schilfband | 3 | +0 | 400 | Zieh eine Linie; Ziegel fahren darauf mit. |
-| Förderrampe | 15 | +0 | 600 | Trägt ein Band eine Pyramidenstufe hoch oder runter. |
-| Splitter | 40 | +0 | 800 | Verteilt die Ziegel eines Bands nach vorne, links und rechts. |
-| Merger | 40 | +0 | 800 | Führt bis zu drei Bänder abwechselnd zu einem zusammen. |
-| Sortierer | 90 | +0 | 1.200 | Schickt jede Sorte zu dem Ausgang, den du wählst. |
+| Schilfband | 3 | +0 | 400 | Ein Band aus Schilf, das Ziegel und Ton weiterträgt. |
+| Förderrampe | 15 | +0 | 600 | Führt ein Band eine Stufe hinauf oder hinab. |
+| Splitter | 40 | +0 | 800 | Teilt einen Bandstrom auf drei Ausgänge auf. |
+| Merger | 40 | +0 | 800 | Fasst bis zu drei Bänder zu einem zusammen. |
+| Sortierer | 90 | +0 | 1.200 | Leitet jede Ziegelsorte an den gewünschten Ausgang. |
 
 ## Antrieb
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Welle | 4 | +0 | 1.500 | Leg sie von einer Kurbel oder einem Rad zum Kasten einer Maschine. |
-| Getriebe | 30 | +0 | 1.500 | Lenkt eine Welle um die Ecke oder verzweigt sie. |
-| Handkurbel | 120 | +12 | 1.500 | Kurble los: Dreht eine Welle mit 8 U/min bei 64 Belastung. |
-| Tretrad | 700 | +100 | 2.500 | Lauf drin: dreht eine Welle mit 6–28 rpm, bis zu 560 Stress. |
-| Wellenaufsatz | 40 | +0 | 1.500 | Trägt Wellenkraft hinauf zu den Pyramidenstufen. |
-| Tempo-Zahnräder | 80 | +0 | 2.000 | ×2 Tempo, ÷2 Kraft; mit [F] verschiebst du die Übersetzung (×8 aufgerüstet). |
-| Nil-Wasserrad | 1.600 | +400 | 3.500 | Am Flussufer: dreht eine Welle mit 8 rpm, 256 Stress. |
+| Welle | 4 | +0 | 1.500 | Verbindet Kurbel oder Rad mit dem Antriebskasten einer Maschine. |
+| Getriebe | 30 | +0 | 1.500 | Knick oder Abzweig für Wellenleitungen. |
+| Handkurbel | 120 | +12 | 1.500 | Muskelkraft für die Welle: 8 U/min, 64 Belastung. |
+| Tretrad | 700 | +100 | 2.500 | Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung. |
+| Wellenaufsatz | 40 | +0 | 1.500 | Führt eine Welle eine Pyramidenstufe hinauf. |
+| Tempo-Zahnräder | 80 | +0 | 2.000 | Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades). |
+| Nil-Wasserrad | 1.600 | +400 | 3.500 | Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung. |
 
 ## Veredeln
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Polierstein | 80 | +40 | 300 | Poliert Lehmziegel von Hand: ×2 wert. |
-| Polierrad | 1.640 | +200 | 1.500 | Poliert Lehmziegel von allein, solange Shabti schieben. |
-| Schreiberbank | 900 | +100 | 1.000 | Schnitz Ziegel von Hand (oder lass einen gemütlichen Shabti ran): ×3 für einen Meißel voll Arbeit. |
-| Glasurofen | 2.800 | +400 | 2.601 | Brennt polierte Ziegel zu türkisfarbener Glasur: ×5. |
-| Druckerpresse | 4.000 | +500 | 6.000 | Eine angetriebene Presse, die feine Schnitzereien schnell einprägt. |
+| Polierstein | 80 | +40 | 300 | Reib Lehmziegel von Hand blank: doppelter Wert. |
+| Polierrad | 1.640 | +200 | 1.500 | Poliert automatisch, solange Shabti die Speichen drehen. |
+| Schreiberbank | 900 | +100 | 1.000 | Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert. |
+| Glasurofen | 2.800 | +400 | 2.601 | Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert. |
+| Druckerpresse | 4.000 | +500 | 6.000 | Prägt Ziegeln per Wellenkraft im Takt ein Muster ein. |
 
 ## Gold
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Siebschale | 250 | +62 | 5.002 | Wiege den Ton im Takt des Wassers, um Gold zu waschen. |
-| Goldschmiedetiegel | 1.500 | +600 | 5.002 | Vergoldet Ziegel mit flüssigem Gold: gesetzt ×30 wert. |
-| Goldtruhe | 150 | +30 | 5.002 | Eine robuste Truhe, in der deine Goldplättchen sicher sind. |
-| Wiegesieb | 2.500 | +300 | 9.236 | Siebt Ton nach Gold, ganz ohne dich, solange Shabti es wiegen. |
+| Siebschale | 250 | +62 | 5.002 | Schwenk Ton im Wasser, bis Gold aufblitzt. |
+| Goldschmiedetiegel | 1.500 | +600 | 5.002 | Überzieht Ziegel mit geschmolzenem Gold: ×30 auf der Pyramide. |
+| Goldtruhe | 150 | +30 | 5.002 | Ein sicherer Aufbewahrungsort für Goldplättchen. |
+| Wiegesieb | 2.500 | +300 | 9.236 | Wäscht Gold aus dem Ton, angetrieben über eine Welle. |
+
+## Pyramide
+| Name | Preis | jedes weitere | frei ab | Beschreibung |
+|---|---|---|---|---|
+| Maurermeißel | 150 | +0 | sofort | Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren. |
+| Ziegeltribok | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 
 ## Monumente
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Obelisk des Ra | 300 | +0 | sofort | Füll ihn mit Ziegeln: Formen trocknen für immer schneller. |
-| Statue des Anubis | 800 | +0 | sofort | Füll sie mit Ziegeln: das Team läuft und klettert schneller. |
-| Tempel des Ptah | 1.500 | +0 | 3.000 | Füll ihn mit Ziegeln: Veredeln läuft für immer schneller. |
-| Große Sphinx | 2.500 | +0 | 6.000 | Füll sie mit Ziegeln: Pyramidenziegel bringen mehr Münzen. |
-| Koloss des Ramses | 4.000 | +0 | 10.000 | Füll ihn mit Ziegeln: alle tragen mehr Ziegel. |
+| Obelisk des Ra | 300 | +0 | sofort | Mit Ziegeln gefüllt beschleunigt er dauerhaft das Trocknen. |
+| Statue des Anubis | 800 | +0 | sofort | Mit Ziegeln gefüllt macht sie das Team dauerhaft flinker. |
+| Tempel des Ptah | 1.500 | +0 | 3.000 | Mit Ziegeln gefüllt beschleunigt er dauerhaft das Veredeln. |
+| Große Sphinx | 2.500 | +0 | 6.000 | Mit Ziegeln gefüllt bringt jeder Pyramidenziegel mehr Münzen. |
+| Koloss des Ramses | 4.000 | +0 | 10.000 | Mit Ziegeln gefüllt kann jeder mehr Ziegel tragen. |
 
 Jedes Monument gibt es einmal pro Team. Der Segen hängt von der Qualität der eingesetzten Ziegel ab (Durchschnitt): Lehm ×1,0 · poliert ×1,36 · geschnitzt ×1,8 [A] · glasiert ×2,4 · golden ×11,16 [V Obelisk: +25/34/60/279 %].
 
 ## Ausruhen & Trainieren
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Hantelbank | 120 | +40 | sofort | Trainiert Stärke. |
-| Laufband | 120 | +40 | sofort | Trainiert Tempo. |
-| Sonnensegel | 30 | +10 | sofort | Schatten auf vier Pfosten: Stell dich drunter und kühl dich ab. |
+| Hantelbank | 120 | +40 | sofort | Hier trainierst du Stärke. |
+| Laufband | 120 | +40 | sofort | Hier trainierst du Tempo. |
+| Sonnensegel | 30 | +10 | sofort | Ein Tuch auf vier Pfosten spendet Schatten zum Abkühlen. |
 | Wasserkrug | 25 | +10 | sofort | E: Ein Schluck senkt die Hitze um 20 %. |
-| Schilfliege | 45 | +15 | sofort | E: Nickerchen – ausgeruht. |
+| Schilfliege | 45 | +15 | sofort | E: kurz hinlegen und ausgeruht aufstehen. |
 | Schattenhütte | 90 | +30 | sofort | E: Hinsetzen – Schatten und Ventilator. |
 
 ## Spaß und Chaos
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
-| Horn des Pharaos | 350 | +100 | sofort | Ein Stoß: Das ganze Team trocknet und läuft schneller. |
-| Bastet, die Tempelkatze | 150 | +50 | sofort | Streichel die Katze; ihr Schnurren trocknet Formen in der Nähe schneller. |
-| Palmenschleuder | 120 | +40 | sofort | Spring rein und lass dich samt Ziegeln auf die Pyramide schleudern. |
+| Horn des Pharaos | 350 | +100 | sofort | Ein kräftiger Ton spornt das ganze Team an. |
+| Bastet, die Tempelkatze | 150 | +50 | sofort | Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen. |
+| Palmenschleuder | 120 | +40 | sofort | Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert. |
+| Tonkatapult | 700 | +200 | sofort | Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb. |
+| Ziegeltribok | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
+| Taubenschlag | 2.800 | +800 | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
 
-Stand: Version 0.8.9 (aus GAME_VERSION in Cfg.gd)
+Stand: Version 0.9.2 (aus GAME_VERSION in Cfg.gd)

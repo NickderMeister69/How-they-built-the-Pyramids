@@ -20,7 +20,7 @@ func _ready() -> void:
 	var cc := Ui.overlay(self)
 	var v := Ui.panel(cc, "GARDEROBE")
 	v.custom_minimum_size = Vector2(640, 0)
-	var sub := Ui.label("Probier deine Schuhe und Handschuhe an einem Bronzespiegel an.", 15, Color(0.45, 0.35, 0.25))
+	var sub := Ui.label(str(Cfg.PLANS.garderobe.short), 15, Color(0.45, 0.35, 0.25))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	_rows = VBoxContainer.new()

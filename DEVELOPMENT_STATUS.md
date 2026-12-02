@@ -1,5 +1,18 @@
 # Entwicklungsstand
 
+**Version 0.9.2 · 02.12.2026 · Eigene Texte statt Originaltexte**
+
+## Neu in 0.9.2 (getestet)
+
+Neue Projektregel (siehe `CLAUDE.md`): Mechaniken und Werte orientieren sich am Original, **Texte, Namen und Aussehen formulieren wir selbst**.
+- **Prestige-Karte:** Unten steht jetzt „PYRAMIDCOOP · gemeinsam gebaut“ statt des Originaltitels.
+- **Kartentexte in `Cfg.gd` neu formuliert:** Kurztexte und Beschreibungen der Baupläne, Händlerkarten (dazu zwei Kartentypen), Stufentexte im Ziegelbasar. Alle Zahlen und Wirkungen sind unverändert.
+- **Namensvorschläge** für die Pyramide: Die drei übersetzten Originalvorschläge sind durch eigene ersetzt („Der Krumme Kegel“, „Das Gipfelwerk von %s“, „Lehmgebirge“).
+- **Texte außerhalb von `Cfg.gd`:** Alle Spieltexte per Skript mit den Zitaten in `docs/REFERENZ_VIDEOS.md` abgeglichen (5 gleiche Wörter am Stück). 18 Stellen neu formuliert: Tooltips (Horn, Bastet, Conga, Garderobe, Palmenschleuder lesen jetzt `Cfg.PLANS.<id>.short` statt einer eigenen Kopie), Blasebalg-Tooltip, Garderoben-Menü, Shabti-Status „Ohne Aufgabe – …“, Meißel-Hinweis, Tastenhinweise in HUD, Bauplan- und Shabti-Menü, Training und Goldfieber; in `Cfg.gd` zusätzlich Tontrichter, Schilfband, Sonnensegel, Conga.
+- Noch nicht umbenannt: die **Namen** der Baupläne, Upgrades, Segen und Shabti-Eigenschaften – siehe offene Aufgaben.
+- Protokoll 18.
+- **OpenCode:** A-013 war schon abgenommen; die Texte in `docs/BAUPLAENE.md` sind durch 0.9.2 veraltet → A-014 (auch `docs/UPGRADES.md`), von Claude erledigt.
+
 **Version 0.9.1 · 02.12.2026 · Conga-Trommel und Garderobe**
 
 ## Neu in 0.9.1 (getestet)
@@ -402,6 +415,9 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 7. **Reiter „Pyramide“** [V v5 0:25:00]: Steinrampe (25), Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800). Maurermeißel und Ziegeltribok sind drin (0.9.0).
 8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Sänfte des Pharaos (250).
 9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) – welche Zutaten und Segen es gibt, zeigt das Video nicht.
+
+10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“.
+11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
 
 ## Bekannte Probleme / Einschränkungen
 

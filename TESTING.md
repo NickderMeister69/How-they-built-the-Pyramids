@@ -1,5 +1,9 @@
 # Testen
 
+**Unter Windows am einfachsten** (PowerShell im Projektordner, Umgebungsvariable `GODOT` gesetzt – siehe `tools/godot.ps1`):
+`tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
+Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
+
 ## 1. Logik-Tests (ohne Grafik)
 
 ```
@@ -27,6 +31,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 ```
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
+
+## Testbericht – 02.12.2026 (Version 0.9.2)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 275/275 (nach den Textänderungen außerhalb von `Cfg.gd` erneut gelaufen). Shabti-Status-Test prüft jetzt „Ohne Aufgabe“. Neu: Basar-Texte haben genau einen Platzhalter; jeder Bauplan hat Kurztext und Beschreibung; Namensvorschläge vollständig; Originaltitel kommt in `EndingView.gd`/`Cfg.gd` nicht vor |
+| 2-Instanzen-Netzwerktest | ✅ 109/109 Client, Prüfsummen identisch (keine neuen Netzwerkabläufe, nur Texte) |
+| Rendering | ✅ `docs/screenshots/v092_prestige.png` (Schlusskarte mit „PYRAMIDCOOP · gemeinsam gebaut“, Name „Lehmgebirge“) |
+| EXE | ✅ `tools\build.ps1` ohne Fehler (Exportvorlagen 4.7.2 nachinstalliert), `PyramidCoop.exe` startet headless mit Exitcode 0 |
+| Nicht automatisch getestet | Neue Texte im Bauplan-Menü, beim Händler und im Basar von Hand durchlesen (Länge/Umbruch) |
 
 ## Testbericht – 02.12.2026 (Version 0.9.1)
 

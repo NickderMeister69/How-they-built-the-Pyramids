@@ -65,7 +65,7 @@ static func buy(ws: WorldState, idx: int, pos: Vector3) -> int:
 	var o: Dictionary = ws.offers[idx]
 	var sid := ws.new_id()
 	var sh: Dictionary = o.duplicate(true)
-	sh.merge({"job": -1, "carried_by": "", "pos": pos, "target": pos, "status": "Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft",
+	sh.merge({"job": -1, "carried_by": "", "pos": pos, "target": pos, "status": "Ohne Aufgabe – stell einen Arbeitsposten oder ein Gebäude mit Mannschaft auf",
 		"task": "", "load": [], "clay": 0, "timer": 0.0, "tgt": -1, "xp": 0, "wxp": 0, "strike": false})
 	ws.shabti[sid] = sh
 	ws.offers[idx] = gen_offer(ws, _rng())
@@ -358,7 +358,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 	var job := int(sh.job)
 	if job < 0 or not ws.objects.has(job):
 		sh.job = -1
-		sh.status = "Noch kein Job – bau einen Arbeitsposten oder ein Gebäude mit Mannschaft"
+		sh.status = "Ohne Aufgabe – stell einen Arbeitsposten oder ein Gebäude mit Mannschaft auf"
 		return
 	var o: Dictionary = ws.objects[job]
 	sh.timer = float(sh.timer) - dt

@@ -1,5 +1,7 @@
 # Feature-Matrix – Referenzspiel vs. Nachbau
 
+> **Update 0.9.2:** Mechaniken und Werte bleiben am Original ausgerichtet; Kartentexte, Namensvorschläge und der Titel auf der Prestige-Karte sind jetzt eigene Formulierungen. Die Spalte „Original“ beschreibt weiter das Referenzspiel.
+>
 > **Update 0.5:** Förderbänder (Schilfband, Rampe, Splitter, Merger, Sortierer), Lagerhaus, Rollsteig, Kiste 40 mit Formen daneben, Arbeitsposten-Jobs schleppen/schlammen/bauen und Geschmierte Rollen – Namen, Texte und Preise aus den Bauplan-Menüs der Videos.
 >
 > **Update 0.4:** Shabti-System umgesetzt (siehe DEVELOPMENT_STATUS.md). Der Lohn ist auf Wunsch bewusst niedrig gewählt (1/3/6 Münzen pro Minute).
