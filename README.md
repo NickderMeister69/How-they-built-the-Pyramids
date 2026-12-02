@@ -40,7 +40,7 @@ Alle Tasten lassen sich unter **Einstellungen → Steuerung** ändern. Unter **E
 3. Ziegel nehmen [1] → zur Pyramide → setzen. Jeder Ziegel zahlt den Wert seiner Schicht.
 4. Münzen im **Ziegelbasar** (E) und für **Baupläne** (B, RMB) ausgeben; im **Fitnessstudio** Stärke und Tempo trainieren.
 5. Bleib im Schatten oder trink aus dem Wasserkrug – sonst kippst du in der Hitze um.
-6. Ab 400 Ziegeln öffnet der **Schabti-Markt**: Shabti kaufen, zu einem **Arbeitsposten** tragen und sie schleppen, schlammen oder bauen lassen. Sie kosten ein wenig Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie.
+6. Ab 400 Ziegeln öffnet der **Shabti-Markt**: Shabti kaufen, zu einem **Arbeitsposten** tragen und sie schleppen, schlammen oder bauen lassen. Sie kosten ein wenig Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie.
 7. **Förderbänder** bringen Ziegel aus Kisten und Lagern automatisch dorthin, wo sie gebraucht werden, mit Rampen auch die Pyramidenstufen hinauf.
 8. **Antrieb:** Handkurbel, Tretrad oder Nil-Wasserrad per Welle mit Maschinen verbinden (Schlammrad, Blasebalg, Zahnradhand). Jede Maschine braucht Belastung je Umdrehung – zu viel, und alles steht.
 

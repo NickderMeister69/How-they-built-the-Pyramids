@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.3"
+const GAME_VERSION := "0.9.4"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 19
+const NET_PROTOCOL := 20
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -151,6 +151,11 @@ const TAUBEN_CAP := 20                # [A] Ziegel im Schlag
 const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
 const TAUBEN_RANGE := 45.0            # [A] m
 const RAMP_LEN := 3                   # [V] Steinrampe: „drei Blöcke lang“ (Felder à 2,5 m), steigt eine Stufe
+## Baugerüste [V vS 1:04, 1:16–1:23; v5 3:02–3:07]: Holzdeck auf Höhe einer Stufenoberkante, ragt über die Kante
+## hinaus, Pfosten bis auf die tieferen Stufen. Größe in Feldern [B] grob aus den Bildern: x = entlang der Kante,
+## y = nach außen. Das breite Gerüst ist „doppelt breit“ [V Kartentext].
+const DECK_SIZE := {"geruest": Vector2i(2, 2), "geruest_breit": Vector2i(4, 2)}
+const DECK_PRICE_MULT := 1.08         # [V] Folgepreis ×1,08: 40→43; 14 Erstattungen in v5/vS passen genau zu round(70·1,08ⁿ)/2
 const THROW_FLIGHT := 0.8             # s Flugzeit (nur Anzeige)
 const PALM_FLIGHT := 2.4
 const CONGA_RANGE := 10.0             # [A] m: so weit hören die Shabti die Trommel
@@ -337,6 +342,13 @@ const PLANS := {
 	"steinrampe": {"name": "Steinrampe", "cat": "pyramide", "cost": 25, "step": 5, "unlock": 0, "grid": true,
 		"short": "Ein schräger Steinweg eine Stufe hinauf – auch mit Karren.",
 		"desc": "Drei Felder lang, steigt um eine Pyramidenstufe. R dreht sie in die Richtung, in die es hinaufgeht. Oben rollst du seitlich auf die nächste Stufe; mehrere Rampen im Zickzack bringen dich samt Karren nach oben."},
+	# Baugerüste [V Preise 40/70, Folgepreis ×1,08, beide ohne Freischaltgrenze (vS 1:04:49)]; Namen eigen
+	"geruest": {"name": "Baugerüst", "cat": "pyramide", "cost": 40, "step": 0, "mult": DECK_PRICE_MULT, "unlock": 0, "grid": true,
+		"short": "Ein Holzdeck an der Stufenkante – Platz zum Bauen auf der Pyramide.",
+		"desc": "Zwei mal zwei Felder, auf Höhe der Stufe, auf die du zeigst, und nach außen über die Kante gebaut. Auf das Deck passen Bänder, Lager, Maschinen und Wurfgeräte. Abreißen geht erst, wenn nichts mehr darauf steht und niemand darauf ist. Jedes weitere Gerüst kostet 8 % mehr."},
+	"geruest_breit": {"name": "Breites Baugerüst", "cat": "pyramide", "cost": 70, "step": 0, "mult": DECK_PRICE_MULT, "unlock": 0, "grid": true,
+		"short": "Doppelt so lang wie das Baugerüst – genug Platz für große Gebäude.",
+		"desc": "Vier Felder entlang der Stufenkante und zwei nach außen. Zusammen mit der Stufe dahinter trägt es auch ein Lager oder einen Ziegeltribok. Abreißen erst, wenn es leer ist. Jedes weitere breite Gerüst kostet 8 % mehr."},
 	"meissel": {"name": "Maurermeißel", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
 		"short": "Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren.",
 		"desc": "Einmal kaufen, dann mit dem Hammer auswählen: Linksklick auf einen Pyramidenziegel schlägt ihn heraus. Nur Ziegel, auf denen nichts liegt."},
@@ -353,6 +365,9 @@ const SELL_FULL_REFUND_S := 60.0    # [B]
 
 static func plan_price(plan_id: String, owned: int) -> int:
 	var p: Dictionary = PLANS[plan_id]
+	if p.has("mult"):
+		# Gerüste: jedes weitere kostet ×mult [V], gerundet wie im Original (round(70·1,08⁹) = 140)
+		return int(round(float(p.cost) * pow(float(p.mult), owned)))
 	return int(p.cost) + int(p.step) * owned
 
 # --- Ziegelbasar ------------------------------------------------------------
@@ -493,4 +508,4 @@ const SHABTI_TRAITS := {
 	"kraftsportler": {"name": "Kraftsportler", "good": true, "spec": true, "desc": "Trainiert an Hantelbank und Laufband 100 % schneller"},
 	"tretradlaeufer": {"name": "Tretradläufer", "good": true, "spec": true, "desc": "Dreht das Tretrad 50 % schneller"},
 }
-const SHABTI_REROLL_COST := 100                     # [A, Spielerwunsch] neue Angebote im Schabti-Markt
+const SHABTI_REROLL_COST := 100                     # [A, Spielerwunsch] neue Angebote im Shabti-Markt

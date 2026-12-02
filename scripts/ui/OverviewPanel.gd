@@ -207,7 +207,7 @@ func _refresh() -> void:
 	# Shabti
 	var sv := _card(right, "Shabti")
 	if st.shabti.is_empty():
-		_note(sv, "Noch keine – der Schabti-Markt öffnet ab %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK), DIM)
+		_note(sv, "Noch keine – der Shabti-Markt öffnet ab %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK), DIM)
 	else:
 		var jobs := {}
 		var idle := 0

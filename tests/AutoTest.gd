@@ -240,6 +240,7 @@ func _client_run() -> void:
 	await _fun_run()
 	await _ramp_run()
 	await _crown_run()
+	await _deck_run()
 	await _pack_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
@@ -362,7 +363,7 @@ func _shabti_run() -> void:
 	await goto(mpos + Vector3(-3.0, 0.1, 0))
 	world.req_shabti_buy.rpc_id(1, 0)
 	await wait(0.4)
-	check(world.state.shabti.is_empty(), "Schabti-Markt vor 400 Ziegeln geschlossen")
+	check(world.state.shabti.is_empty(), "Shabti-Markt vor 400 Ziegeln geschlossen")
 	world.req_chat.rpc_id(1, "TEST_SHABTI")
 	await wait(1.0)
 	check(world.state.placed_count >= Cfg.SHABTI_MARKET_UNLOCK and world.state.offers.size() == 3, "Markt offen, 3 Angebote auf dem Client (%d Ziegel)" % world.state.placed_count)
@@ -660,7 +661,7 @@ func _reroll_run() -> void:
 				n += 1
 		spec_ok = spec_ok and n == 1
 	check(world.state.coins == c0 - Cfg.SHABTI_REROLL_COST and str(world.state.offers) != before and spec_ok,
-		"Schabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
+		"Shabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
 
 ## 0.9.3 Steinrampe: bauen (Richtung rastet ein), Figur steht auf der Schräge, nichts darf auf die Rampe.
 func _ramp_run() -> void:
@@ -694,6 +695,72 @@ func _ramp_run() -> void:
 	world.req_build.rpc_id(1, "crate", BeltSim.tile_center(ws, BeltSim.neighbor(k, 0)), 0.0)
 	await wait(0.5)
 	check(ws.objects.size() == n0, "Keine Kiste auf der Rampe")
+
+## 0.9.4 Baugerüste (nach der Krönung, alle Schichten fertig): bauen, Preis +8 %, draufstehen, Gebäude darauf,
+## Abriss erst leer und ohne Spieler darauf, breites Gerüst 4×2.
+func _deck_run() -> void:
+	var ws := world.state
+	world.req_chat.rpc_id(1, "TEST_COINS")
+	await wait(0.5)
+	var half := int(ws.layout.base_side / 2)
+	var L := 10
+	var edge := -(half - L + 1)          # Stufenoberseite von Stufe L an der Südseite
+	var anchor := BeltSim.tile_center(ws, BeltSim.key(4, edge, L))
+	await goto(anchor + Vector3(0, 0.2, 0))
+	var c0 := ws.coins
+	world.req_build.rpc_id(1, "geruest", WorldState.deck_aim(anchor, Vector3.UP), WorldState.yaw_of_dir(2))
+	await wait(0.6)
+	var dk := _first("geruest")
+	check(dk >= 0 and ws.coins == c0 - 40, "Baugerüst gebaut für 40 (Client)")
+	if dk < 0:
+		return
+	var o: Dictionary = ws.objects[dk]
+	var tiles := ws.deck_tiles("geruest", o.pos, o.rot)
+	check((o.pos as Vector3).distance_to(BeltSim.tile_center(ws, BeltSim.key(4, edge - 1, L))) < 0.01 and ws.decks.size() == 4,
+		"Gerüst hängt außen an der Stufenkante, 4 Deckfelder (Client)")
+	# draufstellen
+	var mid := (o.pos as Vector3) + Basis(Vector3.UP, float(o.rot)) * WorldState.deck_center_local("geruest")
+	await goto(mid + Vector3(0, 2.0, 0))
+	await wait(1.0)
+	var dy := me().global_position.y - mid.y
+	check(me().is_on_floor() and absf(dy) < 0.4, "Figur steht auf dem Deck (%.2f m über Deckhöhe)" % dy)
+	# Gebäude auf das Deck (abseits der Pyramide ginge ein Ventilator hier nicht)
+	world.req_build.rpc_id(1, "fan", BeltSim.tile_center(ws, tiles[3]), 0.0)
+	await wait(0.6)
+	var fan := _first("fan")
+	check(fan >= 0 and absf((ws.objects[fan].pos as Vector3).y - mid.y) < 0.05, "Standventilator steht auf dem Gerüst (Client)")
+	world.req_sell.rpc_id(1, dk)
+	await wait(0.5)
+	check(ws.objects.has(dk), "Gerüst mit Gebäude darauf lässt sich nicht abreißen")
+	if fan >= 0:
+		world.req_sell.rpc_id(1, fan)
+		await wait(0.5)
+	check(_first("fan") < 0 and ws.deck_busy(dk) == "", "Ventilator abgerissen, Gerüst ist leer (Client)")
+	world.req_sell.rpc_id(1, dk)
+	await wait(0.5)
+	check(ws.objects.has(dk), "Gerüst lässt sich nicht abreißen, solange jemand darauf steht")
+	# zweites Gerüst kostet 43
+	var c1 := ws.coins
+	var anchor2 := BeltSim.tile_center(ws, BeltSim.key(-6, edge, L))
+	await goto(anchor2 + Vector3(0, 0.2, 0))
+	world.req_build.rpc_id(1, "geruest", WorldState.deck_aim(anchor2, Vector3.UP), WorldState.yaw_of_dir(2))
+	await wait(0.6)
+	check(ws.coins == c1 - 43 and int(ws.plans_bought.get("geruest", 0)) == 2, "Zweites Baugerüst kostet 43 (+8 %) (Client)")
+	# breites Gerüst
+	var anchor3 := BeltSim.tile_center(ws, BeltSim.key(14, edge, L))
+	await goto(anchor3 + Vector3(0, 0.2, 0))
+	world.req_build.rpc_id(1, "geruest_breit", WorldState.deck_aim(anchor3, Vector3.UP), WorldState.yaw_of_dir(2))
+	await wait(0.6)
+	var wide := _first("geruest_breit")
+	check(wide >= 0 and ws.decks.size() == 16, "Breites Baugerüst: 8 weitere Deckfelder (Client)")
+	# alles wieder abreißen – jeweils von der Stufe daneben (Server prüft Reichweite und ob jemand darauf steht)
+	for pair in [[wide, anchor3], [_first("geruest"), anchor], [-1, anchor2]]:
+		var id: int = pair[0] if pair[0] >= 0 else _first("geruest")
+		if id >= 0:
+			await goto((pair[1] as Vector3) + Vector3(0, 0.2, 0))
+			world.req_sell.rpc_id(1, id)
+			await wait(0.5)
+	check(_first("geruest") < 0 and _first("geruest_breit") < 0 and ws.decks.is_empty(), "Leere Gerüste abgerissen, Deckfelder weg (Client)")
 
 func _fun_run() -> void:
 	await goto(Vector3(-31.5, 0.1, -86.0))
@@ -731,11 +798,11 @@ func _fun_run() -> void:
 		await goto(Vector3(-36, 0.1, -88.0))
 		world.req_conga_take.rpc_id(1, drum)
 		await wait(0.5)
-		check(str(world.state.objects[drum].by) == "Gast", "Trommel aufgehoben (Client)")
+		check(str(world.state.objects[drum].by) == world.my_name(), "Trommel aufgehoben (Client)")
 		await goto((world.state.shabti[sid0].pos as Vector3) + Vector3(2.0, 0.1, 0))
 		world.req_conga_play.rpc_id(1)
 		await wait(0.6)
-		check(str(world.state.shabti[sid0].get("conga", "")) == "Gast" and (world.state.shabti[sid0].load as Array).is_empty(), "Trommeln: Shabti lässt alles fallen und tanzt Polonaise (Client)")
+		check(str(world.state.shabti[sid0].get("conga", "")) == world.my_name() and (world.state.shabti[sid0].load as Array).is_empty(), "Trommeln: Shabti lässt alles fallen und tanzt Polonaise (Client)")
 		var p0: Vector3 = world.state.shabti[sid0].pos
 		await goto(me().global_position + Vector3(6.0, 0, 0))
 		await wait(1.5)
@@ -749,7 +816,7 @@ func _fun_run() -> void:
 	# Garderobe
 	world.req_look.rpc_id(1, 2, 3)
 	await wait(0.4)
-	check(world.state.ensure_player("Gast").look == {"g": 2, "s": 3}, "Garderobe: Lapis-Handschuhe und Goldschuhe (Client)")
+	check(world.state.ensure_player(world.my_name()).look == {"g": 2, "s": 3}, "Garderobe: Lapis-Handschuhe und Goldschuhe (Client)")
 	# Ziegeltribok: von Hand befüllen, Salve landet beim Gast auf der Pyramide
 	var edge := world.state.layout.center.z - world.state.layout.base_side * Cfg.BRICK * 0.5
 	await goto(Vector3(22, 0.1, edge - 4.0))

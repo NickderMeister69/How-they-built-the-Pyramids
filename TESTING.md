@@ -32,6 +32,17 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 02.12.2026 (Version 0.9.4)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 316/316. Neu (`_deck_tests`): Preise 40/43 und 70/140/151, halbe Erstattung = Video-Werte +1.034/+1.117/+38; andere Pläne behalten den festen Aufschlag; Gerüst hängt außen an der Stufenkante und zeigt nach außen; 2×2 Felder über der Kante; Deckfelder sind Boden, nicht belegt; Band und Welle darauf erlaubt; kein zweites Gerüst am selben Ort; Zielen auf die Stufenwand; breites Gerüst 4×2 mittig; nicht auf dem Erdboden, nicht ohne Überhang, nicht über die Ecke, nicht auf freiem Sand; tragende Kantenziegel nicht meißelbar; Abriss gesperrt mit Band, Kiste, losen Ziegeln; nach dem Laden wieder Boden; nach dem Abriss alles frei |
+| 2-Instanzen-Netzwerktest | ✅ 124/124 Client, Prüfsummen identisch, `fails=0`. Neu (`_deck_run`, nach der Krönung): Baugerüst für 40, Lage an der Kante, 4 Deckfelder; Figur steht auf dem Deck; Standventilator auf dem Deck; Abriss abgelehnt mit Gebäude und mit Spieler darauf; zweites Gerüst 43; breites Gerüst (8 Felder); Aufräumen |
+| Rendering | ✅ `docs/screenshots/v094_geruest.png` (breites Gerüst mit Lager auf Stufe 3, kleines mit Schilfband auf Stufe 2, Pfosten bis zur nächsten Fläche) |
+| EXE | ✅ gebaut 02.12.2026 15:34 (112.390.536 Byte), startet headless mit Exitcode 0 |
+| Testumgebung | Behoben: Der Testgast (`--name Gast`) schrieb seinen Namen in die echte `settings.cfg`; beim nächsten Lauf hieß der Host „Gast“ und drei Prüfungen schlugen fehl. Jetzt speichern Läufe mit `--name`, `--autotest` oder `--shot` keine Einstellungen mehr, und die Prüfungen nutzen `world.my_name()` |
+| Nicht automatisch getestet | Gerüst von Hand mit Maus und Tastatur setzen (Vorschau, R an der Ecke); vom Deck fallen; Shabti auf dem Deck |
+
 ## Testbericht – 02.12.2026 (Version 0.9.3)
 
 | Test | Ergebnis |
@@ -102,7 +113,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 |---|---|
 | Logik-Tests | ✅ 225/225. Neu:<br>• Nil-Kai in neuen Welten, Händler erst ab 2.000 Ziegeln, Ankunft mit 3 Karten, Preis ±20 %<br>• Kai nimmt nur passende Waren, Karte erst komplett erfüllt<br>• Sonnenobelisk +60 % Trocknung, Ras Almanach +1, Handschuhe 4 Ziegel pro Klick<br>• Abfahrt nach 4 Minuten, Speichern von Händler, Handschuhen und Bauplänen<br>• jedes Marktangebot genau ein Spezialgebiet, alle 8 kommen vor<br>• Wirkung jedes Spezialgebiets (Meistermaurer: 42 statt 27 Ziegel in 60 s)<br>• alte Angebote werden beim Laden neu gewürfelt<br>• Wasserkrug −20 %, alle 2 Minuten<br>• „Erste Schritte“: lokale Sicherung wird mit dem Spielstand zusammengeführt |
 | Speichern & Laden | ✅ Welt mit 3/6 „Erste Schritte“ gespeichert, neu geladen: Panel zeigt 3/6 |
-| 2-Instanzen-Netzwerktest | ✅ 84/84 Client, Prüfsummen identisch. Neu: Händler auf dem Client, Ras Almanach angenommen, Sonnenobelisk-Karte mit 2 goldenen Ziegeln von Hand beliefert, Schabti-Markt neu gewürfelt (−100 Münzen, neue Angebote mit Spezialgebiet) |
+| 2-Instanzen-Netzwerktest | ✅ 84/84 Client, Prüfsummen identisch. Neu: Händler auf dem Client, Ras Almanach angenommen, Sonnenobelisk-Karte mit 2 goldenen Ziegeln von Hand beliefert, Shabti-Markt neu gewürfelt (−100 Münzen, neue Angebote mit Spezialgebiet) |
 | Rendering | ✅ `docs/screenshots/v086_kai.png` (Kai mit angelegtem Boot), `v086_haendler.png` (Händlermenü), `v086_markt.png` (Spezialgebiete und Neu würfeln) |
 | Nicht automatisch getestet | Waren per Förderband zum Kai im echten Spiel; Trink-Pause von Hand |
 
@@ -110,9 +121,9 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 
 | Test | Ergebnis |
 |---|---|
-| Logik-Tests | ✅ 197/197. Neu:<br>• Spieler setzen ohne Stütze, Shabti nur mit Stütze<br>• Schabti-Markt-Platz<br>• Lehmhaufen → Band → Tontrichter (5 Klumpen = 5 kg)<br>• Ziegel nicht in den Haufen, Ton nicht in den Tiegel<br>• voller Trichter nimmt nichts<br>• Klumpen auf dem Band erkennbar<br>• Tonschöpfer legt Klumpen aufs Band |
+| Logik-Tests | ✅ 197/197. Neu:<br>• Spieler setzen ohne Stütze, Shabti nur mit Stütze<br>• Shabti-Markt-Platz<br>• Lehmhaufen → Band → Tontrichter (5 Klumpen = 5 kg)<br>• Ziegel nicht in den Haufen, Ton nicht in den Tiegel<br>• voller Trichter nimmt nichts<br>• Klumpen auf dem Band erkennbar<br>• Tonschöpfer legt Klumpen aufs Band |
 | 2-Instanzen-Netzwerktest | ✅ 80/80 Client + 3/3 Host, Prüfsummen identisch. Neu: Ziegel auf Schicht 2 ohne fertige Schicht darunter |
-| Rendering | ✅ `docs/screenshots/v085_ton_band.png` (Lehmhaufen, Tonklumpen auf dem Band, Tontrichter, Tonschöpfer am Ufer), `v084_lager.png` (Schabti-Markt – Basar – Hütte) |
+| Rendering | ✅ `docs/screenshots/v085_ton_band.png` (Lehmhaufen, Tonklumpen auf dem Band, Tontrichter, Tonschöpfer am Ufer), `v084_lager.png` (Shabti-Markt – Basar – Hütte) |
 | Nicht automatisch getestet | Tonschöpfer mit echter Welle im Spiel; Lehmschale am Lehmhaufen von Hand |
 
 ## Testbericht – 01.12.2026 (Version 0.8.4)
@@ -194,7 +205,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 | 2-Instanzen-Netzwerktest | Linux headless, localhost | ✅ 45/45 Client + 3/3 Host, Prüfsummen identisch (neu: Markt geschlossen <400, Kauf, Arbeitsposten bauen/umschalten, Shabti aufheben/zuweisen, Shabti baut selbstständig, Position/Status synchron, absetzen) |
 | Derselbe Test mit exportiertem Spielpaket (`--main-pack`) | Linux headless | ✅ 45/45 + Prüfsummen identisch |
 | 8 gleichzeitige Spieler | Linux headless | ✅ alle sehen 8 Spieler |
-| Rendering | Software-Vulkan | ✅ Schabti-Markt, Schabti-Profil, Shabti-Figuren mit Namen/„?“, Arbeitsposten, Übersicht sichtgeprüft (`docs/screenshots/v04_*.png`) |
+| Rendering | Software-Vulkan | ✅ Shabti-Markt, Shabti-Profil, Shabti-Figuren mit Namen/„?“, Arbeitsposten, Übersicht sichtgeprüft (`docs/screenshots/v04_*.png`) |
 | Windows-EXE starten | kein Windows | ⬜ offen |
 | Online über zwei reale Netzwerke | – | ⬜ offen |
 
@@ -224,5 +235,5 @@ Behobener Fehler aus dem Test: Die Lohnuhr lief auch ohne Shabti weiter, dadurch
 9. Ab 300 Ziegeln: Polierstein bauen, Ziegel auflegen, E halten und Maus bewegen.
 10. Königlicher Karren: E schieben, LMB einladen, an der Pyramide LMB setzt aus dem Karren.
 11. Tab halten: Übersicht.
-12. Ab 400 Ziegeln: E am Schabti-Markt → Ton-Shabti kaufen → LMB aufheben → Arbeitsposten bauen (B) → LMB auf den Posten → E schaltet Schleppen/Schlammen/Bauen → Shabti arbeitet; F zeigt das Profil.
+12. Ab 400 Ziegeln: E am Shabti-Markt → Ton-Shabti kaufen → LMB aufheben → Arbeitsposten bauen (B) → LMB auf den Posten → E schaltet Schleppen/Schlammen/Bauen → Shabti arbeitet; F zeigt das Profil.
 13. Bänder: B → RMB → Förderbänder → Schilfband → LMB gedrückt eine Linie ziehen, am Ende eine Ziegelkiste bauen, Ziegel mit LMB auflegen und zusehen, wie sie in die Kiste fahren. R dreht, Strg kehrt um, Q (Hammer) entfernt.

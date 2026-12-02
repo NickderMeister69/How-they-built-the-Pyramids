@@ -1,6 +1,6 @@
 # Shabti
 
-Der Schabti-Markt öffnet ab 400 Ziegeln, hat 3 Angebote und wechselt sie alle 5 Minuten.
+Der Shabti-Markt öffnet ab 400 Ziegeln, hat 3 Angebote und wechselt sie alle 5 Minuten.
 
 Jedes Angebot kann eine Sache besonders gut (★ Spezialgebiet). Mit „Neu würfeln“ bekommst du für 100 Münzen sofort drei neue Angebote.
 

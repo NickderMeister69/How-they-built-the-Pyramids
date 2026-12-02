@@ -65,6 +65,9 @@ func start_build(plan_id: String) -> void:
 	(_build_ghost.mesh as BoxMesh).size = Vector3(s * 1.6, 1.0 if not WorldState.is_monument(plan_id) else 3.0, s * 1.6)
 	if plan_id == "steinrampe":
 		(_build_ghost.mesh as BoxMesh).size = Vector3(Cfg.BRICK, Cfg.BRICK * 0.5, Cfg.BRICK * Cfg.RAMP_LEN)
+	if WorldState.is_deck(plan_id):
+		var sz: Vector2i = Cfg.DECK_SIZE[plan_id]
+		(_build_ghost.mesh as BoxMesh).size = Vector3(sz.x * Cfg.BRICK, 0.3, sz.y * Cfg.BRICK)
 	player.set_tool(Player.TOOL_HAMMER)
 
 func _world() -> World:
@@ -393,6 +396,9 @@ func _update_chisel(w: World, hit: Dictionary, reach: float) -> void:
 func _update_build_ghost(w: World, hit: Dictionary) -> void:
 	if hit.is_empty():
 		return
+	if WorldState.is_deck(build_plan):
+		_update_deck_ghost(w, hit)
+		return
 	_build_pos = hit.position
 	_build_pos.y = 0.0 if _build_pos.y < 0.6 else _build_pos.y
 	var rot := build_rot
@@ -406,6 +412,28 @@ func _update_build_ghost(w: World, hit: Dictionary) -> void:
 	var price := Cfg.plan_price(build_plan, int(w.state.plans_bought.get(build_plan, 0)))
 	var ok := w.state.coins >= price and w.placement_free(_build_pos, build_plan, false, rot)
 	(_build_ghost.material_override as StandardMaterial3D).albedo_color = Color(0.4, 0.8, 1.0, 0.35) if ok else Color(1, 0.35, 0.3, 0.35)
+
+## Baugerüst: Zielpunkt aus WorldState.deck_aim (Stufenoberseite → dieses Feld, Stufenwand → Oberkante dieser Stufe). Die Lage rechnet WorldState.deck_place aus – derselbe Weg wie beim Server.
+func _update_deck_ghost(w: World, hit: Dictionary) -> void:
+	_build_pos = WorldState.deck_aim(hit.position, hit.normal)
+	var pl := w.state.deck_place(build_plan, _build_pos, build_rot)
+	var plan: Dictionary = Cfg.PLANS[build_plan]
+	var price := Cfg.plan_price(build_plan, int(w.state.plans_bought.get(build_plan, 0)))
+	_build_ghost.visible = true
+	var mat := _build_ghost.material_override as StandardMaterial3D
+	if pl.has("err"):
+		_build_ghost.global_position = _build_pos
+		_build_ghost.rotation.y = 0.0
+		mat.albedo_color = Color(1, 0.35, 0.3, 0.35)
+		tip = {"title": str(plan.name), "sub": str(pl.err), "lines": []}
+		return
+	var rot := float(pl.rot)
+	_build_ghost.rotation.y = rot
+	_build_ghost.global_position = (pl.pos as Vector3) + Basis(Vector3.UP, rot) * WorldState.deck_center_local(build_plan) + Vector3(0, -0.15, 0)
+	var ok := w.state.coins >= price
+	mat.albedo_color = Color(0.4, 0.8, 1.0, 0.35) if ok else Color(1, 0.35, 0.3, 0.35)
+	tip = {"title": "%s · %s" % [str(plan.name), Ui.fmt(price)], "sub": "Hängt an der Stufenkante und ragt nach außen" if ok else "Nicht genug Münzen",
+		"lines": [["Linksklick", "Bauen"], ["R", "An einer Ecke: Seite wählen"]]}
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _active():

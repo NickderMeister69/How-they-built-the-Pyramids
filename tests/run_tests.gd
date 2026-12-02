@@ -153,6 +153,7 @@ func _initialize() -> void:
 	_text_tests()
 	_sound_tests()
 	_ramp_tests()
+	_deck_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -685,7 +686,7 @@ func _shabti_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Shabti")
 	ShabtiSim.refresh_offers(ws)
-	check(ws.offers.size() == 3, "Schabti-Markt hat 3 Angebote")
+	check(ws.offers.size() == 3, "Shabti-Markt hat 3 Angebote")
 	var prices_ok := true
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -806,7 +807,7 @@ func _shabti_tests() -> void:
 	for k in mig.objects:
 		if mig.objects[k].type == "schabti_markt":
 			has_market = true
-	check(has_market and int(mig.save_version) == Cfg.SAVE_VERSION, "Migration v2 → aktuell ergänzt den Schabti-Markt")
+	check(has_market and int(mig.save_version) == Cfg.SAVE_VERSION, "Migration v2 → aktuell ergänzt den Shabti-Markt")
 	quit(1 if fails > 0 else 0)
 
 # ============================================================== Monumente
@@ -917,7 +918,7 @@ func _hut_tests() -> void:
 	for oid in ws.objects:
 		if ws.objects[oid].type == "schattenhuette":
 			huts.append(oid)
-	check(huts.size() == 1 and bool(ws.objects[huts[0]].starter) and (ws.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Neue Welt hat die Schattenhütte gratis neben dem Schabti-Markt")
+	check(huts.size() == 1 and bool(ws.objects[huts[0]].starter) and (ws.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Neue Welt hat die Schattenhütte gratis neben dem Shabti-Markt")
 	# Alter Spielstand (Version 3) ohne Hütte bekommt eine; mit Hütte keine zweite
 	var d: Dictionary = JSON.parse_string(JSON.stringify(ws.to_dict()))
 	(d.objects as Dictionary).erase(str(huts[0]))
@@ -946,7 +947,7 @@ func _hut_tests() -> void:
 	for oid in ws4.objects:
 		if ws4.objects[oid].type == "schabti_markt":
 			market = oid
-	check(market >= 0 and (ws4.objects[market].pos as Vector3).distance_to(WorldState.MARKET_POS) < 0.01, "Schabti-Markt steht links neben dem Ziegelbasar (auch in alten Spielständen)")
+	check(market >= 0 and (ws4.objects[market].pos as Vector3).distance_to(WorldState.MARKET_POS) < 0.01, "Shabti-Markt steht links neben dem Ziegelbasar (auch in alten Spielständen)")
 
 # ============================================================== Ton auf Bändern: Lehmhaufen → Band → Tontrichter
 func _clay_belt_tests() -> void:
@@ -1361,6 +1362,84 @@ func _sound_tests() -> void:
 	check(not AudioServer.is_bus_mute(0) and absf(AudioServer.get_bus_volume_db(bs) - linear_to_db(0.5)) < 0.01, "Ton an, Effekte auf 50 %")
 	st.master_volume = keep[0]; st.sfx_volume = keep[1]; st.voice_volume = keep[2]; st.sound_on = keep[3]
 	st.apply_audio()
+
+## 0.9.4: Baugerüste – Preise ×1,08, Lage an der Stufenkante, Deckfelder sind Boden, Abriss nur leer
+func _deck_tests() -> void:
+	# Preise [V]: 40 → 43; breit 70·1,08⁹ = 140 → 151; Erstattungen aus v5: 1.034 und 1.117 (je Hälfte)
+	var g := Cfg.PLANS.geruest
+	var gb := Cfg.PLANS.geruest_breit
+	check(g.cat == "pyramide" and gb.cat == "pyramide" and int(g.unlock) == 0 and int(gb.unlock) == 0, "Baugerüste im Reiter Pyramide, ohne Freischaltgrenze [V]")
+	check(Cfg.plan_price("geruest", 0) == 40 and Cfg.plan_price("geruest", 1) == 43, "Baugerüst: 40, das zweite 43 [V]")
+	check(Cfg.plan_price("geruest_breit", 0) == 70 and Cfg.plan_price("geruest_breit", 9) == 140 and Cfg.plan_price("geruest_breit", 10) == 151, "Breites Baugerüst: 70 … 140 → 151 [V]")
+	check(Cfg.plan_price("geruest_breit", 44) / 2 == 1034 and Cfg.plan_price("geruest_breit", 45) / 2 == 1117 and Cfg.plan_price("geruest_breit", 1) / 2 == 38, "Halbe Erstattung passt zu den Video-Werten +1.034, +1.117, +38 [V]")
+	check(Cfg.plan_price("steinrampe", 2) == 35, "Andere Baupläne behalten den festen Aufschlag")
+	# Welt mit drei fertigen Schichten
+	var ws := WorldState.new()
+	ws.setup_new_world("Gerüst")
+	var n := ws.layout.layer_size(0) + ws.layout.layer_size(1) + ws.layout.layer_size(2)
+	var done := 0
+	var id := 0
+	while done < n and id < ws.layout.total:
+		if ws.can_place(id, true):
+			ws.apply_place(id, Cfg.MAT_PLAIN)
+			done += 1
+		id += 1
+	check(ws.layer_counts[2] == ws.layout.layer_size(2), "Testwelt: drei Schichten fertig")
+	var half := int(ws.layout.base_side / 2)
+	var hint := WorldState.yaw_of_dir(2)
+	# Zielen auf die Stufenoberseite von Stufe 2 (Südseite): Deck hängt außen an der Kante
+	var aim := BeltSim.tile_center(ws, BeltSim.key(0, -(half - 1), 2)) + Vector3(0, 0.3, 0)
+	var pl := ws.deck_place("geruest", aim, hint)
+	check(not pl.has("err") and (pl.pos as Vector3).distance_to(BeltSim.tile_center(ws, BeltSim.key(0, -half, 2))) < 0.01 \
+		and BeltSim.dir_from_yaw(float(pl.rot)) == 2, "Baugerüst hängt an der Stufenkante und zeigt nach außen")
+	var tiles := ws.deck_tiles("geruest", pl.pos, pl.rot)
+	var outside := true
+	for k in tiles:
+		var c := BeltSim.unkey(k)
+		outside = outside and c.z == 2 and BeltSim.pyramid_cell(ws, c.x, c.y, 1) < 0 and not BeltSim.has_floor(ws, c.x, c.y, 2)
+	check(tiles.size() == 4 and outside, "2×2 Felder auf Höhe der Stufe, alle über der Kante (vorher ohne Boden)")
+	var oid := ws.add_object("geruest", pl.pos, pl.rot)
+	var floor_all := true
+	for k in tiles:
+		var c := BeltSim.unkey(k)
+		floor_all = floor_all and BeltSim.has_floor(ws, c.x, c.y, 2) and not ws.obj_tiles.has(k) and int(ws.decks.get(k, -1)) == oid
+	check(floor_all, "Deckfelder zählen als Boden und gelten nicht als belegt")
+	check(BeltSim.check_tile(ws, tiles[3], "schilfband", 1) == "" and PowerSim.check_tile(ws, tiles[2], "welle", 1) == "", "Auf dem Deck dürfen Bänder und Wellen liegen")
+	check(ws.deck_place("geruest", aim, hint).has("err") and ws.deck_check("geruest", pl.pos, pl.rot) != "" and ws.deck_check("geruest", pl.pos, pl.rot, oid) == "", "Zweites Gerüst an derselben Stelle abgelehnt")
+	# Zielen auf die Stufenwand (von außen): Deck hängt oben an dieser Stufe
+	var wall := ws.layout.center + Vector3(6 * Cfg.BRICK, 1.5 * Cfg.BRICK, (-(half - 1) - 0.5) * Cfg.BRICK)
+	var pw := ws.deck_place("geruest", WorldState.deck_aim(wall, Vector3(0, 0, -1)), hint)
+	check(not pw.has("err") and (pw.pos as Vector3).distance_to(BeltSim.tile_center(ws, BeltSim.key(6, -half, 2))) < 0.01, "Zielen auf die Stufenwand setzt das Gerüst oben an dieselbe Stufe")
+	# Breites Gerüst: 4 Felder entlang, 2 nach außen, mittig ums Zielfeld
+	var pb := ws.deck_place("geruest_breit", WorldState.deck_aim(BeltSim.tile_center(ws, BeltSim.key(12, -(half - 2), 3)), Vector3.UP), hint)
+	var tb := ws.deck_tiles("geruest_breit", pb.get("pos", Vector3.ZERO), float(pb.get("rot", 0.0))) if not pb.has("err") else []
+	check(tb.size() == 8 and BeltSim.unkey(tb[0]).z == 3 and BeltSim.unkey(tb[0]).x == 13 and BeltSim.unkey(tb[3]).x == 10, "Breites Gerüst auf Stufe 3: 4×2 Felder, mittig um das Zielfeld")
+	# Regeln: nicht auf dem Boden, nicht ohne Überhang, nicht über die Ecke hinaus
+	check(ws.deck_check("geruest", BeltSim.tile_center(ws, BeltSim.key(0, -(half + 4), 0)), hint) != "", "Kein Gerüst auf dem Erdboden")
+	check(ws.deck_check("geruest", BeltSim.tile_center(ws, BeltSim.key(20, -(half - 1), 2)), hint) == "Das Gerüst muss über die Stufenkante hinausragen.", "Gerüst muss über die Kante ragen")
+	check(ws.deck_check("geruest", BeltSim.tile_center(ws, BeltSim.key(half, -half, 2)), hint) == "Das Gerüst braucht auf ganzer Länge eine fertige Stufenkante.", "Gerüst über die Ecke hinaus abgelehnt")
+	check(ws.deck_place("geruest", BeltSim.tile_center(ws, BeltSim.key(0, -(half + 6), 0)) + Vector3(0, 0.3, 0), hint).has("err"), "Zielen auf freien Sand: kein Gerüst")
+	# Die Ziegel, an denen das Gerüst hängt, lassen sich nicht wegmeißeln
+	var anchor := BeltSim.pyramid_cell(ws, 0, -(half - 1), 1)
+	var other := BeltSim.pyramid_cell(ws, 20, -(half - 1), 1)
+	check(not ws.can_chisel(anchor) and ws.can_chisel(other), "Tragende Kantenziegel sind vor dem Meißel geschützt")
+	# Abreißen nur leer: Band, Gebäude, lose Ziegel
+	check(ws.deck_busy(oid) == "", "Leeres Gerüst darf abgerissen werden")
+	BeltSim.add_tile(ws, tiles[3], "schilfband", 1)
+	check(ws.deck_busy(oid) != "", "Mit Band darauf: nicht abreißen")
+	BeltSim.remove_tile(ws, tiles[3])
+	var crate := ws.add_object("crate", BeltSim.tile_center(ws, tiles[1]), 0.0)
+	check(ws.deck_busy(oid).contains("steht noch darauf"), "Mit Kiste darauf: nicht abreißen")
+	ws.remove_object(crate)
+	ws.loose[ws.new_id()] = {"mat": 1, "pos": BeltSim.tile_center(ws, tiles[0]) + Vector3(0, 0.4, 0), "rot": Vector3.ZERO}
+	check(ws.deck_busy(oid).contains("Ziegel"), "Mit losen Ziegeln darauf: nicht abreißen")
+	ws.loose.clear()
+	check(ws.deck_busy(oid) == "", "Wieder leer")
+	# Speichern/Laden: Deckfelder werden neu aufgebaut
+	var ws2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(ws2.decks.size() == 4 and BeltSim.has_floor(ws2, BeltSim.unkey(tiles[0]).x, BeltSim.unkey(tiles[0]).y, 2), "Nach dem Laden sind die Deckfelder wieder Boden")
+	ws.remove_object(oid)
+	check(ws.decks.is_empty() and ws.deck_anchors.is_empty() and ws.can_chisel(anchor), "Nach dem Abriss: kein Boden, Kantenziegel wieder frei")
 
 ## 0.9.3: Steinrampe – drei Felder in Blickrichtung, nur frei und gestützt, blockiert Pyramidenzellen
 func _ramp_tests() -> void:

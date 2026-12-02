@@ -96,7 +96,7 @@ static func migrate(d: Dictionary) -> Dictionary:
 			d.players[pn].pos = [0.0, 1.0, -78.0]
 		v = 2
 	if v < 3:
-		# v0.3 → v0.4: Schabti-Markt ergänzen
+		# v0.3 → v0.4: Shabti-Markt ergänzen
 		var objs3: Dictionary = d.get("objects", {})
 		var nid3 := int(d.get("next_id", 1)) + 10
 		objs3[str(nid3)] = {"type": "schabti_markt", "pos": [24.0, 0.0, -82.0], "rot": -PI * 0.5, "t": 0.0, "starter": true}
@@ -127,7 +127,7 @@ static func migrate(d: Dictionary) -> Dictionary:
 				o.rot = PI * 0.5
 		v = 5
 	if v < 6:
-		# Schabti-Markt links neben den Ziegelbasar (Startausstattung)
+		# Shabti-Markt links neben den Ziegelbasar (Startausstattung)
 		var objs6: Dictionary = d.get("objects", {})
 		var mp := WorldState.MARKET_POS
 		for k in objs6:

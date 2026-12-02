@@ -1,5 +1,19 @@
 # Entwicklungsstand
 
+**Version 0.9.4 · 02.12.2026 · Baugerüste, „Shabti“ statt „Schabti“**
+
+## Neu in 0.9.4 (getestet)
+
+- **Baugerüst** (40 [V]) und **Breites Baugerüst** (70 [V]), Reiter „Pyramide“, beide ohne Freischaltgrenze [V vS 1:04:49]. Im Original heißen sie „Gerüstplattform“/„Breite Gerüstplattform“; die Namen sind eigene.
+  - **Folgepreis ×1,08** [V]: Das zweite Baugerüst kostet 43, das zehnte breite 140, das elfte 151. Alle 14 Erstattungen aus den Videos (bis +1.117) passen genau zu round(70 · 1,08ⁿ) ÷ 2. Dafür kennt `Cfg.plan_price` jetzt das Feld `mult`; alle anderen Baupläne behalten den festen Aufschlag.
+  - **Lage:** Mit dem Hammer auf eine Stufenoberseite oder eine Stufenwand zielen, dann hängt das Deck außen an der Kante dieser Stufe, auf Höhe der Oberkante, und ragt nach außen über die tieferen Stufen [V/B vS 1:20:34]. „Außen“ ergibt sich aus der Seite der Pyramide; an einer Ecke entscheidet R. Größe 2×2 bzw. 4×2 Felder (entlang × nach außen) [B, grob aus den Bildern]. Die innere Reihe braucht auf ganzer Länge gesetzte Kantenziegel, nichts darf auf oder direkt unter dem Deck stehen.
+  - **Deckfelder sind Boden:** Bänder, Wellen, Steinrampen und Gebäude dürfen darauf, auch Gebäude, die sonst nicht auf die Pyramide dürfen (Ventilator, Maschinen, Ziegeltribok). Ein Lager passt halb auf die Stufe, halb aufs breite Deck. Man kann darauf laufen (Kollision).
+  - **Abreißen** nur, wenn nichts darauf steht oder liegt (Band, Welle, Gebäude, lose Ziegel) und kein Spieler darauf ist [V v5 3:03/3:06, eigene Texte]. Die Kantenziegel, an denen ein Gerüst hängt, lassen sich so lange nicht wegmeißeln. Erstattung wie bei allen Bauplänen: voll in der ersten Minute, danach die Hälfte [V passt].
+  - Modell aus Grundformen: Bohlendeck, Tragbalken, Pfosten bis zur nächsten Fläche darunter, X-Streben außen, Geländer.
+- **„Shabti“ statt „Schabti“** (Nicks Wunsch): Shabti-Markt (Schild, Menü, Meldungen, Hilfe, Übersicht) und Shabti-Profil. Die interne Kennung `schabti_markt` bleibt wegen der Spielstände.
+- **Testläufe ändern die Einstellungen nicht mehr:** Mit `--name`, `--autotest` oder `--shot` speichert das Spiel keine `settings.cfg` (vorher schrieb der Testgast „Gast“ als Spielernamen hinein).
+- Hilfe ergänzt. Protokoll 20. Spielstand-Version unverändert (Gerüste sind normale Objekte).
+
 **Version 0.9.3 · 02.12.2026 · Steinrampe, neue Sounds, Lautstärke-Regler**
 
 ## Neu in 0.9.3 (getestet)
@@ -111,7 +125,7 @@ Grundlage: englisches Video v2 (HMlOe4Uk3bA) 72:30–74:20, Einzelbilder in voll
 - **Shabti-Spezialgebiete** (eigene Ergänzung auf Wunsch, nicht aus dem Original):
   - Jedes Marktangebot kann genau eine Sache besonders gut (★, gold im Markt und im Profil): Lehmgräber (Lehm schöpfen +100 %, dabei 30 % flinker), Krugträger (+50 % Lehm pro Gang), Meistermaurer (trägt beim Bauen doppelt so viele Ziegel, setzt 50 % schneller), Laufbursche (+40 % Tempo beim Schleppen und Bauen), Goldwäscher (Sieben +100 %), Meisterpolierer (Polieren +100 %), Kraftsportler (Training +100 %), Tretradläufer (Tretrad +50 %).
   - „Am besten in“ im Profil berücksichtigt das Spezialgebiet.
-  - **Neu würfeln:** Knopf im Schabti-Markt, 100 Münzen, sofort drei neue Angebote (für alle Spieler gleich, Meldung im Verlauf).
+  - **Neu würfeln:** Knopf im Shabti-Markt, 100 Münzen, sofort drei neue Angebote (für alle Spieler gleich, Meldung im Verlauf).
   - Alte Marktangebote ohne Spezialgebiet werden beim Laden einmal neu gewürfelt.
 - **Trinken:** Ein Schluck aus dem Wasserkrug senkt die Hitze um 20 % (vorher 60 %) und geht nur alle 2 Minuten. Der Tooltip zeigt die Restzeit.
 - **„Erste Schritte“ sicher gespeichert:** Der Fortschritt stand schon im Spielstand, hing aber am Spielernamen. Jetzt merkt sich das Spiel die erledigten Schritte zusätzlich je Welt in den Einstellungen und meldet sie dem Host. Bei einem Namenswechsel geht nichts mehr verloren. Der Markt-Timer wird jetzt ebenfalls gespeichert.
@@ -135,7 +149,7 @@ Grundlage: englisches Video v2 (HMlOe4Uk3bA) 72:30–74:20, Einzelbilder in voll
   - „Der große Bruder des Schlammrads: antreiben und eine Fabrik füttern“ [V].
   - Am Flussufer per Welle antreiben; er legt Tonklumpen auf Bänder, die von ihm wegführen. 1,5 kg je Umdrehung, 12 Belastung je U/min [A].
 - **Tontrichter fasst 20 kg** statt 40 kg (laut Video „Schluckt 20 kg Ton“, Tooltip „5.8 / 20 kg“).
-- **Lager neu geordnet:** Schabti-Markt links und Schattenhütte rechts neben dem Ziegelbasar, wie gewünscht. Alte Welten werden beim Laden umgestellt (Spielstand-Version 6).
+- **Lager neu geordnet:** Shabti-Markt links und Schattenhütte rechts neben dem Ziegelbasar, wie gewünscht. Alte Welten werden beim Laden umgestellt (Spielstand-Version 6).
 - **Hilfe** um Ton auf Bändern und freies Setzen ergänzt. Protokoll 11.
 
 
@@ -237,7 +251,7 @@ Grundlage: englisches Video v2 (HMlOe4Uk3bA) 72:30–74:20, Einzelbilder in voll
   - **Für die anderen:** Sie sehen die Figur liegen bzw. laufen. Pro Gerät trainiert immer nur einer.
   - **Netzwerk:** neue RPCs `req_station`, `ev_station`, `ev_train_rep`.
 - **Schilder:**
-  - Wegweiser, Ziegelbasar und Schabti-Markt bekommen Holzschilder mit Rahmen, deren Breite sich nach dem Text richtet. Nichts wird mehr abgeschnitten.
+  - Wegweiser, Ziegelbasar und Shabti-Markt bekommen Holzschilder mit Rahmen, deren Breite sich nach dem Text richtet. Nichts wird mehr abgeschnitten.
   - Die Schrift ist auf beiden Seiten lesbar.
 - **A-003, Formenregal ×4 und Ziegelkiste wie im Original:**
   - Formenregal: vier hohe, offene Holzformen mit hellem Band und Seilgriff auf Kufen.
@@ -353,8 +367,8 @@ Grundlage sind die Bauplan-Menüs aus den Videos („Belts“ und „Transportie
 
 ## Aus 0.4
 
-- **Schabti-Markt** (Stand im Lager, öffnet bei **400 Ziegeln** [V]): drei Angebote, die sich alle 5 Minuten erneuern. **Ton-Shabti** kosten ~110–140, **Faience-Shabti** ~800–1.200, **Lapis-Shabti** ~1.200–1.900 [V/A]. Jeder hat die Werte Stärke, Tempo, Ausdauer, Fähigkeit und 0–3 Eigenschaften.
-- **SCHABTI-PROFIL** wie im Original: Name, „FAIENCE SHABTI · IM ANGEBOT/IM TEAM“, JETZT, WERTE, EIGENSCHAFTEN, AM BESTEN IN (Polieren/Schleppen/Lehm tragen/Bauen in %), Lohn, KAUFEN/SCHLIESSEN. Es öffnet über den Markt oder mit **F** auf einen Shabti.
+- **Shabti-Markt** (Stand im Lager, öffnet bei **400 Ziegeln** [V]): drei Angebote, die sich alle 5 Minuten erneuern. **Ton-Shabti** kosten ~110–140, **Faience-Shabti** ~800–1.200, **Lapis-Shabti** ~1.200–1.900 [V/A]. Jeder hat die Werte Stärke, Tempo, Ausdauer, Fähigkeit und 0–3 Eigenschaften.
+- **SHABTI-PROFIL** wie im Original: Name, „FAIENCE SHABTI · IM ANGEBOT/IM TEAM“, JETZT, WERTE, EIGENSCHAFTEN, AM BESTEN IN (Polieren/Schleppen/Lehm tragen/Bauen in %), Lohn, KAUFEN/SCHLIESSEN. Es öffnet über den Markt oder mit **F** auf einen Shabti.
 - **Shabti als Figur tragen** [V]:
   - **LMB** hebt einen Shabti auf.
   - **LMB auf einen Arbeitsplatz** setzt ihn an die Arbeit.
@@ -378,7 +392,7 @@ Grundlage sind die Bauplan-Menüs aus den Videos („Belts“ und „Transportie
   - Träge: −15 %
 - **Shabti-Zauber** (Team-Verbesserung im Ziegelbasar, 3 Stufen ab 600 [V]): Shabti laufen und tragen 25 / 50 / 75 % mehr.
 - **Übersicht (Tab):** neue Shabti-Zeile mit Anzahl, Lohn pro Minute, Streik und Verteilung auf die Jobs.
-- Spielstände von 0.3 bekommen beim Laden automatisch den Schabti-Markt (Spielstandversion 3).
+- Spielstände von 0.3 bekommen beim Laden automatisch den Shabti-Markt (Spielstandversion 3).
 
 ## Aus 0.3
 
@@ -421,12 +435,14 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
-7. **Reiter „Pyramide“** [V v5 0:25:00]: Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800). Maurermeißel und Ziegeltribok sind drin (0.9.0), Steinrampe (0.9.3).
+7. **Reiter „Pyramide“** [V v5 0:25:00]: nur noch der **Schlittenaufzug** (frei ab 800, danach 200 [V vS 1:04:49]). Kartentext: Käfig, der dich und ein Gebäude eine Pyramidenseite hinaufzieht. Bau und Fahrt sind in keinem durchgesehenen Videoabschnitt zu sehen (siehe `docs/REFERENZ_VIDEOS.md`). Dafür fehlt uns noch das **Verschieben von Gebäuden (E halten)** [V Tooltip vS 1:22:10] – geplant: beides zusammen in 0.9.5, Werte [A]. Steinrampe (0.9.3), Baugerüste (0.9.4), Maurermeißel und Ziegeltribok (0.9.0) sind drin.
 8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Sänfte des Pharaos (250).
 9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) – welche Zutaten und Segen es gibt, zeigt das Video nicht.
 
 10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“.
 11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
+
+12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -446,12 +462,13 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
 - Veredeln: Glasurofen-Tempo und -Kapazität, Schreiberbank-Tempo, die höheren Polierrad-Stufen und der Wellenbonus sind geschätzt [A].
-- Lager und Bänder auf der Pyramide lassen sich nur abreißen, nicht wie im Original mit „E halten“ aufheben und versetzen.
+- Lager und Bänder auf der Pyramide lassen sich nur abreißen, nicht wie im Original mit „E halten“ aufheben und versetzen. Das gilt auch für Baugerüste.
+- Baugerüste: Größe nur grob aus den Bildern [B]. Das Geländer ist reine Optik (keine Kollision) und läuft durch Gebäude, die bis an den Rand reichen; man kann vom Deck fallen. Pfosten richten sich nach dem Zustand beim Bauen und können durch Dinge auf der tieferen Stufe ragen. Shabti nutzen Decks nicht gezielt.
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden:
-- 271/271 Logik-Tests
-- 109/109 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.4):
+- 316/316 Logik-Tests
+- 124/124 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

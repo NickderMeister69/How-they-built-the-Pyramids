@@ -50,6 +50,17 @@ func _run() -> void:
 		var kr := ws.add_object("karren", BeltSim.tile_center(ws, BeltSim.key(i0 - 3, -(half + 2), 0)), PI * 0.5)
 		ws.objects[kr].bricks = [1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
 		world._apply_full_state()
+	# 0.9.4: Baugerüste an der Südseite (mit --demo 7300): klein auf Stufe 2 mit Band, breit auf Stufe 3 mit Lager
+	if args.has("decks") and world.is_server():
+		var ws := world.state
+		var half := int(ws.layout.base_side / 2)
+		var south := WorldState.yaw_of_dir(2)
+		ws.add_object("geruest", BeltSim.tile_center(ws, BeltSim.key(-8, -half, 2)), south)
+		ws.add_object("geruest_breit", BeltSim.tile_center(ws, BeltSim.key(4, -(half - 1), 3)), south)
+		for i in [-8, -9]:
+			BeltSim.add_tile(ws, BeltSim.key(i, -half - 1, 2), "schilfband", 1)
+		ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(3, -(half - 1), 3)), 0.0)
+		world._apply_full_state()
 	if args.has("shabti") and world.is_server():
 		ShabtiSim.refresh_offers(world.state)
 		world.state.offers[0] = {"name": "Iti", "tier": 1, "str": 6, "spd": 5, "sta": 4, "skl": 6, "traits": ["feine_haende", "vorsaenger"], "price": 865}

@@ -1,6 +1,6 @@
 class_name ShabtiMenu
 extends Control
-## Schabti-Markt (3 Angebote) und SCHABTI-PROFIL [V v3 28:50]:
+## Shabti-Markt (3 Angebote) und SHABTI-PROFIL [V v3 28:50]:
 ## Name · "FAIENCE SHABTI · IM ANGEBOT" · JETZT · WERTE · EIGENSCHAFTEN · AM BESTEN IN · KAUFEN / SCHLIESSEN.
 
 var world: World
@@ -56,7 +56,7 @@ func _refresh() -> void:
 # --- Markt ------------------------------------------------------------------------
 func _build_market() -> void:
 	var ws := world.state
-	_head("SCHABTI-MARKT")
+	_head("SHABTI-MARKT")
 	if ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
 		var l := Ui.label("Öffnet bei %s Ziegeln · noch %s" % [Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK), Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK - ws.placed_count)], 22)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -138,7 +138,7 @@ func _build_profile() -> void:
 			close_menu()
 			return
 		sh = ws.shabti[sid]
-	_head("SCHABTI-PROFIL")
+	_head("SHABTI-PROFIL")
 	var n := Ui.label(str(sh.name), 34, Color(0.55, 0.32, 0.12))
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(n)

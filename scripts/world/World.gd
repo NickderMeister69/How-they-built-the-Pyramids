@@ -707,7 +707,15 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 		pos = snap_to_grid(pos)
 	if plan_id == "steinrampe":
 		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(rot))
-	if not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"], rot):
+	if WorldState.is_deck(plan_id):
+		# Baugerüst: Lage bestimmt der Server aus dem Zielpunkt (an der Stufenkante, nach außen)
+		var pl := state.deck_place(plan_id, pos, rot)
+		if pl.has("err"):
+			ev_toast.rpc_id(s, str(pl.err))
+			return
+		pos = pl.pos
+		rot = pl.rot
+	elif not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"], rot):
 		ev_toast.rpc_id(s, "Hier ist kein Platz.")
 		return
 	if plan_id == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
@@ -739,9 +747,13 @@ func placement_free(pos: Vector3, type := "", on_pyramid_ok := false, rot := 0.0
 		if not state.ramp_ok(pos, rot) or pos.z < WorldBuilder.BANK_Z - 1.0:
 			return false
 		for o in state.objects.values():
-			if o.type != "steinrampe" and (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
+			if o.type != "steinrampe" and not WorldState.is_deck(o.type) \
+					and (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
 				return false
 		return true
+	if WorldState.is_deck(type):
+		return state.deck_check(type, pos, rot) == ""
+	var on_deck := false
 	for k in state.object_tiles({"type": type, "pos": pos}):
 		if state.belts.has(k) or state.shafts.has(k) or state.shaft_alias.has(k):
 			return false
@@ -749,18 +761,30 @@ func placement_free(pos: Vector3, type := "", on_pyramid_ok := false, rot := 0.0
 		if state.obj_tiles.has(k) and state.objects.has(state.obj_tiles[k]) and state.objects[state.obj_tiles[k]].type == "steinrampe":
 			return false
 		var c := BeltSim.unkey(k)
-		if BeltSim.solid(state, c.x, c.y, c.z) or (c.z > 0 and not BeltSim.solid(state, c.x, c.y, c.z - 1)):
+		if BeltSim.solid(state, c.x, c.y, c.z) or not BeltSim.has_floor(state, c.x, c.y, c.z):
 			return false
+		on_deck = on_deck or state.decks.has(k)
 	var half := (state.layout.base_side * Cfg.BRICK) * 0.5 + 1.0
 	var rel := pos - state.layout.center
-	if not on_pyramid_ok and absf(rel.x) < half + footprint(type) and absf(rel.z) < half + footprint(type):
+	# auf der Pyramide nur Lager, Kisten, Arbeitsposten – oder alles, was (teils) auf einem Baugerüst steht
+	if not on_pyramid_ok and not on_deck and absf(rel.x) < half + footprint(type) and absf(rel.z) < half + footprint(type):
 		return false
 	if pos.z < WorldBuilder.BANK_Z - 1.0:
 		return false
 	for o in state.objects.values():
+		if WorldState.is_deck(o.type):
+			continue
 		if (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
 			return false
 	return true
+
+## Steht ein Spieler auf diesem Baugerüst? (Server: Positionen der Spielerknoten)
+func _deck_has_player(oid: int) -> bool:
+	var tiles := state.object_tiles(state.objects[oid])
+	for p in players_root.get_children():
+		if p is Node3D and tiles.has(BeltSim.world_to_tile(state, (p as Node3D).global_position)):
+			return true
+	return false
 
 @rpc("any_peer", "call_local", "reliable")
 func req_sell(oid: int) -> void:
@@ -776,6 +800,13 @@ func req_sell(oid: int) -> void:
 	if WorldState.is_monument(o.type):
 		ev_toast.rpc_id(s, "Monumente bleiben stehen.")
 		return
+	if WorldState.is_deck(o.type):
+		var why := state.deck_busy(oid)
+		if why == "" and _deck_has_player(oid):
+			why = "Geht nicht – auf dem Gerüst steht noch jemand."
+		if why != "":
+			ev_toast.rpc_id(s, why)
+			return
 	var inside := 0
 	if MachineSim.MACHINES.has(o.type):
 		inside = o.inp.size() + o.out.size() + int(o.get("chips", 0))
@@ -1497,7 +1528,7 @@ func req_shabti_buy(idx: int) -> void:
 	if pname == "" or market < 0 or not _near(s, state.objects[market].pos, 6.0) or idx < 0 or idx >= state.offers.size():
 		return
 	if state.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
-		ev_toast.rpc_id(s, "Der Schabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
+		ev_toast.rpc_id(s, "Der Shabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
 		return
 	var price := int(state.offers[idx].price)
 	if state.coins < price:
@@ -1511,7 +1542,7 @@ func req_shabti_buy(idx: int) -> void:
 	ev_sfx.rpc("buy", mpos)
 	ev_feed.rpc("%s kaufte %s-Shabti %s (-%s)" % [pname, Cfg.SHABTI_TIERS[int(state.shabti[sid].tier)], state.shabti[sid].name, Ui.fmt(price)])
 
-## Schabti-Markt: alle Angebote für SHABTI_REROLL_COST Münzen neu würfeln [A, Spielerwunsch 0.8.6]
+## Shabti-Markt: alle Angebote für SHABTI_REROLL_COST Münzen neu würfeln [A, Spielerwunsch 0.8.6]
 @rpc("any_peer", "call_local", "reliable")
 func req_shabti_reroll() -> void:
 	if not is_server():
@@ -1525,7 +1556,7 @@ func req_shabti_reroll() -> void:
 	if pname == "" or market < 0 or not _near(s, state.objects[market].pos, 6.0):
 		return
 	if state.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
-		ev_toast.rpc_id(s, "Der Schabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
+		ev_toast.rpc_id(s, "Der Shabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
 		return
 	if state.coins < Cfg.SHABTI_REROLL_COST:
 		ev_toast.rpc_id(s, "Nicht genug Münzen – Neu würfeln kostet %s." % Ui.fmt(Cfg.SHABTI_REROLL_COST))

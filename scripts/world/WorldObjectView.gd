@@ -59,6 +59,7 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"taubenschlag": _build_dovecote()
 		"schilfliege": _build_cot()
 		"steinrampe": _build_ramp()
+		"geruest", "geruest_breit": _build_deck(d)
 		"obelisk", "anubis", "tempel", "sphinx", "koloss": _build_monument()
 		"polierstein": _build_polish()
 		"karren": _build_trolley()
@@ -143,6 +144,68 @@ func _build_ramp() -> void:
 		Vector3(-h, b, -l * 0.5), Vector3(h, b, -l * 0.5)])
 	cs.shape = shape
 	add_child(cs)
+
+## Baugerüst: Holzdeck auf Höhe der Stufenoberkante (lokal y = 0), ragt zur lokalen -Z-Seite über die Kante.
+## Spalten laufen zur lokalen -X-Seite (siehe WorldState.deck_tiles). Pfosten reichen bis zum nächsten Boden darunter.
+func _build_deck(d: Dictionary) -> void:
+	var b := Cfg.BRICK
+	var sz: Vector2i = Cfg.DECK_SIZE[type]
+	var w := sz.x * b
+	var dep := sz.y * b
+	var ctr := WorldState.deck_center_local(type)
+	# Deck mit Bohlen-Fugen
+	_part(Vector3(w, 0.2, dep), ctr + Vector3(0, -0.1, 0), WOOD)
+	for i in range(1, sz.x * 4):
+		_part(Vector3(0.05, 0.02, dep * 0.98), Vector3(0.5 * b - i * (b / 4.0), 0.005, ctr.z), WOOD_DARK)
+	_collider(Vector3(w, 0.2, dep), ctr + Vector3(0, -0.1, 0))
+	# Tragbalken: an der Stufenkante, zwischen den Reihen und außen
+	var z_in := 0.5 * b
+	var z_out := -(sz.y - 0.5) * b
+	for r in sz.y + 1:
+		_part(Vector3(w, 0.3, 0.3), Vector3(ctr.x, -0.35, z_in - r * b), WOOD_DARK)
+	# Pfosten an jeder zweiten Spaltenkante, Länge bis zum Boden darunter
+	var tiles: Array = []
+	var ws: WorldState = world.state if world else null
+	if ws:
+		tiles = ws.deck_tiles(type, d.pos, float(d.get("rot", 0.0)))
+	var edges: Array = range(0, sz.x + 1, 2)
+	if not edges.has(sz.x):
+		edges.append(sz.x)
+	for r in range(1, sz.y + 1):
+		var z := z_in - r * b
+		var prev := Vector2(INF, 0)
+		for e: int in edges:
+			var x := 0.5 * b - e * b
+			var depth := b * r
+			if ws and not tiles.is_empty():
+				depth = _deck_drop(ws, tiles[(r - 1) * sz.x + mini(e, sz.x - 1)])
+			_part(Vector3(0.25, depth, 0.25), Vector3(x, -depth * 0.5, z), WOOD_DARK)
+			# Schrägstreben (X) zwischen zwei Pfosten der Außenreihe
+			if r == sz.y and prev.x != INF:
+				var h := minf(depth, prev.y)
+				var span := absf(prev.x - x)
+				var ang := atan2(h, span)
+				for sgn in [1.0, -1.0]:
+					var br := _part(Vector3(sqrt(span * span + h * h), 0.12, 0.12), Vector3((prev.x + x) * 0.5, -h * 0.5, z), WOOD)
+					br.rotation.z = ang * sgn
+			prev = Vector2(x, depth)
+	# Geländer außen und an beiden Seiten (nur Optik, keine Kollision)
+	var rail_y := 1.0
+	_part(Vector3(w, 0.1, 0.1), Vector3(ctr.x, rail_y, z_out + 0.05), WOOD)
+	for sx in [0.5 * b - 0.05, 0.5 * b - w + 0.05]:
+		_part(Vector3(0.1, 0.1, dep), Vector3(sx, rail_y, ctr.z), WOOD)
+		for i in sz.y * 2 + 1:
+			_part(Vector3(0.1, rail_y, 0.1), Vector3(sx, rail_y * 0.5, z_in - 0.05 - i * (dep - 0.1) / (sz.y * 2)), WOOD)
+	for i in sz.x * 2 + 1:
+		_part(Vector3(0.1, rail_y, 0.1), Vector3(0.5 * b - 0.05 - i * (w - 0.1) / (sz.x * 2), rail_y * 0.5, z_out + 0.05), WOOD)
+
+## Wie tief reicht ein Pfosten unter dem Deckfeld k? Bis zum nächsten Boden (Stufe, Erdboden, tieferes Gerüst).
+static func _deck_drop(ws: WorldState, k: int) -> float:
+	var c := BeltSim.unkey(k)
+	for lvl in range(c.z - 1, -1, -1):
+		if not BeltSim.solid(ws, c.x, c.y, lvl) and BeltSim.has_floor(ws, c.x, c.y, lvl):
+			return (c.z - lvl) * Cfg.BRICK
+	return c.z * Cfg.BRICK
 
 func _sign(text: String, pos: Vector3, size := 72) -> void:
 	WorldBuilder.sign_board(self, pos, text, 0.0, size, 0.0048)
@@ -719,7 +782,7 @@ func _build_post() -> void:
 	_collider(Vector3(1.4, 2.8, 1.4), Vector3(0, 1.4, 0))
 
 func _build_market() -> void:
-	# Stand mit türkis-weißem Dach, drei Sockeln für die Angebote [V: SCHABTI-MARKT]
+	# Stand mit türkis-weißem Dach, drei Sockeln für die Angebote [V: SHABTI-MARKT]
 	_part(Vector3(4.5, 1.0, 1.2), Vector3(0, 0.5, 0.6), Color(0.30, 0.22, 0.45))
 	_part(Vector3(4.6, 0.1, 1.3), Vector3(0, 1.05, 0.6), WOOD_DARK)
 	for x in [-2.1, 2.1]:
@@ -727,7 +790,7 @@ func _build_market() -> void:
 			_part(Vector3(0.14, 3.0, 0.14), Vector3(x, 1.5, z), WOOD_DARK)
 	for i in 9:
 		_part(Vector3(0.5, 0.06, 2.0), Vector3(-2.0 + i * 0.5, 3.05, 0.4), Color(0.22, 0.62, 0.62) if i % 2 == 0 else Color(0.95, 0.95, 0.92))
-	_sign("SCHABTI-MARKT", Vector3(0, 3.55, -0.55), 64)
+	_sign("SHABTI-MARKT", Vector3(0, 3.55, -0.55), 64)
 	for i in 3:
 		var fig := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[i], 0.55)
 		fig.position = Vector3(-1.4 + i * 1.4, 1.1, 0.6)
@@ -1044,7 +1107,7 @@ func _process(delta: float) -> void:
 func _name() -> String:
 	if Cfg.PLANS.has(type):
 		return str(Cfg.PLANS[type].name)
-	return {"basar": "Ziegelbasar", "schabti_markt": "Schabti-Markt"}.get(type, type)
+	return {"basar": "Ziegelbasar", "schabti_markt": "Shabti-Markt"}.get(type, type)
 
 ## {title, sub, sub_color, lines:[[taste, text], ...]}
 func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
@@ -1233,6 +1296,9 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				t.lines.append(["E", "Aufheben"])
 		"steinrampe":
 			t.sub = "Eine Stufe hinauf – lauf oder schieb den Karren hoch, oben seitlich weiter"
+		"geruest", "geruest_breit":
+			var why := ws.deck_busy(oid)
+			t.sub = "Holzdeck an der Stufenkante – hier darfst du Bänder und Gebäude aufstellen" if why == "" else why
 		"garderobe":
 			t.sub = str(Cfg.PLANS.garderobe.short)
 			t.lines.append(["E", "Vor den Spiegel treten"])

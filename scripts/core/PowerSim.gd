@@ -42,7 +42,7 @@ static func check_tile(ws: WorldState, k: int, kind: String, d: int) -> String:
 		return "Hier steht etwas."
 	if BeltSim.solid(ws, c.x, c.y, c.z):
 		return "Hier ist ein Ziegel im Weg."
-	if c.z > 0 and not BeltSim.solid(ws, c.x, c.y, c.z - 1):
+	if not BeltSim.has_floor(ws, c.x, c.y, c.z):
 		return "Eine Welle braucht festen Boden."
 	if c.z == 0 and ws.layout.center.z + c.y * B < WorldBuilder_BANK_Z - 1.0:
 		return "Nicht im Nil."

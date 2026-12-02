@@ -11,6 +11,8 @@ var _autotest: Node
 
 func _ready() -> void:
 	_args = _parse_args(OS.get_cmdline_user_args())
+	if _args.has("name") or _args.has("autotest") or _args.has("shot"):
+		Settings.persist = false   # Testläufe ändern die gespeicherten Einstellungen nicht
 	if _args.has("name"):
 		Settings.player_name = _args.name
 	Net.join_failed.connect(_on_join_failed)

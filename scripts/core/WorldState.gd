@@ -32,7 +32,7 @@ var plans_bought := {}  # plan_id -> Anzahl
 var team := {}          # Team-Verbesserung -> Stufe
 var blessings := {}     # Monument-Typ -> Qualität (vollendet; 1.0 = nur Lehmziegel)
 var shabti := {}        # int -> Dictionary (siehe ShabtiSim)
-var offers := []        # Angebote des Schabti-Markts
+var offers := []        # Angebote des Shabti-Markts
 var wage_t := 0.0
 var offer_t := 0.0
 var belts := {}         # Feldschlüssel -> {t, d, u?, rule?, rr, t0} (siehe BeltSim)
@@ -44,6 +44,8 @@ var power := {"s": {}, "o": {}}   # Ergebnis von PowerSim.solve (nicht gespeiche
 var obj_tiles := {}
 var obj_out := {}
 var blocked := {}
+var decks := {}          # Feld eines Baugerüst-Decks -> Objekt-ID (das Feld zählt als Boden)
+var deck_anchors := {}   # Pyramidenzelle, an der ein Gerüst hängt -> Objekt-ID (nicht wegmeißeln)
 
 func _init(layer_count: int = Cfg.LAYERS_CLASSIC) -> void:
 	layout = PyramidLayout.new(layer_count)
@@ -181,14 +183,139 @@ func ramp_ok(pos: Vector3, rot: float, ignore := -1) -> bool:
 			return false
 		if BeltSim.solid(self, c.x, c.y, c.z):
 			return false
-		if c.z > 0 and not BeltSim.solid(self, c.x, c.y, c.z - 1):
+		if not BeltSim.has_floor(self, c.x, c.y, c.z):
 			return false
 	return true
+
+# --- Baugerüste --------------------------------------------------------------
+## Baugerüst-Typ? (Holzdeck an einer Stufenkante, Größe in Cfg.DECK_SIZE)
+static func is_deck(type: String) -> bool:
+	return Cfg.DECK_SIZE.has(type)
+
+## Richtung „nach außen“ für ein Feld: die Achse, auf der es weiter von der Mitte weg liegt.
+## An einer Ecke (|i| = |j|) entscheidet der Drehwinkel (hint), sonst die erste Möglichkeit.
+static func deck_outward(i: int, j: int, hint: int) -> int:
+	var cand: Array = []
+	if absi(i) >= absi(j):
+		cand.append(1 if i > 0 else 3)
+	if absi(j) >= absi(i):
+		cand.append(0 if j > 0 else 2)
+	return hint if cand.has(hint) else int(cand[0])
+
+## Felder eines Gerüsts. pos = Mitte des Felds an der Stufenkante (Reihe 0, Spalte 0) auf Deckhöhe,
+## rot = Blick nach außen. Reihen gehen nach außen, Spalten nach links (BeltSim.left_of).
+func deck_tiles(type: String, pos: Vector3, rot: float) -> Array:
+	var c := BeltSim.unkey(BeltSim.world_to_tile(self, pos))
+	var d := BeltSim.dir_from_yaw(rot)
+	var dv: Vector2i = BeltSim.DIRS[d]
+	var pv: Vector2i = BeltSim.DIRS[BeltSim.left_of(d)]
+	var sz: Vector2i = Cfg.DECK_SIZE[type]
+	var out := []
+	for r in sz.y:
+		for a in sz.x:
+			out.append(BeltSim.key(c.x + dv.x * r + pv.x * a, c.y + dv.y * r + pv.y * a, c.z))
+	return out
+
+## Darf das Gerüst hier hängen? "" = ja, sonst der Grund. Regeln: Deck auf Höhe einer Stufenoberkante,
+## alle Felder außerhalb der Schicht darunter (es ragt über die Kante), die innere Reihe auf ganzer
+## Länge an gesetzten Ziegeln, nichts im Weg (auf dem Deck und direkt darunter).
+func deck_check(type: String, pos: Vector3, rot: float, ignore := -1) -> String:
+	var tiles := deck_tiles(type, pos, rot)
+	var lvl := BeltSim.unkey(tiles[0]).z
+	if lvl < 1:
+		return "Ein Baugerüst gehört an die Kante einer Pyramidenstufe."
+	var dv: Vector2i = BeltSim.DIRS[BeltSim.dir_from_yaw(rot)]
+	var sx: int = Cfg.DECK_SIZE[type].x
+	for n in tiles.size():
+		var k: int = tiles[n]
+		var c := BeltSim.unkey(k)
+		if BeltSim.pyramid_cell(self, c.x, c.y, lvl - 1) >= 0:
+			return "Das Gerüst muss über die Stufenkante hinausragen."
+		if belts.has(k) or shafts.has(k) or shaft_alias.has(k) or (obj_tiles.has(k) and int(obj_tiles[k]) != ignore) 				or (decks.has(k) and int(decks[k]) != ignore):
+			return "Da ist etwas im Weg."
+		var below := BeltSim.key(c.x, c.y, lvl - 1)
+		if obj_tiles.has(below) and int(obj_tiles[below]) != ignore:
+			return "Unter dem Gerüst steht etwas im Weg."
+		if n < sx and not BeltSim.solid(self, c.x - dv.x, c.y - dv.y, lvl - 1):
+			return "Das Gerüst braucht auf ganzer Länge eine fertige Stufenkante."
+	return ""
+
+## Aus dem Zielpunkt des Hammers (leicht von der Oberfläche weg versetzt) die Lage des Gerüsts bestimmen.
+## Zielt man auf eine Stufenoberseite, hängt das Deck an deren Außenkante; zielt man auf eine Stufenwand
+## oder den Boden davor, hängt es oben an dieser Stufe. Gibt {pos, rot} oder {err} zurück.
+func deck_place(type: String, aim: Vector3, rot_hint: float) -> Dictionary:
+	var c := BeltSim.unkey(BeltSim.world_to_tile(self, aim))
+	var anchors: Array = []
+	if c.z >= 1 and BeltSim.solid(self, c.x, c.y, c.z - 1) and not BeltSim.solid(self, c.x, c.y, c.z):
+		anchors.append(Vector3i(c.x, c.y, c.z))
+	else:
+		for dv in BeltSim.DIRS:
+			if BeltSim.solid(self, c.x - dv.x, c.y - dv.y, c.z) and not BeltSim.solid(self, c.x - dv.x, c.y - dv.y, c.z + 1):
+				anchors.append(Vector3i(c.x - dv.x, c.y - dv.y, c.z + 1))
+	if anchors.is_empty():
+		return {"err": "Zeig auf die Kante einer Pyramidenstufe."}
+	var sx: int = Cfg.DECK_SIZE[type].x
+	# Versatz entlang der Kante: zuerst mittig um das Zielfeld, dann zu den Seiten
+	var shifts: Array = []
+	for s in range(sx / 2 - 1, -1, -1):
+		shifts.append(s)
+	for s in range(sx / 2, sx):
+		shifts.append(s)
+	var err := ""
+	for an: Vector3i in anchors:
+		var d := deck_outward(an.x, an.y, BeltSim.dir_from_yaw(rot_hint))
+		var dv: Vector2i = BeltSim.DIRS[d]
+		var pv: Vector2i = BeltSim.DIRS[BeltSim.left_of(d)]
+		for s in shifts:
+			var pos := BeltSim.tile_center(self, BeltSim.key(an.x + dv.x - pv.x * s, an.y + dv.y - pv.y * s, an.z))
+			var rot := yaw_of_dir(d)
+			var why := deck_check(type, pos, rot)
+			if why == "":
+				return {"pos": pos, "rot": rot}
+			if err == "":
+				err = why
+	return {"err": err}
+
+## Zielpunkt fürs Gerüst aus einem Strahltreffer: auf einer Oberseite ein Stück darüber; auf einer
+## senkrechten Wand (Stufenwand) oben auf den Ziegel dahinter – das Gerüst kommt dann an diese Stufe.
+static func deck_aim(hit_pos: Vector3, normal: Vector3) -> Vector3:
+	if absf(normal.y) < 0.5:
+		return hit_pos - normal * 0.3 + Vector3(0, Cfg.BRICK, 0)
+	return hit_pos + normal * 0.3
+
+## Mitte des Decks relativ zu pos in lokalen Koordinaten (für Vorschau und Modell).
+static func deck_center_local(type: String) -> Vector3:
+	var sz: Vector2i = Cfg.DECK_SIZE[type]
+	return Vector3(-(sz.x - 1) * 0.5 * Cfg.BRICK, 0.0, -(sz.y - 1) * 0.5 * Cfg.BRICK)
+
+## Was liegt noch auf dem Gerüst? "" = leer. Ob ein Spieler darauf steht, prüft World (dort sind die Positionen).
+func deck_busy(oid: int) -> String:
+	if not objects.has(oid) or not is_deck(objects[oid].type):
+		return ""
+	var tiles := object_tiles(objects[oid])
+	for k in tiles:
+		if belts.has(k) or shafts.has(k) or shaft_alias.has(k):
+			return "Räum zuerst das Gerüst ab – da liegt noch ein Band oder eine Welle."
+	for o2 in objects:
+		if o2 == oid or is_deck(objects[o2].type):
+			continue
+		for k in object_tiles(objects[o2]):
+			if tiles.has(k):
+				return "Räum zuerst das Gerüst ab – %s steht noch darauf." % _plan_name(objects[o2].type)
+	for lid in loose:
+		if tiles.has(BeltSim.world_to_tile(self, loose[lid].pos)):
+			return "Räum zuerst das Gerüst ab – da liegen noch Ziegel."
+	return ""
+
+static func _plan_name(type: String) -> String:
+	return str(Cfg.PLANS[type].name) if Cfg.PLANS.has(type) else type
 
 ## Rasterfelder, die ein Objekt belegt (für Bänder und blockierte Pyramidenzellen).
 func object_tiles(o: Dictionary) -> Array:
 	if o.type == "steinrampe":
 		return ramp_tiles(o.pos, float(o.get("rot", 0.0)))
+	if is_deck(o.type):
+		return deck_tiles(o.type, o.pos, float(o.get("rot", 0.0)))
 	var rel: Vector3 = (o.pos as Vector3) - layout.center
 	var lvl := maxi(0, int(floor((rel.y + 0.3) / Cfg.BRICK)))
 	var r := footprint(o.type) * 0.7
@@ -207,8 +334,23 @@ func rebuild_caches() -> void:
 	obj_tiles.clear()
 	obj_out.clear()
 	blocked.clear()
+	decks.clear()
+	deck_anchors.clear()
 	for oid in objects:
 		if objects[oid].type == "karren":
+			continue
+		if is_deck(objects[oid].type):
+			# Gerüstfelder sind Boden, kein belegtes Feld: Bänder und Gebäude dürfen darauf
+			var o: Dictionary = objects[oid]
+			var dts := object_tiles(o)
+			var dv: Vector2i = BeltSim.DIRS[BeltSim.dir_from_yaw(float(o.get("rot", 0.0)))]
+			for n in dts.size():
+				decks[dts[n]] = oid
+				if n < int(Cfg.DECK_SIZE[o.type].x):
+					var c0 := BeltSim.unkey(dts[n])
+					var cell := BeltSim.pyramid_cell(self, c0.x - dv.x, c0.y - dv.y, c0.z - 1)
+					if cell >= 0:
+						deck_anchors[cell] = oid
 			continue
 		for k in object_tiles(objects[oid]):
 			obj_tiles[k] = oid
@@ -567,6 +709,8 @@ func can_chisel(id: int) -> bool:
 		return false
 	if id == capstone_id() and not crowned.is_empty():
 		return false
+	if deck_anchors.has(id):
+		return false   # daran hängt ein Baugerüst
 	var c := layout.decode(id)
 	if c.x + 1 < layout.layers and layout.is_valid(c.x + 1, c.y - 1, c.z - 1) and placed[layout.cell_id(c.x + 1, c.y - 1, c.z - 1)] != 0:
 		return false

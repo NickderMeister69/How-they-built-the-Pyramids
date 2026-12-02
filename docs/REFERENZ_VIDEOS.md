@@ -135,7 +135,7 @@ Einzelbilder in voller Auflösung: v5 0:25:00, 0:54:06, 2:25:54. Kategorienleist
 | Maurermeißel | 150 | „Schlag einen Ziegel wieder heraus, kostenlos. Der Ziegel ist verloren.“ |
 | Gerüstplattform | 40 | „Eine Holzplattform auf einer Pyramidenstufe zum Weiterbauen.“ |
 | Breite Gerüstplattform | 70 | „Ein doppelt breites Stufendeck für größere Gebäude.“ |
-| Schlittenaufzug | frei ab 800 | „Ein Käfig, der dich und ein Gebäude eine Pyramidenseite hinaufhievt.“ |
+| Schlittenaufzug | frei ab 800; danach 200 (vS 1:04:49) | „Ein Käfig, der dich und ein Gebäude eine Pyramidenseite hinaufhievt.“ |
 | Ziegeltribok | frei ab 1.200 (später 1.400 Münzen) | „Schleudert Ziegelsalven direkt auf die Pyramide.“ |
 
 **Spaß und Chaos** (0:54:06):
@@ -164,3 +164,17 @@ Einzelbilder in voller Auflösung: v5 0:25:00, 0:54:06, 2:25:54. Kategorienleist
 
 Außerdem: Der Königliche Wagen heißt in v5 „Königlicher Wagen“ („Schieb 30 Ziegel mit Stil durch die Gegend“, „Ziegel 12 / 30“, Taste „Glocke“); in v2 (ältere Version) „Royal Trolley“ mit 90 Ziegeln.
 Shabti-Eigenschaften aus dem Profil (v5 0:24:12, 1:09:18, Texte nur teilweise lesbar): „… am Siebtablett und an der Wiegenschaukel; trägt weniger Schlamm“, „… an der Wiegenschaukel 20 % mehr Goldsplitter“, „… betreut das Wasserrad 15 % schneller“.
+
+## Gerüstplattformen und Schlittenaufzug (ausgewertet für 0.9.4)
+
+Kürzel vS = Video `s9tnORyvLQc`. Einzelbilder in `build/video_frames/treffer/` (nicht im Git).
+
+- **Bauplan-Seite „Pyramide“** (vS 1:04:49, 14.152 Ziegel): Steinrampe 25, Maurermeißel 150, Gerüstplattform 40, Breite Gerüstplattform 70, Schlittenaufzug **200**, Ziegeltribok 1.400 [V].
+- **Gerüstplattform:** vS 1:04:14 „… hat Gerüstplattform gebaut (-40)“, danach zeigt die Leiste **43** [V]; vS 1:04:18 „abgebaut (+40)“ direkt nach dem Bau (volle Erstattung) [V]. Vorschau setzt an der Außenkante einer Stufe an und ragt über die tiefere Stufe [B].
+- **Breite Gerüstplattform:** vS 1:19:01 „gebaut (-140)“, danach **151** [V]; vS 1:21:39 „abgebaut (+75)“ [V]; vS 1:22:10 Tooltip „Q GEDRÜCKT HALTEN Abreißen +151 · E GEDRÜCKT HALTEN Verschieben“ [V]. vS 1:20:34 Seitenansicht: Deck auf Höhe der Stufenoberkante, ragt über die Kante, Holzpfosten mit Schrägstreben bis auf die tiefere Stufe [B]. vS 1:16:05: Schilfband-Feld auf dem Deck, Ziegelstapel darauf [B].
+- v5 3:02:23: Ziegeltribok auf einem Deck an Schicht 20 [V Tooltip „Salvenreichweite · 63 m · Abreißen +980“]. v5 3:03:11: zwei Shabti, ein Spieler und Ziegel auf einem breiten Deck; Hinweis „… lässt sich nicht verschieben: Jemand steht darauf“ [V]. v5 3:05:50/3:06:00: „Räume zuerst die Plattform frei“ [V]. v5 3:05:40: Decks als Kranz um Schicht 20–22 [B].
+- v5 3:06:30–3:07:14: Das Team reißt alle breiten Plattformen ab. Erstattungen [V]: +38, +88, +103, +111, +163, +443, +479, +603, +652, +821, +887, +1.034, +1.117. **Alle 14 Werte (mit +75 aus vS) passen genau zu Preis = round(70 · 1,08ⁿ), Erstattung = Preis ÷ 2 (abgerundet)**, n = Zahl der vorher gebauten Plattformen (bis n = 45). Auch 40 → 43 passt zu ×1,08.
+- Kein Preisaufschlag fürs Bauen auf der Pyramide: Förderbandrampe (15) und Schilfband (3) kosten auf Schicht 19–22 dasselbe wie am Boden [V].
+- Größe [B], unsicher: breites Deck etwa 2 Felder tief und 3–4 lang.
+- **Schlittenaufzug:** Nur die Karte (vS 1:04:49) ist zu sehen. Bau, Aussehen und Fahrt kommen in keinem der durchgesehenen Abschnitte vor.
+- Durchgesehen (Bögen alle 18 s): v2 komplett, v5 0:00–0:30 und 1:21–3:22, vS 0:41–1:24, vI (`_IeH21HMqcY`) 0:00–0:11, 0:35–0:47, 1:10–1:53, vG (`GVfMKFmRMow`) 1:53–2:19, v3 0:44–0:56. Nicht durchgesehen: v5 0:30–1:21, vS 0:00–0:41, vI 0:11–0:35 und 0:47–1:10, vG 0:00–1:53, v3 0:00–0:44.

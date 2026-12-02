@@ -50,6 +50,10 @@ static func solid(ws: WorldState, i: int, j: int, lvl: int) -> bool:
 	var c := pyramid_cell(ws, i, j, lvl)
 	return c >= 0 and ws.placed[c] != 0
 
+## Fester Boden für ein Feld: Erdboden, ein gesetzter Ziegel darunter oder ein Baugerüst-Deck.
+static func has_floor(ws: WorldState, i: int, j: int, lvl: int) -> bool:
+	return lvl == 0 or solid(ws, i, j, lvl - 1) or ws.decks.has(key(i, j, lvl))
+
 static func in_level(t: Dictionary, lvl: int) -> int:
 	return lvl + 1 if t.t == "rampe" and not bool(t.get("u", true)) else lvl
 
@@ -67,7 +71,7 @@ static func check_tile(ws: WorldState, k: int, kind: String, d: int) -> String:
 		return "Hier steht etwas."
 	if solid(ws, c.x, c.y, c.z):
 		return "Hier ist ein Ziegel im Weg."
-	if c.z > 0 and not solid(ws, c.x, c.y, c.z - 1):
+	if not has_floor(ws, c.x, c.y, c.z):
 		return "Ein Band braucht festen Boden."
 	if c.z == 0 and ws.layout.center.z + c.y * B < WorldBuilder_BANK_Z - 1.0:
 		return "Nicht im Nil."

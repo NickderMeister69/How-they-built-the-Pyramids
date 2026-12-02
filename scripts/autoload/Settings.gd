@@ -6,6 +6,7 @@ signal changed
 const PATH := "user://settings.cfg"
 
 var player_name := "Spieler"
+var persist := true          # false bei Testläufen (--name/--autotest): echte settings.cfg nicht überschreiben
 var mouse_sensitivity := 0.12
 var fov := 75.0
 var master_volume := 0.8
@@ -201,6 +202,8 @@ func merge_tut(world_name: String, server_bits: int) -> int:
 	return local & ~server_bits
 
 func save_settings() -> void:
+	if not persist:
+		return
 	var cf := ConfigFile.new()
 	cf.set_value("player", "name", player_name)
 	cf.set_value("player", "last_join", last_join)
