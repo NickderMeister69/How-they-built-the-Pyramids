@@ -238,6 +238,7 @@ func _client_run() -> void:
 	await _trader_run()
 	await _reroll_run()
 	await _fun_run()
+	await _ramp_run()
 	await _crown_run()
 	await _pack_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
@@ -660,6 +661,39 @@ func _reroll_run() -> void:
 		spec_ok = spec_ok and n == 1
 	check(world.state.coins == c0 - Cfg.SHABTI_REROLL_COST and str(world.state.offers) != before and spec_ok,
 		"Schabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
+
+## 0.9.3 Steinrampe: bauen (Richtung rastet ein), Figur steht auf der Schräge, nichts darf auf die Rampe.
+func _ramp_run() -> void:
+	var ws := world.state
+	var half := int(ws.layout.base_side / 2)
+	var k := BeltSim.key(-6, -(half + 4), 0)
+	var c := BeltSim.tile_center(ws, k)
+	await goto(c + Vector3(3.0, 0.1, -4.0))
+	world.req_build.rpc_id(1, "steinrampe", c + Vector3(0.4, 0, -0.3), WorldState.yaw_of_dir(0) + 0.3)
+	await wait(0.6)
+	var r := _first("steinrampe")
+	check(r >= 0, "Steinrampe gebaut (Client)")
+	if r < 0:
+		return
+	var o: Dictionary = ws.objects[r]
+	check((o.pos as Vector3).distance_to(c) < 0.01 and WorldState.ramp_dir(float(o.rot)) == 0 and ws.ramp_tiles(o.pos, o.rot).all(func(t): return ws.obj_tiles.get(t, -1) == r),
+		"Rampe rastet aufs Raster und in Richtung ein, belegt 3 Felder (Client)")
+	# Figur fällt auf die Mitte bzw. kurz vor das obere Ende: steht auf der Schräge
+	var L := Cfg.BRICK * Cfg.RAMP_LEN
+	await goto(c + Vector3(0, 4.0, 0))
+	await wait(1.0)
+	var y_mid := me().global_position.y - c.y
+	check(me().is_on_floor() and absf(y_mid - Cfg.BRICK * 0.5) < 0.5, "Figur steht auf der Rampenmitte (%.2f m über Grund)" % y_mid)
+	await goto(c + Vector3(0, 5.0, L * 0.5 - 0.6))
+	await wait(1.0)
+	var y_top := me().global_position.y - c.y
+	check(me().is_on_floor() and absf(y_top - Cfg.BRICK * (L - 0.6) / L) < 0.5, "Figur steht oben auf der Rampe (%.2f m, Stufe %.1f m)" % [y_top, Cfg.BRICK])
+	# Kiste auf ein Rampenfeld: abgelehnt
+	await goto(c + Vector3(3.0, 0.1, 0))
+	var n0 := ws.objects.size()
+	world.req_build.rpc_id(1, "crate", BeltSim.tile_center(ws, BeltSim.neighbor(k, 0)), 0.0)
+	await wait(0.5)
+	check(ws.objects.size() == n0, "Keine Kiste auf der Rampe")
 
 func _fun_run() -> void:
 	await goto(Vector3(-31.5, 0.1, -86.0))

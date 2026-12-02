@@ -39,6 +39,17 @@ func _run() -> void:
 				world.state.objects[oid].progress = 0.6
 			i += 1
 		world._apply_full_state()
+	# 0.9.3: Steinrampen im Zickzack am Südrand (mit --demo 7300 für drei fertige Schichten)
+	if args.has("ramps") and world.is_server():
+		var ws := world.state
+		var half := int(ws.layout.base_side / 2)
+		var i0 := -4
+		ws.add_object("steinrampe", BeltSim.tile_center(ws, BeltSim.key(i0, -(half + 1), 0)), WorldState.yaw_of_dir(1))
+		ws.add_object("steinrampe", BeltSim.tile_center(ws, BeltSim.key(i0, -half, 1)), WorldState.yaw_of_dir(3))
+		ws.add_object("steinrampe", BeltSim.tile_center(ws, BeltSim.key(i0, -half + 1, 2)), WorldState.yaw_of_dir(1))
+		var kr := ws.add_object("karren", BeltSim.tile_center(ws, BeltSim.key(i0 - 3, -(half + 2), 0)), PI * 0.5)
+		ws.objects[kr].bricks = [1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
+		world._apply_full_state()
 	if args.has("shabti") and world.is_server():
 		ShabtiSim.refresh_offers(world.state)
 		world.state.offers[0] = {"name": "Iti", "tier": 1, "str": 6, "spd": 5, "sta": 4, "skl": 6, "traits": ["feine_haende", "vorsaenger"], "price": 865}

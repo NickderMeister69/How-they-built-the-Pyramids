@@ -85,7 +85,11 @@ func _ready() -> void:
 	_slider(gr, "Renderauflösung", 0.5, 1.0, 0.01, Settings.render_scale, func(x): Settings.render_scale = x)
 	# --- Audio
 	var au := _page(tabs, "Audio")
-	_slider(au, "Gesamtlautstärke", 0.0, 1.0, 0.05, Settings.master_volume, func(x): Settings.master_volume = x)
+	_check(au, "Ton an", Settings.sound_on, func(b): Settings.sound_on = b)
+	_slider(au, "Gesamtlautstärke", 0.0, 1.0, 0.05, Settings.master_volume, func(x): Settings.master_volume = x; Settings.apply_audio())
+	_slider(au, "Effekte", 0.0, 1.0, 0.05, Settings.sfx_volume, func(x): Settings.sfx_volume = x; Settings.apply_audio(); Sfx.play("click", 0.0))
+	_slider(au, "Stimmen (Zurufe)", 0.0, 1.0, 0.05, Settings.voice_volume, func(x): Settings.voice_volume = x; Settings.apply_audio())
+	au.add_child(Ui.label("0 = stumm. Gilt sofort; gespeichert beim Schließen.", 13, Color(0.5, 0.4, 0.3)))
 	# --- Steuerung (Tasten belegen) und Hilfe
 	_build_controls(_page(tabs, "Steuerung"))
 	_build_help(_page(tabs, "Hilfe"))
@@ -253,6 +257,8 @@ static func help_text() -> String:
 	t += "Polieren ×2 Münzen, Schnitzen ×3, Glasieren ×5, Vergolden ×30. Gold wäschst du an der Siebschale aus Ton (im Takt drücken) und schmilzt es im Goldschmiedetiegel – heiß halten mit %s.\n" % _k("secondary")
 	t += h.call("Spaß und Chaos")
 	t += "Im Bauplan-Reiter „Spaß und Chaos“: Das [b]Horn des Pharaos[/b] (%s) treibt eine Minute lang das ganze Team an – Formen trocknen und alle laufen schneller. [b]Bastet[/b] (%s streicheln) schnurrt und lässt Formen in der Nähe schneller trocknen. Die [b]Palmenschleuder[/b] (%s) schießt dich samt deinen Ziegeln hoch auf die Pyramide. [b]Wurfmaschinen[/b]: Der [b]Ziegeltribok[/b] schleudert alle 5 s eine Salve aus 5 Ziegeln auf die Pyramide, der [b]Taubenschlag[/b] schickt alle 2 s eine Taube mit einem Ziegel los – beide füllst du von Hand (%s) oder per Band. Das [b]Tonkatapult[/b] klatscht Ton auf alle leeren Formen in der Nähe auf einmal. Die [b]Conga-Trommel[/b] hebst du mit %s auf; %s trommelt, und Shabti in der Nähe lassen alles fallen und tanzen Polonaise hinter dir her – nochmal %s, und sie bleiben stehen. An der [b]Garderobe[/b] (Ausruhen & Trainieren) wählst du die Farbe deiner Handschuhe und Schuhe. Mit dem [b]Maurermeißel[/b] (Reiter „Pyramide“, einmal 150 Münzen) schlägst du einen Ziegel wieder heraus – er ist dann weg.\n" % [_k("interact"), _k("interact"), _k("interact"), _k("primary"), _k("interact"), _k("primary"), _k("primary")]
+	t += "Die [b]Steinrampe[/b] (Reiter „Pyramide“, 25) ist drei Felder lang und steigt eine Stufe an; %s dreht sie beim Bauen in die Richtung, in die es hinaufgehen soll. Wer einen Karren schiebt, kann nicht klettern – über Rampen kommt er trotzdem nach oben: Rampe hinauf, oben seitlich auf die nächste Stufe, dort die nächste Rampe in die Gegenrichtung (Zickzack).\n" % _k("rotate")
+	t += "[b]Ton:[/b] Unter Einstellungen → Audio schaltest du den Ton ganz aus oder regelst Gesamtlautstärke, Effekte und Stimmen (Zurufe) einzeln – 0 ist stumm.\n"
 	t += h.call("Nil-Kai und Händler")
 	t += "Ab 2.000 Ziegeln legt alle paar Minuten ein [b]Händlerboot[/b] am Nil-Kai an und bleibt 4 Minuten. Am Kai %s öffnest du sein Angebot: Nimm eine Karte an (Münzen sofort), dann bring die Waren von Hand (%s am Kai) oder per Förderband hin. Belohnungen: Vergoldete Handschuhe (4 Ziegel pro Klick), Ras Almanach (schneller trocknen) oder der Bauplan für den Sonnenobelisken.\n" % [_k("interact"), _k("primary")]
 	t += h.call("Die Spitze krönen")

@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 02.12.2026 (Version 0.9.3)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 291/291. Neu: alle Sounds auf Zielpegel, nichts übersteuert; Schritte leiser als Aufprall; WAVs in `build/sounds`; Effekte auf 0 / Ton aus schalten wirklich stumm; Rampe: Richtung ↔ Drehwinkel, 3 Felder in einer Reihe, nur frei und gestützt, Zickzack auf der ersten Schicht, blockiert 3 Pyramidenzellen, keine zweite Rampe am selben Ort, Bauplan 25 im Reiter „Pyramide“ |
+| 2-Instanzen-Netzwerktest | ✅ 114/114 Client, Prüfsummen identisch. Neu: Gast baut Rampe (rastet auf Raster und Richtung ein, 3 Felder), Figur steht auf der Mitte (1,27 m) und oben (2,32 m), Kiste auf der Rampe abgelehnt |
+| Rendering | ✅ `docs/screenshots/v093_rampe.png` (drei Rampen im Zickzack an der Südkante, Karren daneben) |
+| Nicht automatisch getestet | Sounds anhören; mit Karren per Tastatur die Rampe hinaufschieben; Audio-Regler im Menü von Hand |
+
 ## Testbericht – 02.12.2026 (Version 0.9.2)
 
 | Test | Ergebnis |

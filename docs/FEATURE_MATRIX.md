@@ -1,5 +1,7 @@
 # Feature-Matrix – Referenzspiel vs. Nachbau
 
+> **Update 0.9.3:** Steinrampe (Reiter „Pyramide“). Neue, weichere eigene Sounds; Lautstärke für Effekte und Stimmen getrennt, Ton ganz aus.
+>
 > **Update 0.9.2:** Mechaniken und Werte bleiben am Original ausgerichtet; Kartentexte, Namensvorschläge und der Titel auf der Prestige-Karte sind jetzt eigene Formulierungen. Die Spalte „Original“ beschreibt weiter das Referenzspiel.
 >
 > **Update 0.5:** Förderbänder (Schilfband, Rampe, Splitter, Merger, Sortierer), Lagerhaus, Rollsteig, Kiste 40 mit Formen daneben, Arbeitsposten-Jobs schleppen/schlammen/bauen und Geschmierte Rollen – Namen, Texte und Preise aus den Bauplan-Menüs der Videos.
@@ -37,7 +39,7 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Nil-Kai / Nilhändler | Boot legt am Kai an, 4 Min. Handelszeit, „DER NILHÄNDLER“ mit 3 Karten (Vergoldete Handschuhe, Ras Almanach, Sonnenobelisk), ANNEHMEN/VERWERFEN, Waren per Band oder von Hand | Video v5 2:26–2:28 | ✅ 0.8.6; Freischaltung 2.000 Ziegel, Preisschwankung ±20 % und keine Erstattung sind [A] |
 | Shabti-Spezialgebiete, Neu würfeln | – (nicht im Original gesehen) | Spielerwunsch | ✅ 0.8.6 als **eigene Ergänzung**: 8 Spezialgebiete (★), Neu würfeln für 100 Münzen |
 | Reiter „Spaß und Chaos“ | 9 Karten: Peitsche des Aufsehers, Conga-Trommel, Bastet, Sänfte des Pharaos, Horn des Pharaos, Palmenschleuder, Tonkatapult, Ziegeltribok, Taubenschlag | Video v5 0:54:06 | 🟡 0.8.9/0.9.0: Peitsche (mit Protest), Horn, Bastet, Palmenschleuder, Tonkatapult, Ziegeltribok, Taubenschlag, Conga-Trommel ✅ (0.9.1); Sänfte offen |
-| Reiter „Pyramide“ | 6 Karten: Steinrampe, Maurermeißel, Gerüstplattform, Breite Gerüstplattform, Schlittenaufzug, Ziegeltribok | Video v5 0:25:00 | 🟡 0.9.0: Maurermeißel, Ziegeltribok ✅; Steinrampe, Gerüstplattformen, Schlittenaufzug offen |
+| Reiter „Pyramide“ | 6 Karten: Steinrampe, Maurermeißel, Gerüstplattform, Breite Gerüstplattform, Schlittenaufzug, Ziegeltribok | Video v5 0:25:00 | 🟡 0.9.0: Maurermeißel, Ziegeltribok ✅; 0.9.3: Steinrampe ✅; Gerüstplattformen, Schlittenaufzug offen |
 | Spielende | Schicht-Banner mit Bonus, Schlussstein „TO THE SUMMIT“, „Name your pyramid“, Prestige-Tafel mit Posten, Auszeichnungen, Multiplikatoren und Rang; danach Mutterschiff „PACK UP THE CAMP“ und Globus mit Weltrangliste | Video v2 72:30–75:55 | ✅ 0.8.7/0.8.8: Banner, Krönung, Prestige-Tafel, Mutterschiff mit Lagerabbau und Abflug; Globus/Weltrangliste nicht machbar ohne Online-Dienst |
 | Automatisierung | Produktion bauen, verbinden, automatisieren | S | 🟡 Lehmtrichter, Formen → Kiste daneben, Förderbänder, Lager, Shabti-Jobs; Antrieb offen |
 | Nach der Pyramide | Monumente errichten, Segnungen erhalten | S | ⬜ Phase 8 |

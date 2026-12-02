@@ -58,6 +58,7 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"tonkatapult": _build_catapult()
 		"taubenschlag": _build_dovecote()
 		"schilfliege": _build_cot()
+		"steinrampe": _build_ramp()
 		"obelisk", "anubis", "tempel", "sphinx", "koloss": _build_monument()
 		"polierstein": _build_polish()
 		"karren": _build_trolley()
@@ -111,6 +112,37 @@ func _collider(size: Vector3, pos: Vector3, layer_body: StaticBody3D = null) -> 
 	cs.shape = b
 	cs.position = pos
 	(layer_body if layer_body else self).add_child(cs)
+
+## Steinrampe: Keil aus Sandstein, RAMP_LEN Felder lang, eine Stufe hoch; steigt zur lokalen -Z-Seite an
+## (= Blickrichtung des Drehwinkels). Kollision ist derselbe Keil, damit man (auch mit Karren) hinaufläuft.
+func _build_ramp() -> void:
+	var b := Cfg.BRICK
+	var l := b * Cfg.RAMP_LEN
+	var mi := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(l, b, b)
+	pm.left_to_right = 1.0          # senkrechte Kante bei +x → nach der Drehung bei -z
+	mi.mesh = pm
+	mi.material_override = WorldBuilder.mat(Color(0.80, 0.69, 0.50))
+	mi.position = Vector3(0, b * 0.5, 0)
+	mi.rotation.y = PI * 0.5
+	add_child(mi)
+	# dunklere Fugen quer über die Lauffläche
+	var ang := atan2(b, l)
+	for i in range(1, Cfg.RAMP_LEN * 2):
+		var z := l * 0.5 - i * (l / (Cfg.RAMP_LEN * 2))
+		var y := (l * 0.5 - z) / l * b
+		var seam := _part(Vector3(b * 0.98, 0.04, 0.08), Vector3(0, y + 0.01, z), Color(0.62, 0.52, 0.38))
+		seam.rotation.x = ang
+	var cs := CollisionShape3D.new()
+	var shape := ConvexPolygonShape3D.new()
+	var h := b * 0.5
+	shape.points = PackedVector3Array([
+		Vector3(-h, 0, l * 0.5), Vector3(h, 0, l * 0.5),
+		Vector3(-h, 0, -l * 0.5), Vector3(h, 0, -l * 0.5),
+		Vector3(-h, b, -l * 0.5), Vector3(h, b, -l * 0.5)])
+	cs.shape = shape
+	add_child(cs)
 
 func _sign(text: String, pos: Vector3, size := 72) -> void:
 	WorldBuilder.sign_board(self, pos, text, 0.0, size, 0.0048)
@@ -1199,6 +1231,8 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			else:
 				t.sub = str(Cfg.PLANS.conga.short)
 				t.lines.append(["E", "Aufheben"])
+		"steinrampe":
+			t.sub = "Eine Stufe hinauf – lauf oder schieb den Karren hoch, oben seitlich weiter"
 		"garderobe":
 			t.sub = str(Cfg.PLANS.garderobe.short)
 			t.lines.append(["E", "Vor den Spiegel treten"])

@@ -1,5 +1,14 @@
 # Entwicklungsstand
 
+**Version 0.9.3 · 02.12.2026 · Steinrampe, neue Sounds, Lautstärke-Regler**
+
+## Neu in 0.9.3 (getestet)
+
+- **Steinrampe** (Reiter „Pyramide“, 25 [V], jedes weitere +5 [A]): ein Steinkeil, drei Felder lang [V „drei Blöcke lang“], steigt eine Stufe an. R dreht beim Bauen (rastet auf die vier Rasterrichtungen ein), sie rastet aufs 2,5-m-Raster. Erlaubt auf dem Boden und auf der Pyramide, wenn alle drei Felder frei und gestützt sind (Boden oder Ziegel darunter); blockiert Pyramidenzellen, auf denen sie liegt; nichts anderes darf auf ihre Felder. Begehbar über eine eigene Keil-Kollision – damit kommt man **auch mit dem Karren** nach oben (Karrenschieber können nicht klettern). Im Zickzack an der Stufenkante entlang erreicht man Stufe um Stufe [V „leg sie im Zickzack“].
+- **Neue Sounds:** alle Effekte neu erzeugt – gefiltertes statt rohes Rauschen, Glocken- statt Piepstöne, weiches Ein-/Ausblenden, einheitliche, eher leise Pegel; Schritte haben einen eigenen leisen Sand-Sound statt des Aufprall-Geräuschs. Zum Probehören legen die Logik-Tests alle Sounds als WAV in `build/sounds/` ab.
+- **Lautstärke** (Einstellungen → Audio): „Ton an“, Gesamtlautstärke, Effekte, Stimmen (Zurufe). 0 = wirklich stumm (Bus stumm geschaltet). Gilt sofort, gespeichert in `settings.cfg`.
+- Hilfe ergänzt. Protokoll 19.
+
 **Version 0.9.2 · 02.12.2026 · Eigene Texte statt Originaltexte**
 
 ## Neu in 0.9.2 (getestet)
@@ -412,7 +421,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
    - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
-7. **Reiter „Pyramide“** [V v5 0:25:00]: Steinrampe (25), Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800). Maurermeißel und Ziegeltribok sind drin (0.9.0).
+7. **Reiter „Pyramide“** [V v5 0:25:00]: Gerüstplattform (40), Breite Gerüstplattform (70), Schlittenaufzug (frei ab 800). Maurermeißel und Ziegeltribok sind drin (0.9.0), Steinrampe (0.9.3).
 8. **Rest von „Spaß und Chaos“** [V v5 0:54:06]: Sänfte des Pharaos (250).
 9. **Ausruhen & Trainieren** [V v5 2:25:54]: Mittagsherd (150, „Getränke brauen, Crew bedienen. Jedes Glas ist ein Segen.“) – welche Zutaten und Segen es gibt, zeigt das Video nicht.
 
@@ -420,6 +429,9 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
 
 ## Bekannte Probleme / Einschränkungen
+
+- Steinrampe: Der geschobene Karren folgt dem Schieber auf dessen Höhe und sinkt auf der Schräge optisch etwas ein (keine Auswirkung auf Spiel oder Netzwerk). Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
+- Sounds sind nur über Pegel/Länge geprüft, nicht angehört; Nicks Rückmeldung steht aus.
 
 - Die Windows-EXE ist noch nicht auf Windows getestet (nur ihr Spielpaket unter Linux).
 - Online über zwei reale Netzwerke noch nicht erprobt.

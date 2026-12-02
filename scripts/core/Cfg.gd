@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.2"
+const GAME_VERSION := "0.9.3"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 18
+const NET_PROTOCOL := 19
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -150,6 +150,7 @@ const TRIBOK_RANGE := 30.0            # [A] m
 const TAUBEN_CAP := 20                # [A] Ziegel im Schlag
 const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
 const TAUBEN_RANGE := 45.0            # [A] m
+const RAMP_LEN := 3                   # [V] Steinrampe: „drei Blöcke lang“ (Felder à 2,5 m), steigt eine Stufe
 const THROW_FLIGHT := 0.8             # s Flugzeit (nur Anzeige)
 const PALM_FLIGHT := 2.4
 const CONGA_RANGE := 10.0             # [A] m: so weit hören die Shabti die Trommel
@@ -332,6 +333,10 @@ const PLANS := {
 	"ziegeltribok": {"name": "Ziegeltribok", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 400, "unlock": 1200,
 		"short": "Wirft ganze Ziegelladungen auf die Pyramide.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Zahnradhand). Alle 5 s schleudert es eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
+	# Steinrampe [V v5 0:25:00: Preis 25, „eine Stufe hoch, drei Blöcke lang“, Karren fahren hinauf, Zickzack]; Preisaufschlag [A]
+	"steinrampe": {"name": "Steinrampe", "cat": "pyramide", "cost": 25, "step": 5, "unlock": 0, "grid": true,
+		"short": "Ein schräger Steinweg eine Stufe hinauf – auch mit Karren.",
+		"desc": "Drei Felder lang, steigt um eine Pyramidenstufe. R dreht sie in die Richtung, in die es hinaufgeht. Oben rollst du seitlich auf die nächste Stufe; mehrere Rampen im Zickzack bringen dich samt Karren nach oben."},
 	"meissel": {"name": "Maurermeißel", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
 		"short": "Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren.",
 		"desc": "Einmal kaufen, dann mit dem Hammer auswählen: Linksklick auf einen Pyramidenziegel schlägt ihn heraus. Nur Ziegel, auf denen nichts liegt."},

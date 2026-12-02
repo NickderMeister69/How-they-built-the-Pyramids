@@ -63,6 +63,8 @@ func start_build(plan_id: String) -> void:
 	belt_dir = BeltSim.dir_from_yaw(player.rotation.y)
 	var s := World.footprint(plan_id)
 	(_build_ghost.mesh as BoxMesh).size = Vector3(s * 1.6, 1.0 if not WorldState.is_monument(plan_id) else 3.0, s * 1.6)
+	if plan_id == "steinrampe":
+		(_build_ghost.mesh as BoxMesh).size = Vector3(Cfg.BRICK, Cfg.BRICK * 0.5, Cfg.BRICK * Cfg.RAMP_LEN)
 	player.set_tool(Player.TOOL_HAMMER)
 
 func _world() -> World:
@@ -393,11 +395,16 @@ func _update_build_ghost(w: World, hit: Dictionary) -> void:
 		return
 	_build_pos = hit.position
 	_build_pos.y = 0.0 if _build_pos.y < 0.6 else _build_pos.y
+	var rot := build_rot
+	if build_plan == "steinrampe":
+		# wie beim Server: aufs Raster und auf eine der vier Richtungen einrasten
+		_build_pos = w.snap_to_grid(_build_pos)
+		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(build_rot))
 	_build_ghost.visible = true
 	_build_ghost.global_position = _build_pos + Vector3(0, (_build_ghost.mesh as BoxMesh).size.y * 0.5, 0)
-	_build_ghost.rotation.y = build_rot
+	_build_ghost.rotation.y = rot
 	var price := Cfg.plan_price(build_plan, int(w.state.plans_bought.get(build_plan, 0)))
-	var ok := w.state.coins >= price and w.placement_free(_build_pos, build_plan)
+	var ok := w.state.coins >= price and w.placement_free(_build_pos, build_plan, false, rot)
 	(_build_ghost.material_override as StandardMaterial3D).albedo_color = Color(0.4, 0.8, 1.0, 0.35) if ok else Color(1, 0.35, 0.3, 0.35)
 
 func _unhandled_input(event: InputEvent) -> void:

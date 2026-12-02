@@ -705,7 +705,9 @@ func req_build(plan_id: String, pos: Vector3, rot: float) -> void:
 		return
 	if Cfg.PLANS[plan_id].get("grid", false):
 		pos = snap_to_grid(pos)
-	if not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"]):
+	if plan_id == "steinrampe":
+		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(rot))
+	if not placement_free(pos, plan_id, plan_id in ["arbeitsposten", "lager", "crate"], rot):
 		ev_toast.rpc_id(s, "Hier ist kein Platz.")
 		return
 	if plan_id == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
@@ -731,9 +733,20 @@ func snap_to_grid(pos: Vector3) -> Vector3:
 	var k := BeltSim.world_to_tile(state, pos)
 	return BeltSim.tile_center(state, k)
 
-func placement_free(pos: Vector3, type := "", on_pyramid_ok := false) -> bool:
+func placement_free(pos: Vector3, type := "", on_pyramid_ok := false, rot := 0.0) -> bool:
+	# Steinrampe: eigene Feldprüfung (drei Felder, gestützt), darf an und auf die Pyramide
+	if type == "steinrampe":
+		if not state.ramp_ok(pos, rot) or pos.z < WorldBuilder.BANK_Z - 1.0:
+			return false
+		for o in state.objects.values():
+			if o.type != "steinrampe" and (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
+				return false
+		return true
 	for k in state.object_tiles({"type": type, "pos": pos}):
 		if state.belts.has(k) or state.shafts.has(k) or state.shaft_alias.has(k):
+			return false
+		# nichts auf eine Steinrampe stellen
+		if state.obj_tiles.has(k) and state.objects.has(state.obj_tiles[k]) and state.objects[state.obj_tiles[k]].type == "steinrampe":
 			return false
 		var c := BeltSim.unkey(k)
 		if BeltSim.solid(state, c.x, c.y, c.z) or (c.z > 0 and not BeltSim.solid(state, c.x, c.y, c.z - 1)):

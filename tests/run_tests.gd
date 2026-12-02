@@ -151,6 +151,8 @@ func _initialize() -> void:
 	_fun_tests()
 	_throw_tests()
 	_text_tests()
+	_sound_tests()
+	_ramp_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1325,3 +1327,81 @@ func _text_tests() -> void:
 		if FileAccess.get_file_as_string(p).to_lower().contains("how they built"):
 			hit.append(p)
 	check(hit.is_empty(), "Originaltitel kommt im Spiel nicht vor %s" % [hit])
+
+## 0.9.3: neue Sounds (gleichmäßige Pegel, nichts übersteuert) und Lautstärke-Busse
+func _sound_tests() -> void:
+	var sfx = load("res://scripts/autoload/Sfx.gd").new()
+	sfx._ready()
+	var bad := []
+	for k in sfx.PEAK:
+		var pk: float = sfx.peak_of(k)
+		if absf(pk - float(sfx.PEAK[k])) > 0.02:
+			bad.append("%s=%.2f" % [k, pk])
+	check(bad.is_empty(), "Alle Sounds auf ihren Zielpegel normiert, keiner übersteuert %s" % [bad])
+	check(sfx.peak_of("step") < sfx.peak_of("thud") * 0.5, "Schritte deutlich leiser als ein Aufprall")
+	var n: int = sfx.export_wavs(ProjectSettings.globalize_path("res://build/sounds"))
+	check(n >= sfx.PEAK.size(), "Sounds als WAV zum Probehören gespeichert (build/sounds, %d Dateien)" % n)
+	sfx.free()
+	var st = root.get_node_or_null("Settings")
+	if st == null:
+		check(false, "Settings-Autoload fehlt")
+		return
+	var keep := [st.master_volume, st.sfx_volume, st.voice_volume, st.sound_on]
+	st.sfx_volume = 0.0
+	st.apply_audio()
+	var bs := AudioServer.get_bus_index("SFX")
+	var bv := AudioServer.get_bus_index("Stimmen")
+	check(bs > 0 and bv > 0 and AudioServer.is_bus_mute(bs) and not AudioServer.is_bus_mute(0), "Effekte auf 0: Effekt-Bus stumm, Rest läuft")
+	st.sfx_volume = 0.5
+	st.sound_on = false
+	st.apply_audio()
+	check(AudioServer.is_bus_mute(0) and not AudioServer.is_bus_mute(bs), "Ton aus: alles stumm (Master)")
+	st.sound_on = true
+	st.apply_audio()
+	check(not AudioServer.is_bus_mute(0) and absf(AudioServer.get_bus_volume_db(bs) - linear_to_db(0.5)) < 0.01, "Ton an, Effekte auf 50 %")
+	st.master_volume = keep[0]; st.sfx_volume = keep[1]; st.voice_volume = keep[2]; st.sound_on = keep[3]
+	st.apply_audio()
+
+## 0.9.3: Steinrampe – drei Felder in Blickrichtung, nur frei und gestützt, blockiert Pyramidenzellen
+func _ramp_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Rampe")
+	var d := 2   # steigt nach -z an
+	var rot := WorldState.yaw_of_dir(d)
+	check(WorldState.ramp_dir(rot) == d and WorldState.ramp_dir(WorldState.yaw_of_dir(1)) == 1 and WorldState.ramp_dir(WorldState.yaw_of_dir(3)) == 3 and WorldState.ramp_dir(WorldState.yaw_of_dir(0)) == 0, "Drehwinkel und Rampenrichtung passen zusammen")
+	# auf dem Boden vor der Pyramide (Südseite, weit genug weg)
+	var half := int(ws.layout.base_side / 2)
+	var far := BeltSim.tile_center(ws, BeltSim.key(0, -(half + 6), 0))
+	var tiles := ws.ramp_tiles(far, rot)
+	var c0 := BeltSim.unkey(tiles[0])
+	var c2 := BeltSim.unkey(tiles[2])
+	check(tiles.size() == Cfg.RAMP_LEN and c0.x == c2.x and absi(c0.y - c2.y) == Cfg.RAMP_LEN - 1 and c0.z == 0, "Rampe belegt %d Felder in einer Reihe" % Cfg.RAMP_LEN)
+	check(ws.ramp_ok(far, rot), "Auf freiem Boden darf eine Rampe liegen")
+	# schwebend auf Stufe 1 ohne Ziegel darunter: nicht erlaubt
+	check(not ws.ramp_ok(far + Vector3(0, Cfg.BRICK, 0), rot), "Ohne Ziegel darunter keine Rampe auf Stufe 1")
+	# auf der ersten Schicht: erst Ziegel legen, dann Rampe drauf (Stufe 1)
+	var on := BeltSim.tile_center(ws, BeltSim.key(0, -half, 1))
+	for k in ws.ramp_tiles(on, WorldState.yaw_of_dir(1)):
+		var c := BeltSim.unkey(k)
+		var cell := BeltSim.pyramid_cell(ws, c.x, c.y, 0)
+		if cell >= 0:
+			ws.placed[cell] = Cfg.MAT_PLAIN
+	check(ws.ramp_ok(on, WorldState.yaw_of_dir(1)), "Auf gelegten Ziegeln der ersten Schicht darf eine Rampe liegen (Zickzack an der Kante)")
+	var oid := ws.add_object("steinrampe", on, WorldState.yaw_of_dir(1))
+	# eine zweite Rampe auf noch unbebauter Pyramidenfläche (Schicht 1, Boden): blockiert die Zellen darunter
+	var inner := BeltSim.tile_center(ws, BeltSim.key(0, -half + 3, 0))
+	check(ws.ramp_ok(inner, WorldState.yaw_of_dir(1)), "Rampe auf unbebauter Pyramidenfläche erlaubt")
+	ws.add_object("steinrampe", inner, WorldState.yaw_of_dir(1))
+	var blocked := 0
+	for k in ws.ramp_tiles(inner, WorldState.yaw_of_dir(1)):
+		var c := BeltSim.unkey(k)
+		var cell := BeltSim.pyramid_cell(ws, c.x, c.y, c.z)
+		if cell >= 0 and ws.blocked.has(cell):
+			blocked += 1
+	check(blocked == Cfg.RAMP_LEN, "Rampe blockiert die %d Pyramidenzellen, auf denen sie liegt" % Cfg.RAMP_LEN)
+	check(not ws.ramp_ok(on, WorldState.yaw_of_dir(1)) and ws.ramp_ok(on, WorldState.yaw_of_dir(1), oid), "Zweite Rampe auf derselben Stelle abgelehnt")
+	# Ziegel im Weg
+	var cell0 := BeltSim.pyramid_cell(ws, c0.x, c0.y, 0)
+	check(cell0 < 0, "Testfeld für den Boden liegt außerhalb der Pyramide")
+	var p := Cfg.PLANS.steinrampe
+	check(p.cat == "pyramide" and int(p.cost) == 25 and bool(p.grid), "Bauplan Steinrampe im Reiter Pyramide, 25 Münzen [V]")

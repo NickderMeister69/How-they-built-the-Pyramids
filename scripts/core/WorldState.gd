@@ -150,10 +150,45 @@ static func footprint(type: String) -> float:
 		"sonnenobelisk": return 1.5
 		"ziegeltribok", "tonkatapult", "taubenschlag": return 2.4
 		"rack": return 2.2
+		"steinrampe": return 1.25   # Abstand zur Mitte; die Länge prüft ramp_ok über die Felder
 	return 1.6
+
+## Steinrampe: Blickrichtung (BeltSim.DIRS-Index) = Richtung, in die sie ansteigt.
+static func ramp_dir(rot: float) -> int:
+	return BeltSim.dir_from_yaw(rot)
+
+## Drehwinkel (yaw) zu einer Rasterrichtung – Gegenstück zu BeltSim.dir_from_yaw.
+static func yaw_of_dir(d: int) -> float:
+	return [PI, -PI * 0.5, 0.0, PI * 0.5][d]
+
+## Felder der Steinrampe: Mittelfeld und je eins davor und dahinter, alle auf derselben Stufe.
+func ramp_tiles(pos: Vector3, rot: float) -> Array:
+	var c := BeltSim.unkey(BeltSim.world_to_tile(self, pos))
+	var dv: Vector2i = BeltSim.DIRS[ramp_dir(rot)]
+	var out := []
+	for s in range(-(Cfg.RAMP_LEN / 2), Cfg.RAMP_LEN - Cfg.RAMP_LEN / 2):
+		out.append(BeltSim.key(c.x + dv.x * s, c.y + dv.y * s, c.z))
+	return out
+
+## Darf hier eine Steinrampe liegen? Alle Felder frei (keine Ziegel, Bänder, Wellen, Gebäude)
+## und gestützt (Boden oder ein Ziegel darunter). ignore = Objekt, das nicht zählt (die Rampe selbst).
+func ramp_ok(pos: Vector3, rot: float, ignore := -1) -> bool:
+	for k in ramp_tiles(pos, rot):
+		var c := BeltSim.unkey(k)
+		if belts.has(k) or shafts.has(k) or shaft_alias.has(k):
+			return false
+		if obj_tiles.has(k) and int(obj_tiles[k]) != ignore:
+			return false
+		if BeltSim.solid(self, c.x, c.y, c.z):
+			return false
+		if c.z > 0 and not BeltSim.solid(self, c.x, c.y, c.z - 1):
+			return false
+	return true
 
 ## Rasterfelder, die ein Objekt belegt (für Bänder und blockierte Pyramidenzellen).
 func object_tiles(o: Dictionary) -> Array:
+	if o.type == "steinrampe":
+		return ramp_tiles(o.pos, float(o.get("rot", 0.0)))
 	var rel: Vector3 = (o.pos as Vector3) - layout.center
 	var lvl := maxi(0, int(floor((rel.y + 0.3) / Cfg.BRICK)))
 	var r := footprint(o.type) * 0.7

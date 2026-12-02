@@ -63,6 +63,7 @@
 ## Pyramide
 | Name | Preis | jedes weitere | frei ab | Beschreibung |
 |---|---|---|---|---|
+| Steinrampe | 25 | +5 | sofort | Ein schräger Steinweg eine Stufe hinauf – auch mit Karren. |
 | Maurermeißel | 150 | +0 | sofort | Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren. |
 | Ziegeltribok | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 
@@ -97,4 +98,4 @@ Jedes Monument gibt es einmal pro Team. Der Segen hängt von der Qualität der e
 | Ziegeltribok | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 | Taubenschlag | 2.800 | +800 | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
 
-Stand: Version 0.9.2 (aus GAME_VERSION in Cfg.gd)
+Stand: Version 0.9.3 (aus GAME_VERSION in Cfg.gd)

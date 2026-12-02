@@ -9,6 +9,9 @@ var player_name := "Spieler"
 var mouse_sensitivity := 0.12
 var fov := 75.0
 var master_volume := 0.8
+var sfx_volume := 0.7        # Effekte (Bus „SFX“)
+var voice_volume := 0.6      # Brabbel-Stimmen der Zurufe (Bus „Stimmen“)
+var sound_on := true         # Ton ganz aus/an
 var fullscreen := false
 var vsync := true
 var shadows := 2          # 0 aus, 1 mittel, 2 hoch
@@ -167,6 +170,9 @@ func load_settings() -> void:
 	max_fps = cf.get_value("video", "max_fps", max_fps)
 	render_scale = cf.get_value("video", "render_scale", render_scale)
 	master_volume = cf.get_value("audio", "master", master_volume)
+	sfx_volume = cf.get_value("audio", "sfx", sfx_volume)
+	voice_volume = cf.get_value("audio", "voice", voice_volume)
+	sound_on = cf.get_value("audio", "on", sound_on)
 	view_mode = int(cf.get_value("video", "view_mode", 1 if bool(cf.get_value("video", "third_person", false)) else 0))
 	keys = {}
 	if cf.has_section("keys"):
@@ -206,6 +212,9 @@ func save_settings() -> void:
 	cf.set_value("video", "max_fps", max_fps)
 	cf.set_value("video", "render_scale", render_scale)
 	cf.set_value("audio", "master", master_volume)
+	cf.set_value("audio", "sfx", sfx_volume)
+	cf.set_value("audio", "voice", voice_volume)
+	cf.set_value("audio", "on", sound_on)
 	cf.set_value("video", "view_mode", view_mode)
 	for a in keys:
 		cf.set_value("keys", a, keys[a])
@@ -217,7 +226,23 @@ func save_settings() -> void:
 		cf.set_value("tut", k, int(tut_progress[k]))
 	cf.save(PATH)
 
+## Lautstärken auf die Busse legen. 0 oder „Ton aus“ schaltet den Bus wirklich stumm.
+func apply_audio() -> void:
+	for nm in ["SFX", "Stimmen"]:     # gleiche Namen wie Sfx.BUS_SFX / Sfx.BUS_VOICE
+		if AudioServer.get_bus_index(nm) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, nm)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	for b in [["Master", master_volume], ["SFX", sfx_volume], ["Stimmen", voice_volume]]:
+		var i := AudioServer.get_bus_index(b[0])
+		if i < 0:
+			continue
+		var v: float = b[1]
+		AudioServer.set_bus_mute(i, v <= 0.001 or (i == 0 and not sound_on))
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.0001)))
+
 func apply() -> void:
+	apply_audio()
 	if DisplayServer.get_name() == "headless":
 		changed.emit()
 		return
@@ -236,5 +261,4 @@ func apply() -> void:
 	vp.msaa_3d = Viewport.MSAA_4X if antialias == 3 and not fsr2 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if antialias == 1 and not fsr2 else Viewport.SCREEN_SPACE_AA_DISABLED
 	vp.use_taa = antialias == 2 and not fsr2
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
 	changed.emit()
