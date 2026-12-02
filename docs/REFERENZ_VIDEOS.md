@@ -288,3 +288,84 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 **Gold auf Bändern** (v5 1:47:41): Laut Hilfetext fahren Goldsplitter auf Bändern und füllen eine Goldtruhe [V]. Wie die Splitter auf dem Band aussehen, ist nicht sicher erkennbar [B].
 
 **Nicht durchgesehen:** v5 0:00–1:33, v2 0:00–0:50, große Teile von v3, vI, vG und vS. Höhere Upgrade-Stufen könnten dort noch auftauchen.
+
+## Händler am Nil-Kai, Mittagsherd-Rezepte, Shabti-Eigenschaften (ausgewertet nach 0.9.8)
+Agent `video-auswertung` (Sonnet), alle 6 Videos im 6-s-Raster per OCR, Treffer im Einzelbild nachgelesen, rund um Händlerankünfte 2–4 s. Zeitstempel ±3 s. Belegbilder: `build\video_frames\treffer5\belege\` (Name = Kürzel_h_mm_ss). Zitate nur als Beleg, nicht ins Spiel übernehmen.
+
+### Händlerbesuch allgemein [V]
+- Karte: Kopf „Nilhändler · <Name>“ mit Abfahrt-Countdown, drei Karten je Besuch, je Annehmen/Verwerfen. Fußtext: Preise ändern sich bei jedem Besuch, Waren per Band oder von Hand zum Kai, „Das Boot wartet nicht!“.
+- Ablauf-Meldungen: Boot fährt den Nil hinauf → legt an („… min to trade!“, etwa 4:00) → „legt in 30 s ab – letzte Geschäfte!“ → fährt weiter.
+- Kai: Bauplan 1.500 [V vI 0:46:42], nur ein Kai pro Welt [V]. Tooltip ohne Boot: „kommt in etwa 2 Minuten wieder“ [V vI 0:46:48, v5 2:26:20].
+- Preise steigen mit dem Fortschritt: Sarı-Kola-Kiste 250 (vI 0:47) gegenüber 1.250 (v5 2:58) [B].
+- Kartenarten: Team-Segen (10 Min.), Proviant (auf dem Kai), Mittagsherd-Zutat (Freischaltung), Handschuhe fürs Team, Team-Upgrade für alle, Bauplan fürs Team, Schuhwerk fürs Team [V].
+
+### Alle gefundenen Karten
+| Video/Zeit | Händler, Kasse | Karte (Original) | Art | Wirkung [V] | Preis [V] |
+|---|---|---|---|---|---|
+| vI 0:47:24 | Old Sennefer, 863 | Thoth's Wisdom | Segen 10 Min. | Shabti lernen doppelt so schnell | 450 |
+| | | Swift Current | Segen 10 Min. | Bänder +25 % | 150 + 115 Lehmziegel |
+| | | Crate of Sarı Kola | Proviant | 6 Flaschen auf dem Kai: mit Ziegeln schneller laufen +25 %, Schöpfen +25 %, rülpsen; Freunde bedienen, Tablett abstellen, selbst trinken (Tooltip vI 0:47:42) | 250 |
+| v2 0:55:24 | Auntie Meritamun, 14,3K, Abfahrt 3:25 | Linen Wraps | Handschuhe | 2 Ziegel pro Klick (Ziel + nächster freier) | 400 + 40 kg Ton + 125 Lehmziegel |
+| | | Yellow Syrup | Herd-Zutat | dauerhaft frei, geht nie aus | 2.700 (gewählt, Kasse danach 11,5K [B]) |
+| | | Weights of Montu | Team-Upgrade | Trainingsgerät +1 für alle (Stufe 3 → 4 von 5) | 700 + 600 Lehmziegel |
+| vS 0:58:47 | Kapitän Chaemwese, 613, Abfahrt 0:17 | Sun of Ra | Segen 10 Min. | Glasuröfen +25 %, Schmelztiegel 30 % heißer | 180 + 20 Lehmziegel + 25 Goldplättchen (angenommen) |
+| | | Gerste | Herd-Zutat | dauerhaft frei | 1.450 (Kasse 613, 877 fehlen) |
+| | | Schilfläufer | Schuhwerk | 5 % schneller laufen | 1.500 |
+| v5 2:28:24 | Händlerin Tiye, 5.102, Abfahrt 3:49 | Vergoldete Handschuhe | Handschuhe, selten | 4 Ziegel pro Klick | 2.400 + 50 Goldplättchen + 75 glasierte |
+| | | Ras Almanach | Team-Upgrade | Sonnentrocknung +1 (Stufe 1 → 2 von 5) | 3.200 |
+| | | Sonnenobelisk | Bauplan | Formen im Umkreis 7 m trocknen 60 % schneller | 1.850 + 15 goldene + 75 kg Ton |
+| v5 2:58:12 | Kapitän Ahmose, 4.214, Abfahrt 3:51 | Kiste Sarı Kola | Proviant | wie oben | 1.250 |
+| | | Ziegenmilch | Herd-Zutat | dauerhaft frei | 3.600 |
+| | | Vergoldete Handschuhe | Handschuhe | 4 Ziegel pro Klick | 5.500 + 25 goldene Ziegel |
+
+- Besuche ohne geöffnete Karte [B]: vI 0:57, 1:01, 1:09, 1:13, 1:29, 1:40; v2 0:58:30–1:01:30; v5 2:44, 3:13; vS 0:01, 1:09 (Endsequenz). v3 und vG: kein Boot.
+- **Nicht gefunden:** Karten für Zwiebeln und Rettich sowie Honig.
+
+### Mittagsherd [V v2 0:55:54–0:56:42]
+- Vorrat 8 Felder: Wasser (frei), Datteln, Teeblätter, Gerste, Ziegenmilch, Zwiebeln und Rettich, Honig (alle vier „Händler“), Sirup (nach dem Kauf ohne Händler-Vermerk).
+- Rezeptbuch: 1 bekannt („Çay = Wasser + Teeblätter · kein Umkippen · Setzen +15 %“) und 5 × „???“. Nach dem Brauen kommt „Rätselbrühe – alles andere – irgendwas … vielleicht“ als 7. Zeile dazu.
+- **Datteln + Teeblätter = Rätselbrühe** („Watery 39 %“). Die Wirkung zeigt sich erst beim Trinken: Glas 1 „… es ist Ayran!“, Glas 2 „… Tiny Steps!“ (rot), danach Bauch voll.
+- Wirkungen in der Segensleiste: Ayran „kühlt sofort · Hitze ×0,5“ (2:42 bei Watery, 2:44 bei Fine); Ra Bull „Sprung +35 % · Laufen +10 %“ (1:46 bei Fine); Tiny Steps rot, 0:35, Wirkung nicht lesbar [B]. Woher Ra Bull und das gute Ayran kommen, ist nicht belegt (Zwischenbild fehlt). Ob Ra Bull aus Sirup gebraut wird [A].
+- Bauplan-Banner [V v3 0:11:42]: Çay hält die Hitze fern, Ayran kühlt ab, der Händler bringt manchmal Sarı Kola, mit dem Tablett die Freunde per LMB bedienen.
+
+### Shabti-Eigenschaften
+Positive (grün):
+
+| Original (en/de) | Wirkung [V] | Beleg |
+|---|---|---|
+| Fine Hands / Feine Hände | poliert, mahlt, schürt, pustet 25 % besser | v2 0:36:36, v3 0:30:06 |
+| Thoth's Hand | schnitzt an der Schreiberbank doppelt so schnell | v3 0:30:12, v5 2:07:00 |
+| Work-Song Leader / Vorsänger | jeder andere Shabti am selben Platz +10 % | vI 0:44:50, vG 1:38:24 |
+| Scarab-Kissed | +20 % Goldsplitter an Siebschale und Wiegesieb | vI, v3 0:19:12 |
+| Sure-Footed / Trittsicher | stolpert nie, Rampen +30 % | v5 0:51:00 |
+| Swift Feet / Flinke Füße | Laufen +30 %, Räder und Wasserrad +15 % | v2 0:10:30, v5 0:40:24 |
+| Tireless / Unermüdlich | nickt viel seltener ein, pustet/schürt +10 % | vS 1:02:00, v5 2:04:12 |
+| Eye of Horus | Wurfmaschinen +25 % schneller | v2, vI, vG |
+| Featherweight | zählt in den Armen als halber Shabti | v2 0:10:30, vI 0:44:30 |
+| Ox-Shoulders | +2 Ziegel (oder +300 g Ton) am Arbeitsposten; mahlt, kurbelt, schaukelt, siebt, lädt +10 % | vI 1:11:30 |
+| Scribe-Taught | lernt 50 % schneller (alle XP) | v2 0:36:36, v5 2:05:00 |
+| Eats Like a Sparrow | halbe Ration | vI 0:46:36 |
+
+Negative (rot):
+
+| Original (en/de) | Wirkung [V] | Beleg |
+|---|---|---|
+| Gun-Shy | geht nicht in die Nähe von Tribok oder Katapult | v3 0:30:06 |
+| Butterfinger | stolpert dreimal so oft (Korb kippt) | v5 1:14:00 |
+| Sun-Dozer | nickt oft ein, pustet/schürt −10 % | vI 0:44:30, v3 |
+| Heavy-Boned | zählt in den Armen als zwei Shabti (bremst wie zwei); kurbelt/mahlt +10 % | v2 0:10:30 |
+| Bread-Belly / Brotbauch | doppelte Ration | vI 1:14:00 |
+| Thick-Headed | lernt halb so schnell | vI 1:11:30, v5 2:07:30 |
+| Grumbler | jeder andere Shabti am selben Platz −10 % | vG 1:38:24, v5 1:07:12 |
+| Vergesslich | hält alle paar Minuten inne, an Maschinen −8 % | v5 1:15:12 |
+| Short Legs, Afraid of Heights, Hates Getting Wet, Cr…mbler | nur Namen gesehen, kein Text | vI 1:24:12 u. a. |
+
+Marktpreise der Shabti [V Namensschilder]: Ton 350–1.830, Fayence 525–2.750, Lapis 815–3.880, Gold ab 1.400 (Gold-Shabti für 3.205 und 8.645 gekauft, v2 1:00:30). Preise steigen mit dem Fortschritt [B].
+
+Lücken der Auswertung: nur OCR-gefiltert, Dialoge unter 6 s können fehlen, gesprochene Hinweise nicht ausgewertet.
+
+### Abgleich mit dem Nachbau (Stand 0.9.8, noch nichts geändert)
+- **Eigenschaften weichen ab:** Feine Hände bei uns +30 % nur Polieren (Video +25 % auf Polieren, Mahlen, Schüren, Pusten); Thoths Hand bei uns „Fähigkeit wächst doppelt so schnell“ (Video: Schnitzen ×2); Flinke Füße +20 % (Video +30 % und Räder +15 %); Brotbauch „30 % mehr Lohn“ (Video: doppelte Ration); „Träge“ kommt im Video so nicht vor. Die Spezialgebiete (Lehmgräber, Meisterpolierer usw.) sind ein eigener Spielerwunsch aus 0.8.6.
+- **Fehlen bei uns:** Scarab-Kissed, Trittsicher, Unermüdlich, Eye of Horus, Featherweight, Ox-Shoulders, Scribe-Taught, Isst wie ein Spatz sowie alle negativen außer Brotbauch.
+- **Händler:** bei uns 3 Karten (Handschuhe, Almanach, Obelisk). Es fehlen: Segen (Shabti-Lernen, Bänder, Glasurofen/Tiegel), Proviant-Kiste, Leinenhandschuhe (2 pro Klick), Trainingsgerät +1, Schuhwerk 5 %, Herd-Zutaten Gerste 1.450, Ziegenmilch 3.600, Sirup 2.700. Sirup ist bei uns von Anfang an frei, im Video ist er Händlerware.
+- **Herd:** Datteln + Teeblätter ergibt bei uns wie im Video die Rätselbrühe. Bei uns wird die Wirkung einmal beim Brauen gewürfelt, im Video zeigt sie sich je Glas einzeln. „Tiny Steps“ (rot) passt zu unserer Nebenwirkung „Wackelbeine“.
