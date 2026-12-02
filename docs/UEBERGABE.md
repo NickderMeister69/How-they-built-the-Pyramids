@@ -33,8 +33,8 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 
 ## Nächste Schritte (in dieser Reihenfolge)
 1. ~~Gerüstplattformen~~ (0.9.4), ~~Gebäude versetzen und Schrägaufzug~~ (0.9.5), ~~Blockade-Hinweis~~ (0.9.6).
-2. **Sänfte des Pharaos (250)**: ebenfalls in den Videos suchen (v5 ab ca. 0:54:06, Seite „Spaß und Chaos“).
-3. **Punkte 2, 3, 4, 9** (Mittagsherd, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte jetzt in den Videos suchen und nichts erfinden.
+2. **Sänfte des Pharaos (250, frei ab 400)** und Korrektur **Horn frei ab 500**: Videos sind ausgewertet (REFERENZ_VIDEOS, Abschnitt „Sänfte des Pharaos und Mittagsherd“). Die Sänfte wird nie gebaut, also Bedienung und Werte [A]. Vorschlag für 0.9.7.
+3. **Mittagsherd** (Punkt 9): jetzt größtenteils belegt (v2 0:55:46–0:56:50), eigene Getränkenamen nötig. Danach Punkte 2, 3, 4 (Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden.
 4. OpenCode-Aufgabe **A-015** ist geschrieben (Gerüste, Schrägaufzug, Taste T). Nick startet OpenCode, Claude reviewt.
 5. **Punkt 10 (eigene Namen)**: Nick eine Vorschlagsliste vorlegen, Nick entscheidet.
 6. Pro Version den vollen Ablauf aus CLAUDE.md durchziehen und den Bericht `docs/BERICHT_X.Y.Z.md` schreiben (wird von einer zweiten Claude-Sitzung geprüft). Am Ende die Commit-Zeile an Nick geben.

@@ -60,6 +60,9 @@ Schon in 0.9.5 abgelesen (`docs/REFERENZ_VIDEOS.md`, Abschnitt „Gebäude aufhe
 ## 4a. Probleme unterwegs
 1. Im ersten Testlauf erwartete der Test den Namen „Lager“. Der Bauplan heißt aber „Lagerhaus“. Die Erwartung im Test wurde angepasst, der Code blieb.
 
+## 4b. Videoauswertung für die nächsten Versionen
+Ein Hilfsagent hat parallel Sänfte und Mittagsherd gesucht. Das Ergebnis steht in `docs/REFERENZ_VIDEOS.md`, Abschnitt „Sänfte des Pharaos und Mittagsherd“. Selbst nachgeprüft: Sänfte 250 und frei ab 400, Horn 350 und frei ab 500 (vI 0:12:29, 0:19:07). Code nicht geändert. Die Horn-Korrektur (bei uns `unlock: 0`) kommt in 0.9.7.
+
 ## 5. Nicht gemacht / offen
 - Von Hand nicht gespielt. Geprüft sind die Logik und der Screenshot.
 - Die Warnzeile nennt nur die **aktuelle** Schicht, wie im Original. Blocker auf höheren Schichten werden erst gemeldet, wenn man dort ankommt.

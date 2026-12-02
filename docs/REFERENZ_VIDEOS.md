@@ -200,3 +200,44 @@ Einzelbilder in `build/video_frames/treffer2/` (nicht im Git).
 - **Blockade-Hinweis:** Gebäude, die Ziegelplätze einer Schicht blockieren, werden rot gefärbt. Dazu kommt eine HUD-Meldung („… blockiert 2 Ziegel auf Schicht 13 – E halten, um es zu verschieben“) [V] (v2 1:07:26, 1:11:52, 1:12:09). Den Text formulieren wir selbst.
 - Auch Arbeitsposten und Fahrzeuge sind aufhebbar [V] (v5 0:42:41, klein).
 - **Schlittenaufzug, zweite Suche (0.9.5):** wieder nicht gefunden. Durchgesehen: v5_ts 03–08 (0:20–1:22), vS_ts 02–03 (0:10–0:31), vI_ts 06 (0:58–1:10), vG_ts 11 (1:43–1:53), v2_ts 06–08 (0:50–1:15). In den noch offenen Abschnitten ist die Pyramide meist erst 1–3 Schichten hoch [B]. Der Nachbau („Schrägaufzug“) nutzt deshalb [A]-Werte.
+
+## Sänfte des Pharaos und Mittagsherd (ausgewertet nach 0.9.6)
+
+Ausgewertet von einem Hilfsagenten. Einzelbilder liegen in `build/video_frames/treffer3/` (nicht im Git). Selbst nachgeprüft habe ich nur die Sänften-Karten vI 0:12:29 und 0:19:07, die übrigen Angaben stammen aus dem Bericht des Agenten.
+
+**Sänfte des Pharaos** (Reiter „Spaß und Chaos“):
+- Karte [V]: „Four Shabti carry you; crack the flail to hurry them.“ Bild: Tragsessel mit Baldachin auf zwei Tragstangen (vI 0:12:29).
+- Frei ab **400 Ziegeln** [V] (vI 0:12:29), Preis **250** [V] (vI 0:19:07, v5 0:54:18). Folgepreis unbekannt: In keinem Video besitzt jemand eine Sänfte.
+- **Nicht belegt:** Bau, Benutzung, Aussehen in der Welt, Tasten, Tooltip, Tempo, ob echte Shabti aus der Crew gebraucht werden, Wirkung der Geißel. Die Sänfte wird in keinem der sechs Videos gebaut (durchgesehen über die 18-s-Bögen aller Videos, dichter v3 und v5 bis 3:12).
+- Nebenbefund **Horn des Pharaos**: frei ab **500 Ziegeln** [V] (vI 0:12:29, „Unlocks at 500 br…“, Zahl lesbar). Bei uns bisher `unlock: 0`, Korrektur in 0.9.7. Preis 350 bestätigt (vI 0:19:07).
+- Nebenbefund Conga-Trommel: In vI kostet sie 75 („Owned 1“ bei 0:19:07, bei 0:12:29 ohne Besitzanzeige ebenfalls 75), in v5 60. Vermutlich eine andere Spielversion [A]. Bleibt bei 60.
+
+**Mittagsherd** (Reiter „Ausruhen & Trainieren“, 150) – v2 0:55:46–0:56:50:
+- Lange Karte [V] (v2 0:55:49): „Tap [E] to brew from the team pantry: two ingredients make a drink (water is free). Blow on the fire with [RMB] to brew faster. A tray of glasses comes out – carry it round and serve the crew. Every drink is a blessing for whoever drinks it (and a side effect).“
+- Aussehen [B]: Lehmziegelblock mit Feuerloch vorn, darauf eine zweistöckige Kanne. Daneben ein Holztisch mit Gläsern, Tuch und Datteln.
+- **Menü** [V] (0:55:56):
+  - Vorratsliste: Flusswasser „free“, Datteln, Teeblätter und gelber Sirup verfügbar. Gerste, Ziegenmilch, Zwiebeln & Rettich und Honig grau mit Vermerk „Trader“, also beim Händler zu kaufen.
+  - Zwei Felder „Empty + Empty“ und ein Knopf zum Brauen.
+  - Rezeptliste: ein bekanntes Rezept (Wasser + Teeblätter → „No fainting · placing +15 %“), fünf unbekannte „???“. Alles andere ergibt einen „Mystery Sludge“ mit unklarer Wirkung („Something… maybe“).
+- **Gieß-Minispiel** [V] (0:56:04–0:56:11):
+  - [LMB] gießt Zutat 1, [RMB] Zutat 2, [Leertaste] beendet.
+  - Ziel: bis zur Linie füllen und die Farbe eines Musterglases treffen. Anzeige „Colour 0 % · Fill 96 %“.
+  - Ergebnis ist eine Güte mit Prozentwert: „Watery – 39 %“, später auch „Fine“.
+- **Brauen** [V] (0:56:13–0:56:22):
+  - Tooltip mit Fortschritt in %, Güte und Hitze in %. Ohne Hitze steht da „braucht Hitze – ins Feuer pusten“.
+  - Maustaste: pusten (Hitze 18 % → 100 %). E: brauen, E halten: aufheben.
+  - Mit Pusten fertig nach etwa 8–10 s [B]. Danach muss zuerst das Tablett genommen werden.
+- **Tablett** [V] (0:56:24–0:56:32):
+  - 4 Gläser. Tooltip: Getränk, Güte, Wirkung, Maustaste zum Trinken („4 left“), E halten zum Aufheben.
+  - Nach zwei Gläsern: „Your belly is full“ [V].
+- **Wirkungen** in der Segensleiste [V] (0:56:24–0:56:50). Die Namen der Getränke sind Originalnamen und werden nicht übernommen:
+  - Getränk A: kühlt sofort, Hitze ×0,5, Dauer 2:46 (Watery) bzw. 2:44 (Fine).
+  - Getränk B: Sprung +35 %, Laufen +10 %, 1:46 (Fine).
+  - Getränk C (Teerezept): kein Ohnmächtigwerden, Setzen +15 %.
+  - Nebenwirkung „Trippelschritte“: rot, 0:37 (Watery).
+  - Welche Zutaten welches Getränk ergeben, ist nicht belegt [A].
+- **Kiste mit Brause** beim Händler [V] (vI 0:47:31–0:48:09):
+  - Rubrik „Provisions“, wird am Kai abgestellt, 250.
+  - 6 Flaschen, „+25 % Tempo mit Ziegeln, Schöpfen +25 %“, Nebenwirkung Rülpsen.
+  - Einen Freund anschauen und bedienen, [R] selbst trinken.
+- Nicht belegt: die übrigen fünf Rezepte, Preise der Händler-Zutaten, ob Shabti aus dem Tablett trinken (laut Kartentext „serve the crew“ wohl ja [A]).
