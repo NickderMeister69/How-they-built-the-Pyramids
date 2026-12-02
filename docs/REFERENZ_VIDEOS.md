@@ -241,3 +241,50 @@ Ausgewertet von einem Hilfsagenten. Einzelbilder liegen in `build/video_frames/t
   - 6 Flaschen, „+25 % Tempo mit Ziegeln, Schöpfen +25 %“, Nebenwirkung Rülpsen.
   - Einen Freund anschauen und bedienen, [R] selbst trinken.
 - Nicht belegt: die übrigen fünf Rezepte, Preise der Händler-Zutaten, ob Shabti aus dem Tablett trinken (laut Kartentext „serve the crew“ wohl ja [A]).
+
+## Veredeln- und Gold-Upgrades, goldener Ziegel in der Form (ausgewertet nach 0.9.7)
+
+Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/treffer4/` (nicht im Git). Die Zeiten hat der Agent an Einzelbildern in voller Auflösung geprüft. Die Zitate unten dienen nur als Beleg, im Spiel stehen eigene Texte. Alle Upgrade-Menüs haben denselben Aufbau wie beim Polierrad: „Name · LEVEL x/y · bezahlt aus der Teamkasse“, jeder Wert steigt für sich auf, mit Crew-Zeile.
+
+**Druckerpresse** (v5 1:42:30 Karte, v2 0:58:22–0:58:30 Tooltip und Menü):
+- Bauen 4.000 [V]. Laut Karte bringt sie „85 bis 100 % Qualität“ und prägt alle 10 s einen Ziegel bei 16 rpm [V].
+- Fächer: „In-tray 12 / 12“, „Out-tray 1 / 12 carved“, also je 12 [V]. Bei 32 rpm doppeltes Tempo [V]. Belastung: 384 bei 32 rpm, also 12 je rpm [V].
+- Menü mit 5 Stufen insgesamt und zwei Werten [V]:
+  - **Speed:** ×1 → ×1,5 für 2.500, dann ×1,5 → ×2,2 für 8.000, danach Höchststufe.
+  - **Stamp plate** („lowest quality its plate cuts, best is always 100 %“): 85 % → 90 % für 2.000. Die dritte Stufe ist nicht gesehen [A 95 % für 6.000].
+- Keine Crew [V], es gibt nur die zwei Werte.
+
+**Glasurofen** (v5 1:42:30 Karte, v5 1:55:30–1:55:31 Tooltip und Menü):
+- Bauen 2.800 [V]. Tooltip: „Poliert 20 / 20 → glasiert 0 / 60“, „Alle 3.0 s ein Ziegel“ [V]. Eingang 20, Ausgang 60 [V], unser Verhältnis Ausgang = 3 × Eingang ist [A].
+- Menü mit 8 Stufen insgesamt [V]:
+  - **Glasurzeit** (4 Stufen): 3 s → 2 s für 2.000 [V]. Die weiteren Stufen sind [A]: 1,5 s für 5.000, 1 s für 10.000.
+  - **Charge** (4 Stufen): 20 → 30 Ziegel für 1.500 [V]. Weiter [A]: 45 für 3.500, 60 für 7.000.
+  - **Mannschaft** (2 Stufen): 2 → 3 Plätze für 4.000 [V]. Crew-Text wie beim Polierrad „×1, +0,6, +0,4, …“ [V]. Was die Crew bewirkt, ist nicht abgelesen. Bei uns [A]: Sie beschleunigt das Brennen um den Crew-Bonus, der Ofen läuft aber auch ohne Crew.
+
+**Siebschale** (vI 1:13:11–1:13:13 englisch, v5 1:47:41 deutscher Tooltip):
+- Menü mit 12 Stufen und fünf Werten [V]:
+  - **Waschtempo** (4 Stufen): ×1 → ×1,25 für 400.
+  - **Gold je kg** (4 Stufen): 4,0 → 4,6 Splitter/kg für 600.
+  - **Tonbehälter** (3 Stufen): 6 → 12 kg für 200.
+  - **Schale** (3 Stufen): 60 → 120 Splitter für 150.
+  - **Mannschaft** (2 Stufen): 1 → 2 Plätze für 1.500.
+- Höhere Stufen sind nicht gesehen. Bei uns [A]: Waschtempo ×1,5 / ×2 für 1.200 / 3.000, Gold je kg 5,2 / 5,8 für 1.800 / 4.000, Tonbehälter 24 kg für 600, Schale 250 für 450.
+- Grundwert 4,0 Splitter/kg [V], bisher bei uns 3,0 [A].
+
+**Wiegesieb** (v5 2:17:14–2:17:21):
+- Menü mit 12 Stufen [V]:
+  - **Schaukeltempo** (4 Stufen): ×1 → ×1,5 für 2.000, dann ×1,5 → ×2 für 6.000. Stufe 4 ist [A]: ×2,5 für 12.000.
+  - **Gold pro kg** (3 Stufen): Stufe 2 = 3,4, dann 3,4 → 3,8 für 6.000 als Höchststufe [V]. Stufe 1 ist [A] 3,0, der Preis 1 → 2 ist [A] 2.000.
+  - **Tonbehälter** (3 Stufen): 12 → 24 kg für 500 [V]. Stufe 3 ist [A] 48 kg für 1.500.
+  - **Schale** (3 Stufen): 120 → 250 für 400 [V]. Stufe 3 ist [A] 500 für 1.200.
+  - **Mannschaft**: 2 → 3 Plätze für 3.000, bis zu 4 Plätze [V]. Der Preis 3 → 4 ist [A] 6.000.
+- Beschreibung „Wie schnell seine Shabti die Wiege schaukeln“ [V]: Das Wiegesieb hat eine Crew, die es schaukelt. Bei uns [A]: Die Crew wirkt wie beim Polierrad zusätzlich zur Welle.
+
+**Goldener Ziegel in der Form** (v5 2:01:31–2:01:35):
+- Meldung „Eine Kiste hat einen GOLDENEN Ziegel gefangen! (×30 beim Setzen)“ [V]. Tooltip an der Form: „A GOLDEN brick!“, Linksklick „Grab the GOLDEN brick! (×30 when placed)“ [V].
+- Eine Form leuchtet golden, mit Lichtstrahl und Funken [B]. Das Ereignis passiert beim Trocknen in den Formen [B].
+- Wie oft es vorkommt, ist nicht ablesbar. Bei uns [A]: 1 von 400 fertig getrockneten Ziegeln wird golden.
+
+**Gold auf Bändern** (v5 1:47:41): Laut Hilfetext fahren Goldsplitter auf Bändern und füllen eine Goldtruhe [V]. Wie die Splitter auf dem Band aussehen, ist nicht sicher erkennbar [B].
+
+**Nicht durchgesehen:** v5 0:00–1:33, v2 0:00–0:50, große Teile von v3, vI, vG und vS. Höhere Upgrade-Stufen könnten dort noch auftauchen.

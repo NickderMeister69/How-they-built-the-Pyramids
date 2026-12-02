@@ -7,7 +7,7 @@ class_name Prestige
 const MASONRY := {Cfg.MAT_PLAIN: 10, Cfg.MAT_POLISHED: 20, Cfg.MAT_GLAZED: 50, Cfg.MAT_CARVED: 20, Cfg.MAT_GOLD: 10}   # [A ≈ Video ±3 %]
 const GOLD_EACH := 300            # [V] 1.616 goldene Ziegel → +484.800
 const RING_EACH := 48             # [A ≈ Video] je Ziegel eines lückenlos veredelten Außenrings
-const CARVING_EACH := 270         # [A] Video: 3 × Qualität je Schnitzerei (Ø 93); unsere Schnitzereien haben keine Qualität → 3 × 90
+## Hieroglyphen-Galerie [V „2,010 carvings · average quality 93“]: je Schnitzerei 3 × Durchschnittsqualität (ws.carve_avg).
 const GILDED_CAP := 7500          # [V] goldener Schlussstein
 const HANDMADE_SHARE := 0.9       # [V] „90 % von Hand gesetzt“
 const HANDMADE_MULT := 1.15       # [V]
@@ -59,8 +59,9 @@ static func compute(ws: WorldState) -> Dictionary:
 	if int(ws.placed[ws.capstone_id()]) == Cfg.MAT_GOLD:
 		items.append(_item("spitze", "Goldene Spitze", "", GILDED_CAP, 1.0, "Ein goldener Schlussstein, wie es die Tradition verlangt"))
 	if int(count[Cfg.MAT_CARVED]) > 0:
-		items.append(_item("galerie", "Hieroglyphen-Galerie", "", int(count[Cfg.MAT_CARVED]) * CARVING_EACH, 1.0,
-			"%s Schnitzereien in den Mauern" % fmt(int(count[Cfg.MAT_CARVED]))))
+		var avg := int(round(ws.carve_avg() * 100.0))
+		items.append(_item("galerie", "Hieroglyphen-Galerie", "", int(count[Cfg.MAT_CARVED]) * 3 * avg, 1.0,
+			"%s Schnitzereien in den Mauern · Qualität im Schnitt %d" % [fmt(int(count[Cfg.MAT_CARVED])), avg]))
 	for a in AWARDS:
 		var best := _best(ws, str(a[3]))
 		if best[0] != "":

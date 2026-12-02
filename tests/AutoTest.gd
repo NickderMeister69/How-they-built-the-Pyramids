@@ -234,6 +234,7 @@ func _client_run() -> void:
 	await _power_run()
 	await _refine_run()
 	await _gold_run()
+	await _upgrade098_run()
 	await _station_run()
 	await _trader_run()
 	await _reroll_run()
@@ -258,6 +259,26 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	if text == "TEST_COINS":
 		world.state.coins += 2000
 		world.ev_coins.rpc(world.state.coins)
+	elif text == "TEST_GOLDEN":
+		# 0.9.8: in der ersten Form liegt ein goldener Ziegel (wie nach dem Trocknen mit Glück)
+		var rk := -1
+		for k in world.state.objects:
+			if world.state.objects[k].type == "rack":
+				rk = k
+				break
+		var m: Dictionary = world.state.objects[rk].molds[0]
+		m.state = WorldState.MOLD_READY
+		m.clay = Cfg.MOLD_CLAY_G
+		m.t_left = 0.0
+		m["gold"] = true
+		world.state.golden_caught.append(rk)
+		world._send_obj(rk)
+		var gp2 := world.state.ensure_player(sender)
+		gp2.stack = []
+		world._send_inv(sender)
+	elif text == "TEST_STACK_CLEAR":
+		world.state.ensure_player(sender).stack = []
+		world._send_inv(sender)
 	elif text == "TEST_LITTER":
 		# vier neue Shabti als Träger an die erste Sänfte, direkt an ihre Plätze
 		var lit := -1
@@ -1096,3 +1117,26 @@ func _join_only() -> void:
 	print("CLIENT %s roster=%d players=%d" % [world.my_name(), world.roster.size(), world.players_root.get_child_count()])
 	await wait(4.0)
 	get_tree().quit()
+
+## 0.9.8: Maschinen-Upgrade über das Netz, goldener Ziegel aus der Form.
+func _upgrade098_run() -> void:
+	var sb := _first("siebschale")
+	if sb < 0:
+		check(false, "Siebschale für den Upgrade-Test fehlt")
+		return
+	var coins0 := world.state.coins
+	world.req_machine_upgrade.rpc_id(1, sb, "bowl")
+	await wait(0.6)
+	var o: Dictionary = world.state.objects[sb]
+	check(int(o.up.bowl) == 1 and GoldSim.pan_cap(o) == 120 and world.state.coins == coins0 - 150,
+		"Siebschale: Schale für 150 auf 120 verbessert, Client sieht es (%d Münzen weniger)" % (coins0 - world.state.coins))
+	var rack := _first("rack")
+	world.req_chat.rpc_id(1, "TEST_GOLDEN")
+	await wait(0.8)
+	check(bool(world.state.objects[rack].molds[0].get("gold", false)), "Goldener Ziegel liegt in der Form, Client sieht ihn")
+	await goto(_rack_pos(rack))
+	world.req_collect.rpc_id(1, rack)
+	await wait(0.5)
+	check((inv().stack as Array).has(Cfg.MAT_GOLD) and not world.state.objects[rack].molds[0].has("gold"), "Goldenen Ziegel aus der Form genommen")
+	world.req_chat.rpc_id(1, "TEST_STACK_CLEAR")
+	await wait(0.4)

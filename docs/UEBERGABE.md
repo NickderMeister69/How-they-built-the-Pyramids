@@ -1,14 +1,16 @@
-# Übergabe (Stand 02.12.2026 – Claude Code in VS Code, 0.9.7 fertig, nicht committet)
+# Übergabe (Stand 03.12.2026 – 0.9.8 fertig, wartet auf Nicks Commit)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Stand
-- Letzter Commit: **v0.9.6** (`173f734`): Blockade-Hinweis.
-- **0.9.7 ist fertig und getestet, aber noch nicht committet:** Horn ab 500 Ziegeln, Teeküche (Original „Mittagsherd“/„Lunch Hearth“), Prunksänfte. Bericht: `docs/BERICHT_0.9.7.md`.
+- Letzter Commit: **0.9.7** (`7c1513b`, danach `47adb3e` „files deleted“).
+- **0.9.8 ist fertig und getestet, aber noch nicht committet** (Upgrade-Menüs für Glasurofen, Druckerpresse, Siebschale, Wiegesieb; Prägequalität; goldener Ziegel in der Form). Logik 420/420, Netzwerk 152/152 (Hash 713021226), Screenshots `docs/screenshots/v098_*.png`, Bericht `docs/BERICHT_0.9.8.md`, EXE 00:41. Die Commit-Zeile hat Nick bekommen.
+- **Namensliste** `docs/NAMENSLISTE.md`: Nick hat am 03.12. mit „passt“ geantwortet. Gelesen als „alle Vorschläge übernehmen“, Nick hat nicht widersprochen. Das kommt in **0.9.9**: nur die Anzeigenamen ändern, IDs bleiben. Hilfe-Text, Tooltips, Tests und Spielerdoku mitziehen. Wörtliche Texte aus dem Original dabei neu formulieren. Bekannte Kandidaten sind „bezahlt aus der Teamkasse“ in BasarMenu/PlansMenu und die Tiegel-Upgrade-Texte.
+- **Zweite Videoauswertung** (Händlerbesuche und -preise, Teeküche-Zutaten und -Rezepte, Shabti-Eigenschaften wie „Gun-Shy“) lief noch beim /clear. Ihr Ergebnis geht verloren. Bei Bedarf neu starten (Agent `video-auswertung`, Modell sonnet, Bilder nach `build/video_frames/treffer5/`) und das Ergebnis in `docs/REFERENZ_VIDEOS.md` eintragen. Daraus dann 0.9.9 oder 0.9.10.
 - OpenCode-Aufgabe **A-015** ist OFFEN (wartet auf Nicks Start).
-- **Offen von Nick:** Rückmeldung zu den Sounds (`build\sounds\*.wav`); Tragen (T halten), Aufzugfahrt, Gieß-Minispiel und Sänfte von Hand prüfen; Namen „Teeküche“ und „Prunksänfte“ bestätigen oder ersetzen (Punkt 10).
-- Nick committet über VS Code oder cmd: eine Commit-Zeile nach CLAUDE.md liefern.
-- Nicks Spielername in `settings.cfg` steht durch frühere Netzwerktests auf „Gast“ (seit 0.9.4 passiert das nicht mehr). Nick kann ihn im Menü ändern.
+- **Offen von Nick:** Rückmeldung zu den Sounds. Tragen, Aufzug, Gieß-Minispiel und Sänfte von Hand prüfen.
+- Die Dateien `074.png` und `074.png.import` im Hauptordner stammen nicht von Claude. Nicht anfassen.
+- Neu in CLAUDE.md ist der Abschnitt **„Modellwahl“**: Für Hilfsagenten immer das günstigste passende Modell nehmen.
 
 ## Nicks Auftrag (02.12.2026)
 - „Mach alles der Reihe nach, was noch fehlt.“ – offene Aufgaben in `DEVELOPMENT_STATUS.md` selbstständig abarbeiten.
@@ -35,7 +37,7 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 1. ~~Gerüstplattformen~~ (0.9.4), ~~Gebäude versetzen und Schrägaufzug~~ (0.9.5), ~~Blockade-Hinweis~~ (0.9.6).
 2. ~~Sänfte, Horn ab 500, Mittagsherd~~ (0.9.7, Herd heißt vorläufig „Teeküche“).
    Videoauswertungen über den Agenten `video-auswertung` (Sonnet) starten, nicht über `general-purpose`.
-3. Als Nächstes Punkte 2, 3, 4 aus DEVELOPMENT_STATUS (Shabti-Feinheiten, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden. Für die Teeküche fehlen Händlerware und drei Rezepte (Punkt 9) – ebenfalls erst in den Videos suchen.
+3. ~~0.9.8~~ fertig. Als Nächstes 0.9.9 Namensliste. Früher geplant: Punkte 2, 3, 4 aus DEVELOPMENT_STATUS (Shabti-Feinheiten, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden. Für die Teeküche fehlen Händlerware und drei Rezepte (Punkt 9) – ebenfalls erst in den Videos suchen.
 4. OpenCode-Aufgabe **A-015** ist geschrieben (Gerüste, Schrägaufzug, Taste T). Nick startet OpenCode, Claude reviewt.
 5. **Punkt 10 (eigene Namen)**: Nick eine Vorschlagsliste vorlegen, Nick entscheidet.
 6. Pro Version den vollen Ablauf aus CLAUDE.md durchziehen und den Bericht `docs/BERICHT_X.Y.Z.md` schreiben (wird von einer zweiten Claude-Sitzung geprüft). Am Ende die Commit-Zeile an Nick geben.

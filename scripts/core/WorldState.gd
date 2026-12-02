@@ -115,8 +115,6 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["inp"] = []         # Eingang (Ziegel, die verarbeitet werden)
 			o["out"] = []         # Ausgang (fertige Ziegel)
 			o["prog"] = 0.0
-			if MachineSim.UPGRADES.has(type):
-				o["up"] = MachineSim.default_up(type)   # Stufen-Indizes, alle starten auf LEVEL 1
 			if type == "goldtiegel":
 				o["chips"] = 0        # Goldsplitter in der Schale
 				o["liq"] = 0.0        # flüssiges Gold im Topf
@@ -144,6 +142,8 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o.merge({"rider": "", "speed": 0.0})   # wer drinsitzt, Tempo in m/s (vom Server)
 	objects[id] = o
 	rebuild_caches()
+	if MachineSim.UPGRADES.has(type):
+		o["up"] = MachineSim.default_up(type)   # Stufen-Indizes, alle starten auf LEVEL 1
 	return id
 
 # --- Gebäude tragen (E halten) [V] --------------------------------------------
@@ -623,6 +623,11 @@ var recipes: Array = _start_recipes()   # Teeküche: Rezepte, die das Team kennt
 var horn_until := 0.0       # Horn des Pharaos: bis wann das Team schneller ist
 var trader_dirty := false    # Server: Bänder haben geliefert → Fortschritt senden
 var blueprints := {}         # vom Händler gekaufte Baupläne
+var carve_q := 0.0           # Summe der Qualitäten aller geschnitzten/gepressten Ziegel (Hieroglyphen-Galerie)
+var carve_n := 0             # Anzahl dazu
+var golden_chance := Cfg.GOLDEN_MOLD_CHANCE   # Tests setzen sie hoch
+var golden_caught := []      # Server: Formenregale, in denen gerade ein goldener Ziegel getrocknet ist → Meldung
+var rng := RandomNumberGenerator.new()
 
 ## Händlerzustand aus JSON (Zahlen kommen als float zurück).
 static func trader_from(tr: Dictionary) -> Dictionary:
@@ -760,6 +765,8 @@ func add_polish(oid: int, amount: float) -> bool:
 	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0) * refine_mult())
 	if float(o.progress) >= 1.0:
 		o.brick = Cfg.MAT_CARVED if carve else Cfg.MAT_POLISHED
+		if carve:
+			add_carving(Cfg.CARVE_HAND_QUALITY)
 		o.progress = 0.0
 		return true
 	return false
@@ -959,6 +966,23 @@ func pour_into_rack(rack_id: int, grams: int) -> int:
 			m.t_left = Cfg.DRY_TIME
 	return used
 
+## Fertigen Ziegel aus einer Form nehmen: leert sie und gibt das Material zurück (golden oder Lehm).
+static func take_mold(m: Dictionary) -> int:
+	var mat := Cfg.MAT_GOLD if bool(m.get("gold", false)) else Cfg.MAT_PLAIN
+	m.state = MOLD_EMPTY
+	m.clay = 0
+	m.t_left = 0.0
+	m.erase("gold")
+	return mat
+
+## Hieroglyphen-Galerie: Qualität jedes geschnitzten Ziegels merken [V „average quality 93“].
+func add_carving(q: float) -> void:
+	carve_q += q
+	carve_n += 1
+
+func carve_avg() -> float:
+	return carve_q / float(carve_n) if carve_n > 0 else Cfg.CARVE_HAND_QUALITY
+
 func rack_ready_count(rack_id: int) -> int:
 	var n := 0
 	for m in objects[rack_id].molds:
@@ -989,6 +1013,9 @@ func tick(dt: float) -> Array:
 				if float(m.t_left) <= 0.0:
 					m.t_left = 0.0
 					m.state = MOLD_READY
+					if golden_chance > 0.0 and rng.randf() < golden_chance:
+						m["gold"] = true          # [V „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“]
+						golden_caught.append(oid)
 					if not changed.has(oid):
 						changed.append(oid)
 			# „fertige Formen daneben werfen ihre rein“ [V]
@@ -1000,9 +1027,7 @@ func tick(dt: float) -> Array:
 						continue
 					for m in o.molds:
 						if int(m.state) == MOLD_READY and (c.bricks as Array).size() < Cfg.CRATE_CAP:
-							m.state = MOLD_EMPTY
-							m.clay = 0
-							(c.bricks as Array).append(Cfg.MAT_PLAIN)
+							(c.bricks as Array).append(take_mold(m))
 							for x in [oid, cid]:
 								if not changed.has(x):
 									changed.append(x)
@@ -1124,6 +1149,8 @@ func to_dict() -> Dictionary:
 		"offer_t": offer_t,
 		"horn_until": horn_until,
 		"recipes": recipes.duplicate(),
+		"carve_q": carve_q,
+		"carve_n": carve_n,
 		"layer_by": _layer_by_out(),
 		"shabti_placed": shabti_placed,
 		"machine_placed": machine_placed,
@@ -1201,9 +1228,13 @@ static func from_dict(d: Dictionary) -> WorldState:
 		for key in ["inp", "out"]:
 			if o.has(key):
 				o[key] = _ints(o[key])
-		if o.has("up"):
-			for uk in o.up:
-				o.up[uk] = int(o.up[uk])
+		if MachineSim.UPGRADES.has(str(o.type)):
+			# ältere Spielstände: Maschinen ohne Upgrades (oder ohne neue Werte) starten auf LEVEL 1
+			var up: Dictionary = MachineSim.default_up(str(o.type))
+			for uk in o.get("up", {}):
+				if up.has(uk):
+					up[uk] = int(o.up[uk])
+			o["up"] = up
 		for key in ["chips", "ton", "charge", "pan", "gold"]:
 			if o.has(key):
 				o[key] = int(o[key])
@@ -1276,6 +1307,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 	ws.offer_t = float(d.get("offer_t", 0.0))
 	ws.horn_until = float(d.get("horn_until", 0.0))
 	ws.recipes = (d.get("recipes", _start_recipes()) as Array).duplicate()
+	ws.carve_q = float(d.get("carve_q", 0.0))
+	ws.carve_n = int(d.get("carve_n", 0))
 	for l in d.get("layer_by", {}):
 		var lb := {}
 		for n in d.layer_by[l]:

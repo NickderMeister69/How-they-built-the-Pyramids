@@ -1,5 +1,27 @@
 # Entwicklungsstand
 
+**Version 0.9.8 · 03.12.2026 · Upgrades für Glasurofen, Druckerpresse, Siebschale, Wiegesieb; goldener Ziegel in der Form**
+
+## Neu in 0.9.8 (getestet)
+
+Grundlage ist die Videoauswertung in `docs/REFERENZ_VIDEOS.md`, Abschnitt „Veredeln- und Gold-Upgrades“. Belegt ist im Video jeweils der erste Schritt jedes Werts, die höheren Stufen sind [A].
+- **Upgrade-Menü (F) für vier weitere Maschinen.** Es ist dasselbe Menü wie beim Polierrad, die Gesamtstufe steht im Tooltip-Titel. Die F-Zeile zeigt, wie viele Upgrades das Team gerade bezahlen kann.
+  - **Glasurofen** (LEVEL x/8): Brenndauer 3 s → 2 s für 2.000, Ladung 20 → 30 für 1.500, Mannschaft 2 → 3 Plätze für 4.000 [V].
+    - Grundwerte jetzt wie im Video: 20 Ziegel rein, 60 raus, alle 3 s einer. Vorher waren es 8 und 6 s [A].
+    - Shabti können am Ofen arbeiten und beschleunigen das Brennen um den Crew-Bonus [A]. Ohne Mannschaft brennt der Ofen weiter.
+  - **Druckerpresse** (LEVEL x/5): Takt ×1 → ×1,5 → ×2,2 für 2.500 / 8.000, Prägeplatte 85 % → 90 % für 2.000 [V], → 95 % [A]. Fächer 12 statt 20 [V].
+  - **Siebschale** (LEVEL x/12): Waschtempo, Goldgehalt (4,0 → 4,6 Splitter/kg), Tonbehälter (6 → 12 kg), Schale (60 → 120), Mannschaft (1 → 2) [V].
+    - Grundgehalt 4,0 Splitter/kg [V], vorher 3,0 [A].
+    - Ein zweiter Shabti wäscht mit 60 % [V-Regel „×1, +0,6, …“].
+  - **Wiegesieb** (LEVEL x/12): Schaukeltempo ×1 → ×1,5 → ×2, Goldgehalt bis 3,8, Tonbehälter 12 → 24 kg, Schale 120 → 250, Mannschaft 2 → 3 → 4 [V].
+    - Shabti am Wiegesieb schaukeln mit, auch ohne Welle [A, im Video „seine Shabti schaukeln die Wiege“].
+- **Schnitzqualität:** Jeder gepresste Ziegel bekommt eine Qualität zwischen Prägeplatte und 100 % [V]. Die Schreiberbank zählt mit 90 % [A]. Die Hieroglyphen-Galerie auf der Prestige-Tafel rechnet jetzt 3 × Durchschnittsqualität je Schnitzerei [V] statt pauschal 270. Wird gespeichert (`carve_q`, `carve_n`).
+- **Goldener Ziegel in der Form** [V v5 2:01:35]: Selten (1 von 400 [A]) trocknet in einer Form ein goldener Ziegel. Er leuchtet golden, steht im Tooltip und wird gemeldet. Einsammeln, Shabti, Zahnradhand und Kisten daneben holen ihn als goldenen Ziegel heraus (×30 auf der Pyramide).
+- Eigene Texte statt wörtlicher Übernahmen im Upgrade-Menü (Fußzeile, Crew-Zeile, Mannschaftstext, Polierzeit) und im Polierrad-Tooltip („Ohne Welle – …“). Ein Shabti mit „Feine Hände“ oder „Meisterpolierer“ wirkt nur noch am Polierrad, Goldwäscher an den Sieben.
+- Protokoll 24. Spielstand-Version unverändert: Maschinen aus alten Spielständen starten auf LEVEL 1, die Schnitzqualität wird mit Standardwert gelesen.
+- Neu in CLAUDE.md: Abschnitt „Modellwahl“ (für Hilfsagenten das günstigste passende Modell).
+- Kleinigkeit: Das Upgrade-Menü schreibt „1 Platz“ statt „1 Plätze“.
+
 **Version 0.9.7 · 02.12.2026 · Teeküche, Sänfte, Horn ab 500 Ziegeln**
 
 ## Neu in 0.9.7 (getestet)
@@ -509,11 +531,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 1. **Transport-Rest:** Straßenband; Formen auf Bändern. Weitere Händlerkarten (im Video nur drei gesehen).
 2. **Shabti-Feinheiten:** weitere Original-Eigenschaften (z. B. „Gun-Shy“, Wirkung unbekannt). Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
-3. **Veredeln-Feinheiten:** Druckerpresse-Upgrades (F) und Qualität 85–100 % [V], Glasurofen-Upgrades – Werte im Video noch nicht gesehen.
-4. **Gold-Feinheiten:**
-   - Upgrade-Menüs für Siebschale und Wiegesieb: Die Namen der Werte waren im Video nicht zu sehen.
-   - Ton und Goldsplitter auf Bändern.
-   - Das Ereignis „Eine Kiste hat einen GOLDENEN Ziegel gefangen!“.
+3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
+4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
@@ -542,7 +561,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren Ziegel und Tonklumpen, noch keine Formen.
 - Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
-- Veredeln: Glasurofen-Tempo und -Kapazität, Schreiberbank-Tempo, die höheren Polierrad-Stufen und der Wellenbonus sind geschätzt [A].
+- Veredeln: Schreiberbank-Tempo, die höheren Stufen von Polierrad, Glasurofen und Druckerpresse und der Wellenbonus sind geschätzt [A].
 - Bänder und Wellen lassen sich nicht tragen (im Original nicht gesehen), nur abreißen.
 - Gebäude tragen und Schrägaufzug: headless über Netzwerktest geprüft, nicht von Hand mit Tastatur/Maus gespielt. Ob man beim Tragen klettern kann, ist im Original nicht belegt; bei uns geht es.
 - Schrägaufzug: Die Schienen zeigen den Stand beim Bauen bzw. der letzten Fahrt. Man fährt nur über eine durchgehende Reihe fertiger Stufen direkt vor dem Aufzug. Ein Karren, den man schiebt, fährt nicht gezielt mit.
@@ -550,8 +569,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.6):
-- 351/351 Logik-Tests
-- 135/135 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.8):
+- 420/420 Logik-Tests
+- 152/152 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

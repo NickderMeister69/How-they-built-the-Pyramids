@@ -29,10 +29,22 @@ static func produces(type: String) -> int:
 static func capacity(o: Dictionary) -> int:
 	match str(o.type):
 		"polierrad": return Cfg.POLIERRAD_BIN_BASE * int(Cfg.POLIERRAD_BIN[int(o.up.bin)])
-		"glasurofen": return Cfg.GLASUROFEN_CAP
+		"glasurofen": return int(level_value(o, "charge"))
 		"druckpresse": return Cfg.PRESSE_CAP
 		"goldtiegel": return Cfg.TIEGEL_BIN_BASE * int(level_value(o, "bin"))
 	return 0
+
+## Platz im Ausgang. Nur der Glasurofen hat einen größeren Ausgang [V „Poliert 20 / 20 → glasiert 0 / 60“].
+static func out_capacity(o: Dictionary) -> int:
+	if str(o.type) == "glasurofen":
+		return capacity(o) * Cfg.GLASUROFEN_OUT_MULT
+	return capacity(o)
+
+## Shabti-Plätze eines Arbeitsplatzes: mit Mannschafts-Upgrade die aktuelle Stufe, sonst fest.
+static func slots(o: Dictionary) -> int:
+	if UPGRADES.get(str(o.type), {}).has("crew"):
+		return seats(o)
+	return ShabtiSim.job_slots(str(o.type))
 
 static func can_take(o: Dictionary, mat: int) -> bool:
 	return MACHINES.has(o.type) and accepts_mat(o.type, mat) and (o.inp as Array).size() < capacity(o)
@@ -46,14 +58,18 @@ static func put(o: Dictionary, mat: int) -> bool:
 
 # --- Polierrad -----------------------------------------------------------------------
 static func seats(o: Dictionary) -> int:
+	if upgrade_levels(str(o.type), "crew").is_empty():
+		return 0
 	return int(level_value(o, "crew"))
 
 ## Beitrag eines Shabti: Fähigkeit macht ihn geschickter [A], Feine Hände +30 % [V-Eigenschaft].
-static func shabti_factor(sh: Dictionary) -> float:
+static func shabti_factor(sh: Dictionary, type := "polierrad") -> float:
 	var f := clampf(0.55 + 0.09 * int(sh.skl), 0.4, 1.4)
-	if ShabtiSim.has_trait(sh, "feine_haende"):
+	if type == "polierrad" and ShabtiSim.has_trait(sh, "feine_haende"):
 		f *= 1.3
-	if ShabtiSim.has_trait(sh, "meisterpolierer"):
+	if type == "polierrad" and ShabtiSim.has_trait(sh, "meisterpolierer"):
+		f *= 2.0
+	if type in GoldSim.SIEVES and ShabtiSim.has_trait(sh, "goldwaescher"):
 		f *= 2.0
 	return f
 
@@ -62,7 +78,7 @@ static func crew_bonus(ws: WorldState, oid: int) -> float:
 	var fs := []
 	var crew := PowerSim._shabti_at(ws, oid)
 	for i in mini(crew.size(), seats(ws.objects[oid])):   # nur wer einen Platz hat
-		fs.append(shabti_factor(crew[i]))
+		fs.append(shabti_factor(crew[i], str(ws.objects[oid].type)))
 	fs.sort()
 	fs.reverse()
 	var b := 0.0
@@ -84,10 +100,11 @@ static func _raw_spb(ws: WorldState, oid: int) -> float:
 			var t := polierrad_tempo(ws, oid)
 			return INF if t <= 0.0 else float(Cfg.POLIERRAD_TIME[int(o.up.zeit)]) / t
 		"glasurofen":
-			return Cfg.GLASUROFEN_TIME
+			# Mannschaft beschleunigt [A], der Ofen brennt aber auch allein
+			return float(level_value(o, "zeit")) / (1.0 + crew_bonus(ws, oid))
 		"druckpresse":
 			var rpm := PowerSim.rpm_of(ws, oid)
-			return INF if rpm <= 0.0 else Cfg.PRESSE_TIME_16 * 16.0 / rpm
+			return INF if rpm <= 0.0 else Cfg.PRESSE_TIME_16 * 16.0 / rpm / float(level_value(o, "speed"))
 	return INF
 
 ## Server-Schritt. Gibt geänderte Objekt-IDs zurück.
@@ -97,17 +114,19 @@ static func tick(ws: WorldState, dt: float) -> Array:
 		var o: Dictionary = ws.objects[oid]
 		if not MACHINES.has(o.type) or o.type == "goldtiegel" or (o.inp as Array).is_empty():
 			continue
-		if (o.out as Array).size() >= capacity(o):
+		if (o.out as Array).size() >= out_capacity(o):
 			continue   # Ausgang voll
 		var spb := seconds_per_brick(ws, oid)
 		if spb == INF:
 			continue
 		o.prog = float(o.prog) + dt / spb
 		var made := false
-		while float(o.prog) >= 1.0 and not (o.inp as Array).is_empty() and (o.out as Array).size() < capacity(o):
+		while float(o.prog) >= 1.0 and not (o.inp as Array).is_empty() and (o.out as Array).size() < out_capacity(o):
 			o.prog = float(o.prog) - 1.0
 			(o.inp as Array).pop_front()
 			(o.out as Array).append(produces(o.type))
+			if o.type == "druckpresse":
+				ws.add_carving(press_quality(ws, o))
 			made = true
 		if (o.inp as Array).is_empty():
 			o.prog = 0.0
@@ -119,18 +138,51 @@ static func tick(ws: WorldState, dt: float) -> Array:
 ## Jede Spalte steigt für sich auf, bezahlt aus der Teamkasse. „costs[i]“ = Preis von Stufe i auf i+1.
 const UPGRADES := {
 	"polierrad": {
-		"zeit": {"name": "Polierzeit", "text": "Sekunden pro Ziegel.", "levels": Cfg.POLIERRAD_TIME, "costs": Cfg.POLIERRAD_TIME_COST, "fmt": "s"},
+		"zeit": {"name": "Polierzeit", "text": "Wie lange ein Ziegel am Rad braucht.", "levels": Cfg.POLIERRAD_TIME, "costs": Cfg.POLIERRAD_TIME_COST, "fmt": "s"},
 		"bin": {"name": "Behälter", "text": "Ziegel, die Ein- und Ausgang fassen.", "levels": Cfg.POLIERRAD_BIN, "costs": Cfg.POLIERRAD_BIN_COST, "fmt": "x"},
-		"crew": {"name": "Mannschaft", "text": "Shabti-Plätze, die er bietet – jeder weitere Shabti bringt etwas weniger (×1, +0,6, +0,4, …).", "levels": Cfg.POLIERRAD_SEATS, "costs": Cfg.POLIERRAD_SEAT_COST, "fmt": "seats"},
+		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.POLIERRAD_SEATS, "costs": Cfg.POLIERRAD_SEAT_COST, "fmt": "seats"},
 	},
 	"goldtiegel": {
 		"tiegel": {"name": "Tiegel", "text": "Flüssiges Gold, das der Topf fasst, und Goldsplitter, die die Schale nimmt (beides wächst).", "levels": [40, 80, 120], "costs": [800, 2400], "fmt": "chips"},   # [V 40 → 80, 800; A Rest]
 		"guss": {"name": "Gusszeit", "text": "Sekunden pro vergoldetem Ziegel.", "levels": [2.0, 1.5, 1.0], "costs": [1500, 4000], "fmt": "s"},   # [V 1,5 → 1 für 4.000; A Rest]
 		"hitze": {"name": "Hitzeverlust", "text": "Hitze, die das Feuer jede Sekunde verliert.", "levels": [0.04, 0.03, 0.02], "costs": [600, 1800], "fmt": "pct"},   # [V 4 → 3 %/s für 600; A Rest]
 		"bin": {"name": "Ziegelbehälter", "text": "Ziegel, die aufs Vergolden warten, und goldene, die abgeholt werden wollen.", "levels": [1, 2, 4], "costs": [800, 2000], "fmt": "x"},   # [V ×2 → ×4 für 2.000; A Rest]
-		"crew": {"name": "Mannschaft", "text": "Shabti-Plätze, die er bietet – jeder weitere Shabti bringt etwas weniger (×1, +0,6, +0,4, …).", "levels": [2, 3, 4], "costs": [1500, 4000], "fmt": "seats"},   # [V 2 → 3 für 1.500; A Rest]
+		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": [2, 3, 4], "costs": [1500, 4000], "fmt": "seats"},   # [V 2 → 3 für 1.500; A Rest]
+	},
+	# [V v5 1:55:30] Werte und Preise in Cfg, Texte eigen
+	"glasurofen": {
+		"zeit": {"name": "Brenndauer", "text": "Wie lange ein Ziegel im Feuer bleibt.", "levels": Cfg.GLASUROFEN_TIME, "costs": Cfg.GLASUROFEN_TIME_COST, "fmt": "s"},
+		"charge": {"name": "Ladung", "text": "Polierte Ziegel, die auf einmal hineinpassen (der Ausgang fasst das Dreifache).", "levels": Cfg.GLASUROFEN_CHARGE, "costs": Cfg.GLASUROFEN_CHARGE_COST, "fmt": "bricks"},
+		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.GLASUROFEN_SEATS, "costs": Cfg.GLASUROFEN_SEAT_COST, "fmt": "seats"},
+	},
+	# [V v2 0:58:27]
+	"druckpresse": {
+		"speed": {"name": "Takt", "text": "Ziegel pro Minute bei gleicher Drehzahl.", "levels": Cfg.PRESSE_SPEED, "costs": Cfg.PRESSE_SPEED_COST, "fmt": "mult"},
+		"plate": {"name": "Prägeplatte", "text": "Schlechteste Qualität, die die Platte prägt – die beste ist immer 100 %.", "levels": Cfg.PRESSE_PLATE, "costs": Cfg.PRESSE_PLATE_COST, "fmt": "q"},
+	},
+	# [V vI 1:13:13]
+	"siebschale": {
+		"wash": {"name": "Waschtempo", "text": "Wie schnell der Schlamm beim vollen Schwenk fortgespült wird.", "levels": Cfg.SIEB_WASH, "costs": Cfg.SIEB_WASH_COST, "fmt": "mult"},
+		"gold": {"name": "Goldgehalt", "text": "Goldsplitter, die ein Kilo Ton im Schnitt hergibt.", "levels": Cfg.SIEB_GOLD, "costs": Cfg.SIEB_GOLD_COST, "fmt": "perkg"},
+		"bin": {"name": "Tonbehälter", "text": "Ton, der aufs Waschen wartet.", "levels": Cfg.SIEB_BIN_KG, "costs": Cfg.SIEB_BIN_COST, "fmt": "kg"},
+		"bowl": {"name": "Schale", "text": "Goldsplitter, die hineinpassen, bevor das Waschen stoppt.", "levels": Cfg.SIEB_BOWL, "costs": Cfg.SIEB_BOWL_COST, "fmt": "chips"},
+		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.SIEB_SEATS, "costs": Cfg.SIEB_SEAT_COST, "fmt": "seats"},
+	},
+	# [V v5 2:17:14]
+	"wiegesieb": {
+		"rock": {"name": "Schaukeltempo", "text": "Wie schnell die Wiege schaukelt und den Ton wäscht.", "levels": Cfg.WIEGE_ROCK, "costs": Cfg.WIEGE_ROCK_COST, "fmt": "mult"},
+		"gold": {"name": "Goldgehalt", "text": "Goldsplitter, die ein Kilo Ton im Schnitt hergibt.", "levels": Cfg.WIEGE_GOLD, "costs": Cfg.WIEGE_GOLD_COST, "fmt": "perkg"},
+		"bin": {"name": "Tonbehälter", "text": "Ton, der aufs Waschen wartet.", "levels": Cfg.WIEGE_BIN_KG, "costs": Cfg.WIEGE_BIN_COST, "fmt": "kg"},
+		"bowl": {"name": "Schale", "text": "Goldsplitter, die hineinpassen, bevor das Waschen stoppt.", "levels": Cfg.WIEGE_BOWL, "costs": Cfg.WIEGE_BOWL_COST, "fmt": "chips"},
+		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.WIEGE_SEATS, "costs": Cfg.WIEGE_SEAT_COST, "fmt": "seats"},
 	},
 }
+const CREW_TEXT := "Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …)."
+
+## Qualität eines gepressten Ziegels: gleichmäßig zwischen Prägeplatte und 100 % [V „85 bis 100 %“, Verteilung A].
+static func press_quality(ws: WorldState, o: Dictionary) -> float:
+	var lo := float(level_value(o, "plate"))
+	return lo + ws.rng.randf() * (1.0 - lo)
 
 static func default_up(type: String) -> Dictionary:
 	var d := {}
@@ -156,9 +208,14 @@ static func value_text(type: String, key: String, lvl: int) -> String:
 	var d := upgrade_def(type, key)
 	var v = d.levels[lvl]
 	match str(d.fmt):
-		"s": return "%s s/Ziegel" % PowerSim._n(v) if type == "polierrad" else "%s s" % PowerSim._n(v)
+		"s": return "%s s/Ziegel" % PowerSim._n(v) if type in ["polierrad", "glasurofen"] else "%s s" % PowerSim._n(v)
+		"mult": return "×%s" % PowerSim._n(v)
+		"q": return "%d %%" % int(round(float(v) * 100.0))
+		"kg": return "%d kg" % int(v)
+		"perkg": return "%s Splitter/kg" % PowerSim._n(v)
+		"bricks": return "%d Ziegel" % int(v)
 		"x": return "×%d" % int(v)
-		"seats": return "%d Plätze" % int(v)
+		"seats": return ("%d Platz" if int(v) == 1 else "%d Plätze") % int(v)
 		"pct": return "%d %%/s" % int(round(float(v) * 100.0))
 		"chips": return "%d Goldsplitter" % int(v)
 	return str(v)
@@ -167,6 +224,15 @@ static func total_level(o: Dictionary) -> int:
 	var n := 0
 	for k in o.get("up", {}):
 		n += int(o.up[k])
+	return n
+
+## Wie viele nächste Stufen sich das Team gerade leisten kann.
+static func affordable(o: Dictionary, coins: int) -> int:
+	var n := 0
+	for k in UPGRADES.get(str(o.type), {}):
+		var c := upgrade_cost(str(o.type), k, int(o.get("up", {}).get(k, 0)))
+		if c >= 0 and c <= coins:
+			n += 1
 	return n
 
 static func max_level(type: String) -> int:
@@ -182,7 +248,7 @@ static func status_lines(ws: WorldState, oid: int) -> Array:
 		return GoldSim.tiegel_lines(ws, oid)
 	var cap := capacity(o)
 	var lines := ["%s %d / %d → %s %d / %d" % [{"glasurofen": "Poliert"}.get(o.type, "Lehm"), (o.inp as Array).size(), cap,
-		{"polierrad": "poliert", "glasurofen": "glasiert", "druckpresse": "geschnitzt"}[o.type], (o.out as Array).size(), cap]]
+		{"polierrad": "poliert", "glasurofen": "glasiert", "druckpresse": "geschnitzt"}[o.type], (o.out as Array).size(), out_capacity(o)]]
 	var spb := seconds_per_brick(ws, oid)
 	match str(o.type):
 		"polierrad":
@@ -193,8 +259,11 @@ static func status_lines(ws: WorldState, oid: int) -> Array:
 				lines.append("Wellenkraft %s U/min" % PowerSim._n(PowerSim.rpm_of(ws, oid)))
 		"glasurofen":
 			lines.append("Brennt alle %s s einen Ziegel" % PowerSim._n(spb))
+			var n := mini(PowerSim._shabti_at(ws, oid).size(), seats(o))
+			if n > 0:
+				lines.append("Mannschaft %d / %d · +%d %%" % [n, seats(o), int(round(crew_bonus(ws, oid) * 100.0))])
 		"druckpresse":
 			lines.append_array(PowerSim.status_lines(ws, oid))
 			if spb != INF:
-				lines.append("Alle %s s ein Ziegel" % PowerSim._n(spb))
+				lines.append("Alle %s s ein Ziegel · Prägung %d–100 %%" % [PowerSim._n(spb), int(round(float(level_value(o, "plate")) * 100.0))])
 	return lines

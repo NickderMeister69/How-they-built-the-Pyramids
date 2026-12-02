@@ -160,6 +160,7 @@ func _initialize() -> void:
 	_blocker_tests()
 	_herd_tests()
 	_litter_tests()
+	_upgrade098_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -521,7 +522,7 @@ func _machine_tests() -> void:
 	var ofen := ws.add_object("glasurofen", BeltSim.tile_center(ws, BeltSim.key(20, -30, 0)), 0.0)
 	var g: Dictionary = ws.objects[ofen]
 	check(not MachineSim.put(g, Cfg.MAT_PLAIN) and MachineSim.put(g, Cfg.MAT_POLISHED), "Glasurofen nimmt nur polierte Ziegel")
-	_msim(ws, Cfg.GLASUROFEN_TIME + 0.3)
+	_msim(ws, Cfg.GLASUROFEN_TIME[0] + 0.3)
 	check(g.out.size() == 1 and int(g.out[0]) == Cfg.MAT_GLAZED, "Glasurofen brennt glasierten Ziegel")
 	check(int(Cfg.MAT_COIN_MULT[Cfg.MAT_GLAZED]) == 5 and int(Cfg.MAT_COIN_MULT[Cfg.MAT_CARVED]) == 3, "Glasiert ×5, geschnitzt ×3 [V]")
 	# Druckerpresse: braucht Welle, 10 s bei 16 rpm
@@ -852,7 +853,7 @@ func _monument_tests() -> void:
 	var t0 := GoldSim.tiegel_tempo(ws, tg)
 	ws.blessings["tempel"] = 1.0
 	check(is_equal_approx(GoldSim.tiegel_tempo(ws, tg), t0 * 1.25) and is_equal_approx(ws.refine_mult(), 1.25), "Handwerk des Ptah: Veredeln +25 %")
-	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ws.add_object("glasurofen", Vector3(80, 0, 76), 0.0)), Cfg.GLASUROFEN_TIME / 1.25), "Glasurofen brennt mit Tempel 25 % schneller")
+	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ws.add_object("glasurofen", Vector3(80, 0, 76), 0.0)), float(Cfg.GLASUROFEN_TIME[0]) / 1.25), "Glasurofen brennt mit Tempel 25 % schneller")
 	check(WorldState.blessing_text("obelisk", 1.36) == "Ras Segen · Trocknet +34 %", "Segen-Text wie im Original [V „Ras Segen · Trocknet +31 %“]")
 	# Speichern: Qualität und Segensstärke bleiben erhalten; alte Listen-Spielstände werden migriert
 	ws.blessings["obelisk"] = 2.4
@@ -1747,3 +1748,116 @@ func _litter_tests() -> void:
 	check(ShabtiSim.litter_speed(ws, lit) > 0.0, "Nach dem Protest geht es weiter")
 	ws.shabti[b[0]].job = -1
 	check(ShabtiSim.litter_speed(ws, lit) == 0.0, "Mit drei Trägern steht die Sänfte")
+
+## 0.9.8: Upgrades für Glasurofen, Druckerpresse, Siebschale, Wiegesieb [V v5/v2/vI] und goldener Ziegel in der Form.
+func _upgrade098_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Upgrades")
+	ws.coins = 100000
+	# --- Glasurofen
+	var ofen := ws.add_object("glasurofen", BeltSim.tile_center(ws, BeltSim.key(20, -30, 0)), 0.0)
+	var g: Dictionary = ws.objects[ofen]
+	check(MachineSim.max_level("glasurofen") == 8 and MachineSim.max_level("druckpresse") == 5
+		and MachineSim.max_level("siebschale") == 12 and MachineSim.max_level("wiegesieb") == 12, "LEVEL x/8, x/5, x/12, x/12 wie im Video")
+	check(MachineSim.capacity(g) == 20 and MachineSim.out_capacity(g) == 60 and is_equal_approx(MachineSim.seconds_per_brick(ws, ofen), 3.0),
+		"Glasurofen: 20 rein, 60 raus, alle 3 s [V]")
+	check(MachineSim.upgrade_cost("glasurofen", "zeit", 0) == 2000 and MachineSim.upgrade_cost("glasurofen", "charge", 0) == 1500
+		and MachineSim.upgrade_cost("glasurofen", "crew", 0) == 4000, "Glasurofen-Preise 2.000 / 1.500 / 4.000 [V]")
+	g.up.zeit = 1
+	g.up.charge = 1
+	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ofen), 2.0) and MachineSim.capacity(g) == 30, "Nach den Upgrades: 2 s pro Ziegel, Ladung 30 [V]")
+	ShabtiSim.refresh_offers(ws)
+	var sid := ShabtiSim.buy(ws, 0, (g.pos as Vector3) + Vector3(1, 0, 0))
+	ws.shabti[sid].job = ofen
+	ws.shabti[sid].pos = (g.pos as Vector3) + Vector3(1, 0, 0)
+	_msim(ws, 0.5)
+	check(MachineSim.seconds_per_brick(ws, ofen) < 2.0 and MachineSim.slots(g) == 2, "Ein Shabti am Ofen beschleunigt das Brennen [A], 2 Plätze [V]")
+	ws.shabti.erase(sid)
+	# --- Druckerpresse
+	var presse := ws.add_object("druckpresse", BeltSim.tile_center(ws, BeltSim.key(26, -30, 0)), 0.0)
+	var pr: Dictionary = ws.objects[presse]
+	check(MachineSim.capacity(pr) == 12 and MachineSim.upgrade_cost("druckpresse", "speed", 0) == 2500 and MachineSim.upgrade_cost("druckpresse", "speed", 1) == 8000
+		and MachineSim.upgrade_cost("druckpresse", "plate", 0) == 2000, "Presse: Fächer 12, Takt 2.500 / 8.000, Platte 2.000 [V]")
+	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(26, -26, 0)), 0.0)
+	for jj in range(-29, -26):
+		PowerSim.add_piece(ws, BeltSim.key(26, jj, 0), "welle", 0)
+	_msim(ws, 0.3, kurbel)
+	var spb1 := MachineSim.seconds_per_brick(ws, presse)
+	pr.up.speed = 1
+	check(absf(MachineSim.seconds_per_brick(ws, presse) - spb1 / 1.5) < 0.01, "Takt ×1,5 presst 1,5-mal so schnell [V]")
+	ws.carve_q = 0.0
+	ws.carve_n = 0
+	for i in 12:
+		MachineSim.put(pr, Cfg.MAT_PLAIN)
+	_msim(ws, 90.0, kurbel)
+	check(ws.carve_n >= 5 and ws.carve_avg() >= 0.85 and ws.carve_avg() <= 1.0, "Gepresste Ziegel haben 85–100 %% Qualität (%d Stück, Ø %d)" % [ws.carve_n, int(round(ws.carve_avg() * 100.0))])
+	pr.up.plate = 1
+	var lo := 1.0
+	for i in 200:
+		lo = minf(lo, MachineSim.press_quality(ws, pr))
+	check(lo >= 0.9, "Prägeplatte Stufe 2: nichts mehr unter 90 %% [V] (min %d)" % int(lo * 100.0))
+	# --- Siebschale
+	var sb := ws.add_object("siebschale", BeltSim.tile_center(ws, BeltSim.key(12, -36, 0)), 0.0)
+	var o: Dictionary = ws.objects[sb]
+	check(GoldSim.ton_cap(o) == 6000 and GoldSim.pan_cap(o) == 60 and is_equal_approx(GoldSim.flakes_per_kg(o), 4.0) and MachineSim.slots(o) == 1,
+		"Siebschale startet mit 6 kg, Schale 60, 4,0 Splitter/kg, 1 Platz [V]")
+	check(MachineSim.upgrade_cost("siebschale", "wash", 0) == 400 and MachineSim.upgrade_cost("siebschale", "gold", 0) == 600 and MachineSim.upgrade_cost("siebschale", "bin", 0) == 200
+		and MachineSim.upgrade_cost("siebschale", "bowl", 0) == 150 and MachineSim.upgrade_cost("siebschale", "crew", 0) == 1500, "Siebschale-Preise 400 / 600 / 200 / 150 / 1.500 [V]")
+	for k in ["wash", "gold", "bin", "bowl", "crew"]:
+		o.up[k] = 1
+	check(GoldSim.ton_cap(o) == 12000 and GoldSim.pan_cap(o) == 120 and is_equal_approx(GoldSim.flakes_per_kg(o), 4.6)
+		and is_equal_approx(GoldSim.wash_mult(o), 1.25) and MachineSim.slots(o) == 2, "Nach den Upgrades: 12 kg, 120, 4,6/kg, ×1,25, 2 Plätze [V]")
+	GoldSim.pour(o, 12000)
+	var before := int(o.ton)
+	GoldSim.sieve_hit(ws, sb, 2, 1, 0, RandomNumberGenerator.new())
+	check(absi(before - int(o.ton) - int(Cfg.SIEB_HIT_G * 1.25)) <= 1, "Waschtempo ×1,25 spült mehr Ton pro Schwenk")
+	# --- Wiegesieb: Mannschaft schaukelt auch ohne Welle
+	var wg := ws.add_object("wiegesieb", BeltSim.tile_center(ws, BeltSim.key(-17, -36, 0)), 0.0)
+	var w: Dictionary = ws.objects[wg]
+	check(GoldSim.ton_cap(w) == 12000 and GoldSim.pan_cap(w) == 120 and MachineSim.slots(w) == 2 and is_equal_approx(GoldSim.flakes_per_kg(w), 3.0),
+		"Wiegesieb startet mit 12 kg, Schale 120, 2 Plätze [V]")
+	check(MachineSim.upgrade_cost("wiegesieb", "rock", 0) == 2000 and MachineSim.upgrade_cost("wiegesieb", "rock", 1) == 6000 and MachineSim.upgrade_cost("wiegesieb", "gold", 1) == 6000
+		and MachineSim.upgrade_cost("wiegesieb", "bin", 0) == 500 and MachineSim.upgrade_cost("wiegesieb", "bowl", 0) == 400 and MachineSim.upgrade_cost("wiegesieb", "crew", 0) == 3000,
+		"Wiegesieb-Preise wie im Video")
+	w.up.gold = 1
+	check(is_equal_approx(GoldSim.flakes_per_kg(w), 3.4), "Gold pro kg Stufe 2 = 3,4 [V]")
+	GoldSim.pour(w, 12000)
+	var sid2 := ShabtiSim.buy(ws, 0, (w.pos as Vector3) + Vector3(1, 0, 0))
+	ws.shabti[sid2].job = wg
+	ws.shabti[sid2].pos = (w.pos as Vector3) + Vector3(1, 0, 0)
+	_gsim(ws, 5.0)
+	check(int(w.ton) < 12000, "Ein Shabti schaukelt das Wiegesieb auch ohne Welle (%d g gewaschen)" % (12000 - int(w.ton)))
+	ws.shabti.erase(sid2)
+	check(MachineSim.affordable(w, 2500) == 3 and MachineSim.affordable(w, 100) == 0, "„Upgrades (n bezahlbar)“ zählt richtig")
+	# --- Alte Spielstände: Maschinen ohne Upgrades bekommen LEVEL 1
+	var d := ws.to_dict()
+	for k in d.objects:
+		if str(d.objects[k].type) in ["siebschale", "glasurofen"]:
+			d.objects[k].erase("up")
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var ok := true
+	for k in back.objects:
+		var bo: Dictionary = back.objects[k]
+		if MachineSim.UPGRADES.has(str(bo.type)) and (not bo.has("up") or bo.up.size() != MachineSim.UPGRADES[bo.type].size()):
+			ok = false
+	check(ok and int(back.objects[wg].up.gold) == 1 and back.carve_n == ws.carve_n, "Laden: Upgrades bleiben, alte Maschinen starten auf LEVEL 1, Schnitzqualität bleibt")
+	# --- Goldener Ziegel in der Form
+	var rack := -1
+	for k in ws.objects:
+		if ws.objects[k].type == "rack":
+			rack = k
+			break
+	ws.golden_chance = 1.0
+	var m: Dictionary = ws.objects[rack].molds[0]
+	m.clay = Cfg.MOLD_CLAY_G
+	m.state = WorldState.MOLD_DRYING
+	m.t_left = 0.05
+	ws.tick(0.1)
+	check(int(m.state) == WorldState.MOLD_READY and bool(m.get("gold", false)) and ws.golden_caught.has(rack), "Goldener Ziegel trocknet in der Form, Meldung steht an")
+	check(WorldState.take_mold(m) == Cfg.MAT_GOLD and not m.has("gold") and int(m.state) == WorldState.MOLD_EMPTY, "Aus der Form kommt ein goldener Ziegel, danach ist sie wieder normal")
+	ws.golden_chance = 0.0
+	m.state = WorldState.MOLD_DRYING
+	m.t_left = 0.05
+	ws.tick(0.1)
+	check(WorldState.take_mold(m) == Cfg.MAT_PLAIN, "Ohne Glück kommt ein Lehmziegel")
+	check(Cfg.GOLDEN_MOLD_CHANCE > 0.0 and Cfg.GOLDEN_MOLD_CHANCE < 0.01, "Goldene Ziegel sind selten [A]")

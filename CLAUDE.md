@@ -45,6 +45,15 @@ Unter `-s` (Logik-Tests) gibt es **keine Autoloads** (`Settings`, `Sfx`, `Net`):
 - Objekt-Feld `t` = **Bauzeitpunkt** (für Abriss-Erstattung) – nicht für Timer zweckentfremden (eigene Felder wie `wt`).
 - Pyramide: 26 Schichten, 23.426 Einzelziegel, MultiMesh je Schicht. Spieler setzen frei, Shabti/Maschinen nur gestützt; der Schlussstein nur per Krönung.
 
+## Modellwahl (Tokens sparen, Wunsch von Nick)
+Für Teilaufgaben, die ein Hilfsagent übernimmt, immer selbst das günstigste Modell wählen, das die Aufgabe sicher schafft (`model` beim Agent-Aufruf):
+- **haiku:** Suchen und Auflisten (Dateien, Stellen im Code, Texte finden), einfache Zusammenfassungen.
+- **sonnet:** Videoauswertung (Agent `video-auswertung`), Doku-Entwürfe, Prüfen gegen Listen, mittlere Recherchen.
+- **Hauptmodell (ohne `model`):** nur für schwierige Fehlersuche, Architektur oder Reviews, bei denen ein Fehler teuer wäre.
+Kleine Aufgaben mit wenigen Werkzeugaufrufen erledigt die Hauptsitzung selbst, ohne Hilfsagent. Das Modell der Hauptsitzung stellt Nick selbst ein (`/model`), Claude kann es nicht umschalten.
+
+**Lange Chats (Wunsch von Nick):** Wird der Chat lang, an der nächsten ruhigen Stelle (Version fertig oder Zwischenstand getestet) von selbst alles sichern: `docs/UEBERGABE.md` (Abschnitt „Stand“ mit den nächsten Schritten) und das Gedächtnis aktualisieren. Dann Nick in einer Zeile sagen: „Gesichert – du kannst jetzt /clear eingeben.“ `/clear` kann nur Nick eintippen, Claude kann es nicht selbst auslösen. Nach einem /clear zuerst `docs/UEBERGABE.md` lesen und dort weitermachen.
+
 ## OpenCode (zweiter Agent, lokales Modell)
 - OpenCode bekommt nur Doku-Aufgaben in `docs/aufgaben/A-xxx.md` (Regeln in `AGENTS.md`), Status-Tabelle in `docs/aufgaben/README.md`.
 - Claude schreibt die Aufgabe, Nick startet OpenCode, Claude reviewt („Review (Claude)“-Abschnitt in der Aufgabe, Status auf ABGENOMMEN).

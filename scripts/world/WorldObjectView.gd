@@ -1212,7 +1212,13 @@ func apply(d: Dictionary) -> void:
 				f.visible = st != WorldState.MOLD_EMPTY or fill > 0.0
 				f.scale.y = maxf(fill, 0.05) if st == WorldState.MOLD_EMPTY else 1.0
 				f.position.y = float(f.get_meta("base", 0.2)) + 0.3 * f.scale.y
-				(f.material_override as StandardMaterial3D).albedo_color = Cfg.MAT_COLORS[1] if st == WorldState.MOLD_READY else CLAY_WET
+				var mat := f.material_override as StandardMaterial3D
+				var gold := st == WorldState.MOLD_READY and bool(m.get("gold", false))
+				mat.albedo_color = Cfg.MAT_COLORS[4] if gold else (Cfg.MAT_COLORS[1] if st == WorldState.MOLD_READY else CLAY_WET)
+				mat.emission_enabled = gold      # goldener Ziegel leuchtet [B v5 2:01:31]
+				if gold:
+					mat.emission = Color(1.0, 0.8, 0.25)
+					mat.emission_energy_multiplier = 1.2
 		"ziegeltribok", "tonkatapult":
 			if _load:
 				_load.visible = (type == "tonkatapult" and int(d.get("clay", 0)) > 0) or (type == "ziegeltribok" and not (d.get("bricks", []) as Array).is_empty())
@@ -1353,12 +1359,16 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 	match type:
 		"rack":
 			var ready := 0
+			var golden := 0
 			var drying := 0
 			var empty_g := 0
 			var pct := 0.0
 			for m in data.molds:
 				match int(m.state):
-					WorldState.MOLD_READY: ready += 1
+					WorldState.MOLD_READY:
+						ready += 1
+						if bool(m.get("gold", false)):
+							golden += 1
 					WorldState.MOLD_DRYING:
 						drying += 1
 						pct = maxf(pct, 1.0 - float(m.t_left) / Cfg.DRY_TIME)
@@ -1369,11 +1379,13 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				t.sub += " · trocknet %d %%" % int(pct * 100)
 			if ready > 0:
 				t.sub += " · %d fertig" % ready
+			if golden > 0:
+				t.notes.append("Ein goldener Ziegel liegt in der Form!")
 			if tool == Player.TOOL_BOWL and empty_g > 0:
 				t.lines.append(["Linksklick", "Lehm eingießen (%d g frei)" % empty_g])
 			if tool == Player.TOOL_HANDS:
 				if ready > 0:
-					t.lines.append(["Linksklick", "Ziegel einsammeln (%d)" % ready])
+					t.lines.append(["Linksklick", ("Ziegel einsammeln (%d, darunter der goldene – ×30 auf der Pyramide)" % ready) if golden > 0 else ("Ziegel einsammeln (%d)" % ready)])
 				if drying > 0:
 					t.lines.append(["Rechtsklick", "Fächeln" if ws.fan_hand_mult(pname) > 0 else "Pusten"])
 		"lehmhaufen":
@@ -1606,7 +1618,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					"Braucht Ziegel"]
 				if tool == Player.TOOL_HANDS and stack_n > 0:
 					t.lines.append(["Linksklick", "Ziegel einsetzen"])
-	var slots := MachineSim.seats(ws.objects[oid]) if type == "polierrad" and ws.objects.has(oid) else ShabtiSim.job_slots(type)
+	var slots := MachineSim.slots(ws.objects[oid]) if ws.objects.has(oid) else ShabtiSim.job_slots(type)
 	if slots > 0:
 		var workers := []
 		for sid in ws.shabti:

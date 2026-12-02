@@ -245,6 +245,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 	match v.type:
 		"siebschale", "wiegesieb":
 			t.notes = GoldSim.sieve_lines(ws, v.oid)
+			_upgrade_tip(v, ws, t)
 			if tool == Player.TOOL_BOWL:
 				t.lines.append(["Linksklick", "Ton hineingießen"])
 			elif tool == Player.TOOL_HANDS:
@@ -252,6 +253,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 					t.lines.append(["E", "Sieben (A / D)"])
 				if int(d.pan) > 0:
 					t.lines.append(["Linksklick", "%d nehmen Goldplättchen (%d in der Schale)" % [mini(int(d.pan), Cfg.GOLD_CARRY_CAP - my_gold), int(d.pan)]])
+			t.lines.append(["F", _upgrade_key(v, ws)])
 			return
 		"goldtruhe":
 			t.sub = "%d / %d Goldplättchen" % [int(d.gold), Cfg.TRUHE_CAP]
@@ -263,7 +265,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 			return
 		"goldtiegel":
 			t.notes = GoldSim.tiegel_lines(ws, v.oid)
-			t.title = "%s · LEVEL %d/%d" % [t.title, MachineSim.total_level(d) + 1, MachineSim.max_level(v.type)]
+			_upgrade_tip(v, ws, t)
 			if tool == Player.TOOL_HANDS:
 				t.lines.append(["Rechtsklick", "In das Feuer pusten"])
 				if my_gold > 0:
@@ -272,7 +274,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 					t.lines.append(["Linksklick", "%d goldene Ziegel nehmen (%d bereit)" % [(d.out as Array).size(), (d.out as Array).size()]])
 				elif stack.size() > 0 and MachineSim.accepts_mat(v.type, int(stack[-1])):
 					t.lines.append(["Linksklick", "Ziegel zum Vergolden einlegen"])
-			t.lines.append(["F", "Upgrades"])
+			t.lines.append(["F", _upgrade_key(v, ws)])
 			return
 	if v.type == "schreiberbank":
 		match int(d.brick):
@@ -291,10 +293,9 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 	if not ws.objects.has(v.oid):
 		return
 	t.notes = MachineSim.status_lines(ws, v.oid)
-	if v.type == "polierrad":
-		t.title = "%s · LEVEL %d/%d" % [t.title, MachineSim.total_level(ws.objects[v.oid]) + 1, MachineSim.max_level(v.type)]
-		if PowerSim.rpm_of(ws, v.oid) <= 0.0:
-			t.notes.append("Keine Wellenkraft · ihr schwarzer Eingangskasten ist frei")
+	_upgrade_tip(v, ws, t)
+	if v.type == "polierrad" and PowerSim.rpm_of(ws, v.oid) <= 0.0:
+		t.notes.append("Ohne Welle – der schwarze Anschluss ist noch frei")
 	t.sub = "%s → %s" % [Cfg.MAT_NAMES[MachineSim.accepts(v.type)], Cfg.MAT_NAMES[MachineSim.produces(v.type)]]
 	if tool == Player.TOOL_HANDS:
 		var want := MachineSim.accepts(v.type)
@@ -302,5 +303,15 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 			t.lines.append(["Linksklick", "%s einlegen" % Cfg.MAT_NAMES[want]])
 		elif (d.out as Array).size() > 0:
 			t.lines.append(["Linksklick", "Fertige Ziegel nehmen (%d bereit)" % (d.out as Array).size()])
-	if v.type == "polierrad":
-		t.lines.append(["F", "Upgrades"])
+	if MachineSim.UPGRADES.has(v.type):
+		t.lines.append(["F", _upgrade_key(v, ws)])
+
+## Titel mit Gesamtstufe [V „Glasurofen · LEVEL 1/8“].
+static func _upgrade_tip(v: WorldObjectView, ws: WorldState, t: Dictionary) -> void:
+	if MachineSim.UPGRADES.has(v.type) and ws.objects.has(v.oid):
+		t.title = "%s · LEVEL %d/%d" % [t.title, MachineSim.total_level(ws.objects[v.oid]) + 1, MachineSim.max_level(v.type)]
+
+## „Upgrades (2 bezahlbar)“ [V].
+static func _upgrade_key(v: WorldObjectView, ws: WorldState) -> String:
+	var n := MachineSim.affordable(ws.objects[v.oid], ws.coins) if ws.objects.has(v.oid) else 0
+	return "Upgrades (%d bezahlbar)" % n if n > 0 else "Upgrades"

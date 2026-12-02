@@ -61,6 +61,18 @@ func _run() -> void:
 		for i in 3:
 			ws.loose[ws.new_id()] = {"mat": Cfg.MAT_PLAIN, "pos": Vector3(1.0 + i * 1.6, Cfg.LOOSE_BRICK * 0.5, -65.0 - i * 0.7), "rot": Vector3(0, 0.3 * i, 0)}
 		world._apply_full_state()
+	# 0.9.8: Formenregal mit einem goldenen Ziegel in der ersten Form, die zweite normal getrocknet (Kamera z. B. 0,1.6,-61 Blick -z)
+	if args.has("goldmold") and world.is_server():
+		var ws := world.state
+		var rk := ws.add_object("rack", Vector3(-1.0, 0, -66), 0.0, false)
+		for i in 2:
+			var m: Dictionary = ws.objects[rk].molds[i]
+			m.state = WorldState.MOLD_READY
+			m.clay = Cfg.MOLD_CLAY_G
+			m.t_left = 0.0
+			if i == 0:
+				m["gold"] = true
+		world._apply_full_state()
 	# 0.9.7: Teeküche – eine braut mit heißer Glut, eine ist fertig, daneben ein Tablett; eigene Getränke in der Segensleiste
 	if args.has("herd") and world.is_server():
 		var ws := world.state

@@ -59,7 +59,7 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Stapelgröße/Training | Basiswert und Kosten unbekannt; Koloss gibt +3 (golden +33) | G | Annahme 4 + 2/Stufe, Kosten 30·1,8^Stufe |
 | Lehmtrichter | 40 kg, 3,5 m Reichweite | W | ✅ Werte übernommen, Füllrate angenommen |
 | Standventilator / Lehm-&-Form-Ofen | beschleunigen Trocknung im Wirkbereich | W | ✅ Ventilator; Ofen offen |
-| Bauplan-Preise | Polierstein 80 (ab 300 Ziegeln), Glasurofen 2.000 (ab 2.601), Wasserrad 1.600 (ab 3.500), Blasebalg 900, Siebschale 250 (ab 5.002), Goldtiegel 1.500, Druckpresse 4.000 (ab 6.000), Lehmbagger 3.000, Goldwiege 2.500 (ab 9.236) | G | 🟨 0.7: Polierstein, Polierrad 1.640, Schreiberbank 900, Glasurofen 2.800, Druckerpresse 4.000 umgesetzt; 0.8: Siebschale (Minispiel WIRBEL), Goldschmiedetiegel (Hitze, Upgrades), Goldtruhe, Wiegesieb umgesetzt; Lehmbagger offen |
+| Bauplan-Preise | Polierstein 80 (ab 300 Ziegeln), Glasurofen 2.000 (ab 2.601), Wasserrad 1.600 (ab 3.500), Blasebalg 900, Siebschale 250 (ab 5.002), Goldtiegel 1.500, Druckpresse 4.000 (ab 6.000), Lehmbagger 3.000, Goldwiege 2.500 (ab 9.236) | G | 🟨 0.7: Polierstein, Polierrad 1.640, Schreiberbank 900, Glasurofen 2.800, Druckerpresse 4.000 umgesetzt; 0.8: Siebschale (Minispiel WIRBEL), Goldschmiedetiegel (Hitze, Upgrades), Goldtruhe, Wiegesieb umgesetzt; 0.9.8: Upgrades (F) für Glasurofen, Druckerpresse, Siebschale, Wiegesieb, Prägequalität 85–100 %, goldener Ziegel in der Form; Lehmbagger offen |
 | Verkauf | innerhalb 60 s 100 %, danach 50 % | G | ✅ |
 | Startausstattung | erst ab 1.000 Ziegeln entfernbar | W | ✅ |
 | Energie | Wasserrad 8 rpm / 256 Last; Wellen, Getriebe, Speed-Cogs, Überlast | G, W | ⬜ |

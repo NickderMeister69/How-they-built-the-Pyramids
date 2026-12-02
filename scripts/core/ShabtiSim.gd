@@ -183,9 +183,10 @@ static func job_slots(type: String) -> int:
 	match type:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
 		"polierstein", "schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
-		"polierrad", "goldtiegel": return 4
+		"polierrad", "goldtiegel", "wiegesieb": return 4   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
+		"glasurofen": return 3
 		"wasserrad": return 2
-		"siebschale": return 1
+		"siebschale": return 2
 		"saenfte": return Cfg.LITTER_BEARERS
 	return 0
 
@@ -438,7 +439,21 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				return
 			sh.status = "Hält das Feuer heiß (%d %%)" % int(round(float(o.heat) * 100.0))
 		"siebschale":
+			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
+				sh.status = "Kein Platz mehr an der Siebschale"
+				return
 			_job_sieve(ws, sid, sh, o, dt, ev)
+		"glasurofen", "wiegesieb":
+			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
+				sh.status = "Kein Platz mehr am %s" % Cfg.PLANS[o.type].name
+				return
+			if not _move(ws, sh, o.pos, dt):
+				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
+				return
+			if o.type == "glasurofen":
+				sh.status = "Schürt das Feuer" if not (o.inp as Array).is_empty() else "Wartet am Ofen auf polierte Ziegel"
+			else:
+				sh.status = "Schaukelt die Wiege" if int(o.ton) > 0 else "Wartet am Wiegesieb auf Ton"
 		"saenfte":
 			var i := _crew_index(ws, sid, job)
 			if i >= Cfg.LITTER_BEARERS:
@@ -499,10 +514,7 @@ static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary
 	var cap := carry_cap(ws, sh)
 	for m in ws.objects[rack].molds:
 		if int(m.state) == WorldState.MOLD_READY and load.size() < cap:
-			m.state = WorldState.MOLD_EMPTY
-			m.clay = 0
-			m.t_left = 0.0
-			load.append(Cfg.MAT_PLAIN)
+			load.append(WorldState.take_mold(m))
 	ev.append(["obj", rack])
 
 ## Schlammen [V]: Lehm an der Tongrube holen und in leere Formen gießen.
@@ -555,7 +567,9 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 	if int(o.pan) >= GoldSim.pan_cap(o):
 		sh.status = "Schale voll – nimm die Goldplättchen heraus"
 		return
-	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * work_mult(ws, sid) * (2.0 if has_trait(sh, "goldwaescher") else 1.0) * dt, Cfg.SIEB_FLAKES_PER_KG, 1.0)
+	# zweiter Platz bringt etwas weniger [V „×1, +0,6, …“]
+	var seat_w: float = Cfg.POLIERRAD_SEAT_WEIGHT[clampi(_crew_index(ws, sid, sh.job), 0, Cfg.POLIERRAD_SEAT_WEIGHT.size() - 1)]
+	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * seat_w * GoldSim.wash_mult(o) * work_mult(ws, sid) * (2.0 if has_trait(sh, "goldwaescher") else 1.0) * dt, GoldSim.flakes_per_kg(o), 1.0)
 	sh.status = "Siebt Ton (%d %% gewaschen)" % GoldSim.washed_pct(o)
 	if got > 0:
 		work_done(sh, ev, sid)

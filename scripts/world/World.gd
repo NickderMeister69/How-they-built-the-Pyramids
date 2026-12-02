@@ -437,10 +437,7 @@ func req_collect(oid: int) -> void:
 	if o.type == "rack":
 		for m in o.molds:
 			if int(m.state) == WorldState.MOLD_READY and target.size() < cap:
-				m.state = WorldState.MOLD_EMPTY
-				m.clay = 0
-				m.t_left = 0.0
-				target.append(Cfg.MAT_PLAIN)
+				target.append(WorldState.take_mold(m))
 				got += 1
 	elif o.type in ["crate", "lager"]:
 		while (o.bricks as Array).size() > 0 and target.size() < cap:
@@ -1101,7 +1098,8 @@ func req_machine_upgrade(oid: int, key: String) -> void:
 	o.up[key] = lvl + 1
 	_send_obj(oid)
 	ev_coins.rpc(state.coins)
-	ev_feed.rpc("%s verbesserte %s am %s (-%s)" % [name_of(s), MachineSim.upgrade_def(o.type, key).name, Cfg.PLANS[o.type].name, Ui.fmt(cost)])
+	ev_feed.rpc("%s · %s jetzt %s (%s, −%s)" % [Cfg.PLANS[o.type].name, MachineSim.upgrade_def(o.type, key).name,
+		MachineSim.value_text(o.type, key, lvl + 1), name_of(s), Ui.fmt(cost)])
 
 # ============================================================== Gold
 var _last_sieve := {}     # peer -> play_time
@@ -1750,7 +1748,7 @@ func req_shabti_assign(oid: int) -> void:
 	var p := state.ensure_player(pname)
 	if pname == "" or (p.carried as Array).is_empty() or not _near(s, o.pos, Cfg.INTERACT_REACH + 1.0):
 		return
-	var slots := MachineSim.seats(o) if o.type == "polierrad" else ShabtiSim.job_slots(o.type)
+	var slots := MachineSim.slots(o)
 	if slots == 0:
 		return
 	if ShabtiSim.job_count(state, oid) >= slots:
@@ -2225,6 +2223,12 @@ func _physics_process(delta: float) -> void:
 			_send_obj(oid)
 			if state.objects[oid].type == "rack":
 				ev_sfx.rpc("ready", state.objects[oid].pos)
+	# goldener Ziegel in einer Form [V v5 2:01:35, Text eigen]
+	for oid in state.golden_caught:
+		if state.objects.has(oid):
+			ev_feed.rpc("Glückstreffer! In einer Form ist ein goldener Ziegel getrocknet – auf der Pyramide zählt er 30-fach.")
+			ev_sfx.rpc("coin", state.objects[oid].pos)
+	state.golden_caught.clear()
 	_move_trolleys(delta)
 	_tick_shabti(delta)
 	_tick_conga(delta)

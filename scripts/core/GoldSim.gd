@@ -9,11 +9,24 @@ const QUALITY_MULT := [0.0, 0.6, 1.0, 1.5]          # Verfehlt / zu früh-spät 
 const QUALITY_TEXT := ["MISS", "OKAY", "GOOD", "PERFECT"]
 
 # --- Ton und Schale -----------------------------------------------------------------
+## Tonbehälter und Schale wachsen mit den Upgrades [V Siebschale 6 → 12 kg, 60 → 120; Wiegesieb 12 → 24 kg, 120 → 250].
 static func ton_cap(o: Dictionary) -> int:
-	return Cfg.WIEGE_TON_CAP_G if o.type == "wiegesieb" else Cfg.SIEB_TON_CAP_G
+	return int(MachineSim.level_value(o, "bin")) * 1000
 
 static func pan_cap(o: Dictionary) -> int:
-	return Cfg.WIEGE_PAN_CAP if o.type == "wiegesieb" else Cfg.SIEB_PAN_CAP
+	return int(MachineSim.level_value(o, "bowl"))
+
+## Goldsplitter je kg Ton [V Siebschale 4,0 → 4,6; Wiegesieb 3,4 → 3,8].
+static func flakes_per_kg(o: Dictionary) -> float:
+	return float(MachineSim.level_value(o, "gold"))
+
+## Tempo-Faktor aus dem Waschtempo- bzw. Schaukeltempo-Upgrade [V ×1 → ×1,25 / ×1 → ×1,5 → ×2].
+static func wash_mult(o: Dictionary) -> float:
+	return float(MachineSim.level_value(o, "rock" if o.type == "wiegesieb" else "wash"))
+
+## Antrieb des Wiegesiebs: Welle [V] plus Mannschaft, die schaukelt [V „seine Shabti schaukeln die Wiege“, Wirkung A].
+static func wiege_drive(ws: WorldState, oid: int) -> float:
+	return wiege_tempo(PowerSim.rpm_of(ws, oid)) + MachineSim.crew_bonus(ws, oid)
 
 ## Ton eingießen. Gibt die verbrauchten Gramm zurück.
 static func pour(o: Dictionary, grams: int) -> int:
@@ -56,12 +69,12 @@ static func sieve_hit(ws: WorldState, oid: int, quality: int, combo: int, streng
 	if int(o.ton) <= 0 or int(o.pan) >= pan_cap(o):
 		return res
 	quality = clampi(quality, 0, 3)
-	var grams := Cfg.SIEB_HIT_G * (1.0 + 0.05 * strength)       # [A] Stärke wäscht mehr Ton pro Schwenk
+	var grams := Cfg.SIEB_HIT_G * (1.0 + 0.05 * strength) * wash_mult(o)   # [A] Stärke wäscht mehr Ton pro Schwenk
 	var mult: float = QUALITY_MULT[quality] * (1.0 + 0.01 * clampi(combo, 0, 50))
 	if fever_on(ws, o):
 		mult *= 2.0
 	var before := int(o.ton)
-	res.flakes = wash(o, grams, Cfg.SIEB_FLAKES_PER_KG, mult)
+	res.flakes = wash(o, grams, flakes_per_kg(o), mult)
 	res.washed = before - int(o.ton)
 	if quality >= 2 and rng.randf() < Cfg.SIEB_NUGGET_CHANCE:
 		var n := mini(Cfg.SIEB_NUGGET, pan_cap(o) - int(o.pan))
@@ -124,8 +137,8 @@ static func tick(ws: WorldState, dt: float) -> Array:
 				if _tick_tiegel(ws, oid, o, dt):
 					changed.append(oid)
 			"wiegesieb":
-				var rpm := PowerSim.rpm_of(ws, oid)
-				if rpm > 0.0 and wash(o, Cfg.WIEGE_G_PER_S * wiege_tempo(rpm) * dt, Cfg.WIEGE_FLAKES_PER_KG, 1.0) > 0:
+				var drive := wiege_drive(ws, oid)
+				if drive > 0.0 and wash(o, Cfg.WIEGE_G_PER_S * drive * wash_mult(o) * dt, flakes_per_kg(o), 1.0) > 0:
 					changed.append(oid)
 	return changed
 
@@ -147,7 +160,7 @@ static func _tick_tiegel(ws: WorldState, oid: int, o: Dictionary, dt: float) -> 
 		o.liq = float(o.liq) + melt
 	# Vergolden
 	var cost := gold_per_brick(o)
-	if (o.inp as Array).size() > 0 and float(o.liq) >= float(cost) and (o.out as Array).size() < MachineSim.capacity(o):
+	if (o.inp as Array).size() > 0 and float(o.liq) >= float(cost) and (o.out as Array).size() < MachineSim.out_capacity(o):
 		o.prog = float(o.prog) + dt * tiegel_tempo(ws, oid) / cast_time(o)
 		if float(o.prog) >= 1.0:
 			o.prog = 0.0
@@ -186,16 +199,20 @@ static func tiegel_lines(ws: WorldState, oid: int) -> Array:
 static func sieve_lines(ws: WorldState, oid: int) -> Array:
 	var o: Dictionary = ws.objects[oid]
 	var lines := ["Schale %d / %d Goldplättchen" % [int(o.pan), pan_cap(o)],
-		"Ton %s / %s kg · %d %% washed" % [PowerSim._n(int(o.ton) / 1000.0), PowerSim._n(ton_cap(o) / 1000.0), washed_pct(o)]]
+		"Ton %s / %s kg · %d %% gewaschen · %s Splitter/kg" % [PowerSim._n(int(o.ton) / 1000.0), PowerSim._n(ton_cap(o) / 1000.0), washed_pct(o), PowerSim._n(flakes_per_kg(o))]]
+	var crew := mini(PowerSim._shabti_at(ws, oid).size(), MachineSim.seats(o))
 	if o.type == "wiegesieb":
 		var rpm := PowerSim.rpm_of(ws, oid)
 		var t := wiege_tempo(rpm)
-		lines.append("Wiegen · %d g/s · ×%s" % [int(round(Cfg.WIEGE_G_PER_S * t)), PowerSim._n(t)])
+		var d := wiege_drive(ws, oid) * wash_mult(o)
+		lines.append("Wiegen · %d g/s · ×%s" % [int(round(Cfg.WIEGE_G_PER_S * d)), PowerSim._n(d)])
 		if rpm > 0.0:
 			var l := "Welle %s U/min → ×%s Tempo" % [PowerSim._n(rpm), PowerSim._n(t)]
 			if rpm > Cfg.WIEGE_RPM_MAX:
-				l += " · max at %d U/min" % int(Cfg.WIEGE_RPM_MAX)
+				l += " · mehr als %d U/min bringt nichts" % int(Cfg.WIEGE_RPM_MAX)
 			lines.append(l)
+		if crew > 0:
+			lines.append("Mannschaft %d / %d schaukelt · +%d %%" % [crew, MachineSim.seats(o), int(round(MachineSim.crew_bonus(ws, oid) * 100.0))])
 		lines.append_array(PowerSim.status_lines(ws, oid))
 	elif fever_on(ws, o):
 		lines.append("GOLDFIEBER!")

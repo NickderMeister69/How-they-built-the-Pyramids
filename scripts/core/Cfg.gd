@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.7"
+const GAME_VERSION := "0.9.8"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 23
+const NET_PROTOCOL := 24
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -533,11 +533,23 @@ const POLIERRAD_SEAT_WEIGHT := [1.0, 0.6, 0.4, 0.3]   # [V „×1, +0,6, +0,4, �
 const POLIERRAD_POWER_USE := 4.0                      # [A] Belastung je U/min
 const POLIERRAD_RPM_TEMPO := 0.06                     # [A] +6 % Tempo je U/min
 const SCHREIBER_RATE := 0.5                           # [A] Schnitzen halb so schnell wie Polieren
-const GLASUROFEN_CAP := 8                             # [A]
-const GLASUROFEN_TIME := 6.0                          # [A] s pro Ziegel
-const PRESSE_CAP := 20                                # [A]
+# Glasurofen [V v5 1:55:30 „Poliert 20 / 20 → glasiert 0 / 60 · Alle 3.0 s“, Menü LEVEL 1/8]
+const GLASUROFEN_TIME := [3.0, 2.0, 1.5, 1.0]         # s pro Ziegel [V 3 → 2 für 2.000; A Rest]
+const GLASUROFEN_TIME_COST := [2000, 5000, 10000]     # [V 2.000, A]
+const GLASUROFEN_CHARGE := [20, 30, 45, 60]           # Eingang [V 20 → 30 für 1.500; A Rest]
+const GLASUROFEN_CHARGE_COST := [1500, 3500, 7000]    # [V 1.500, A]
+const GLASUROFEN_OUT_MULT := 3                        # [V 20 → 60 auf Stufe 1, A gleiches Verhältnis]
+const GLASUROFEN_SEATS := [2, 3]                      # [V „2 seats → 3 Plätze“]
+const GLASUROFEN_SEAT_COST := [4000]                  # [V]
+# Druckerpresse [V v2 0:58:22–0:58:30: Fächer 12/12, Menü LEVEL 1/5]
+const PRESSE_CAP := 12                                # [V „In-tray 12 / 12“]
 const PRESSE_TIME_16 := 10.0                          # [V] alle 10 s einen bei 16 rpm
 const PRESSE_POWER_USE := 6.0                         # [A]
+const PRESSE_SPEED := [1.0, 1.5, 2.2]                 # [V ×1 → ×1,5 → ×2,2]
+const PRESSE_SPEED_COST := [2500, 8000]               # [V]
+const PRESSE_PLATE := [0.85, 0.90, 0.95]              # schlechteste Qualität der Prägeplatte [V 85 → 90; A 95]
+const PRESSE_PLATE_COST := [2000, 6000]               # [V 2.000, A]
+const CARVE_HAND_QUALITY := 0.9                       # [A] Schreiberbank (Durchschnitt im Video 93)
 # Monument-Qualität je Ziegelsorte [V Obelisk: poliert 34/25, glasiert 60/25, golden 279/25; geschnitzt A]
 const MONUMENT_QUALITY := {1: 1.0, 2: 1.36, 3: 2.4, 4: 11.16, 5: 1.8}
 # --- Gold [V v5 1:47–2:20, 3:01] ------------------------------------------------------
@@ -548,7 +560,18 @@ const GOLD_WHITE_SAVE := 0.25
 const SIEB_TON_CAP_G := 6000                   # [V „Ton 6 / 6 kg“]
 const SIEB_PAN_CAP := 60                       # [V „Schale 0 / 60 Goldplättchen“]
 const SIEB_HIT_G := 250                        # [A] Ton je Schwenk
-const SIEB_FLAKES_PER_KG := 3.0                # [A]
+const SIEB_FLAKES_PER_KG := 4.0                # [V „4.0 chips/kg“ vI 1:13:13] (Grundwert, Upgrades in SIEB_GOLD)
+# Siebschale-Upgrades [V vI 1:13:13, LEVEL 1/12: erster Schritt je Wert belegt, Rest A]
+const SIEB_WASH := [1.0, 1.25, 1.5, 2.0]               # Waschtempo [V ×1 → ×1,25]
+const SIEB_WASH_COST := [400, 1200, 3000]              # [V 400, A]
+const SIEB_GOLD := [4.0, 4.6, 5.2, 5.8]                # Splitter je kg [V 4,0 → 4,6]
+const SIEB_GOLD_COST := [600, 1800, 4000]              # [V 600, A]
+const SIEB_BIN_KG := [6, 12, 24]                       # Tonbehälter [V 6 → 12]
+const SIEB_BIN_COST := [200, 600]                      # [V 200, A]
+const SIEB_BOWL := [60, 120, 250]                      # Schale [V 60 → 120]
+const SIEB_BOWL_COST := [150, 450]                     # [V 150, A]
+const SIEB_SEATS := [1, 2]                             # [V „1 seats → 2 seats“]
+const SIEB_SEAT_COST := [1500]                         # [V]
 const SIEB_NUGGET := 8                         # [V „hat ein Nugget gefunden! (+8 Splitter)“]
 const SIEB_NUGGET_CHANCE := 0.02               # [A]
 const SIEB_FEVER_CHANCE := 0.03                # [A] GOLDFIEBER je Schwenk
@@ -560,7 +583,20 @@ const WIEGE_PAN_CAP := 120                     # [V „Schale 0 / 120“]
 const WIEGE_G_PER_S := 100.0                   # [V 200 g/s bei ×2, 50 g/s bei ×0,5]
 const WIEGE_RPM_FULL := 16.0                   # [V 8 U/min → ×0,5, 36 U/min → ×2]
 const WIEGE_RPM_MAX := 32.0                    # [V „max at 32 U/min“]
-const WIEGE_FLAKES_PER_KG := 2.0               # [A]
+const WIEGE_FLAKES_PER_KG := 3.0               # [A] Stufe 1 (Stufe 2 = 3,4 [V])
+# Wiegesieb-Upgrades [V v5 2:17:14–2:17:21, LEVEL 2/12 → 4/12]
+const WIEGE_ROCK := [1.0, 1.5, 2.0, 2.5]               # Schaukeltempo [V ×1 → ×1,5 → ×2; A ×2,5]
+const WIEGE_ROCK_COST := [2000, 6000, 12000]           # [V 2.000, 6.000; A]
+const WIEGE_GOLD := [3.0, 3.4, 3.8]                    # Splitter je kg [V 3,4 → 3,8 (MAXIMUM); A 3,0]
+const WIEGE_GOLD_COST := [2000, 6000]                  # [A, V 6.000]
+const WIEGE_BIN_KG := [12, 24, 48]                     # Tonbehälter [V 12 → 24; A 48]
+const WIEGE_BIN_COST := [500, 1500]                    # [V 500, A]
+const WIEGE_BOWL := [120, 250, 500]                    # Schale [V 120 → 250; A 500]
+const WIEGE_BOWL_COST := [400, 1200]                   # [V 400, A]
+const WIEGE_SEATS := [2, 3, 4]                         # [V „2 seats → 3 Plätze“, „up to 4“]
+const WIEGE_SEAT_COST := [3000, 6000]                  # [V 3.000, A]
+# Goldener Ziegel in der Form [V v5 2:01:35 Meldung „×30 beim Setzen“; Häufigkeit A]
+const GOLDEN_MOLD_CHANCE := 0.0025             # [A] 1 von 400 getrockneten Ziegeln
 const TIEGEL_MELT := 3.0                       # [V „Schmilzt bis zu 3.0 Goldplättchen pro Sekunde“]
 const TIEGEL_MELT_FROM := 0.4                  # [A] darunter „zu kalt zum Schmelzen“
 const TIEGEL_CREW_HEAT := 0.75                 # [V „Mannschaft … up to 75 %“]

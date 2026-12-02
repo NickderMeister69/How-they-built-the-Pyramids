@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.8)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 420/420. Neu: `_upgrade098_tests` (Glasurofen 8 Stufen, 20 rein/60 raus, 3 s → 2 s, Ladung 30, Shabti beschleunigt; Druckerpresse 5 Stufen, 12 Fächer, Takt ×1,5, Prägung 85–100 % bzw. ab 90 %; Siebschale 4,0 → 4,6 Splitter/kg, 6 → 12 kg, 60 → 120, Waschtempo ×1,25; Wiegesieb Preise, 3,4 Splitter/kg, Shabti schaukelt ohne Welle; „n bezahlbar“; Laden alter Maschinen auf LEVEL 1; goldener Ziegel trocknet, kommt golden heraus, Form danach normal, selten) |
+| 2-Instanzen-Netzwerktest | ✅ 152/152 Client, Prüfsummen identisch (713021226), `fails=0`. Neu: `_upgrade098_run` (Schalen-Upgrade an der Siebschale über das Netz, −150 aus der Teamkasse; `TEST_GOLDEN`: Client sieht den goldenen Ziegel in der Form und nimmt ihn als goldenen Ziegel heraus) |
+| Screenshot | ✅ `docs/screenshots/v098_upgrade_sieb.png` (Upgrade-Menü der Siebschale mit 5 Spalten), `docs/screenshots/v098_goldform.png` (Formenregal: links goldener, leuchtender Ziegel, rechts normaler) |
+| EXE | ✅ gebaut 03.12.2026 00:41 (112.464.448 Byte), startet headless mit Exitcode 0 |
+| Nicht automatisch getestet | Upgrade-Menü mit echter Maus, Shabti-Arbeit am Glasurofen und Wiegesieb im laufenden Spiel |
+
 ## Testbericht – 03.12.2026 (Version 0.9.7)
 
 | Test | Ergebnis |

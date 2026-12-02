@@ -8,6 +8,7 @@ var hud: HUD
 var oid := -1
 var _body: VBoxContainer
 var _sig := ""
+const FOOT := "Jede Spalte wird einzeln verbessert · [F] oder [Esc] zum Schließen"
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -15,7 +16,8 @@ func _ready() -> void:
 	hud.set_menu(true)
 	var cc := Ui.overlay(self, false)
 	var pc := PanelContainer.new()
-	pc.custom_minimum_size = Vector2(860 if MachineSim.UPGRADES.get(world.state.objects[oid].type, {}).size() <= 3 else 1180, 0)
+	var ncol: int = MachineSim.UPGRADES.get(world.state.objects[oid].type, {}).size()
+	pc.custom_minimum_size = Vector2(860 if ncol <= 3 else 1180, 0)
 	cc.add_child(pc)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
@@ -43,7 +45,7 @@ func _refresh() -> void:
 	var head := HBoxContainer.new()
 	_body.add_child(head)
 	head.add_child(Ui.button("✕", close_menu, 44))
-	var title := Ui.label("%s · LEVEL %d/%d · bezahlt aus der Teamkasse" % [Cfg.PLANS[o.type].name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)], 26)
+	var title := Ui.label("%s · LEVEL %d/%d · aus der Teamkasse" % [Cfg.PLANS[o.type].name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)], 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(title)
@@ -59,18 +61,21 @@ func _refresh() -> void:
 	for key in MachineSim.UPGRADES[o.type]:
 		cols.add_child(_column(o, key))
 	# Crew [V „CREW 2/2 · +138 % · up to 4 mit einer Verbesserung“]
+	var seat_lv := MachineSim.upgrade_levels(o.type, "crew")
+	if seat_lv.is_empty():
+		_center(Ui.label(FOOT, 12, Color(0.45, 0.35, 0.25)))
+		return
 	var crew := PowerSim._shabti_at(world.state, oid)
 	var seats := MachineSim.seats(o)
-	var line := "CREW %d/%d · +%d %%" % [mini(crew.size(), seats), seats, int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))]
-	var seat_lv := MachineSim.upgrade_levels(o.type, "crew")
+	var line := "Mannschaft %d/%d · +%d %%" % [mini(crew.size(), seats), seats, int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))]
 	if int(o.up.crew) + 1 < seat_lv.size():
-		line += " · bis zu %d mit einer Verbesserung" % int(seat_lv[-1])
+		line += " · mit Upgrade bis %d Plätze" % int(seat_lv[-1])
 	_center(Ui.label(line, 16))
 	var names := []
 	for i in mini(crew.size(), seats):
-		names.append("%s +%d %%" % [crew[i].name, int(round(MachineSim.shabti_factor(crew[i]) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
+		names.append("%s +%d %%" % [crew[i].name, int(round(MachineSim.shabti_factor(crew[i], str(o.type)) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
 	_center(Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine", 14, Color(0.35, 0.25, 0.15)))
-	_center(Ui.label("Jeder Wert steigt für sich auf · [F] oder [Esc] schließt", 12, Color(0.45, 0.35, 0.25)))
+	_center(Ui.label(FOOT, 12, Color(0.45, 0.35, 0.25)))
 
 func _column(o: Dictionary, key: String) -> Control:
 	var pc := PanelContainer.new()
@@ -90,7 +95,7 @@ func _column(o: Dictionary, key: String) -> Control:
 	var d := Ui.label(info.text, 13, Color(0.35, 0.25, 0.15))
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	d.custom_minimum_size = Vector2(240, 54)
+	d.custom_minimum_size = Vector2(240 if MachineSim.UPGRADES[o.type].size() <= 3 else 190, 54)
 	vb.add_child(d)
 	var maxed := lvl + 1 >= levels.size()
 	var val := MachineSim.value_text(o.type, key, lvl) if maxed else "%s → %s" % [MachineSim.value_text(o.type, key, lvl), MachineSim.value_text(o.type, key, lvl + 1)]

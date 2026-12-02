@@ -283,23 +283,25 @@ static func _claw(ws: WorldState, oid: int, changed: Array) -> bool:
 		return false
 	var back := BeltSim.world_to_tile(ws, (o.pos as Vector3) - fwd * B + Vector3(0, 0.3, 0))
 	var placed := false
+	var mold: Dictionary = {}
+	for m in ws.objects[rack].molds:
+		if int(m.state) == WorldState.MOLD_READY:
+			mold = m
+			break
+	var mat := Cfg.MAT_GOLD if bool(mold.get("gold", false)) else Cfg.MAT_PLAIN
 	if ws.belts.has(back):
-		placed = BeltSim.put(ws, back, Cfg.MAT_PLAIN)
+		placed = BeltSim.put(ws, back, mat)
 	elif ws.obj_tiles.has(back):
 		var cid: int = ws.obj_tiles[back]
 		var c: Dictionary = ws.objects[cid]
 		if c.has("bricks") and (c.bricks as Array).size() < BeltSim.capacity(c.type):
-			(c.bricks as Array).append(Cfg.MAT_PLAIN)
+			(c.bricks as Array).append(mat)
 			placed = true
 			if not changed.has(cid):
 				changed.append(cid)
 	if not placed:
 		return false
-	for m in ws.objects[rack].molds:
-		if int(m.state) == WorldState.MOLD_READY:
-			m.state = WorldState.MOLD_EMPTY
-			m.clay = 0
-			break
+	WorldState.take_mold(mold)
 	if not changed.has(rack):
 		changed.append(rack)
 	return true
