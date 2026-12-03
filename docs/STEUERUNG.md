@@ -28,12 +28,12 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 | Übersicht (halten) | Tab |
 | Chat | Enter |
 | Pausemenü | Esc |
-| Konsole (wenn der Host sie erlaubt) | ^ |
+| Konsole (Host immer, Gäste wenn erlaubt) | Strg+K |
 
 ## Gut zu wissen
 - Mit Ziegeln in der Hand zeigt eine Vorschau, wo der Ziegel auf der Pyramide landet.
 - „Ansicht wechseln“ schaltet durch: Ego, Third-Person von hinten, Third-Person von vorne.
 - Gebäude versetzen: T auf einem Gebäude gedrückt halten (mit jedem Werkzeug), dann trägst du es samt Inhalt. Eine Vorschau zeigt den neuen Platz (grün frei, rot blockiert). Linksklick setzt es ab, R dreht, Q gedrückt halten packt es ein. Monumente, Händlerstände, Karren und Trommel bleiben stehen.
-- Die Konsole (^) geht nur, wenn der Host sie unter Einstellungen → Spiel erlaubt. Befehle stehen in `docs/KONSOLE.md`.
+- Die Konsole (Strg+K) geht nur, wenn der Host sie unter Einstellungen → Spiel erlaubt. Befehle stehen in `docs/KONSOLE.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.10 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.11 (`tools\docs.ps1`). Nicht von Hand ändern.

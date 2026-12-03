@@ -64,8 +64,8 @@ func id_center(id: int) -> Vector3:
 	var c := decode(id)
 	return cell_center(c.x, c.y, c.z)
 
-## Zelle, die einen Weltpunkt enthält, oder -1.
-func world_to_cell(p: Vector3) -> int:
+## Zelle, die einen Weltpunkt enthält, oder -1. inward: siehe unten (Zielen auf die Oberseite am Stufenrand).
+func world_to_cell(p: Vector3, inward := false) -> int:
 	var rel := p - center
 	var l := int(floor(rel.y / Cfg.BRICK))
 	if l < 0 or l >= layers:
@@ -75,6 +75,13 @@ func world_to_cell(p: Vector3) -> int:
 	var gz := int(round(rel.z / Cfg.BRICK + half))
 	var x := gx - l
 	var z := gz - l
+	if inward and l > 0:
+		# 0.9.11: Oberseite eines Randziegels → die Ebene darüber beginnt einen Ziegel weiter innen.
+		# Statt „kein Ziel“ rastet der Ziegel dort ein (nur, wenn er höchstens einen Ziegel übersteht).
+		var s := side(l)
+		if x >= -1 and x <= s and z >= -1 and z <= s:
+			x = clampi(x, 0, s - 1)
+			z = clampi(z, 0, s - 1)
 	if not is_valid(l, x, z):
 		return -1
 	return cell_id(l, x, z)

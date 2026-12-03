@@ -1,6 +1,16 @@
 # Entwicklungsstand
 
-**Version 0.9.10 · 03.12.2026 · Eigene Namen für alles, Spielerdoku aus den Spieldaten**
+**Version 0.9.11 · 03.12.2026 · Konsole mit Strg+K, Ziegel am Stufenrand, Spielversion in der EXE**
+
+## Neu in 0.9.11 (getestet)
+
+Rückmeldungen von Nick nach dem Anspielen von 0.9.10.
+- **Konsole mit Strg+K** (vorher ^). Tastenbelegungen dürfen jetzt Umschalter tragen (Strg, Alt, Shift). Im Menü „Steuerung“ heißt die Taste „Strg+K“, und beim Neubelegen werden gehaltene Umschalter mitgenommen. K allein öffnet die Konsole nicht.
+- **Der Host darf die Konsole immer benutzen.** Der Schalter unter Einstellungen → Spiel heißt jetzt „Konsole für Gäste erlauben (nur der Host)“ und gilt nur noch für Gäste (Standard: aus). Der Server prüft das (`World.req_console`).
+- **Ziegel am Stufenrand:** Nick setzte 5 Ziegel auf die erste Ebene, stieg hoch und konnte auf einen davon nichts setzen, ohne Rahmen und ohne Meldung. Grund: Über der äußersten Reihe einer Ebene gibt es keine Zelle, weil die Ebene darüber eine Reihe kleiner ist. Zielt man jetzt auf die Oberseite eines Randziegels, rastet der neue Ziegel eine Reihe weiter innen ein. Der Tooltip sagt dann „Stufenrand: Die Ebene darüber beginnt eine Reihe weiter innen“. Mehr als einen Ziegel neben der Ebene rastet nichts ein.
+- **Hinweis ohne Ziegel:** Wer mit leeren Händen auf die Pyramide zielt, sieht „Keine Ziegel in der Hand“ und die Ebene.
+- **EXE-Eigenschaften** (Aufgabe 11): `PyramidCoop.exe` zeigt jetzt Datei- und Produktversion 0.9.11.0 statt der Godot-Version. Ursache war `application/modify_resources=false` in `export_presets.cfg`, rcedit wird nicht gebraucht.
+- Protokoll 27 (Konsolen-Regel geändert). Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.10 (getestet)
 
@@ -579,7 +589,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 9. **Teeküche – Rest** (seit 0.9.7 gebaut): Händlerware fehlt. Belegt sind inzwischen Gerste 1.450, Ziegenmilch 3.600 und Sirup 2.700 [V] (Sirup ist bei uns noch von Anfang an frei) – Umsetzung in 0.9.11. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
 
 10. ~~Eigene Namen~~: umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.
-11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
+11. ~~EXE-Dateieigenschaften~~: erledigt in 0.9.11 (`application/modify_resources=true`, die EXE zeigt 0.9.11.0).
 
 12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
 
@@ -591,6 +601,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 - Steinrampe: Der geschobene Karren folgt dem Schieber auf dessen Höhe und sinkt auf der Schräge optisch etwas ein (keine Auswirkung auf Spiel oder Netzwerk). Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
 - Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Es gibt keine Taste zum Stummschalten, nur den Regler im Menü (Bericht 0.9.3).
+- Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. In der Third-Person-Sicht stecken die geraden Beine der Figur unter der Sitzfläche.
 - Gebäude tragen (Bericht 0.9.5): Die Vorschau ist eine Box, kein durchscheinendes Modell wie im Original.
@@ -617,8 +628,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.10):
-- 465/465 Logik-Tests
-- 166/166 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.11):
+- 477/477 Logik-Tests
+- 168/168 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

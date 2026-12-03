@@ -165,6 +165,7 @@ func _initialize() -> void:
 	_soft_sound_tests()
 	_namen0910_tests()
 	_player_id_tests()
+	_v0911_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -2040,7 +2041,7 @@ func _namen0910_tests() -> void:
 		if all_docs.contains(old):
 			old_in_docs.append(old)
 	check(old_in_docs.is_empty(), "Keine alten Namen in der Spielerdoku %s" % [old_in_docs])
-	check(docs["docs/STEUERUNG.md"].contains("| Gebäude aufheben (halten) | T |") and docs["docs/STEUERUNG.md"].contains("| ^ |"), "Steuerung nennt T (Tragen) und ^ (Konsole)")
+	check(docs["docs/STEUERUNG.md"].contains("| Gebäude aufheben (halten) | T |") and docs["docs/STEUERUNG.md"].contains("| Strg+K |"), "Steuerung nennt T (Tragen) und Strg+K (Konsole)")
 	check(docs["docs/BAUPLAENE.md"].contains("| Schrägaufzug | 200 | +8 % | 800 |") and docs["docs/BAUPLAENE.md"].contains("| Weckhorn | 350 | +100 | 500 |"), "Bauplan-Liste mit Schrägaufzug (+8 %) und Weckhorn ab 500")
 
 ## 0.9.10: Eigener Fortschritt hängt an der Spieler-Kennung, nicht am Namen (Wunsch Nick).
@@ -2075,3 +2076,40 @@ func _player_id_tests() -> void:
 	var mig := SaveSystem.migrate(old)
 	check(int(mig.save_version) == Cfg.SAVE_VERSION and mig.has("ids") and (mig.ids as Dictionary).is_empty(), "Spielstand v7 → v8: leere Kennungsliste")
 
+
+## 0.9.11: Konsole mit Strg+K, Ziegel am Stufenrand rasten eine Reihe nach innen ein (Rückmeldung Nick)
+func _v0911_tests() -> void:
+	var L := PyramidLayout.new()
+	# Oberseite eines Randziegels: ohne Einrasten kein Ziel, mit Einrasten die Randzelle der Ebene darüber
+	var top := L.cell_center(0, 2, 0) + Vector3(0, Cfg.BRICK, 0)
+	check(L.world_to_cell(top) == -1, "Über der äußersten Reihe liegt keine Zelle (Stufenpyramide)")
+	var snapped := L.world_to_cell(top, true)
+	check(snapped >= 0 and L.decode(snapped) == Vector3i(1, 1, 0), "Am Stufenrand rastet der Ziegel eine Reihe nach innen ein")
+	var corner := L.world_to_cell(L.cell_center(0, L.side(0) - 1, L.side(0) - 1) + Vector3(0, Cfg.BRICK, 0), true)
+	check(corner >= 0 and L.decode(corner) == Vector3i(1, L.side(1) - 1, L.side(1) - 1), "Auch an der hinteren Ecke rastet er ein")
+	var inner := L.cell_center(0, 3, 3) + Vector3(0, Cfg.BRICK, 0)
+	check(L.world_to_cell(inner, true) == L.world_to_cell(inner), "Innen ändert das Einrasten nichts")
+	check(L.world_to_cell(L.cell_center(0, 0, 0) + Vector3(-Cfg.BRICK, 0, 0), true) == -1, "Neben der Grundfläche wird nichts eingerastet")
+	check(L.world_to_cell(L.cell_center(1, 0, 0) + Vector3(-Cfg.BRICK * 2, Cfg.BRICK, 0), true) == -1, "Zwei Ziegel daneben rastet nichts ein")
+	# Der eingerastete Ziegel darf ohne Stütze gesetzt werden (Spieler setzen frei)
+	var ws := WorldState.new()
+	ws.setup_new_world("Rand")
+	ws.placed[L.cell_id(0, 2, 0)] = Cfg.MAT_PLAIN
+	var c1 := ws.layout.world_to_cell(ws.layout.cell_center(0, 2, 0) + Vector3(0, Cfg.BRICK, 0), true)
+	check(c1 >= 0 and ws.can_place(c1), "Eingerasteter Randziegel lässt sich setzen")
+	# Konsole: Strg+K
+	var st = root.get_node_or_null("Settings")
+	check(st != null and int(st.DEFAULT_KEYS.console) == (KEY_K | KEY_MASK_CTRL), "Konsole liegt auf Strg+K")
+	check(st != null and st.code_name(KEY_K | KEY_MASK_CTRL) == "Strg+K", "Tastenname „Strg+K“")
+	check(st != null and st.code_name(KEY_E) == "E", "Tasten ohne Umschalter heißen wie bisher")
+	if st != null:
+		var ev: InputEventKey = st._event(KEY_K | KEY_MASK_CTRL)
+		check(ev.physical_keycode == KEY_K and ev.ctrl_pressed and not ev.alt_pressed, "Strg+K wird als K mit Strg angelegt")
+		var plain := InputEventKey.new()
+		plain.physical_keycode = KEY_K
+		plain.pressed = true
+		var with_ctrl := InputEventKey.new()
+		with_ctrl.physical_keycode = KEY_K
+		with_ctrl.ctrl_pressed = true
+		with_ctrl.pressed = true
+		check(ev.is_match(with_ctrl) and not ev.is_match(plain), "Nur Strg+K öffnet die Konsole, K allein nicht")

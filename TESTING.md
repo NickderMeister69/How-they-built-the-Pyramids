@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.11)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 477/477. Neu: `_v0911_tests` (über der äußersten Reihe keine Zelle; am Stufenrand rastet der Ziegel eine Reihe nach innen ein, auch an der hinteren Ecke; innen ändert sich nichts; neben der Grundfläche und zwei Ziegel daneben rastet nichts ein; eingerasteter Ziegel lässt sich setzen; Konsole auf Strg+K; Tastenname „Strg+K“; Tasten ohne Umschalter unverändert; Strg+K passt, K allein nicht). Steuerungs-Test auf Strg+K umgestellt |
+| 2-Instanzen-Netzwerktest | ✅ 168/168 Client, Prüfsummen identisch (3921656156), `fails=0`. Neu: Host benutzt die Konsole, obwohl sie für Gäste aus ist; Gast bleibt dabei gesperrt |
+| EXE | ✅ gebaut 03.12.2026 11:54 (112.371.376 Byte), startet headless mit Exitcode 0. Dateieigenschaften: Datei- und Produktversion 0.9.11.0 |
+| Nicht automatisch getestet | Strg+K auf echter Tastatur, Randziegel im Spiel von Hand, neue Tooltips im Bild (kein Screenshot für diese Version) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.10)
 
 | Test | Ergebnis |

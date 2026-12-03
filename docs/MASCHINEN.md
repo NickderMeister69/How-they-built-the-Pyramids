@@ -49,4 +49,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 120 Goldsplitter → 250 Goldsplitter → 500 Goldsplitter | 400 / 1.200 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 3.000 / 6.000 |
 
-Erzeugt aus den Spieldaten, Version 0.9.10 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.11 (`tools\docs.ps1`). Nicht von Hand ändern.

@@ -19,6 +19,7 @@ var _belt_cur := -1
 var target_pos := Vector3.ZERO
 var place_cell := -1
 var place_ok := false
+var place_edge := false   # 0.9.11: Ziel ist am Stufenrand eine Reihe nach innen gerückt
 
 var build_plan := ""
 var build_rot := 0.0
@@ -205,6 +206,7 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	target_bkey = -1
 	target_skey = -1
 	place_cell = -1
+	place_edge = false
 	tip = {}
 	var reach := w.state.place_reach(player.player_name)
 	var cam := player.camera
@@ -277,7 +279,11 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	# Ziegel setzen
 	if player.tool == Player.TOOL_HANDS and stack.size() > 0 and not hit.is_empty() and target_kind in ["pyramid", ""] and hit_dist <= reach:
 		var p: Vector3 = hit.position + hit.normal * (Cfg.BRICK * 0.5)
+		var up: bool = (hit.normal as Vector3).y > 0.7
 		var cell := w.state.layout.world_to_cell(p)
+		if cell < 0 and up:
+			cell = w.state.layout.world_to_cell(p, true)   # 0.9.11: am Stufenrand eine Reihe nach innen
+			place_edge = cell >= 0
 		if cell >= 0 and w.state.placed[cell] == 0:
 			place_cell = cell
 			place_ok = w.state.can_place(cell)
@@ -296,10 +302,18 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		var l := w.state.layout.decode(place_cell).x
 		var val := Cfg.layer_value(l, w.state.layout.layers) * int(Cfg.MAT_COIN_MULT[mat])
 		tip = {"title": "%s · %s %s" % [Cfg.MAT_NAMES[mat].capitalize(), Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
-			"sub": "" if place_ok else "Blockiert – hier steht ein Band oder Gebäude",
+			"sub": ("Blockiert – hier steht ein Band oder Gebäude" if not place_ok
+				else "Stufenrand: Die Ebene darüber beginnt eine Reihe weiter innen" if place_edge else ""),
 			"lines": [["Linksklick", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
 		return
 	match target_kind:
+		"pyramid":
+			# 0.9.11: nicht mehr stumm – sagen, warum hier gerade nichts gesetzt wird
+			if player.tool == Player.TOOL_HANDS and hit_dist <= reach:
+				var hl := w.state.layout.world_to_cell((hit.position as Vector3) - (hit.normal as Vector3) * (Cfg.BRICK * 0.5))
+				var hn := (w.state.layout.decode(hl).x + 1) if hl >= 0 else 0
+				if stack.is_empty():
+					tip = {"title": "Pyramide" + (" · Ebene %d" % hn if hn > 0 else ""), "sub": "Keine Ziegel in der Hand – hol welche aus der Form oder vom Lager", "lines": []}
 		"clay":
 			tip = {"title": "Lehmhaufen", "sub": "Nilschlamm · %d g pro Schöpfer" % int(w.state.bowl_level(player.player_name)[1]),
 				"lines": [["Linksklick", "Schöpfen (halten)"]] if player.tool == Player.TOOL_BOWL else [["2", "Lehmschale nehmen"]]}

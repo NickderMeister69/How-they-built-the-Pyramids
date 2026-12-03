@@ -61,8 +61,8 @@ Der Host hat das Spiel beendet, ist abgestürzt, oder seine Internetverbindung i
 - Hat der Host einen schwachen PC, sollte ein anderer hosten. Der Host rechnet die ganze Welt.
 
 ### Ich habe etwas kaputt gemacht oder hänge fest
-- **Festgesteckt?** Wenn der Host die Konsole erlaubt (Einstellungen → Spiel), bringt `befreien` dich zurück ins Lager. Taste **^**, alle Befehle in `docs/KONSOLE.md`.
-- **Etwas falsch gebaut oder abgerissen?** Mit erlaubter Konsole lädt `zurueck` den letzten gespeicherten Stand (höchstens eine Minute alt), `zurueck sicherung` den davor. Das trifft alle Spieler.
+- **Festgesteckt?** In der Konsole bringt `befreien` dich zurück ins Lager. Der Host darf sie immer benutzen, Gäste nur, wenn er sie freigibt (Einstellungen → Spiel). Taste **Strg+K**, alle Befehle in `docs/KONSOLE.md`.
+- **Etwas falsch gebaut oder abgerissen?** In der Konsole lädt `zurueck` den letzten gespeicherten Stand (höchstens eine Minute alt), `zurueck sicherung` den davor. Das trifft alle Spieler.
 
 ### Wo liegen die Spielstände?
 Beim Host unter `%APPDATA%\Godot\app_userdata\PyramidCoop\saves\` (in die Adresszeile des Explorers einfügen). Für eine Sicherung den Ordner kopieren. Die Einstellungen stehen eine Ebene höher in `settings.cfg`.

@@ -32,4 +32,4 @@ Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle
 | Kraftsportler | Trainiert an Hantelbank und Laufband 100 % schneller. |
 | Tretradläufer | Dreht das Tretrad 50 % schneller. |
 
-Erzeugt aus den Spieldaten, Version 0.9.10 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.11 (`tools\docs.ps1`). Nicht von Hand ändern.

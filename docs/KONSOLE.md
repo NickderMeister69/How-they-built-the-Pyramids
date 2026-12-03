@@ -3,14 +3,15 @@
 Die Konsole ist für den Notfall gedacht, zum Beispiel wenn etwas verbuggt ist, jemand feststeckt oder ein Fehler den Spielstand kaputt gemacht hat.
 
 ## Ein- und ausschalten
-- **Nur der Host** schaltet die Konsole an oder aus: Einstellungen → Reiter **Spiel** → „Konsole erlauben (nur der Host)“.
+- **Der Host** darf die Konsole immer benutzen (seit 0.9.11).
+- Für **Gäste** schaltet nur der Host sie frei: Einstellungen → Reiter **Spiel** → „Konsole für Gäste erlauben (nur der Host)“.
 - Im Hauptmenü gilt der Schalter für alle Spiele, die du selbst hostest. Im laufenden Spiel wirkt er sofort.
-- Gäste sehen den Schalter ausgegraut und darunter, ob die Konsole gerade an oder aus ist.
-- Standard: **aus**.
+- Gäste sehen den Schalter ausgegraut und darunter, ob die Konsole für Gäste gerade an oder aus ist.
+- Standard: für Gäste **aus**.
 
 ## Benutzen
-- Ist die Konsole an, öffnet **jeder** Spieler sie mit **^** (die Taste links neben der 1). Die Taste lässt sich unter Einstellungen → Steuerung ändern.
-- Befehl eintippen und Enter drücken. Mit Pfeil hoch/runter holst du frühere Eingaben zurück. **^** oder **Esc** schließt die Konsole.
+- Der Host öffnet sie mit **Strg+K**, Gäste ebenso, wenn der Host sie freigegeben hat. Die Taste lässt sich unter Einstellungen → Steuerung ändern.
+- Befehl eintippen und Enter drücken. Mit Pfeil hoch/runter holst du frühere Eingaben zurück. **Strg+K** oder **Esc** schließt die Konsole.
 - Groß- und Kleinschreibung ist egal. Umlaute gehen auch („zurück“ = „zurueck“).
 - Der Host prüft und führt jeden Befehl aus. Jeder Befehl, der etwas ändert, erscheint für **alle** im Ereignisfeld, zum Beispiel „Konsole (Nick): geld 5000“.
 

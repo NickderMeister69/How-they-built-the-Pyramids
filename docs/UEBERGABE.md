@@ -1,16 +1,30 @@
-# Übergabe (Stand 03.12.2026 – 0.9.10 fertig, wartet auf Nicks Commit; als Nächstes 0.9.11 Händler/Shabti)
+# Übergabe (Stand 03.12.2026 mittags – 0.9.11 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
-## Stand
-- Letzter Commit: **0.9.9** (`518c05d`).
-- **0.9.10 ist fertig, aber noch nicht committet:** eigene Namen für alles (`docs/NAMENSLISTE.md`, Händlerin heißt Nebet), Spielerdoku wird aus den Spieldaten erzeugt (`tools\docs.ps1`, `scripts/core/DocsGen.gd`), A-015 erledigt, schwankender Sound-Test behoben, neue Spielerhilfe `HILFE.md` (Verbinden und Problemlösungen), eigener Fortschritt hängt an einer Spieler-Kennung statt am Namen (`WorldState.claim_player`, Spielstand-Version 8). Logik 465/465, Netzwerk 166/166. Bericht `docs/BERICHT_0.9.10.md`.
-- **OpenCode wird nicht mehr genutzt** (Nick, 03.12.): Doku macht Claude selbst. Die Spielerdoku nach jeder Daten- oder Versionsänderung mit `tools\docs.ps1` neu erzeugen, sonst wird ein Test rot.
-- **Globus/Weltrangliste gestrichen** (Nick: geht ohne Server nicht). **Friesmeister** ist offen, Plan in DEVELOPMENT_STATUS Aufgabe 5.
-- **Spielcode statt VPN verworfen** (Nick: nur, wenn kostenlos; geht nicht ohne Dienst). Es bleibt bei IP, UPnP und VPN, Details in Aufgabe 15.
-- **Nick will:** „mach alles nach der reihe“, also die offenen Aufgaben selbstständig der Reihe nach abarbeiten.
-- **Offen von Nick:** Sounds anhören (`build/sounds/`), Konsole mit ^ ausprobieren, Tragen, Aufzug, Gieß-Minispiel und Sänfte von Hand prüfen, neue Namen im Spiel ansehen.
-- **Zweite Videoauswertung** (Händler, Herd-Rezepte, Shabti-Eigenschaften) steht in `docs/REFERENZ_VIDEOS.md` (letzter Abschnitt) mit Abgleich gegen den Nachbau. Daraus wird **0.9.11**: Eigenschaften an das Original angleichen, fehlende Händlerkarten (Segen, Proviant, Leinenhandschuhe, Schuhwerk, Trainingsgerät, Herd-Zutaten 1.450/3.600/2.700). Sirup wird dann Händlerware. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Neue Namen gleich selbst formulieren (keine Originaltexte).
+## Stand (03.12.2026 mittags – 0.9.11 fertig, nicht committet)
+- Letzter Commit: **0.9.10** (`ea83e68`). **0.9.11 ist fertig** (Bericht `docs/BERICHT_0.9.11.md`), Nick muss noch committen.
+  - Konsole mit Strg+K, Host darf sie immer, Schalter gilt nur für Gäste.
+  - Ziegel am Stufenrand rasten eine Reihe nach innen ein, Tooltips „Stufenrand“ und „Keine Ziegel in der Hand“.
+  - EXE zeigt jetzt Version 0.9.11.0 (`application/modify_resources=true`) → **Punkt 5 der Liste erledigt**.
+  - Tests: Logik 477/477, Netzwerk 168/168, Prüfsummen gleich. Kein Screenshot, nichts von Hand geprüft.
+  - **Nick soll prüfen:** Strg+K im Spiel; Randziegel. Geht es dann immer noch nicht: fragen, wo genau die 5 Blöcke lagen (Rand oder Mitte), und einen Screenshot-Test bauen.
+- **Als Nächstes: 0.9.12 = Punkt 1 der Liste (Lehmbagger)**, vorher in den Videos Aussehen/Bedienung/Leistung suchen (Agent `video-auswertung`, Sonnet).
+- **Neue Liste von Nick (03.12.), danach der Reihe nach:**
+  1. Lehmbagger (Bauplan 3.000), DEVELOPMENT_STATUS Aufgabe 13.
+  2. Straßenband und Formen auf Bändern.
+  3. Folgepreise der Baupläne prüfen (Gerüste ×1,08 je Stück, gilt das für alle?), Aufgabe 12.
+  4. Spielerdoku auffrischen. Wird schon aus den Daten erzeugt (`tools\docs.ps1`), nur noch prüfen, ob alles drinsteht. Kein OpenCode.
+  5. ~~EXE-Eigenschaften~~ (erledigt in 0.9.11).
+  6. **Eigene passende Bilder im Baumenü** (selbst gezeichnet/prozedural, keine Originalbilder).
+  - Danach wie bisher geplant: Händler/Shabti aus der zweiten Videoauswertung, Friesmeister (Aufgabe 5).
+- **Nicks Wünsche aus der Sitzung am 03.12. abends (sinngemäß, alle noch zu prüfen bzw. umzusetzen):**
+  - „Sounds sind gut.“ (erledigt)
+  - „Mit Strg+K die Konsole öffnen und Befehle eintippen können.“ → eingebaut, **im Spiel noch nicht von Nick geprüft**.
+  - „Immer noch: auch auf den anderen Ebenen Steine setzen, ohne dass die erste Ebene fertig ist.“ Sein Fall: 5 Blöcke gesetzt, hochgegangen, auf einen Block setzen ging nicht (kein roter Rahmen, gar nichts). → Randziegel rasten jetzt nach innen ein, **im Spiel noch nicht geprüft**. Falls es danach immer noch nicht geht: Nick fragen, wo genau die 5 Blöcke lagen (Rand oder Mitte), und einen Screenshot-Test bauen.
+  - Lehmbagger (Bauplan 3.000), Straßenband und Formen auf Bändern, Folgepreise prüfen, Spielerdoku auffrischen, EXE-Eigenschaften mit Spielversion, **eigene passende Bilder im Baumenü** (Liste oben, Punkte 1–6).
+- **Globus/Weltrangliste gestrichen**, **Spielcode statt VPN verworfen** (beides geht nicht ohne Dienst).
+- **Offen von Nick:** Tragen, Aufzug, Gieß-Minispiel und Sänfte von Hand prüfen, neue Namen im Spiel ansehen.
 
 ## Nicks Auftrag (02.12.2026)
 - „Mach alles der Reihe nach, was noch fehlt.“ – offene Aufgaben in `DEVELOPMENT_STATUS.md` selbstständig abarbeiten.

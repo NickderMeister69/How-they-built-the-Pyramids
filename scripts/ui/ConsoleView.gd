@@ -48,7 +48,7 @@ func open() -> void:
 	visible = true
 	hud.set_menu(true)
 	if _log.get_parsed_text().strip_edges() == "":
-		add_line("„hilfe“ zeigt alle Befehle." if world.console_on else "Die Konsole ist aus. Nur der Host kann sie einschalten (Einstellungen → Spiel).", Color(0.8, 0.8, 0.8))
+		add_line("„hilfe“ zeigt alle Befehle." if (world.console_on or world.is_server()) else "Die Konsole ist für Gäste aus. Nur der Host kann sie freigeben (Einstellungen → Spiel).", Color(0.8, 0.8, 0.8))
 	_edit.text = ""
 	_edit.grab_focus.call_deferred()
 
@@ -78,7 +78,7 @@ func _submit(t: String) -> void:
 	add_line("> " + line, Color(0.98, 0.88, 0.62))
 	world.req_console.rpc_id(1, line)
 
-## Vor der Eingabezeile abfangen: sonst landet das ^ beim Schließen im Textfeld.
+## Vor der Eingabezeile abfangen: sonst landet die Taste (früher ^, ab 0.9.11 Strg+K) beim Schließen im Textfeld.
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return

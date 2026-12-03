@@ -267,6 +267,10 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		world.set_console(true)
 	elif text == "TEST_CONSOLE_OFF":
 		world.set_console(false)
+	elif text == "TEST_CONSOLE_HOST":
+		# 0.9.11: Der Host darf die Konsole auch benutzen, wenn sie für Gäste aus ist
+		if not world.console_on:
+			world.req_console("geld 321")
 	elif text == "TEST_COINS":
 		world.state.coins += 2000
 		world.ev_coins.rpc(world.state.coins)
@@ -1217,3 +1221,10 @@ func _console_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_CONSOLE_OFF")
 	await wait(0.5)
 	check(not world.console_on, "Host schaltet die Konsole wieder aus")
+	var c1 := world.state.coins
+	world.req_chat.rpc_id(1, "TEST_CONSOLE_HOST")
+	await wait(0.6)
+	check(not world.console_on and world.state.coins == c1 + 321, "Host benutzt die Konsole, obwohl sie für Gäste aus ist (%d)" % (world.state.coins - c1))
+	world.req_console.rpc_id(1, "geld 5")
+	await wait(0.4)
+	check(not _console_ok and world.state.coins == c1 + 321, "Gast bleibt bei ausgeschalteter Konsole gesperrt")

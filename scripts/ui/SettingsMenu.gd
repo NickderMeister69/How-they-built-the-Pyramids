@@ -158,7 +158,7 @@ func _close() -> void:
 	queue_free()
 
 # --- Konsole (0.9.9) -------------------------------------------------------------------
-## Nur der Host schaltet die Konsole an oder aus. Im Hauptmenü gilt der Schalter für Spiele, die man selbst hostet.
+## Nur der Host schaltet die Konsole für Gäste an oder aus (er selbst darf ab 0.9.11 immer). Im Hauptmenü gilt der Schalter für Spiele, die man selbst hostet.
 func _build_console(g: VBoxContainer) -> void:
 	var w = get_tree().get_first_node_in_group("world") if is_inside_tree() else null
 	var host: bool = w == null or w.is_server()
@@ -171,10 +171,10 @@ func _build_console(g: VBoxContainer) -> void:
 		Settings.save_settings()
 		if w and w.is_server():
 			w.set_console(b))
-	_row(g, "Konsole erlauben (nur der Host)", cb)
-	var info := "Ist sie an, öffnet jeder im Spiel mit %s die Konsole. Jeder Befehl, der etwas ändert, erscheint für alle im Ereignisfeld. Gedacht für den Notfall, wenn etwas verbuggt ist." % _k("console")
+	_row(g, "Konsole für Gäste erlauben (nur der Host)", cb)
+	var info := "Der Host öffnet die Konsole immer mit %s. Ist der Schalter an, dürfen auch alle Gäste sie benutzen. Jeder Befehl, der etwas ändert, erscheint für alle im Ereignisfeld. Gedacht für den Notfall, wenn etwas verbuggt ist." % _k("console")
 	if not host:
-		info = "Nur der Host kann die Konsole ein- oder ausschalten. Gerade ist sie [b]%s[/b]." % ("an" if bool(w.console_on) else "aus")
+		info = "Nur der Host kann die Konsole für Gäste freigeben. Gerade ist sie für Gäste [b]%s[/b]." % ("an" if bool(w.console_on) else "aus")
 	var rt := RichTextLabel.new()
 	rt.bbcode_enabled = true
 	rt.fit_content = true
@@ -236,6 +236,14 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		code = int(event.physical_keycode) if event.physical_keycode != 0 else int(event.keycode)
+		# 0.9.11: gehaltene Umschalter mitnehmen (z. B. Strg+K), aber nicht bei der Umschalttaste selbst
+		if not code in [KEY_CTRL, KEY_ALT, KEY_SHIFT, KEY_META]:
+			if event.ctrl_pressed:
+				code |= KEY_MASK_CTRL
+			if event.alt_pressed:
+				code |= KEY_MASK_ALT
+			if event.shift_pressed:
+				code |= KEY_MASK_SHIFT
 	elif event is InputEventMouseButton and event.pressed:
 		code = -int(event.button_index)
 	if code == 0:
@@ -305,7 +313,7 @@ static func help_text() -> String:
 	t += h.call("Zusammen spielen")
 	t += "Host: [b]Neue Welt[/b] erstellen, dann Esc → [b]Freunde einladen[/b] und den Code weitergeben. Freunde: [b]Spiel beitreten[/b] und den Code eingeben. Alle brauchen dieselbe Spielversion. Klappt es nicht, hilft ein VPN wie Tailscale (siehe docs/ANLEITUNG_MULTIPLAYER.md).\n"
 	t += h.call("Konsole (für den Notfall)")
-	t += "Wenn etwas verbuggt ist, kann der Host unter Einstellungen → Spiel die [b]Konsole[/b] erlauben. Dann öffnet jeder sie mit %s, tippt einen Befehl und drückt Enter. Alles, was etwas ändert, sehen alle im Ereignisfeld.
+	t += "Wenn etwas verbuggt ist, öffnet der Host die [b]Konsole[/b] mit %s, tippt einen Befehl und drückt Enter. Unter Einstellungen → Spiel kann er sie auch für alle Gäste freigeben. Alles, was etwas ändert, sehen alle im Ereignisfeld.
 " % _k("console")
 	t += ConsoleCmd.help_bbcode()
 	t += h.call("Alle Tasten")

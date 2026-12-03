@@ -2040,8 +2040,8 @@ func req_console(line: String) -> void:
 	var pname := name_of(s)
 	if pname == "":
 		return
-	if not console_on:
-		ev_console_reply.rpc_id(s, "Die Konsole ist aus. Nur der Host kann sie einschalten (Einstellungen → Spiel).", false)
+	if not console_on and s != 1:   # 0.9.11: der Host darf immer, der Schalter gilt für Gäste
+		ev_console_reply.rpc_id(s, "Die Konsole ist für Gäste aus. Nur der Host kann sie freigeben (Einstellungen → Spiel).", false)
 		return
 	var line2 := line.strip_edges().substr(0, 100)
 	var r := ConsoleCmd.run(state, line2)

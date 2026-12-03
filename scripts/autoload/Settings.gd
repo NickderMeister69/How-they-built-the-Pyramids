@@ -36,12 +36,13 @@ func _ready() -> void:
 
 # --- Tastenbelegung ----------------------------------------------------------------
 ## Eine Belegung ist ein int: Taste = physischer Keycode (> 0), Maustaste = −Button-Index (< 0).
+## Ab 0.9.11 darf eine Taste Umschalter tragen (KEY_MASK_CTRL/ALT/SHIFT, z. B. Strg+K für die Konsole).
 const DEFAULT_KEYS := {
 	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
 	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "primary": -MOUSE_BUTTON_LEFT, "secondary": -MOUSE_BUTTON_RIGHT,
 	"interact": KEY_E, "inspect": KEY_F, "drop": KEY_G, "rotate": KEY_R, "demolish": KEY_Q, "carry": KEY_T,
 	"tool_hands": KEY_1, "tool_bowl": KEY_2, "tool_hammer": KEY_3, "tool_whip": KEY_4, "hammer_b": KEY_B,
-	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE, "console": KEY_QUOTELEFT,
+	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE, "console": KEY_K | KEY_MASK_CTRL,   # 0.9.11: Strg+K (Wunsch Nick)
 	"tab_switch": KEY_Q, "lock": KEY_SPACE,
 }
 ## Was im Menü „Steuerung“ einstellbar ist, mit deutscher Bezeichnung (Reihenfolge = Anzeige).
@@ -55,7 +56,7 @@ const BINDABLE := [
 	["tool_hands", "Hände"], ["tool_bowl", "Lehmschale"], ["tool_hammer", "Baumeisterhammer"], ["hammer_b", "Baumeisterhammer (2. Taste)"],
 	["tool_whip", "Peitsche"], ["view_toggle", "Ansicht wechseln (Ego / Third-Person)"],
 	["players", "Übersicht (halten)"], ["chat", "Chat"], ["pause", "Pausemenü"],
-	["console", "Konsole (wenn der Host sie erlaubt)"],
+	["console", "Konsole (Host immer, Gäste wenn erlaubt)"],
 ]
 const LINKED := {"tab_switch": "demolish", "lock": "jump"}
 var tut_progress := {}   # Weltdatei-Kürzel -> erledigte „Erste Schritte“ (Sicherung, falls sich der Spielername ändert)
@@ -85,7 +86,10 @@ static func _event(code: int) -> InputEvent:
 		mb.button_index = -code
 		return mb
 	var ev := InputEventKey.new()
-	ev.physical_keycode = code
+	ev.physical_keycode = code & KEY_CODE_MASK
+	ev.ctrl_pressed = (code & KEY_MASK_CTRL) != 0
+	ev.alt_pressed = (code & KEY_MASK_ALT) != 0
+	ev.shift_pressed = (code & KEY_MASK_SHIFT) != 0
 	return ev
 
 ## Neue Belegung setzen (wird sofort aktiv und gespeichert).
@@ -124,6 +128,15 @@ static func code_name(code: int) -> String:
 			MOUSE_BUTTON_XBUTTON1: return "Maustaste 4"
 			MOUSE_BUTTON_XBUTTON2: return "Maustaste 5"
 		return "Maustaste %d" % -code
+	var mods := ""
+	if code & KEY_MASK_CTRL:
+		mods += "Strg+"
+	if code & KEY_MASK_ALT:
+		mods += "Alt+"
+	if code & KEY_MASK_SHIFT:
+		mods += "Shift+"
+	if mods != "":
+		return mods + code_name(code & KEY_CODE_MASK)
 	match code:
 		KEY_SPACE: return "Leertaste"
 		KEY_SHIFT: return "Shift"
