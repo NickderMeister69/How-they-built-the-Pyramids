@@ -115,13 +115,17 @@ static func scoop_time(sh: Dictionary) -> float:
 	return Cfg.SHABTI_SCOOP_TIME * (0.5 if has_trait(sh, "lehmgraeber") else 1.0)
 
 ## Arbeit lässt Ausdauer und Fähigkeit wachsen [V: "Rest wächst mit der Arbeit"]
-static func work_done(sh: Dictionary, ev: Array, sid: int) -> void:
-	sh.wxp = int(sh.get("wxp", 0)) + (2 if has_trait(sh, "thoths_hand") else 1)
+static func work_done(ws: WorldState, sh: Dictionary, ev: Array, sid: int) -> void:
+	sh.wxp = int(sh.get("wxp", 0)) + (2 if has_trait(sh, "thoths_hand") else 1) * learn_mult(ws)
 	var stat := "skl" if int(sh.skl) <= int(sh.sta) else "sta"
 	if int(sh.wxp) >= Cfg.SHABTI_WORK_XP * int(sh[stat]):
 		sh.wxp = 0
 		sh[stat] = int(sh[stat]) + 1
 		ev.append(["feed", "%s: %s %d" % [sh.name, "Fähigkeit" if stat == "skl" else "Ausdauer", int(sh[stat])]])
+
+## Segen vom Händler: Shabti lernen doppelt so schnell [V].
+static func learn_mult(ws: WorldState) -> int:
+	return Cfg.BOON_THOTH_XP if ws.boon_on("segen_thoth") else 1
 
 ## "AM BESTEN IN" des Profils: Eignung je Tätigkeit 0..100 [V: Pflege/Schleppen/Lehm tragen …]
 static func aptitudes(sh: Dictionary) -> Array:
@@ -480,7 +484,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Läuft zum Training"
 				return
 			var stat := "str" if o.type == "hantelbank" else "spd"
-			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0 * (2.0 if has_trait(sh, "kraftsportler") else 1.0))))
+			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0 * (2.0 if has_trait(sh, "kraftsportler") else 1.0) * learn_mult(ws))))
 			var need := Cfg.xp_needed(int(sh[stat])) * 10
 			if int(sh.xp) >= need:
 				sh.xp = 0
@@ -503,7 +507,7 @@ static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary
 		var c: Dictionary = ws.objects[cr]
 		while load.size() > 0 and _store_free(c):
 			(c.bricks as Array).append(load.pop_back())
-		work_done(sh, ev, sid)
+		work_done(ws, sh, ev, sid)
 		ev.append(["obj", cr])
 		return
 	if rack < 0:
@@ -543,7 +547,7 @@ static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary,
 	var used := ws.pour_into_rack(need, int(sh.clay))
 	sh.clay = int(sh.clay) - used
 	if used > 0:
-		work_done(sh, ev, sid)
+		work_done(ws, sh, ev, sid)
 	ev.append(["obj", need])
 
 ## Siebschale [V „ein Shabti siebt auch, langsamer“]: holt Ton an der Grube, gießt ihn ein und wiegt die Schale.
@@ -573,7 +577,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * seat_w * GoldSim.wash_mult(o) * work_mult(ws, sid) * (2.0 if has_trait(sh, "goldwaescher") else 1.0) * dt, GoldSim.flakes_per_kg(o), 1.0)
 	sh.status = "Siebt Ton (%d %% gewaschen)" % GoldSim.washed_pct(o)
 	if got > 0:
-		work_done(sh, ev, sid)
+		work_done(ws, sh, ev, sid)
 		ev.append(["obj", oid])
 
 static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
@@ -612,7 +616,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 	var mat: int = load.pop_back()
 	ws.apply_place(cell, mat)
 	ws.shabti_placed += 1
-	work_done(sh, ev, sid)
+	work_done(ws, sh, ev, sid)
 	sh.tgt = -1
 	ev.append(["placed", cell, mat])
 
@@ -646,7 +650,7 @@ static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: D
 				sh.status = "Kiste voll oder fehlt – polierter Ziegel liegt bereit"
 				return
 			(ws.objects[crate].bricks as Array).append(int(o.brick))
-			work_done(sh, ev, sid)
+			work_done(ws, sh, ev, sid)
 			o.brick = 0
 			o.progress = 0.0
 			ev.append(["obj", oid])

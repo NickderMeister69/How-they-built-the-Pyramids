@@ -1,6 +1,11 @@
-# Übergabe (Stand 03.12.2026 abends – 0.9.16 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 03.12.2026 spätabends – 0.9.17 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (03.12.2026 spätabends – 0.9.17 fertig, wartet auf Nicks Commit; 0.9.16 ist committet `6196777`)
+- Logik 534/534, Netzwerk 180/180, EXE 0.9.17.0, Bericht `docs/BERICHT_0.9.17.md`, Screenshot `build\shots\haendler017.png`.
+- 0.9.17 = 9 neue Händlerkarten (3 Segen à 10 Min. in `WorldState.boons`, Handbinden `linen`, Gewichte +1 Kupfergewichte, Binsensohlen `shoes`, Zutaten in `WorldState.pantry`; Sirup jetzt Händlerware) + Folgepreise für 7 weitere Baupläne aus der zweiten Videoauswertung (`build\video_frames\folgepreise2\`, Tabelle in REFERENZ_VIDEOS). Händler zieht 3 zufällige brauchbare Karten (`trader_card_useful`), Tests erzwingen Karten über `forced_offers` (Screenshot: `--offers a+b+c`). Gäste bekommen alles über `ev_trader_reward(id, trader_perks())`.
+- **Als Nächstes:** Proviant-Kiste am Kai (6 Flaschen, mit Ziegeln laufen +25 %, Schöpfen +25 %, Freunde bedienen) – letzte fehlende Händlerkarte; dann Shabti-Eigenschaften nach Video (Aufgabe 2, Liste in REFERENZ_VIDEOS „Shabti-Eigenschaften“); dann Friesmeister (Aufgabe 5).
 
 ## Stand (03.12.2026 abends – 0.9.16 fertig, wartet auf Nicks Commit; 0.9.15 ist committet `2f6f13c`)
 - 0.9.16 = 44 Bilder für die übrigen Reiter (jetzt alle 62 sichtbaren Baupläne, Aufgabe 17 erledigt) + Kartentitel ohne Umbruch im Wort (`PlanIcon.title_size`). Logik 507/507, Netzwerk 178/178, EXE 0.9.16.0, Bericht `docs/BERICHT_0.9.16.md`.

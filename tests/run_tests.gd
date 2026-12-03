@@ -169,7 +169,72 @@ func _initialize() -> void:
 	_player_id_tests()
 	_v0911_tests()
 	_plan_icon_tests()
+	_trader0917_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.17: weitere Händlerkarten aus der zweiten Videoauswertung
+func _trader0917_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Händler 0.9.17")
+	ws.ensure_player("Anna")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	# Drei verschiedene Karten je Besuch, alle Karten kommen irgendwann vor
+	var seen := {}
+	var ok3 := true
+	for i in 60:
+		var offers := ws.trader_offers(rng)
+		var ids := {}
+		for o in offers:
+			ids[o.id] = true
+			seen[o.id] = true
+		ok3 = ok3 and offers.size() == Cfg.TRADER_OFFERS and ids.size() == offers.size()
+	check(ok3, "Jeder Besuch: drei verschiedene Karten [V]")
+	check(seen.size() == Cfg.TRADER_CARDS.size(), "Alle %d Karten kommen vor (%d gesehen)" % [Cfg.TRADER_CARDS.size(), seen.size()])
+	# Handschuhe: Leinen 2, Gold 4; Leinen gibt es nach Gold nicht mehr
+	check(ws.bricks_per_click("Anna") == 1 and ws.trader_grant("leinenhandschuhe") and ws.bricks_per_click("Anna") == 2, "Handbinden: 2 Ziegel je Klick [V]")
+	check(not ws.trader_grant("leinenhandschuhe"), "Handbinden nur einmal")
+	ws.trader_grant("goldhandschuhe")
+	check(ws.bricks_per_click("Anna") == 4 and not ws.trader_card_useful("leinenhandschuhe"), "Goldfäustlinge schlagen Handbinden (4 je Klick)")
+	# Schuhwerk +5 %
+	var m0 := ws.move_mult("Anna")
+	check(ws.trader_grant("schilflaeufer") and is_equal_approx(ws.move_mult("Anna"), m0 * 1.05), "Binsensohlen: alle laufen 5 % schneller [V]")
+	# Kupfergewichte +1
+	var lv := ws.team_lvl("bronzehanteln")
+	check(ws.trader_grant("montu_gewichte") and ws.team_lvl("bronzehanteln") == lv + 1, "Gewichte des Kriegers: Kupfergewichte +1 für alle [V]")
+	ws.team["bronzehanteln"] = int(Cfg.TEAM_UPGRADES.bronzehanteln.max)
+	check(not ws.trader_card_useful("montu_gewichte"), "Auf höchster Stufe bietet der Händler die Gewichte nicht mehr an")
+	# Zutaten: Gerste erst nach dem Kauf
+	check(not HerdSim.in_pantry(ws, "gerste") and ws.trader_grant("zutat_gerste") and HerdSim.in_pantry(ws, "gerste"), "Gerste erst nach dem Kauf im Vorrat [V]")
+	check(not ws.trader_card_useful("zutat_gerste") and ws.trader_card_useful("zutat_ziegenmilch"), "Gekaufte Zutat wird nicht noch einmal angeboten")
+	# Segen: 10 Minuten
+	var bs := BeltSim.speed(ws)
+	check(ws.trader_grant("segen_strom") and is_equal_approx(BeltSim.speed(ws), bs * 1.25), "Rückenwind: Bänder +25 % [V]")
+	ws.trader_grant("segen_strom")
+	check(is_equal_approx(float(ws.boons.segen_strom) - ws.play_time, 2.0 * Cfg.BOON_TIME), "Zweiter Kauf verlängert um weitere 10 Minuten")
+	ws.play_time += 2.0 * Cfg.BOON_TIME + 1.0
+	check(is_equal_approx(BeltSim.speed(ws), bs) and ws.trader_card_useful("segen_strom"), "Nach Ablauf laufen die Bänder wieder normal")
+	check(ShabtiSim.learn_mult(ws) == 1 and ws.trader_grant("segen_thoth") and ShabtiSim.learn_mult(ws) == 2, "Gunst des Schreibers: Shabti lernen doppelt so schnell [V]")
+	var sh := {"name": "T", "skl": 3, "sta": 3, "traits": [], "wxp": 0}
+	ShabtiSim.work_done(ws, sh, [], 0)
+	check(int(sh.wxp) == 2, "Mit dem Segen bringt jede Arbeit doppelte Erfahrung")
+	# Mittagsglut: Fayenceofen schneller, Schmelze heißer
+	var kiln := ws.add_object("glasurofen", Vector3(20, 0, -60), 0.0)
+	var t0 := MachineSim.seconds_per_brick(ws, kiln)
+	var tg := ws.add_object("goldtiegel", Vector3(26, 0, -60), 0.0)
+	ws.objects[tg].heat = 0.6
+	var mr0 := GoldSim.melt_rate(ws, tg)
+	check(ws.trader_grant("segen_ra") and is_equal_approx(MachineSim.seconds_per_brick(ws, kiln), t0 / 1.25) and GoldSim.melt_rate(ws, tg) > mr0,
+		"Mittagsglut: Fayenceofen 25 % schneller, Goldschmelze heißer [V]")
+	# Speichern und an Gäste
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(back.linen and back.shoes and back.pantry.has("gerste") and back.boon_on("segen_ra") and back.boon_on("segen_thoth"), "Händlerkäufe und Segen werden gespeichert")
+	var guest := WorldState.new()
+	guest.play_time = ws.play_time
+	guest.set_trader_perks(JSON.parse_string(JSON.stringify(ws.trader_perks())))
+	check(guest.gloves and guest.shoes and guest.pantry.has("gerste") and guest.boon_on("segen_ra") and guest.team_lvl("bronzehanteln") == ws.team_lvl("bronzehanteln"),
+		"Gäste bekommen alle Händlerkäufe")
+	check(not ws.trader_grant("gibtsnicht"), "Unbekannte Karte wird abgelehnt")
 
 ## A-016: eigene Bilder im Baumenü
 func _plan_icon_tests() -> void:
@@ -605,7 +670,15 @@ func _gsim(ws: WorldState, seconds: float, crank := -1) -> void:
 
 func _folgepreis_tests() -> void:
 	# Werte aus v5 mit „Im Besitz“-Zahl [V]; beim Formgestell zählt das Original das Startgestell mit.
-	check(Cfg.plan_price("rack", 1) == 70 and Cfg.plan_price("rack", 3) == 82 and Cfg.plan_price("rack", 7) == 111, "Formgestell 65 → 70 / 82 / 111 (×1,08)")
+	check(Cfg.plan_price("rack", 0) == 60 and Cfg.plan_price("rack", 4) == 82 and Cfg.plan_price("rack", 6) == 95 and Cfg.plan_price("rack", 8) == 111, "Formgestell 60 / 82 / 95 / 111 bei 0 / 4 / 6 / 8 (×1,08) [V]")
+	# 0.9.17: zweite Auswertung (v3, v5 1:55–2:27)
+	check(Cfg.plan_price("lehmhaufen", 0) == 100 and Cfg.plan_price("lehmhaufen", 1) == 120, "Lehmhaufen 100 → 120 (×1,2) [V]")
+	check(Cfg.plan_price("arbeitsposten", 0) == 250 and Cfg.plan_price("arbeitsposten", 1) == 300, "Arbeitsposten 250 → 300 (×1,2) [V]")
+	check(Cfg.plan_price("schlammrad", 0) == 500 and Cfg.plan_price("schlammrad", 3) == 977, "Schlammschöpfrad 500, 977 bei 3 (×1,25) [V]")
+	check(Cfg.plan_price("wiegesieb", 1) == 3500 and Cfg.plan_price("taubenschlag", 0) == 2000 and Cfg.plan_price("taubenschlag", 1) == 2800, "Schüttelsieb 3.500, Brieftaubenturm 2.000 → 2.800 (×1,4) [V]")
+	check(Cfg.plan_price("tretrad", 1) == 770 and Cfg.plan_price("wasserrad", 3) == 2130, "Tretrad 770 bei 1, Strömungsrad 2.130 bei 3 (×1,1) [V]")
+	check(Cfg.plan_price("hopper", 1) == 188 and int(Cfg.PLANS.hopper.unlock) == 400, "Lehmtrichter 188 bei 1, frei ab 400 [V]")
+	check(Cfg.plan_price("fan", 0) == 40 and Cfg.plan_price("fan", 1) == 44 and Cfg.plan_price("crate", 2) == 48, "Wedelständer 40/44, Ziegelkiste 48 bei 2 [V]")
 	check(Cfg.plan_price("fan", 2) == 48 and Cfg.plan_price("fan", 7) == 78, "Wedelständer 48 bei 2, 78 bei 7 (×1,1)")
 	check(Cfg.plan_price("polierstein", 2) == 115, "Polierstein 115 bei 2 (×1,2)")
 	check(Cfg.plan_price("crate", 1) == 44 and Cfg.plan_price("lager", 1) == 420, "Ziegelkiste 44, Ziegelspeicher 420")
@@ -1131,6 +1204,11 @@ func _trader_tests() -> void:
 		ids.append(o.id)
 		var base: Dictionary = Cfg.TRADER_CARDS[o.id]
 		check(absf(float(o.coins) / float(base.coins) - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.01, "Preis %s schwankt höchstens ±20 %% (%d statt %d)" % [o.id, int(o.coins), int(base.coins)])
+	# 0.9.17: Karten werden zufällig gezogen → für den Ablauf feste Angebote
+	ws.trader.offers = []
+	for id in ["sonnenobelisk", "ras_almanach", "goldhandschuhe"]:
+		ws.trader.offers.append({"id": id, "coins": int(Cfg.TRADER_CARDS[id].coins), "need": (Cfg.TRADER_CARDS[id].need as Dictionary).duplicate()})
+	ids = ["sonnenobelisk", "ras_almanach", "goldhandschuhe"]
 	# Sonnenobelisk annehmen und Waren liefern
 	var idx := ids.find("sonnenobelisk")
 	ws.trader.active = idx
@@ -1627,7 +1705,7 @@ func _deck_tests() -> void:
 	check(Cfg.plan_price("geruest", 0) == 40 and Cfg.plan_price("geruest", 1) == 43, "Baugerüst: 40, das zweite 43 [V]")
 	check(Cfg.plan_price("geruest_breit", 0) == 70 and Cfg.plan_price("geruest_breit", 9) == 140 and Cfg.plan_price("geruest_breit", 10) == 151, "Breites Baugerüst: 70 … 140 → 151 [V]")
 	check(Cfg.plan_price("geruest_breit", 44) / 2 == 1034 and Cfg.plan_price("geruest_breit", 45) / 2 == 1117 and Cfg.plan_price("geruest_breit", 1) / 2 == 38, "Halbe Erstattung passt zu den Video-Werten +1.034, +1.117, +38 [V]")
-	check(Cfg.plan_price("arbeitsposten", 2) == 340, "Baupläne ohne Beleg behalten den festen Aufschlag")
+	check(Cfg.plan_price("herd", 2) == 250, "Baupläne ohne Beleg behalten den festen Aufschlag")
 	# Welt mit drei fertigen Schichten
 	var ws := WorldState.new()
 	ws.setup_new_world("Gerüst")
@@ -1794,6 +1872,8 @@ func _herd_tests() -> void:
 	ws.play_time += float(Cfg.HERD_RECIPES.dattelkuehle.time) + 1.0
 	check(HerdSim.belly(ws, "Nick") == 0 and not HerdSim.active(ws, "Nick", "dattelkuehle"), "Nach der Wirkdauer ist der Bauch wieder leer")
 	# Sirupsprung schlecht gemischt: Wirkung plus Nebenwirkung
+	check(HerdSim.start_brew(ws, o, "sirup", "tee", 0.96, 1.0).has("err"), "Sirup erst nach dem Kauf beim Händler [V, 0.9.17]")
+	ws.pantry["sirup"] = true
 	HerdSim.start_brew(ws, o, "sirup", "tee", 0.96, 1.0)
 	check(float(o.q) < Cfg.HERD_SIDE_BELOW, "Nur Sirup gegossen: dünnes Getränk (%d %%)" % int(float(o.q) * 100))
 	o.prog = 1.0
@@ -2074,7 +2154,7 @@ const OLD_NAMES_0910 := ["Formenregal", "Standventilator", "Tontrichter", "Köni
 	"Taubenschlag", "Steinrampe", "Maurermeißel", "Obelisk", "Anubis", "Ptah", "Sphinx", "Ramses", "Ziegelbasar",
 	"Bronzehanteln", "Sonnentrocknungs", "Shabti-Zauber", "Geschmierte Rollen", "Weite Reichweite", "Handfächer", "Lange Arme",
 	"Zusätzliche Hände", "Feine Hände", "Arbeitslied", "Thoth", "Lastenträger", "Flinke Füße", "Brotbauch", "Tiye",
-	"Vergoldete Handschuhe", "Almanach", "Sonnenobelisk", "TEAM WALLET", "BUILDER", "LEVEL", "Gusszeit", "Ziegelbehälter", "Nachbau", "Tonschöpfer", "Baggerleistung", "Gussweite", "Wurfintervall", "Bagger anwerfen"]
+	"Vergoldete Handschuhe", "Almanach", "Sonnenobelisk", "TEAM WALLET", "BUILDER", "LEVEL", "Gusszeit", "Ziegelbehälter", "Nachbau", "Tonschöpfer", "Baggerleistung", "Gussweite", "Wurfintervall", "Bagger anwerfen", "Montu", "Schilfläufer", "Kapitän Ahmose", "Chaemwese", "Meritamun"]
 
 ## Alle String-Literale einer GDScript-Datei (ohne Kommentare); auch """-Strings über mehrere Zeilen.
 static func _string_literals(src: String) -> Array:

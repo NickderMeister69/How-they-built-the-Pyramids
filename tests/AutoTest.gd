@@ -395,6 +395,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		world.ev_coins.rpc(world.state.coins)
 		if not bool(world.state.trader.here):
 			world.state.trader.t = 0.05
+		world.state.forced_offers = ["ras_almanach", "sonnenobelisk", "goldhandschuhe"]   # 0.9.17: sonst zufällig
 		var tp := world.state.ensure_player(sender)
 		tp.stack = [Cfg.MAT_GOLD, Cfg.MAT_GOLD]
 		world._send_inv(sender)
@@ -1273,6 +1274,14 @@ func _console_run() -> void:
 	world.req_console.rpc_id(1, "karte sonnenobelisk")
 	await wait(0.5)
 	check(world.state.blueprints.has("sonnenobelisk"), "Händlerkarte gratis, Gast hat den Bauplan")
+	# 0.9.17: neue Karten kommen beim Gast an
+	var mv0 := world.state.move_mult(world.my_name())
+	world.req_console.rpc_id(1, "karte schilflaeufer")
+	world.req_console.rpc_id(1, "karte segen_strom")
+	world.req_console.rpc_id(1, "karte zutat_ziegenmilch")
+	await wait(0.6)
+	check(world.state.shoes and is_equal_approx(world.state.move_mult(world.my_name()), mv0 * Cfg.SHOES_WALK_MULT), "Binsensohlen: Gast läuft 5 % schneller")
+	check(world.state.boon_on("segen_strom") and HerdSim.in_pantry(world.state, "ziegenmilch"), "Segen Rückenwind läuft beim Gast, Ziegenmilch im Vorrat")
 	me().global_position = Vector3(30, 1, 30)
 	world.req_console.rpc_id(1, "befreien")
 	await wait(0.5)

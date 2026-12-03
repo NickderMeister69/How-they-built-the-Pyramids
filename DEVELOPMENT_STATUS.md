@@ -1,6 +1,25 @@
 # Entwicklungsstand
 
-**Version 0.9.16 · 03.12.2026 · Eigene Bilder für alle übrigen Reiter im Baumenü (44 neue), Kartentitel ohne Umbruch im Wort**
+**Version 0.9.17 · 03.12.2026 · Neun neue Händlerkarten (Segen, Handbinden, Gewichte, Sohlen, Zutaten), Folgepreise für sieben weitere Baupläne nach Video**
+
+## Neu in 0.9.17 (getestet)
+
+Punkt „Händler“ aus der zweiten Videoauswertung (offene Aufgabe 1) und der Rest der Folgepreise (offene Aufgabe 12).
+- **Neun neue Händlerkarten [V Preise und Wirkung, Namen und Texte eigen]:** Bisher brachte der Nilhändler immer dieselben drei Karten. Jetzt zieht er bei jedem Besuch drei verschiedene aus allen Karten, die das Team noch brauchen kann. Was das Team schon hat, bietet er nicht mehr an.
+  - **Segen für 10 Minuten:** Gunst des Schreibers (Shabti lernen doppelt so schnell, bei der Arbeit und beim Training, 450), Rückenwind (Förderbänder +25 %, 150 + 115 Lehmziegel), Mittagsglut (Fayenceöfen +25 %, Goldschmelzen 30 % heißer, 180 + 20 Lehmziegel + 25 Goldplättchen). Laufende Segen stehen mit Restzeit in der Segensleiste. Ein zweiter Kauf hängt weitere 10 Minuten an [A].
+  - **Handbinden:** 2 Ziegel je Klick fürs Team (400 + 40 kg Ton + 125 Lehmziegel). Die Goldfäustlinge (4) gehen vor.
+  - **Gewichte des Kriegers:** Kupfergewichte +1 Stufe für alle (700 + 600 Lehmziegel).
+  - **Binsensohlen:** Alle laufen 5 % schneller (1.500).
+  - **Zutaten für die Teeküche:** Gerste (1.450), Ziegenmilch (3.600), Sirup (2.700). Einmal gekauft, bleiben sie für immer im Vorrat. **Sirup ist jetzt Händlerware** wie im Original und nicht mehr von Anfang an frei; Rezepte mit Gerste und Ziegenmilch sind weiter unbekannt (sie ergeben eine Rätselbrühe).
+  - „30 % heißer“ wirkt bei uns so, dass die Glut der Goldschmelze beim Schmelzen ×1,3 zählt [A].
+  - Neue Kartenbilder im Händlerfenster (Binden, Hantel, Sohle, Schreibpalette, Wellen, Sonne, Ähre, Krug, Sirup-Topf). Konsole: alle neuen Kürzel (`karten`, `docs/KONSOLE.md`).
+- **Folgepreise für sieben weitere Baupläne [V]** (zweite Videoauswertung v3 und v5 1:55–2:27, Tabelle in `docs/REFERENZ_VIDEOS.md`):
+  - Formgestell **60** statt 65 (60 · 1,08ⁿ ergibt 82 / 95 / 111 bei 4 / 6 / 8 Stück wie im Video).
+  - Lehmhaufen **100** statt 150, ×1,2. Arbeitsposten **250** statt 260, ×1,2. Schlammschöpfrad **500** statt 977, ×1,25 (977 war der Preis beim vierten).
+  - Schüttelsieb ×1,4. Brieftaubenturm **2.000** statt 2.800, ×1,4 (2.800 war der Preis beim zweiten).
+  - Tretrad und Strömungsrad ×1,1 [B]: 770 bei einem und 2.130 bei drei Stück passen genau zu unseren Grundpreisen.
+  - Lehmtrichter: 188 beim zweiten [V], daraus ×1,25 ab **150** statt 400 [A]; frei ab **400** Ziegeln statt 300 [V].
+- Protokoll 33, Spielstand-Version bleibt 8. Alte Spielstände laden ohne Umbau; neue Felder starten leer.
 
 ## Neu in 0.9.16 (getestet)
 
@@ -632,7 +651,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten (geplant für 0.9.11):** Die zweite Videoauswertung (`docs/REFERENZ_VIDEOS.md`, Abschnitt „Händler am Nil-Kai …“) belegt weitere Karten: Segen (Shabti-Lernen, Bänder, Glasurofen/Tiegel), Proviant-Kiste, Leinenhandschuhe (2 pro Klick), Trainingsgerät +1, Schuhwerk 5 %, Herd-Zutaten Gerste 1.450, Ziegenmilch 3.600, Sirup 2.700 [V].
+1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.17 alle Karten aus der zweiten Videoauswertung außer der **Proviant-Kiste** (6 Flaschen auf dem Kai: mit Ziegeln schneller laufen +25 %, Schöpfen +25 %, Freunde bedienen [V vI 0:47:24]) – braucht ein eigenes Objekt am Kai, kommt als Nächstes. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
 2. **Shabti-Feinheiten (geplant für 0.9.11):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
@@ -640,12 +659,12 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
-9. **Teeküche – Rest** (seit 0.9.7 gebaut): Händlerware fehlt. Belegt sind inzwischen Gerste 1.450, Ziegenmilch 3.600 und Sirup 2.700 [V] (Sirup ist bei uns noch von Anfang an frei) – Umsetzung in 0.9.11. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
+9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
 
 10. ~~Eigene Namen~~: umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.
 11. ~~EXE-Dateieigenschaften~~: erledigt in 0.9.11 (`application/modify_resources=true`, die EXE zeigt 0.9.11.0).
 
-12. **Folgepreise – Rest** (Teil erledigt in 0.9.14): Für 10 Baupläne ist der Faktor belegt. Offen [A]: Lehmtrichter (Original 188 bei 1 Stück, bei uns 400 + 150), Ziegelschubkarre (Original „Wagen“ 78 bei 1, 101 bei 2 → ×1,3 ab 60, aber andere Spielversion), Schlammschöpfrad (977 bei 3), Lehmhaufen (100 bzw. 120), Arbeitsposten und alle Baupläne ohne Fund. Durchsucht: v5 0:13–0:51, 1:33–1:43, 2:45, 3:17–3:22 sowie vI 0:12, 0:19, 1:00. Nicht durchsucht: übriges v5 (vor allem 2:00–2:50), v2, v3, vG, vS.
+12. **Folgepreise – Rest** (erledigt in 0.9.14 und 0.9.17 für 17 Baupläne): Offen [A]: Grundpreis des Lehmtrichters (nur 188 beim zweiten gesehen), Ziegelschubkarre (Original „Wagen“ 60 × 1,3, in v3 und v5 – unser Karren fasst 90 Ziegel wie in v2 und kostet 250; erst angleichen, wenn klar ist, welcher Karren gemeint ist), Ziegelspeicher (v3 zeigt 300, v5 400 → 420), alle übrigen Baupläne ohne Fund (fester Aufschlag). Nicht durchsucht: v2, vG, vS komplett, v5 vor 1:54 und nach 2:50 (außer den früheren Stellen).
 
 13. ~~Lehmbagger~~: erledigt in 0.9.12 – ist der Tonschöpfer des Originals, nach Video umgebaut. Offen [A]: Ton pro Wurf, Dauer des Antreibens per E, Wurftakt Stufe 1, höhere Upgrade-Stufen, Wirkung eines zweiten Shabti, Größe in Feldern.
 14. ~~Spielerdoku veraltet~~: erledigt in 0.9.10, die Doku wird jetzt aus den Spieldaten erzeugt (`tools\docs.ps1`).

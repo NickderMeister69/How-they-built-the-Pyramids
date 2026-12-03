@@ -404,5 +404,29 @@ Die Karten im Baumenü zeigen Preis und „Im Besitz“. Ergebnis: Jeder Bauplan
 | Siebschale, Goldtiegel, Goldtruhe, Ziegelkiste, Lagerhaus | 1 | 312, 2.100, 180, 44, 420 | frühere Auswertung [V] | ×1,25, ×1,4, ×1,2, ×1,1, ×1,05 |
 
 Ohne „Im Besitz“-Zeile (vermutlich 0): Ziegelform 12, Gerüstplattform 40, Breite 70, Maurermeißel 150, Schlittenaufzug 200, Ziegeltribok 1.960, Polierrad 1.640, Schreiberbank 900, Glasurofen 2.800, Lehmhaufen 100, Topfblasebalg 900, Brennofen 1.200, Tonschöpfer 3.000 (v5 1:42:32, 1:42:52, 2:45:58). v5 0:23:36: Rollsteig 20, Ziegelkiste 40, Arbeitsposten 250, Lehmhaufen 120 (Besitzzahl nicht lesbar).
-Bilder: `build\video_frames\folgepreise\`. Nicht durchsucht: übriges v5 (vor allem 2:00–2:50), v2, v3, vG, vS.
+Bilder: `build\video_frames\folgepreise\`.
+
+### Zweite Auswertung (für 0.9.17)
+Agent `video-auswertung` (Sonnet), v3 0:00–0:56 und v5 1:54–2:50 über die Zeitstempelbögen, ca. 31 Einzelbilder in `build\video_frames\folgepreise2\` (Name = Kürzel_h_mm_ss). Faktoren nachgerechnet [B].
+
+| Bauplan (Original) | im Besitz | Preis [V] | Fundstelle | daraus |
+|---|---|---|---|---|
+| Formenregal ×4 | 0 / 6 | 60 / 95 | v3 0:05:52 / 0:17:14, 0:38:08 | 60 × 1,08ⁿ (passt auch zu 82 bei 4 und 111 bei 8) |
+| Standventilator | 0 / 1 / 2 | 40 / 44 / 48 | v3 0:05:52 / 0:17:14 / 0:38:08 | ×1,1 bestätigt |
+| Ziegelform | 3 | 14 (12 ohne Zeile) | v3 0:05:52 | ×1,05 (bei uns kein eigener Bauplan) |
+| Lehmhaufen | 0 / 1 | 100 / 120 | v3 0:17:14 / 0:38:08 | ×1,2 |
+| Arbeitsposten | 1 | 300 (Leiste unten) | v3 0:16:08 | 250 × 1,2 |
+| Tontrichter | 1 | 188 | v3 0:17:14, 0:38:08 | ×1,25 ab 150 [A]; gesperrt „frei ab 400 Ziegeln“ (v3 0:05:52) [V] |
+| Nil-Schlammrad | 0 | 500 | v3 0:38:08 | 500 × 1,25³ = 977 ✓ |
+| Königlicher Wagen | 0 | 60 | v3 0:16:08 | 60 × 1,3ⁿ (78, 101) – nicht übernommen, unser Karren ist ein anderer |
+| Ziegelkiste | 2 | 48 | v3 0:16:08 | ×1,1 bestätigt |
+| Lagerhaus | 0 | 300 | v3 0:16:08 | widerspricht 400 → 420 (v5); offen |
+| Wiegesieb | 0 / 1 | 2.500 / 3.500 | v5 1:55:53 / 2:22:58 | ×1,4 |
+| Taubenschlag | 0 / 1 | 2.000 / 2.800 (Leiste) | v5 2:24:46 / 2:26:06 | ×1,4 |
+| Tretrad | 1 | 770 | v5 2:26:06 | 700 × 1,1 [B] |
+| Nil-Wasserrad | 3 | 2.130 | v5 2:26:06 | 1.600 × 1,1³ = 2.129,6 [B] |
+| Handkurbel, Tonkatapult, Nil-Kai | 0 | 120, 700, 1.500 | v5 2:26:06, 2:23:40, 2:27:09 | Grundpreise bestätigt |
+| Goldschmiedetiegel, Goldtruhe, Siebschale | 0/1 | 1.500/2.100, 150/180, 312 bei 1 | v3 0:49:08, 0:50:14, v5 1:55:53 | bestätigt |
+
+Nicht durchsucht: v2, vG, vS komplett, v5 vor 1:54 (außer den früheren Stellen) und nach 2:50, vI außerhalb der früheren Stellen.
 

@@ -81,6 +81,7 @@ func _run() -> void:
 		ws.objects[h1].heat = 0.9
 		ws.objects[h1].prog = 0.55
 		var h2 := ws.add_object("herd", Vector3(-4, 0, -93), 0.0)
+		ws.pantry["sirup"] = true
 		HerdSim.start_brew(ws, ws.objects[h2], "tee", "sirup", 1.0, 0.5)
 		ws.objects[h2].prog = 1.0
 		HerdSim.tick(ws, 0.1)
@@ -266,6 +267,8 @@ func _run() -> void:
 		world.state.placed_count = maxi(world.state.placed_count, Cfg.TRADER_UNLOCK)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 3
+		if args.has("offers"):   # 0.9.17: bestimmte Karten zeigen, z. B. --offers segen_ra+zutat_sirup+schilflaeufer
+			world.state.forced_offers = Array(str(args.offers).split("+"))
 		world.state.trader_tick(Cfg.TRADER_AWAY + 1.0, rng)
 		world.ev_trader.rpc(world.state.trader)
 	if (args.has("finish") or args.has("ending")) and world.is_server():

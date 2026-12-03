@@ -687,6 +687,9 @@ func _bless_state_key() -> String:
 			key += "|%d:%d:%s" % [oid, int(o.filled), str(o.get("qsum", 0))]
 	for r in HerdSim.drink_rows(world.state, world.my_name()):
 		key += "|%s:%d" % [r[0], int(r[2])]
+	for b in world.state.boons:
+		if world.state.boon_on(b):
+			key += "|%s:%d" % [b, int(float(world.state.boons[b]) - world.state.play_time)]
 	return key
 
 func _on_blessings() -> void:
@@ -707,6 +710,10 @@ func _on_blessings() -> void:
 	# Getränke aus der Teeküche [V Segensleiste mit Restzeit; Nebenwirkung rot]
 	for r in HerdSim.drink_rows(world.state, world.my_name()):
 		rows.append([str(r[0]) + " · " + TraderMenu._mmss(float(r[2])), str(r[1]), r[3]])
+	# Segen vom Nilhändler (10 Minuten fürs ganze Team)
+	for b in world.state.boons:
+		if world.state.boon_on(b):
+			rows.append([str(Cfg.TRADER_CARDS[b].name) + " · " + TraderMenu._mmss(float(world.state.boons[b]) - world.state.play_time), str(Cfg.TRADER_CARDS[b].fx)])
 	_bless_key = _bless_state_key()
 	if rows.is_empty():
 		return

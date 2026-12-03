@@ -142,7 +142,8 @@ static func line_dir(a: int, b: int, fallback: int) -> int:
 
 # --- Bewegung -------------------------------------------------------------------
 static func speed(ws: WorldState) -> float:
-	return Cfg.BELT_SPEED * (1.0 + float(Cfg.TEAM_UPGRADES.geschmierte_rollen.vals[ws.team_lvl("geschmierte_rollen")]) / 100.0)
+	var s := Cfg.BELT_SPEED * (1.0 + float(Cfg.TEAM_UPGRADES.geschmierte_rollen.vals[ws.team_lvl("geschmierte_rollen")]) / 100.0)
+	return s * (Cfg.BOON_BELT_MULT if ws.boon_on("segen_strom") else 1.0)
 
 ## Seite, von der ein Gegenstand mit Bewegungsrichtung md in Feld t eintritt: 0 hinten, 1 links, 2 rechts, -1 vorne.
 static func entry_side(t: Dictionary, md: int) -> int:

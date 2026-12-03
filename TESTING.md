@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.17)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 534/534, Ladeprüfung 0 Fehler. Neu `_trader0917_tests`: drei verschiedene Karten je Besuch, alle 12 Karten kommen vor, Handbinden 2 / Goldfäustlinge 4 je Klick, Binsensohlen +5 %, Gewichte +1 (auf höchster Stufe nicht mehr angeboten), Gerste erst nach dem Kauf, Rückenwind +25 % und Verlängerung, Ablauf nach 10 Min., Gunst des Schreibers ×2 Erfahrung, Mittagsglut (Fayenceofen, Goldschmelze), Speichern, Übergabe an Gäste. `_folgepreis_tests` prüft die neuen Folgepreise. Sirup braucht jetzt den Kauf |
+| 2-Instanzen-Netzwerktest | ✅ 180/180 Client, Prüfsummen identisch (3385877564), `fails=0`. Neu: Binsensohlen, Rückenwind und Ziegenmilch über die Konsole – der Gast läuft schneller, sieht den Segen und hat die Zutat. Der alte Händlerablauf erzwingt seine drei Karten über `forced_offers` |
+| Screenshot | ✅ `build\shots\haendler017.png` (`--demo 3000 --trader 1 --offers segen_ra+leinenhandschuhe+zutat_sirup --menu trader`): drei neue Karten mit Bild, Art, Text und Preis lesbar |
+| EXE | ✅ 0.9.17.0 gebaut |
+| Nicht automatisch getestet | Segensleiste mit Restzeit im HUD (nur im Code, kein Screenshot), Teeküche mit gekaufter Gerste von Hand |
+
 ## Testbericht – 03.12.2026 (Version 0.9.16)
 
 | Test | Ergebnis |

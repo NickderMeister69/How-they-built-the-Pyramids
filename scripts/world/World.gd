@@ -2056,7 +2056,7 @@ func req_console(line: String) -> void:
 		"coins":
 			ev_coins.rpc(state.coins)
 		"trader":
-			ev_trader_reward.rpc(str(r.id), state.gloves, state.blueprints, state.team)
+			ev_trader_reward.rpc(str(r.id), state.trader_perks())
 			ev_trader.rpc(state.trader)
 	match str(r.get("action", "")):
 		"free":
@@ -2132,11 +2132,9 @@ func ev_trader(tr: Dictionary) -> void:
 	trader_changed.emit()
 
 @rpc("authority", "call_local", "reliable")
-func ev_trader_reward(id: String, gloves: bool, blueprints: Dictionary, team: Dictionary) -> void:
+func ev_trader_reward(id: String, perks: Dictionary) -> void:
 	if state:
-		state.gloves = gloves
-		state.blueprints = blueprints
-		state.team = team
+		state.set_trader_perks(perks)
 	notify.emit(("%s gekauft!" % Cfg.TRADER_CARDS[id].name).to_upper())
 	trader_changed.emit()
 	inventory_changed.emit()
@@ -2211,7 +2209,7 @@ func _trader_check() -> void:
 	var id := state.trader_complete()
 	ev_trader.rpc(state.trader)
 	if id != "":
-		ev_trader_reward.rpc(id, state.gloves, state.blueprints, state.team)
+		ev_trader_reward.rpc(id, state.trader_perks())
 		ev_feed.rpc("Handel abgeschlossen: %s" % Cfg.TRADER_CARDS[id].name)
 
 # ============================================================== Peitsche und Zurufe

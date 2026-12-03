@@ -595,7 +595,8 @@ func throw_speed() -> float:
 	return Cfg.THROW_SPEED + Cfg.THROW_PER_REACH_LVL * team_lvl("weite_reichweite")
 
 func bricks_per_click(pname: String) -> int:
-	return maxi(1 + pers_lvl(pname, "zus_haende"), Cfg.GLOVES_PER_CLICK if gloves else 1)
+	var g := Cfg.GLOVES_PER_CLICK if gloves else (Cfg.LINEN_PER_CLICK if linen else 1)
+	return maxi(1 + pers_lvl(pname, "zus_haende"), g)
 
 func fan_hand_mult(pname: String) -> float:
 	return float(Cfg.PERSONAL_UPGRADES.handfaecher.vals[pers_lvl(pname, "handfaecher")])
@@ -605,6 +606,8 @@ func move_mult(pname: String) -> float:
 	m *= 1.0 + blessing_value("anubis") / 100.0
 	if horn_until > play_time:
 		m *= Cfg.HORN_WALK_MULT
+	if shoes:
+		m *= Cfg.SHOES_WALK_MULT
 	return m * HerdSim.walk_mult(self, pname)
 
 func xp_mult() -> int:
@@ -663,6 +666,10 @@ var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
 ## got: bereits gelieferte Waren der aktiven Karte.
 var trader := {"here": false, "t": Cfg.TRADER_AWAY, "name": "", "offers": [], "active": -1, "got": {}, "visits": 0}
 var gloves := false          # Vergoldete Handschuhe (fürs Team)
+var linen := false           # Leinenhandschuhe (fürs Team, 2 Ziegel je Klick) – 0.9.17
+var shoes := false           # Schuhwerk vom Händler (fürs Team, Laufen +5 %) – 0.9.17
+var pantry := {}             # Teeküchen-Zutaten vom Händler (id → true) – 0.9.17
+var boons := {}              # Segen vom Händler: Karten-ID → play_time, bis wann er wirkt – 0.9.17
 var recipes: Array = _start_recipes()   # Teeküche: Rezepte, die das Team kennt [V „ein bekanntes Rezept“]
 var horn_until := 0.0       # Horn des Pharaos: bis wann das Team schneller ist
 var trader_dirty := false    # Server: Bänder haben geliefert → Fortschritt senden
@@ -670,6 +677,7 @@ var blueprints := {}         # vom Händler gekaufte Baupläne
 var carve_q := 0.0           # Summe der Qualitäten aller geschnitzten/gepressten Ziegel (Hieroglyphen-Galerie)
 var carve_n := 0             # Anzahl dazu
 var golden_chance := Cfg.GOLDEN_MOLD_CHANCE   # Tests setzen sie hoch
+var forced_offers := []      # Tests: nur diese Händlerkarten anbieten (nicht gespeichert)
 var golden_caught := []      # Server: Formenregale, in denen gerade ein goldener Ziegel getrocknet ist → Meldung
 var rng := RandomNumberGenerator.new()
 
@@ -716,16 +724,43 @@ func trader_tick(dt: float, rng: RandomNumberGenerator) -> String:
 	trader.got = {}
 	return "arrive"
 
-## Drei Angebote, Preise schwanken bei jedem Besuch.
+## Kann das Team diese Karte noch brauchen? (Einmalige Dinge, die es schon hat, bietet der Händler nicht mehr an.)
+func trader_card_useful(id: String) -> bool:
+	match id:
+		"goldhandschuhe":
+			return not gloves
+		"leinenhandschuhe":
+			return not gloves and not linen
+		"schilflaeufer":
+			return not shoes
+		"sonnenobelisk":
+			return not blueprints.has(id)
+		"ras_almanach":
+			return team_lvl("sonnentrocknung") < int(Cfg.TEAM_UPGRADES.sonnentrocknung.max)
+		"montu_gewichte":
+			return team_lvl("bronzehanteln") < int(Cfg.TEAM_UPGRADES.bronzehanteln.max)
+	if Cfg.TRADER_CARDS[id].has("herd"):
+		return not pantry.has(str(Cfg.TRADER_CARDS[id].herd))
+	return true   # Segen gehen immer
+
+## Segen aktiv? (Karten-ID wie in Cfg.TRADER_CARDS)
+func boon_on(id: String) -> bool:
+	return float(boons.get(id, 0.0)) > play_time
+
+## Drei Angebote aus allen brauchbaren Karten [V drei Karten je Besuch], Preise schwanken bei jedem Besuch.
 func trader_offers(rng: RandomNumberGenerator) -> Array:
-	var out := []
+	var ids := []
 	for id in Cfg.TRADER_CARDS:
-		if id == "goldhandschuhe" and gloves:
-			continue
-		if id == "sonnenobelisk" and blueprints.has(id):
-			continue
-		if id == "ras_almanach" and team_lvl("sonnentrocknung") >= int(Cfg.TEAM_UPGRADES.sonnentrocknung.max):
-			continue
+		if trader_card_useful(id) and (forced_offers.is_empty() or id in forced_offers):
+			ids.append(id)
+	# Zufällig mischen (mit dem Server-Zufall, damit Tests wiederholbar bleiben)
+	for i in range(ids.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = ids[i]
+		ids[i] = ids[j]
+		ids[j] = tmp
+	var out := []
+	for id in ids.slice(0, Cfg.TRADER_OFFERS):
 		var c: Dictionary = Cfg.TRADER_CARDS[id]
 		var f := 1.0 + rng.randf_range(-Cfg.TRADER_PRICE_VAR, Cfg.TRADER_PRICE_VAR)
 		var need := {}
@@ -768,23 +803,53 @@ func trader_complete() -> String:
 
 ## Wirkung einer Händlerkarte vergeben (Handel abgeschlossen oder Konsole). false, wenn das Team sie schon voll hat.
 func trader_grant(id: String) -> bool:
+	if not Cfg.TRADER_CARDS.has(id) or not trader_card_useful(id):
+		return false
+	var c: Dictionary = Cfg.TRADER_CARDS[id]
 	match id:
 		"goldhandschuhe":
-			if gloves:
-				return false
 			gloves = true
+		"leinenhandschuhe":
+			linen = true
+		"schilflaeufer":
+			shoes = true
 		"ras_almanach":
-			var mx := int(Cfg.TEAM_UPGRADES.sonnentrocknung.max)
-			if team_lvl("sonnentrocknung") >= mx:
-				return false
 			team["sonnentrocknung"] = team_lvl("sonnentrocknung") + 1
+		"montu_gewichte":
+			team["bronzehanteln"] = team_lvl("bronzehanteln") + 1
 		"sonnenobelisk":
-			if blueprints.has(id):
-				return false
 			blueprints[id] = true
 		_:
-			return false
+			if c.has("herd"):
+				pantry[str(c.herd)] = true
+			elif str(c.kind).begins_with("SEGEN"):
+				# Ein zweiter Kauf verlängert ab dem jetzigen Ende [A]
+				boons[id] = maxf(float(boons.get(id, 0.0)), play_time) + Cfg.BOON_TIME
+			else:
+				return false
 	return true
+
+## Alles, was Händlerkarten dauerhaft oder auf Zeit freischalten – so geht es an die Gäste.
+func trader_perks() -> Dictionary:
+	return {"gloves": gloves, "linen": linen, "shoes": shoes, "pantry": pantry.duplicate(), "boons": boons.duplicate(),
+		"blueprints": blueprints.duplicate(), "team": team.duplicate()}
+
+func set_trader_perks(d: Dictionary) -> void:
+	gloves = bool(d.get("gloves", false))
+	linen = bool(d.get("linen", false))
+	shoes = bool(d.get("shoes", false))
+	pantry = {}
+	for k in d.get("pantry", {}):
+		pantry[str(k)] = true
+	boons = {}
+	for k in d.get("boons", {}):
+		boons[str(k)] = float(d.boons[k])
+	blueprints = {}
+	for k in d.get("blueprints", {}):
+		blueprints[str(k)] = true
+	team = {}
+	for k in d.get("team", {}):
+		team[str(k)] = int(d.team[k])
 
 ## by: Spielername (von Hand oder aus dem Karren) – zählt für „Fleißigste Bauer“ der Schicht.
 func apply_place(id: int, mat: int, by := "") -> int:
@@ -1203,6 +1268,10 @@ func to_dict() -> Dictionary:
 		"team": team.duplicate(),
 		"trader": trader.duplicate(true),
 		"gloves": gloves,
+		"linen": linen,
+		"shoes": shoes,
+		"pantry": pantry.duplicate(),
+		"boons": boons.duplicate(),
 		"blueprints": blueprints.duplicate(),
 		"blessings": blessings,
 		"shabti": _shabti_out(),
@@ -1348,6 +1417,12 @@ static func from_dict(d: Dictionary) -> WorldState:
 	for k in d.get("team", {}):
 		ws.team[k] = int(d.team[k])
 	ws.gloves = bool(d.get("gloves", false))
+	ws.linen = bool(d.get("linen", false))
+	ws.shoes = bool(d.get("shoes", false))
+	for k in d.get("pantry", {}):
+		ws.pantry[str(k)] = true
+	for k in d.get("boons", {}):
+		ws.boons[str(k)] = float(d.boons[k])
 	for k in d.get("blueprints", {}):
 		ws.blueprints[str(k)] = true
 	var tr = d.get("trader", {})

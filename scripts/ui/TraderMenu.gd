@@ -170,3 +170,55 @@ class _CardIcon extends Control:
 				var pts := PackedVector2Array([c + Vector2(-8, 30), c + Vector2(8, 30), c + Vector2(5, -20), c + Vector2(0, -30), c + Vector2(-5, -20)])
 				draw_colored_polygon(pts, Color(0.86, 0.74, 0.52))
 				draw_colored_polygon(PackedVector2Array([c + Vector2(5, -20), c + Vector2(0, -30), c + Vector2(-5, -20)]), gold)
+			"linen":   # Hand mit Leinenbinden
+				var linen := Color(0.95, 0.92, 0.84)
+				draw_rect(Rect2(c.x - 14, c.y - 6, 28, 30), linen)
+				for i in 4:
+					draw_rect(Rect2(c.x - 14 + i * 7, c.y - 26, 6, 22), linen)
+				draw_circle(c + Vector2(18, 4), 6, linen)
+				for i in 4:
+					draw_line(c + Vector2(-14, -2 + i * 7), c + Vector2(14, 2 + i * 7), Color(0.7, 0.65, 0.55), 1.5)
+			"weights":   # Hantel aus zwei Bronzescheiben
+				var bronze := Color(0.72, 0.45, 0.2)
+				draw_line(c + Vector2(-30, 0), c + Vector2(30, 0), Color(0.5, 0.4, 0.3), 5)
+				draw_rect(Rect2(c.x - 26, c.y - 18, 12, 36), bronze)
+				draw_rect(Rect2(c.x + 14, c.y - 18, 12, 36), bronze)
+			"shoes":   # geflochtene Sohle mit Riemen
+				var reed := Color(0.85, 0.75, 0.45)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-30, 10), c + Vector2(26, 6), c + Vector2(32, 16), c + Vector2(-30, 20)]), reed)
+				for i in 6:
+					draw_line(c + Vector2(-26 + i * 10, 10), c + Vector2(-26 + i * 10, 19), Color(0.6, 0.5, 0.28), 1.5)
+				draw_arc(c + Vector2(4, 8), 14, PI, TAU, 12, Color(0.45, 0.28, 0.15), 3)
+			"ibis":   # Schreibpalette mit Binse – Segen fürs Lernen
+				draw_rect(Rect2(c.x - 30, c.y - 12, 60, 22), Color(0.82, 0.7, 0.5))
+				draw_circle(c + Vector2(-20, -1), 4, Color(0.15, 0.12, 0.1))
+				draw_circle(c + Vector2(-10, -1), 4, Color(0.75, 0.2, 0.15))
+				draw_line(c + Vector2(-4, 24), c + Vector2(26, -26), Color(0.55, 0.4, 0.2), 3)
+				draw_circle(c + Vector2(0, -22), 6, blue)
+			"wave":   # Wellenlinien und Pfeil – Bänder schneller
+				var water := Color(0.4, 0.65, 0.9)
+				for row in 3:
+					var pts := PackedVector2Array()
+					for i in 13:
+						pts.append(c + Vector2(-30 + i * 5, -14 + row * 12 + sin(i * 1.2) * 3))
+					draw_polyline(pts, water, 3)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(26, -8), c + Vector2(38, 0), c + Vector2(26, 8)]), gold)
+			"sun":   # Sonnenscheibe mit Strahlen
+				for i in 12:
+					var a := TAU * i / 12.0
+					draw_line(c + Vector2(cos(a), sin(a)) * 20, c + Vector2(cos(a), sin(a)) * 32, gold, 3)
+				draw_circle(c, 17, Color(0.98, 0.6, 0.15))
+			"grain":   # Ähre
+				var ear := Color(0.85, 0.74, 0.48)
+				draw_line(c + Vector2(0, 32), c + Vector2(0, -30), Color(0.6, 0.55, 0.3), 2)
+				for i in 5:
+					draw_circle(c + Vector2(-6, -24 + i * 9), 5, ear)
+					draw_circle(c + Vector2(6, -20 + i * 9), 5, ear)
+			"milk":   # Tonkrug mit weißem Rand
+				draw_circle(c + Vector2(0, 8), 20, Color(0.7, 0.45, 0.3))
+				draw_rect(Rect2(c.x - 9, c.y - 26, 18, 20), Color(0.7, 0.45, 0.3))
+				draw_rect(Rect2(c.x - 11, c.y - 28, 22, 5), Color(0.96, 0.95, 0.9))
+			"syrup":   # Topf mit goldenem Sirup
+				draw_rect(Rect2(c.x - 22, c.y - 10, 44, 34), Color(0.6, 0.4, 0.28))
+				draw_rect(Rect2(c.x - 20, c.y - 14, 40, 8), Color(0.96, 0.8, 0.18))
+				draw_circle(c + Vector2(10, -2), 4, Color(0.96, 0.8, 0.18))

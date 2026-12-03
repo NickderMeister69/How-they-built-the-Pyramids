@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.16"
+const GAME_VERSION := "0.9.17"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 32
+const NET_PROTOCOL := 33
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -136,7 +136,43 @@ const TRADER_CARDS := {
 	"sonnenobelisk": {"name": "Glutnadel", "kind": "BAUPLAN · FÜRS TEAM", "icon": "obelisk",
 		"desc": "Eine schlanke, vergoldete Steinnadel, die Sonnenglut sammelt: Formen bis 7 m entfernt trocknen 60 % schneller. Sobald ihr den Bauplan habt, baut ihr sie mit dem Hammer.",
 		"coins": 1850, "need": {"m4": 15, "clay": 75000}},
+	# 0.9.17: weitere Karten aus der zweiten Videoauswertung (docs/REFERENZ_VIDEOS.md, „Händler am Nil-Kai“) [V Preise/Wirkung]
+	"leinenhandschuhe": {"name": "Handbinden", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "linen",   # [V v2 0:55:24]
+		"desc": "Fest gewickelte Leinenbinden für die Hände. Jeder Klick setzt 2 Ziegel: den angezielten und den nächsten freien Platz.",
+		"coins": 400, "need": {"clay": 40000, "m1": 125}},
+	"montu_gewichte": {"name": "Gewichte des Kriegers", "kind": "TRAINING · FÜR ALLE", "icon": "weights",   # [V v2 0:55:24]
+		"desc": "Für alle: Die Kupfergewichte steigen um eine Stufe. Schwere Bronzescheiben aus einer Kaserne am Oberlauf.",
+		"coins": 700, "need": {"m1": 600}},
+	"schilflaeufer": {"name": "Binsensohlen", "kind": "SCHUHWERK · FÜRS TEAM", "icon": "shoes",   # [V vS 0:58:47]
+		"desc": "Leichte geflochtene Sohlen für die ganze Mannschaft: Alle laufen 5 % schneller.",
+		"coins": 1500, "need": {}},
+	"segen_thoth": {"name": "Gunst des Schreibers", "kind": "SEGEN · 10 MIN.", "icon": "ibis",   # [V vI 0:47:24]
+		"desc": "Zehn Minuten lang lernen alle Shabti doppelt so schnell – bei der Arbeit und beim Training.", "fx": "Shabti lernen ×2",
+		"coins": 450, "need": {}},
+	"segen_strom": {"name": "Rückenwind", "kind": "SEGEN · 10 MIN.", "icon": "wave",   # [V vI 0:47:24]
+		"desc": "Zehn Minuten lang laufen alle Förderbänder 25 % schneller.", "fx": "Förderbänder +25 %",
+		"coins": 150, "need": {"m1": 115}},
+	"segen_ra": {"name": "Mittagsglut", "kind": "SEGEN · 10 MIN.", "icon": "sun",   # [V vS 0:58:47]
+		"desc": "Zehn Minuten lang brennen die Fayenceöfen 25 % schneller, und die Goldschmelzen sind 30 % heißer.", "fx": "Fayenceofen +25 % · Goldschmelze +30 % Hitze",
+		"coins": 180, "need": {"m1": 20, "gold": 25}},
+	"zutat_gerste": {"name": "Gerste", "kind": "ZUTAT · TEEKÜCHE", "icon": "grain", "herd": "gerste",   # [V vS 0:58:47]
+		"desc": "Ein Sack Gerste für die Teeküche. Bleibt für immer im Vorrat und geht nie aus.",
+		"coins": 1450, "need": {}},
+	"zutat_ziegenmilch": {"name": "Ziegenmilch", "kind": "ZUTAT · TEEKÜCHE", "icon": "milk", "herd": "ziegenmilch",   # [V v5 2:58:12]
+		"desc": "Ein Krug Ziegenmilch für die Teeküche. Bleibt für immer im Vorrat und wird nie sauer.",
+		"coins": 3600, "need": {}},
+	"zutat_sirup": {"name": "Sirup", "kind": "ZUTAT · TEEKÜCHE", "icon": "syrup", "herd": "sirup",   # [V v2 0:55:24]
+		"desc": "Ein Topf goldener Sirup für die Teeküche. Bleibt für immer im Vorrat und geht nie aus.",
+		"coins": 2700, "need": {}},
 }
+const TRADER_OFFERS := 3              # [V] drei Karten je Besuch
+const BOON_TIME := 600.0              # [V] Segen wirken 10 Minuten
+const BOON_THOTH_XP := 2              # [V] „Shabti lernen doppelt so schnell“
+const BOON_BELT_MULT := 1.25          # [V] Bänder +25 %
+const BOON_KILN_MULT := 1.25          # [V] Glasuröfen +25 %
+const BOON_TIEGEL_HEAT := 1.3         # [V] „30 % heißer“ – bei uns wirkt die Hitze der Goldschmelze ×1,3 beim Schmelzen [A]
+const SHOES_WALK_MULT := 1.05         # [V] Schuhwerk „5 % schneller laufen“
+const LINEN_PER_CLICK := 2            # [V] Leinenhandschuhe
 const GLOVES_PER_CLICK := 4          # [V] Vergoldete Handschuhe
 ## Konsole (0.9.9, Wunsch von Nick – im Original nicht vorhanden, eigene Hilfe gegen Fehler): Grenzen der Befehle
 const CONSOLE_MAX_COINS := 1000000    # höchstens so viele Münzen auf einmal (eigener Wert)
@@ -231,7 +267,7 @@ const HERD_INGREDIENTS := {
 	"wasser": {"name": "Nilwasser", "col": Color(0.62, 0.80, 0.92)},
 	"datteln": {"name": "Datteln", "col": Color(0.50, 0.28, 0.12)},
 	"tee": {"name": "Teeblätter", "col": Color(0.55, 0.22, 0.08)},
-	"sirup": {"name": "Sirup", "col": Color(0.96, 0.80, 0.18)},
+	"sirup": {"name": "Sirup", "col": Color(0.96, 0.80, 0.18), "trader": true},   # [V] Händlerware (v2 0:55:24), seit 0.9.17
 	"gerste": {"name": "Gerste", "col": Color(0.85, 0.74, 0.48), "trader": true},
 	"ziegenmilch": {"name": "Ziegenmilch", "col": Color(0.96, 0.95, 0.90), "trader": true},
 	"zwiebeln": {"name": "Zwiebeln und Rettich", "col": Color(0.80, 0.70, 0.85), "trader": true},
@@ -268,15 +304,15 @@ const CATEGORIES := [
 	["pyramide", "Pyramide"], ["monumente", "Monumente"], ["ausruhen", "Ausruhen & Trainieren"], ["spass", "Spaß und Chaos"]]
 
 const PLANS := {
-	"rack":   {"name": "Formgestell ×4", "cat": "ton", "cost": 65, "step": 0, "mult": 1.08, "unlock": 0,
+	"rack":   {"name": "Formgestell ×4", "cat": "ton", "cost": 60, "step": 0, "mult": 1.08, "unlock": 0,   # [V v3 0:05:52 60 bei 0, 95 bei 6]
 		"short": "Ein Gestell mit vier Ziegelformen.", "desc": "Jede Form fasst 600 g Lehm. Mit Rechtsklick pustest du drauf und beschleunigst das Trocknen."},
 	"fan":    {"name": "Wedelständer", "cat": "ton", "cost": 40, "step": 0, "mult": 1.1, "unlock": 50,
 		"short": "Verdoppelt das Trocknungstempo der Formen davor.", "desc": "Papyrusflügel auf einem Ständer wedeln Luft nach vorn: Formen davor trocknen doppelt so schnell."},
-	"hopper": {"name": "Lehmtrichter", "cat": "ton", "cost": 400, "step": 150, "unlock": 300,
+	"hopper": {"name": "Lehmtrichter", "cat": "ton", "cost": 150, "step": 0, "mult": 1.25, "unlock": 400,   # [V 188 bei 1, frei ab 400 (v3 0:05:52/0:17:14)]; Grundpreis 150 [A] aus ×1,25
 		"short": "Fasst 20 kg Ton und füllt damit leere Formen in der Nähe.", "desc": "Nimmt bis zu 20 kg Ton auf und verteilt ihn von selbst auf leere Formen im Umkreis von 3,5 m. Befüllen mit der Lehmschale oder über ein Band mit Tonklumpen."},
-	"lehmhaufen": {"name": "Lehmhaufen", "cat": "ton", "cost": 150, "step": 50, "unlock": 400,
+	"lehmhaufen": {"name": "Lehmhaufen", "cat": "ton", "cost": 100, "step": 0, "mult": 1.2, "unlock": 400,   # [V v3 0:17:14 / 0:38:08: 100 → 120]
 		"short": "Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg.",
-		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter. Preis [A]."},
+		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 0, "mult": 1.2, "unlock": 300,
 		"short": "Reib Lehmziegel von Hand blank: doppelter Wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
 	"polierrad": {"name": "Schleifrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
@@ -301,12 +337,13 @@ const PLANS := {
 	"goldtruhe": {"name": "Schatzkiste", "cat": "gold", "cost": 150, "step": 0, "mult": 1.2, "unlock": 5002, "grid": true,
 		"short": "Ein sicherer Aufbewahrungsort für Goldplättchen.",
 		"desc": "Linksklick mit Gold in den Händen legt alles hinein, mit leeren Händen nimmst du dir bis zu 100 Goldplättchen heraus."},
-	"wiegesieb": {"name": "Schüttelsieb", "cat": "gold", "cost": 2500, "step": 300, "unlock": 9236, "grid": true, "power": true,
+	"wiegesieb": {"name": "Schüttelsieb", "cat": "gold", "cost": 2500, "step": 0, "mult": 1.4, "unlock": 9236,   # [V v5 1:55:53 / 2:22:58: 2.500 → 3.500]
+		"grid": true, "power": true,
 		"short": "Wäscht Gold aus dem Ton, angetrieben über eine Welle.",
 		"desc": "Hängt an einer Welle und schwenkt den Ton selbst: 100 g/s bei 16 U/min, Höchsttempo bei 32 U/min. Ton oben hinein, Goldplättchen aus der Schale holen."},
 	"karren": {"name": "Ziegelschubkarre", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
 		"short": "Ein Schiebewagen für bis zu 90 Ziegel.", "desc": "E schiebt den Karren. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
-	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 260, "step": 40, "unlock": 400,
+	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 250, "step": 0, "mult": 1.2, "unlock": 400,   # [V v5 0:23:36 250, v3 0:16:08 300 bei 1]
 		"short": "Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide.",
 		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
 	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 0, "mult": 1.1, "unlock": 0, "grid": true,
@@ -326,7 +363,7 @@ const PLANS := {
 	"handkurbel": {"name": "Handkurbel", "cat": "antrieb", "cost": 120, "step": 12, "unlock": 1500, "grid": true, "power": true,
 		"short": "Muskelkraft für die Welle: 8 U/min, 64 Belastung.",
 		"desc": "Linke Maustaste gedrückt halten zum Kurbeln (oder ein Shabti kurbelt). Erzeugt 8 U/min und 64 Belastung, solange jemand kurbelt."},
-	"tretrad": {"name": "Tretrad", "cat": "antrieb", "cost": 700, "step": 100, "unlock": 2500, "grid": true, "power": true,
+	"tretrad": {"name": "Tretrad", "cat": "antrieb", "cost": 700, "step": 0, "mult": 1.1, "unlock": 2500, "grid": true, "power": true,   # [V 770 bei 1, v5 2:26:06] → ×1,1 [B]
 		"short": "Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung.",
 		"desc": "Linke Maustaste gedrückt halten zum Laufen – oder setz einen Shabti hinein. Je mehr Tempo der Läufer hat, desto schneller dreht es (6–28 U/min, 20 Belastung je U/min)."},
 	"wellenaufsatz": {"name": "Wellenaufsatz", "cat": "antrieb", "cost": 40, "step": 0, "unlock": 1500, "shaft": true,
@@ -335,11 +372,11 @@ const PLANS := {
 	"tempo": {"name": "Übersetzungsrad", "cat": "antrieb", "cost": 80, "step": 0, "unlock": 2000, "shaft": true,
 		"short": "Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades).",
 		"desc": "Die Kraft kommt von der Seite, an der die Welle ankommt. F öffnet die Einstellung: Übersetzung von ÷2 bis ×3, mit Upgrades bis ×8."},
-	"wasserrad": {"name": "Strömungsrad", "cat": "antrieb", "cost": 1600, "step": 400, "unlock": 3500, "grid": true, "power": true,
+	"wasserrad": {"name": "Strömungsrad", "cat": "antrieb", "cost": 1600, "step": 0, "mult": 1.1, "unlock": 3500, "grid": true, "power": true,   # [V 2.130 bei 3, v5 2:26:06] = 1.600 · 1,1³ [B]
 		"short": "Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung.",
 		"desc": "Läuft ohne Pause, solange der Nil fließt: Am Ufer gebaut liefert es 8 U/min und 256 Belastung. Mit zwei Shabti als Pfleger bis zu 40 % mehr."},
 	# Maschinen, die Antrieb brauchen
-	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 977, "step": 200, "unlock": 2000, "grid": true, "power": true,
+	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 500, "step": 0, "mult": 1.25, "unlock": 2000, "grid": true, "power": true,   # [V v3 0:38:08 500, v5 2:45:58 977 bei 3]
 		"short": "Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen.",
 		"desc": "Am Flussufer bauen und per Welle antreiben: schleudert Lehm in Formen im Umkreis von 3,5 m. Braucht 6 Belastung je U/min – schnellere Welle, schnelleres Rad."},
 	"tonschoepfer": {"name": "Lehmbagger", "cat": "ton", "cost": 3000, "step": 400, "unlock": 6000, "grid": true, "power": true,
@@ -425,7 +462,7 @@ const PLANS := {
 	"tonkatapult": {"name": "Lehmschleuder", "cat": "spass", "cost": 700, "step": 200, "unlock": 0,
 		"short": "Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb.",
 		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt sie auf einen Schlag alle leeren Formen in 10 m – findet sie keine, wirft sie den Ton in eine Waschpfanne oder ein Schüttelsieb (Werte geschätzt)."},
-	"taubenschlag": {"name": "Brieftaubenturm", "cat": "spass", "cost": 2800, "step": 800, "unlock": 3000,
+	"taubenschlag": {"name": "Brieftaubenturm", "cat": "spass", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 3000,   # [V v5 2:24:46 / 2:26:06: 2.000 → 2.800]
 		"short": "Brieftauben bringen Ziegel Stück für Stück nach oben.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
 	# --- Pyramide [V v5 0:25:00] --------------------------------------------------------------
@@ -463,9 +500,12 @@ const SELL_FULL_REFUND_S := 60.0    # [B]
 
 ## Folgepreise [V, 0.9.14]: Im Original steigt der Preis je Exemplar um einen eigenen Faktor pro Bauplan
 ## ("mult"), belegt aus der „Im Besitz“-Zahl auf den Karten (docs/REFERENZ_VIDEOS.md, „Folgepreise“):
-## Formgestell 65→70/82/111 ×1,08 · Wedelständer 48 (2) / 78 (7) ×1,1 · Polierstein 115 (2) ×1,2 ·
+## Formgestell 60 (0) / 82 (4) / 95 (6) / 111 (8) ×1,08 · Wedelständer 40/44/48 ×1,1 · Polierstein 115 (2) ×1,2 ·
 ## Waschpfanne 250→312 ×1,25 · Goldschmelze 1.500→2.100 ×1,4 · Schatzkiste 150→180 ×1,2 ·
-## Ziegelkiste 40→44 ×1,1 · Ziegelspeicher 400→420 ×1,05 · Stufenrampe 27 (4) ×1,02 · Gerüste ×1,08.
+## Ziegelkiste 40→44/48 ×1,1 · Ziegelspeicher 400→420 ×1,05 · Stufenrampe 27 (4) ×1,02 · Gerüste ×1,08.
+## 0.9.17 (v3, v5 1:55–2:27): Lehmhaufen 100→120 ×1,2 · Arbeitsposten 250→300 ×1,2 · Schlammschöpfrad 500 / 977 (3) ×1,25 ·
+## Schüttelsieb 2.500→3.500 ×1,4 · Brieftaubenturm 2.000→2.800 ×1,4 · Tretrad 770 (1) und Strömungsrad 2.130 (3) passen zu ×1,1 [B] ·
+## Lehmtrichter 188 (1) → ×1,25 ab 150 [A].
 ## Baupläne ohne Beleg behalten den festen Aufschlag "step" [A].
 static func plan_price(plan_id: String, owned: int) -> int:
 	var p: Dictionary = PLANS[plan_id]

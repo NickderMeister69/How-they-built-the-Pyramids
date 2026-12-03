@@ -109,7 +109,8 @@ static func tiegel_tempo(ws: WorldState, oid: int) -> float:
 
 static func melt_rate(ws: WorldState, oid: int) -> float:
 	var o: Dictionary = ws.objects[oid]
-	var hf := clampf((float(o.heat) - Cfg.TIEGEL_MELT_FROM) / 0.5, 0.0, 1.2)
+	var heat := float(o.heat) * (Cfg.BOON_TIEGEL_HEAT if ws.boon_on("segen_ra") else 1.0)
+	var hf := clampf((heat - Cfg.TIEGEL_MELT_FROM) / 0.5, 0.0, 1.2)
 	return Cfg.TIEGEL_MELT * tiegel_tempo(ws, oid) * hf
 
 static func gold_per_brick(o: Dictionary) -> int:

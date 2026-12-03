@@ -101,7 +101,8 @@ static func _raw_spb(ws: WorldState, oid: int) -> float:
 			return INF if t <= 0.0 else float(Cfg.POLIERRAD_TIME[int(o.up.zeit)]) / t
 		"glasurofen":
 			# Mannschaft beschleunigt [A], der Ofen brennt aber auch allein
-			return float(level_value(o, "zeit")) / (1.0 + crew_bonus(ws, oid))
+			var boon := Cfg.BOON_KILN_MULT if ws.boon_on("segen_ra") else 1.0
+			return float(level_value(o, "zeit")) / (1.0 + crew_bonus(ws, oid)) / boon
 		"druckpresse":
 			var rpm := PowerSim.rpm_of(ws, oid)
 			return INF if rpm <= 0.0 else Cfg.PRESSE_TIME_16 * 16.0 / rpm / float(level_value(o, "speed"))

@@ -67,9 +67,11 @@ static func drink_fx(drink: String) -> String:
 		return str(Cfg.HERD_RECIPES[drink].fx)
 	return str(Cfg.HERD_MYSTERY.fx)
 
-## Zutat im Teamvorrat? Händlerware gibt es noch nicht [V „Trader“ ausgegraut].
-static func in_pantry(id: String) -> bool:
-	return Cfg.HERD_INGREDIENTS.has(id) and not Cfg.HERD_INGREDIENTS[id].get("trader", false)
+## Zutat im Teamvorrat? Händlerware erst, wenn das Team sie beim Nilhändler gekauft hat [V „Trader“ ausgegraut].
+static func in_pantry(ws: WorldState, id: String) -> bool:
+	if not Cfg.HERD_INGREDIENTS.has(id):
+		return false
+	return not Cfg.HERD_INGREDIENTS[id].get("trader", false) or ws.pantry.has(id)
 
 static func known(ws: WorldState, rid: String) -> bool:
 	return ws.recipes.has(rid)
@@ -80,7 +82,7 @@ static func known(ws: WorldState, rid: String) -> bool:
 static func start_brew(ws: WorldState, o: Dictionary, a: String, b: String, fill: float, share_a: float, mystery_pick := "") -> Dictionary:
 	if str(o.get("stage", "")) != "":
 		return {"err": "Auf dem Feuer steht schon etwas." if str(o.stage) == "brau" else "Erst das Tablett nehmen."}
-	if not in_pantry(a) or not in_pantry(b):
+	if not in_pantry(ws, a) or not in_pantry(ws, b):
 		return {"err": "Diese Zutat gibt es nur beim Händler."}
 	fill = clampf(fill, 0.0, Cfg.HERD_FILL_MAX)
 	share_a = clampf(share_a, 0.0, 1.0)

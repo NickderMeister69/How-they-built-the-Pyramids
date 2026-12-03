@@ -5,11 +5,11 @@
 ## Ton und Formen
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Formgestell ×4 | 65 | +8 % | sofort | Ein Gestell mit vier Ziegelformen. |
+| Formgestell ×4 | 60 | +8 % | sofort | Ein Gestell mit vier Ziegelformen. |
 | Wedelständer | 40 | +10 % | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
-| Lehmtrichter | 400 | +150 | 300 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
-| Lehmhaufen | 150 | +50 | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
-| Schlammschöpfrad | 977 | +200 | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
+| Lehmtrichter | 150 | +25 % | 400 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
+| Lehmhaufen | 100 | +20 % | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
+| Schlammschöpfrad | 500 | +25 % | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
 | Lehmbagger | 3.000 | +400 | 6.000 | Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße. |
 | Topfblasebalg | 900 | +150 | 2.500 | Bläst per Wellenkraft Luft auf die Formen davor. |
 | Brennofen | 1.200 | +200 | 2.000 | Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell. |
@@ -19,7 +19,7 @@
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
 | Ziegelschubkarre | 250 | +100 | sofort | Ein Schiebewagen für bis zu 90 Ziegel. |
-| Arbeitsposten | 260 | +40 | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
+| Arbeitsposten | 250 | +20 % | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
 | Ziegelkiste | 40 | +10 % | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
 | Ziegelspeicher | 400 | +5 % | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
 | Schiebeweg | 20 | +0 | 200 | Ein rollender Weg, der dich in Pfeilrichtung trägt. |
@@ -40,10 +40,10 @@
 | Welle | 4 | +0 | 1.500 | Verbindet Kurbel oder Rad mit dem Antriebskasten einer Maschine. |
 | Getriebe | 30 | +0 | 1.500 | Knick oder Abzweig für Wellenleitungen. |
 | Handkurbel | 120 | +12 | 1.500 | Muskelkraft für die Welle: 8 U/min, 64 Belastung. |
-| Tretrad | 700 | +100 | 2.500 | Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung. |
+| Tretrad | 700 | +10 % | 2.500 | Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung. |
 | Wellenaufsatz | 40 | +0 | 1.500 | Führt eine Welle eine Pyramidenstufe hinauf. |
 | Übersetzungsrad | 80 | +0 | 2.000 | Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades). |
-| Strömungsrad | 1.600 | +400 | 3.500 | Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung. |
+| Strömungsrad | 1.600 | +10 % | 3.500 | Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung. |
 
 ## Veredeln
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
@@ -60,7 +60,7 @@
 | Waschpfanne | 250 | +25 % | 5.002 | Schwenk Ton im Wasser, bis Gold aufblitzt. |
 | Goldschmelze | 1.500 | +40 % | 5.002 | Überzieht Ziegel mit geschmolzenem Gold: ×30 auf der Pyramide. |
 | Schatzkiste | 150 | +20 % | 5.002 | Ein sicherer Aufbewahrungsort für Goldplättchen. |
-| Schüttelsieb | 2.500 | +300 | 9.236 | Wäscht Gold aus dem Ton, angetrieben über eine Welle. |
+| Schüttelsieb | 2.500 | +40 % | 9.236 | Wäscht Gold aus dem Ton, angetrieben über eine Welle. |
 
 ## Pyramide
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
@@ -102,9 +102,9 @@
 | Palmenwippe | 120 | +40 | sofort | Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert. |
 | Tanztrommel | 60 | +20 | sofort | Trommelst du, reihen sich die Shabti tanzend hinter dir ein. |
 | Lehmschleuder | 700 | +200 | sofort | Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb. |
-| Brieftaubenturm | 2.800 | +800 | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
+| Brieftaubenturm | 2.000 | +40 % | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
 | Ziegelblide | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.16 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.17 (`tools\docs.ps1`). Nicht von Hand ändern.

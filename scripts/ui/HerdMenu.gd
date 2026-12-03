@@ -62,12 +62,12 @@ func _show_choice() -> void:
 	_body.add_child(grid)
 	for id in Cfg.HERD_INGREDIENTS:
 		var ing: Dictionary = Cfg.HERD_INGREDIENTS[id]
-		var trader: bool = ing.get("trader", false)
+		var trader: bool = not HerdSim.in_pantry(world.state, id)
 		var b := Button.new()
 		b.text = str(ing.name) + (" (frei)" if id == "wasser" else (" · Händler" if trader else ""))
 		b.custom_minimum_size = Vector2(178, 40)
 		b.disabled = trader
-		b.tooltip_text = "Gibt es nur beim Nilhändler – dort noch nicht im Angebot." if trader else ""
+		b.tooltip_text = "Gibt es nur beim Nilhändler – einmal gekauft, bleibt sie für immer im Vorrat." if trader else ""
 		b.pressed.connect(func(): _pick(id))
 		grid.add_child(b)
 	var row := HBoxContainer.new()
