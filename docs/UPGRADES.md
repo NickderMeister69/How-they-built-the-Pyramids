@@ -92,4 +92,4 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 12.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.17 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.18 (`tools\docs.ps1`). Nicht von Hand ändern.

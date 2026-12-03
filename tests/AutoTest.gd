@@ -419,6 +419,12 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			guard += 1
 			var nx := world.state.packup_next()
 			world._beam(str(nx[0]), int(nx[1]))
+		# 0.9.18: Das Mutterschiff beamt sonst alle SHIP_BEAM_INTERVAL Sekunden selbst – je nach Takt holte es das
+		# letzte Ding, bevor der Gast nachsehen konnte (Zeitrennen im Test). 30 s Pause reichen für den Gast-Teil.
+		world._ship_t = -30.0
+	elif text == "TEST_BELLY":
+		world.state.ensure_player(sender).belly = []   # 0.9.18: Bauch leeren, damit der Gast noch trinken kann
+		world._send_inv(sender)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
@@ -1282,6 +1288,22 @@ func _console_run() -> void:
 	await wait(0.6)
 	check(world.state.shoes and is_equal_approx(world.state.move_mult(world.my_name()), mv0 * Cfg.SHOES_WALK_MULT), "Binsensohlen: Gast läuft 5 % schneller")
 	check(world.state.boon_on("segen_strom") and HerdSim.in_pantry(world.state, "ziegenmilch"), "Segen Rückenwind läuft beim Gast, Ziegenmilch im Vorrat")
+	# 0.9.18: Proviant-Kiste erscheint am Kai, der Gast trinkt eine Flasche
+	world.req_console.rpc_id(1, "karte proviant_brause")
+	await wait(0.6)
+	var crate := -1
+	for oid in world.state.objects:
+		if HerdSim.is_crate(world.state.objects[oid]):
+			crate = oid
+	check(crate >= 0 and int(world.state.objects[crate].left) == Cfg.PROVISION_BOTTLES and world.views.has(crate), "Proviant-Kiste mit 6 Flaschen steht beim Gast am Kai")
+	if crate >= 0:
+		world.req_chat.rpc_id(1, "TEST_BELLY")
+		me().global_position = (world.state.objects[crate].pos as Vector3) + Vector3(0, 1, 1.2)
+		await wait(0.5)
+		world.req_tray_drink.rpc_id(1, crate)
+		await wait(0.6)
+		check(world.state.objects.has(crate) and int(world.state.objects[crate].left) == Cfg.PROVISION_BOTTLES - 1
+			and is_equal_approx(HerdSim.scoop_mult(world.state, world.my_name()), Cfg.BRAUSE_SCOOP), "Gast trinkt Perlbrause: noch 5 Flaschen, Schöpfen +25 %")
 	me().global_position = Vector3(30, 1, 30)
 	world.req_console.rpc_id(1, "befreien")
 	await wait(0.5)

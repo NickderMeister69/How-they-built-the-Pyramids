@@ -91,6 +91,18 @@ func _run() -> void:
 		me.drinks = {"sirupsprung": ws.play_time + 106.0, HerdSim.SIDE: ws.play_time + 37.0}
 		me.belly = [ws.play_time + 106.0]
 		world._apply_full_state()
+	# 0.9.18: Proviant-Kiste (volle und angebrochene) vor der Kamera, Perlbrause in der Segensleiste
+	if args.has("brause") and world.is_server():
+		var ws := world.state
+		var c1 := ws.add_object("tablett", Vector3(-3.0, 0, -90.5), 0.3)
+		ws.objects[c1].merge(HerdSim.provision_crate(), true)
+		var c2 := ws.add_object("tablett", Vector3(-1.6, 0, -90.8), -0.2)
+		ws.objects[c2].merge(HerdSim.provision_crate(), true)
+		ws.objects[c2].left = 2
+		var me2 := ws.ensure_player(world.my_name())
+		me2.drinks = {HerdSim.BRAUSE: ws.play_time + 95.0}
+		me2.belly = [ws.play_time + 95.0]
+		world._apply_full_state()
 	# 0.9.7: Sänfte mit vier Trägern an den Stangen
 	if args.has("litter") and world.is_server():
 		var ws := world.state

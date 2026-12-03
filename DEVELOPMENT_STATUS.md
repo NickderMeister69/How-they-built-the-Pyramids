@@ -1,6 +1,18 @@
 # Entwicklungsstand
 
-**Version 0.9.17 · 03.12.2026 · Neun neue Händlerkarten (Segen, Handbinden, Gewichte, Sohlen, Zutaten), Folgepreise für sieben weitere Baupläne nach Video**
+**Version 0.9.18 · 03.12.2026 · Proviant-Kiste vom Händler: sechs Flaschen Perlbrause am Kai**
+
+## Neu in 0.9.18 (getestet)
+
+Letzte fehlende Händlerkarte aus der zweiten Videoauswertung (offene Aufgabe 1).
+- **Kiste Perlbrause [V vI 0:47:31–0:48:09: Rubrik Proviant, 250, am Kai abgestellt, 6 Flaschen, +25 % Tempo mit Ziegeln, Schöpfen +25 %, Rülpsen; Name, Text und Aussehen eigen]:** Nach dem Handel steht eine Holzkiste mit sechs grünen Flaschen an Land neben dem Kai. Linksklick nimmt eine Flasche. Freunde trinken aus derselben Kiste. Die Kiste lässt sich wie das Tablett tragen (T halten) und mit dem Hammer wegräumen. Leer verschwindet sie.
+  - Wirkung 2 Minuten [A]: Mit Ziegeln in der Hand läuft man 25 % schneller, ohne Ziegel nicht. Jeder Schöpfer bringt 25 % mehr Lehm [V „Schöpfen +25 %“, bei uns als Menge umgesetzt, A]. Die Flasche zählt für den Bauch wie ein Glas aus der Teeküche (zwei, dann voll) [A]. Steht mit Restzeit in der Segensleiste.
+  - Nebenwirkung: ein Rülpser (leiser, selbst erzeugter Ton, alle in der Nähe hören ihn) und eine Meldung.
+  - Der Händler bietet die Kiste nur an, wenn ein Kai steht, und das immer wieder. Konsole: `karte proviant_brause`.
+  - Neues Kartenbild (Kiste mit Flaschen), eigenes Modell.
+  - Noch offen: Im Original kann man mit der Kiste in der Hand einen Freund anschauen und ihn bedienen, und mit [R] selbst trinken. Bei uns muss man die Kiste dafür abstellen, weil R beim Tragen schon zum Drehen dient.
+- Netzwerktest: Beim Lager-Abbauen beamte das Mutterschiff alle 2 s von selbst. Je nach Takt holte es das letzte Ding, bevor der Gast nachsehen konnte (Zeitrennen im Test, nicht im Spiel). `TEST_PACK` hält den Selbst-Beam jetzt 30 s an.
+- Protokoll 34, Spielstand-Version bleibt 8 (die Kiste ist ein Tablett-Objekt mit eigenem Getränk).
 
 ## Neu in 0.9.17 (getestet)
 
@@ -651,7 +663,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.17 alle Karten aus der zweiten Videoauswertung außer der **Proviant-Kiste** (6 Flaschen auf dem Kai: mit Ziegeln schneller laufen +25 %, Schöpfen +25 %, Freunde bedienen [V vI 0:47:24]) – braucht ein eigenes Objekt am Kai, kommt als Nächstes. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
+1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. Offen: Freunde aus der Kiste in der Hand bedienen und mit [R] selbst trinken (bei uns erst abstellen), Wirkdauer der Brause [A 2 Min.]. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
 2. **Shabti-Feinheiten (geplant für 0.9.11):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].

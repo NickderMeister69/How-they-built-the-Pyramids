@@ -14,12 +14,12 @@ const PEAK := {
 	"scoop": 0.36, "pour": 0.30, "place": 0.40, "coin": 0.28, "throw": 0.26,
 	"crank": 0.26, "gear": 0.22, "belt": 0.20, "water": 0.28, "kiln": 0.26,
 	"thud": 0.36, "step": 0.09, "click": 0.16, "buy": 0.32, "error": 0.28, "ready": 0.28,
-	"whip": 0.38, "horn": 0.40, "drum": 0.40, "purr": 0.28,
+	"whip": 0.38, "horn": 0.40, "drum": 0.40, "purr": 0.28, "burp": 0.26,
 }
 ## Einblendzeit in Sekunden (länger = weicherer Anschlag). Standard 8 ms.
 const ATTACK := {"purr": 0.04, "step": 0.025, "place": 0.012, "thud": 0.014, "drum": 0.010, "scoop": 0.012, "click": 0.015, "gear": 0.010, "coin": 0.012, "buy": 0.012, "ready": 0.012}
 ## Tiefpass nach dem Erzeugen (0–1, kleiner = dunkler/weicher). Standard 0,5 ≈ 2,4 kHz.
-const SOFT := {"step": 0.14, "thud": 0.25, "place": 0.3, "drum": 0.35, "coin": 0.6, "buy": 0.6, "ready": 0.6, "click": 0.4, "whip": 0.4}
+const SOFT := {"step": 0.14, "thud": 0.25, "place": 0.3, "drum": 0.35, "coin": 0.6, "buy": 0.6, "ready": 0.6, "click": 0.4, "whip": 0.4, "burp": 0.3}
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _lp := 0.0
@@ -83,6 +83,8 @@ func _build_all() -> void:
 	_add("drum", 0.5, func(t, d): return _sweep(t, 180.0, 110.0, 0.3) * exp(-t * 9.0) + sin(TAU * 95.0 * maxf(0.0, t - 0.18)) * exp(-maxf(0.0, t - 0.18) * 14.0) * float(t > 0.18))
 	# Miu (Tempelkatze): Schnurren
 	_add("purr", 1.2, func(t, d): return (sin(TAU * 26.0 * t) * 0.5 + 0.5) * (_lpn(0.1) + sin(TAU * 55.0 * t) * 0.4))
+	# Rülpser nach der Perlbrause (0.9.18): tiefer, rauer Ton, der leicht absinkt und flattert
+	_add("burp", 0.45, func(t, d): return (_sweep(t, 120.0, 85.0, d) * (0.6 + 0.4 * sin(TAU * 28.0 * t)) + _lpn(0.08) * 0.5) * sin(PI * t / d))
 	# Brabbel-Silben für Zurufe (tiefer = Aufseher, höher = Shabti)
 	for k in 6:
 		_streams["syl%d" % k] = _make(0.11, func(t, d): return _syl(t, d, k), 0.32)

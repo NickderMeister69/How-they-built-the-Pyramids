@@ -29,7 +29,7 @@ Die Konsole ist für den Notfall gedacht, zum Beispiel wenn etwas verbuggt ist, 
 | `zurueck` | Lädt den zuletzt gespeicherten Stand. Alles seit dem letzten Speichern geht verloren. |
 | `zurueck sicherung` | Lädt den Stand davor (die Sicherungskopie vom vorletzten Speichern). |
 
-Kürzel der Händlerkarten (Stand 0.9.17): `goldhandschuhe`, `ras_almanach`, `sonnenobelisk`, `leinenhandschuhe`, `montu_gewichte`, `schilflaeufer`, `segen_thoth`, `segen_strom`, `segen_ra`, `zutat_gerste`, `zutat_ziegenmilch`, `zutat_sirup`. Ein Segen hält 10 Minuten; ein zweites Mal gibt weitere 10 Minuten.
+Kürzel der Händlerkarten (Stand 0.9.18): `goldhandschuhe`, `ras_almanach`, `sonnenobelisk`, `leinenhandschuhe`, `montu_gewichte`, `schilflaeufer`, `segen_thoth`, `segen_strom`, `segen_ra`, `zutat_gerste`, `zutat_ziegenmilch`, `zutat_sirup`, `proviant_brause`. Ein Segen hält 10 Minuten; ein zweites Mal gibt weitere 10 Minuten. `proviant_brause` stellt eine Kiste mit 6 Flaschen an den Kai (geht nur, wenn ein Kai steht).
 
 ## Gut zu wissen
 - Das Spiel speichert **jede Minute** von selbst. `zurueck` geht also höchstens etwa eine Minute zurück, `zurueck sicherung` etwa zwei. Ist ein Fehler früher passiert, hilft `zurueck` nicht mehr. Dann lieber die Welt neu laden oder den Fehler mit den anderen Befehlen ausgleichen.

@@ -678,6 +678,7 @@ var carve_q := 0.0           # Summe der Qualitäten aller geschnitzten/gepresst
 var carve_n := 0             # Anzahl dazu
 var golden_chance := Cfg.GOLDEN_MOLD_CHANCE   # Tests setzen sie hoch
 var forced_offers := []      # Tests: nur diese Händlerkarten anbieten (nicht gespeichert)
+var provisions_new := []     # Server: gerade abgestellte Proviant-Kisten (Objekt-IDs) → an alle senden
 var golden_caught := []      # Server: Formenregale, in denen gerade ein goldener Ziegel getrocknet ist → Meldung
 var rng := RandomNumberGenerator.new()
 
@@ -741,7 +742,16 @@ func trader_card_useful(id: String) -> bool:
 			return team_lvl("bronzehanteln") < int(Cfg.TEAM_UPGRADES.bronzehanteln.max)
 	if Cfg.TRADER_CARDS[id].has("herd"):
 		return not pantry.has(str(Cfg.TRADER_CARDS[id].herd))
+	if Cfg.TRADER_CARDS[id].get("provision", false):
+		return kai_id() >= 0   # die Kiste braucht einen Kai, an dem sie steht
 	return true   # Segen gehen immer
+
+## Objekt-ID des Nil-Kais (es gibt höchstens einen [V]), sonst -1
+func kai_id() -> int:
+	for oid in objects:
+		if objects[oid].type == "nilkai":
+			return oid
+	return -1
 
 ## Segen aktiv? (Karten-ID wie in Cfg.TRADER_CARDS)
 func boon_on(id: String) -> bool:
@@ -820,7 +830,16 @@ func trader_grant(id: String) -> bool:
 		"sonnenobelisk":
 			blueprints[id] = true
 		_:
-			if c.has("herd"):
+			if c.get("provision", false):
+				var kai := kai_id()
+				if kai < 0:
+					return false
+				var ko: Dictionary = objects[kai]
+				var pos: Vector3 = (ko.pos as Vector3) + Cfg.PROVISION_OFFSET.rotated(Vector3.UP, float(ko.rot))
+				var oid := add_object("tablett", pos, float(ko.rot))
+				objects[oid].merge(HerdSim.provision_crate(), true)
+				provisions_new.append(oid)
+			elif c.has("herd"):
 				pantry[str(c.herd)] = true
 			elif str(c.kind).begins_with("SEGEN"):
 				# Ein zweiter Kauf verlängert ab dem jetzigen Ende [A]

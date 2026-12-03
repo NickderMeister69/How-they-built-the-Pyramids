@@ -9,6 +9,7 @@ class_name HerdSim
 
 const SIDE := "wackel"
 const MYSTERY := "raetsel"
+const BRAUSE := "brause"   # Perlbrause aus der Proviant-Kiste (0.9.18)
 
 ## Rezept für zwei Zutaten (Reihenfolge egal), sonst "" (= Rätselbrühe)
 static func recipe_for(a: String, b: String) -> String:
@@ -57,15 +58,26 @@ static func grade(q: float) -> String:
 static func grade_text(q: float) -> String:
 	return "%s – %d %%" % [grade(q), int(round(q * 100.0))]
 
-static func drink_name(drink: String) -> String:
+## Werte eines Getränks: Rezept, Perlbrause oder Rätselbrühe ({name, fx, time})
+static func drink_def(drink: String) -> Dictionary:
 	if Cfg.HERD_RECIPES.has(drink):
-		return str(Cfg.HERD_RECIPES[drink].name)
-	return str(Cfg.HERD_MYSTERY.name)
+		return Cfg.HERD_RECIPES[drink]
+	if drink == BRAUSE:
+		return Cfg.BRAUSE
+	return Cfg.HERD_MYSTERY
+
+static func drink_name(drink: String) -> String:
+	return str(drink_def(drink).name)
 
 static func drink_fx(drink: String) -> String:
-	if Cfg.HERD_RECIPES.has(drink):
-		return str(Cfg.HERD_RECIPES[drink].fx)
-	return str(Cfg.HERD_MYSTERY.fx)
+	return str(drink_def(drink).fx)
+
+## Proviant-Kiste vom Händler: Daten für ein Objekt "tablett" mit sechs Flaschen [V]
+static func provision_crate() -> Dictionary:
+	return {"drink": BRAUSE, "q": 1.0, "fx": BRAUSE, "left": Cfg.PROVISION_BOTTLES, "a": "", "b": "", "share": 0.5}
+
+static func is_crate(tray: Dictionary) -> bool:
+	return str(tray.get("drink", "")) == BRAUSE
 
 ## Zutat im Teamvorrat? Händlerware erst, wenn das Team sie beim Nilhändler gekauft hat [V „Trader“ ausgegraut].
 static func in_pantry(ws: WorldState, id: String) -> bool:
@@ -151,7 +163,7 @@ static func active(ws: WorldState, pname: String, fx: String) -> bool:
 ## Ein Glas vom Tablett trinken. Gibt "" oder den Grund zurück, warum nicht.
 static func drink(ws: WorldState, pname: String, tray: Dictionary) -> String:
 	if int(tray.get("left", 0)) <= 0:
-		return "Das Tablett ist leer."
+		return "Die Kiste ist leer." if is_crate(tray) else "Das Tablett ist leer."
 	if belly(ws, pname) >= Cfg.BELLY_MAX:
 		return "Dein Bauch ist voll – warte, bis ein Getränk verdaut ist."
 	var p := ws.ensure_player(pname)
@@ -166,7 +178,7 @@ static func drink(ws: WorldState, pname: String, tray: Dictionary) -> String:
 			drinks.erase(k)
 	var drink_id := str(tray.drink)
 	var fx := str(tray.get("fx", drink_id))
-	var dur := float(Cfg.HERD_RECIPES[drink_id].time) if Cfg.HERD_RECIPES.has(drink_id) else float(Cfg.HERD_MYSTERY.time)
+	var dur := float(drink_def(drink_id).time)
 	if fx != "":
 		drinks[fx] = ws.play_time + dur
 	if float(tray.q) < Cfg.HERD_SIDE_BELOW:
@@ -184,7 +196,13 @@ static func walk_mult(ws: WorldState, pname: String) -> float:
 		m *= Cfg.DRINK_WALK_MULT
 	if active(ws, pname, SIDE):
 		m *= Cfg.DRINK_SIDE_WALK
+	if active(ws, pname, BRAUSE) and not (ws.ensure_player(pname).get("stack", []) as Array).is_empty():
+		m *= Cfg.BRAUSE_CARRY_WALK   # nur mit Ziegeln in der Hand [V]
 	return m
+
+## Lehm je Schöpfer ×1,25 mit Perlbrause [V „Schöpfen +25 %“]
+static func scoop_mult(ws: WorldState, pname: String) -> float:
+	return Cfg.BRAUSE_SCOOP if active(ws, pname, BRAUSE) else 1.0
 
 static func jump_mult(ws: WorldState, pname: String) -> float:
 	return Cfg.DRINK_JUMP_MULT if active(ws, pname, "sirupsprung") else 1.0
@@ -208,8 +226,8 @@ static func drink_rows(ws: WorldState, pname: String) -> Array:
 			continue
 		if fx == SIDE:
 			rows.append([str(Cfg.DRINK_SIDE.name), str(Cfg.DRINK_SIDE.fx), left, true])
-		elif Cfg.HERD_RECIPES.has(fx):
-			rows.append([str(Cfg.HERD_RECIPES[fx].name), str(Cfg.HERD_RECIPES[fx].fx), left, false])
+		elif Cfg.HERD_RECIPES.has(fx) or fx == BRAUSE:
+			rows.append([drink_name(fx), drink_fx(fx), left, false])
 	return rows
 
 # --- Tooltips (eigene Texte) ---------------------------------------------------------
@@ -226,6 +244,9 @@ static func herd_lines(o: Dictionary) -> Array:
 	return []
 
 static func tray_lines(tray: Dictionary) -> Array:
+	if is_crate(tray):
+		var n := int(tray.left)
+		return ["%s · noch %d %s" % [Cfg.BRAUSE.name, n, "Flasche" if n == 1 else "Flaschen"], str(Cfg.BRAUSE.fx), "Nebenwirkung: Rülpsen"]
 	var lines := ["%s · %s" % [drink_name(str(tray.drink)), grade_text(float(tray.q))]]
 	var fx := str(tray.get("fx", ""))
 	if Cfg.HERD_RECIPES.has(fx) and str(tray.drink) != MYSTERY:

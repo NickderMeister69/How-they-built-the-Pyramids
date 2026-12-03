@@ -170,6 +170,7 @@ func _initialize() -> void:
 	_v0911_tests()
 	_plan_icon_tests()
 	_trader0917_tests()
+	_provision0918_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 ## 0.9.17: weitere Händlerkarten aus der zweiten Videoauswertung
@@ -177,6 +178,8 @@ func _trader0917_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Händler 0.9.17")
 	ws.ensure_player("Anna")
+	if ws.kai_id() < 0:
+		ws.add_object("nilkai", Vector3(30, 0, -40), 0.0)   # 0.9.18: die Proviant-Kiste braucht einen Kai
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	# Drei verschiedene Karten je Besuch, alle Karten kommen irgendwann vor
@@ -235,6 +238,55 @@ func _trader0917_tests() -> void:
 	check(guest.gloves and guest.shoes and guest.pantry.has("gerste") and guest.boon_on("segen_ra") and guest.team_lvl("bronzehanteln") == ws.team_lvl("bronzehanteln"),
 		"Gäste bekommen alle Händlerkäufe")
 	check(not ws.trader_grant("gibtsnicht"), "Unbekannte Karte wird abgelehnt")
+
+## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
+func _provision0918_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Proviant 0.9.18")
+	ws.ensure_player("Anna")
+	ws.ensure_player("Bodo")
+	for oid in ws.objects.keys():
+		if ws.objects[oid].type == "nilkai":
+			ws.remove_object(oid)
+	check(not ws.trader_card_useful("proviant_brause") and not ws.trader_grant("proviant_brause"), "Ohne Kai keine Proviant-Kiste")
+	var kai := ws.add_object("nilkai", Vector3(30, 0, -40), PI / 2.0)
+	check(ws.trader_card_useful("proviant_brause"), "Mit Kai bietet der Händler die Kiste an")
+	var n0 := ws.objects.size()
+	check(ws.trader_grant("proviant_brause") and ws.objects.size() == n0 + 1 and ws.provisions_new.size() == 1, "Kauf stellt eine Kiste ab")
+	var cid: int = ws.provisions_new[0]
+	var crate: Dictionary = ws.objects[cid]
+	check(crate.type == "tablett" and HerdSim.is_crate(crate) and int(crate.left) == 6, "Kiste mit 6 Flaschen [V]")
+	var want: Vector3 = (ws.objects[kai].pos as Vector3) + Cfg.PROVISION_OFFSET.rotated(Vector3.UP, PI / 2.0)
+	check((crate.pos as Vector3).distance_to(want) < 0.01, "Kiste steht neben dem Kai (dreht mit)")
+	check(ws.trader_card_useful("proviant_brause"), "Kiste kann man immer wieder kaufen")
+	# Wirkung: Laufen nur mit Ziegeln, Schöpfen
+	var p := ws.ensure_player("Anna")
+	var w0 := ws.move_mult("Anna")
+	check(HerdSim.scoop_mult(ws, "Anna") == 1.0, "Ohne Brause normales Schöpfen")
+	check(HerdSim.drink(ws, "Anna", crate) == "" and int(crate.left) == 5, "Eine Flasche getrunken, noch 5")
+	check(is_equal_approx(ws.move_mult("Anna"), w0), "Ohne Ziegel in der Hand kein Tempo-Bonus")
+	p.stack = [Cfg.MAT_PLAIN, Cfg.MAT_PLAIN]
+	check(is_equal_approx(ws.move_mult("Anna"), w0 * 1.25), "Mit Ziegeln 25 % schneller [V]")
+	check(is_equal_approx(HerdSim.scoop_mult(ws, "Anna"), 1.25), "Schöpfen +25 % [V]")
+	check(HerdSim.drink_rows(ws, "Anna").size() == 1 and str(HerdSim.drink_rows(ws, "Anna")[0][0]) == Cfg.BRAUSE.name, "Segensleiste zeigt die Perlbrause")
+	check(not HerdSim.active(ws, "Anna", HerdSim.SIDE), "Brause hat keine Wackelbeine")
+	# Bauch: nach zwei Getränken voll
+	check(HerdSim.drink(ws, "Anna", crate) == "" and HerdSim.drink(ws, "Anna", crate) != "", "Nach zwei Flaschen ist der Bauch voll [V]")
+	# Freunde trinken aus derselben Kiste
+	for i in 2:
+		HerdSim.drink(ws, "Bodo", crate)
+	check(int(crate.left) == 2, "Freunde trinken aus derselben Kiste")
+	ws.play_time += Cfg.BRAUSE.time + 1.0
+	check(is_equal_approx(ws.move_mult("Anna"), w0) and HerdSim.scoop_mult(ws, "Anna") == 1.0, "Nach Ablauf wieder normal")
+	crate.left = 0
+	check(HerdSim.drink(ws, "Bodo", crate) == "Die Kiste ist leer.", "Leere Kiste")
+	var tl := HerdSim.tray_lines({"drink": "brause", "q": 1.0, "left": 1})
+	check(str(tl[0]).contains("1 Flasche") and not str(tl[0]).contains("Flaschen"), "Tooltip: Einzahl bei einer Flasche")
+	# Speichern: die Kiste bleibt erhalten
+	ws.objects[cid].left = 3
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(back.objects.has(cid) and HerdSim.is_crate(back.objects[cid]) and int(back.objects[cid].left) == 3, "Kiste wird gespeichert")
+	check(not Cfg.TRADER_CARDS.proviant_brause.name.to_lower().contains("kola"), "Eigener Name, nicht der des Originals")
 
 ## A-016: eigene Bilder im Baumenü
 func _plan_icon_tests() -> void:

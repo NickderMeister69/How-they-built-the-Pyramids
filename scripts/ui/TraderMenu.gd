@@ -218,6 +218,16 @@ class _CardIcon extends Control:
 				draw_circle(c + Vector2(0, 8), 20, Color(0.7, 0.45, 0.3))
 				draw_rect(Rect2(c.x - 9, c.y - 26, 18, 20), Color(0.7, 0.45, 0.3))
 				draw_rect(Rect2(c.x - 11, c.y - 28, 22, 5), Color(0.96, 0.95, 0.9))
+			"crate":   # Holzkiste mit drei grünen Flaschen
+				var green := Color(0.25, 0.55, 0.35)
+				for i in 3:
+					var x := c.x - 18 + i * 18
+					draw_rect(Rect2(x - 6, c.y - 18, 12, 24), green)
+					draw_rect(Rect2(x - 3, c.y - 28, 6, 10), green)
+					draw_rect(Rect2(x - 3, c.y - 31, 6, 4), Color(0.6, 0.45, 0.28))
+				draw_rect(Rect2(c.x - 32, c.y, 64, 26), Color(0.62, 0.42, 0.24))
+				for i in 2:
+					draw_line(Vector2(c.x - 32, c.y + 9 + i * 9), Vector2(c.x + 32, c.y + 9 + i * 9), Color(0.42, 0.28, 0.16), 2)
 			"syrup":   # Topf mit goldenem Sirup
 				draw_rect(Rect2(c.x - 22, c.y - 10, 44, 34), Color(0.6, 0.4, 0.28))
 				draw_rect(Rect2(c.x - 20, c.y - 14, 40, 8), Color(0.96, 0.8, 0.18))

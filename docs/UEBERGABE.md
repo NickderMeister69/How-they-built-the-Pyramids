@@ -1,6 +1,12 @@
-# Übergabe (Stand 03.12.2026 spätabends – 0.9.17 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 03.12.2026 abends – 0.9.18 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (03.12.2026 – 0.9.18 fertig, wartet auf Nicks Commit; 0.9.17 ist committet `9435313`)
+- 0.9.18 = Proviant-Kiste (Karte `proviant_brause`, Objekt `tablett` mit `drink = "brause"`, 6 Flaschen am Kai, mit Ziegeln +25 % laufen, Schöpfen +25 %, Rülpser). Logik 554/554, Netzwerk 182/182, EXE 0.9.18.0, Bericht `docs/BERICHT_0.9.18.md`, Screenshot `build\shots\brause018.png`.
+- Screenshot-Argumente mit Kommas in Anführungszeichen setzen (`--cam "-2.3,0.4,-88.3,0,-30"`), sonst zerlegt PowerShell sie.
+- Netzwerktest: Das Mutterschiff beamt im Abbau alle 2 s selbst. `TEST_PACK` hält das jetzt 30 s an (vorher Zeitrennen).
+- **Als Nächstes:** Shabti-Eigenschaften nach Video (Aufgabe 2, Liste in REFERENZ_VIDEOS „Shabti-Eigenschaften“), dann Friesmeister (Aufgabe 5). Offen klein: Kiste aus der Hand an Freunde ausschenken.
 
 ## Stand (03.12.2026 spätabends – 0.9.17 fertig, wartet auf Nicks Commit; 0.9.16 ist committet `6196777`)
 - Logik 534/534, Netzwerk 180/180, EXE 0.9.17.0, Bericht `docs/BERICHT_0.9.17.md`, Screenshot `build\shots\haendler017.png`.

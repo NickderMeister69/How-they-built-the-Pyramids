@@ -51,7 +51,7 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"wasserkrug": _build_jug()
 		"herd": _build_herd()
 		"saenfte": _build_litter()
-		"tablett": _build_tray()
+		"tablett": _build_bottle_crate() if HerdSim.is_crate(d) else _build_tray()
 		"horn": _build_horn()
 		"bastet": _build_bastet()
 		"palmenschleuder": _build_palm()
@@ -608,6 +608,25 @@ func _build_tray() -> void:
 		var g := _cyl(0.05, 0.045, 0.14, Vector3(-0.18 + (i % 2) * 0.36, 0.81, -0.1 + (i / 2) * 0.2) if i < 4 else Vector3.ZERO, Color(0.85, 0.92, 0.95))
 		_tray_glasses.append(g)
 	_collider(Vector3(0.7, 0.9, 0.5), Vector3(0, 0.45, 0))
+
+## Proviant-Kiste vom Händler (0.9.18, eigenes Modell): offene Holzkiste mit Latten, sechs grüne Tonflaschen
+## mit Korken in zwei Reihen. Die Flaschen nutzen _tray_glasses, damit leere Plätze wie beim Tablett verschwinden.
+func _build_bottle_crate() -> void:
+	_part(Vector3(0.62, 0.04, 0.42), Vector3(0, 0.02, 0), WOOD_DARK)            # Boden
+	for z in [-0.19, 0.19]:
+		for y in [0.1, 0.24]:
+			_part(Vector3(0.62, 0.08, 0.03), Vector3(0, y, z), WOOD)             # Längslatten
+	for x in [-0.3, 0.3]:
+		_part(Vector3(0.03, 0.32, 0.42), Vector3(x, 0.16, 0), WOOD)              # Stirnbretter
+	_part(Vector3(0.03, 0.06, 0.12), Vector3(0, 0.36, 0), WOOD_DARK)             # Griffleiste
+	_part(Vector3(0.58, 0.03, 0.03), Vector3(0, 0.34, 0), WOOD_DARK)
+	for i in Cfg.PROVISION_BOTTLES:
+		var p := Vector3(-0.19 + (i % 3) * 0.19, 0.2, -0.09 + (i / 3) * 0.18)
+		var b := _cyl(0.055, 0.06, 0.3, p, Color(0.25, 0.55, 0.35))
+		var neck := _cyl(0.022, 0.03, 0.1, Vector3(0, 0.19, 0), Color(0.25, 0.55, 0.35), b)
+		_cyl(0.025, 0.025, 0.03, Vector3(0, 0.06, 0), Color(0.6, 0.45, 0.28), neck)   # Korken
+		_tray_glasses.append(b)
+	_collider(Vector3(0.7, 0.5, 0.5), Vector3(0, 0.25, 0))
 
 ## Sänfte [V Kartenbild vI 0:12:29: Tragsessel mit Baldachin auf zwei Tragstangen] – eigenes Modell.
 ## Vorn ist −z (Blickrichtung des Fahrgasts). Ohne Fahrgast steht sie auf vier kurzen Füßen.
@@ -1280,7 +1299,8 @@ func apply(d: Dictionary) -> void:
 			var tcol := HerdSim.mix_color(str(data.get("a", "")), str(data.get("b", "")), float(data.get("share", 0.5)))
 			for i in _tray_glasses.size():
 				_tray_glasses[i].visible = i < int(data.get("left", 0))
-				(_tray_glasses[i].material_override as StandardMaterial3D).albedo_color = tcol
+				if not HerdSim.is_crate(data):   # Flaschen bleiben grün
+					(_tray_glasses[i].material_override as StandardMaterial3D).albedo_color = tcol
 		"polierstein":
 			_polish_brick.visible = int(data.brick) != 0
 			if int(data.brick) != 0:
@@ -1615,12 +1635,15 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					t.lines.append(["E", "Einsteigen"])
 		"tablett":
 			var tl := HerdSim.tray_lines(data)
+			var crate := HerdSim.is_crate(data)
+			if crate:
+				t.title = "Proviant-Kiste"
 			t.sub = tl[0]
 			t.notes = tl.slice(1)
 			if HerdSim.belly(ws, pname) >= Cfg.BELLY_MAX:
 				t.notes.append("Dein Bauch ist voll")
 			elif tool == Player.TOOL_HANDS:
-				t.lines.append(["Linksklick", "Ein Glas trinken"])
+				t.lines.append(["Linksklick", "Eine Flasche trinken" if crate else "Ein Glas trinken"])
 		"wasserkrug":
 			var lp: Player = world.local_player if world else null
 			if lp and lp.drink_cd > 0.0:

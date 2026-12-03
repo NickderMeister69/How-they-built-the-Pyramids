@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.18)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 554/554, Ladeprüfung 0 Fehler. Neu `_provision0918_tests` (20 Prüfungen): ohne Kai kein Angebot, Kauf stellt die Kiste neben den Kai (dreht mit dem Kai), 6 Flaschen, mit Ziegeln +25 % Tempo (ohne Ziegel nicht), Schöpfen ×1,25, Segensleiste, keine Wackelbeine, Bauch nach zwei Flaschen voll, Freunde trinken aus derselben Kiste, Ablauf, leere Kiste, Einzahl im Tooltip, Speichern, eigener Name. `_trader0917_tests` stellt jetzt einen Kai auf, damit alle 13 Karten vorkommen |
+| 2-Instanzen-Netzwerktest | ✅ 182/182 Client, Prüfsummen identisch (1775936614), `fails=0`. Neu: `karte proviant_brause` → die Kiste steht beim Gast am Kai, der Gast trinkt (noch 5 Flaschen, Schöpfen +25 %). Test-Befehle `TEST_BELLY` (Bauch leeren) und `TEST_PACK` hält den Selbst-Beam des Mutterschiffs 30 s an (vorher Zeitrennen: „Nur noch ein Ding übrig (0)“, durch Gegentest ohne Kiste bestätigt) |
+| Screenshot | ✅ `build\shots\brause018.png` (`--host shot_b --brause 1 --fly 1 --cam "-2.3,0.4,-88.3,0,-30"`): volle Kiste mit 6 Flaschen, angebrochene mit 2, Tooltip „Proviant-Kiste · noch 2 Flaschen“, Perlbrause mit Restzeit in der Segensleiste |
+| EXE | ✅ 0.9.18.0 gebaut |
+| Nicht automatisch getestet | Rülpser angehört (kein Lautsprecher-Zugriff), Kiste tragen von Hand, Händlerkarte im Menü (Kartenbild „crate“ nur im Code) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.17)
 
 | Test | Ergebnis |

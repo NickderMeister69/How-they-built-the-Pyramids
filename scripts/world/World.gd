@@ -310,7 +310,7 @@ func req_scoop(pile_pos: Vector3) -> void:
 		ev_toast.rpc_id(s, "Deine Lehmschale ist voll – gieß sie in eine Form.")
 		return
 	var before := int(p.bowl)
-	p.bowl = mini(int(lvl[0]), int(p.bowl) + int(lvl[1]))
+	p.bowl = mini(int(lvl[0]), int(p.bowl) + int(round(float(lvl[1]) * HerdSim.scoop_mult(state, pname))))   # Perlbrause +25 % [V]
 	state.stat_add(pname, "clay_g", int(p.bowl) - before)
 	_tut(pname, WorldState.TUT_SCOOP)
 	_send_inv(pname)
@@ -2058,6 +2058,7 @@ func req_console(line: String) -> void:
 		"trader":
 			ev_trader_reward.rpc(str(r.id), state.trader_perks())
 			ev_trader.rpc(state.trader)
+			_send_provisions()
 	match str(r.get("action", "")):
 		"free":
 			if stations.has(s):
@@ -2211,6 +2212,16 @@ func _trader_check() -> void:
 	if id != "":
 		ev_trader_reward.rpc(id, state.trader_perks())
 		ev_feed.rpc("Handel abgeschlossen: %s" % Cfg.TRADER_CARDS[id].name)
+	_send_provisions()
+
+## Server: frisch abgestellte Proviant-Kisten an alle schicken.
+func _send_provisions() -> void:
+	for oid in state.provisions_new:
+		if state.objects.has(oid):
+			ev_obj_add.rpc(oid, state.objects[oid], state.coins, state.plans_bought)
+			ev_sfx.rpc("thud", state.objects[oid].pos)
+			ev_feed.rpc("Eine Kiste %s steht am Kai – Linksklick nimmt eine Flasche." % Cfg.BRAUSE.name)
+	state.provisions_new.clear()
 
 # ============================================================== Peitsche und Zurufe
 var _whip_t := {}   # peer -> letzte Aktion (Server)
@@ -2727,7 +2738,7 @@ func req_tray_drink(oid: int) -> void:
 		return
 	_send_inv(pname)
 	ev_drank.rpc_id(s, str(o.drink), str(o.fx), float(o.q))
-	ev_sfx.rpc("pour", o.pos)
+	ev_sfx.rpc("burp" if HerdSim.is_crate(o) else "pour", o.pos)   # Perlbrause: Nebenwirkung Rülpsen [V]
 	if int(o.left) <= 0:
 		state.remove_object(oid)
 		ev_obj_remove.rpc(oid, state.coins, state.plans_bought)
@@ -2739,6 +2750,10 @@ func req_tray_drink(oid: int) -> void:
 func ev_drank(drink: String, fx: String, q: float) -> void:
 	if local_player and fx == "dattelkuehle":
 		local_player.cool(Cfg.DRINK_COOL_NOW)
+	if drink == HerdSim.BRAUSE:
+		notify.emit("%s · %s · *Rüüülps*" % [Cfg.BRAUSE.name, Cfg.BRAUSE.fx])
+		blessings_changed.emit()
+		return
 	var msg := "%s · %s" % [HerdSim.drink_name(drink), HerdSim.grade_text(q)]
 	if drink == HerdSim.MYSTERY:
 		msg += " · " + (str(Cfg.HERD_RECIPES[fx].fx) if Cfg.HERD_RECIPES.has(fx) else "nichts passiert")
