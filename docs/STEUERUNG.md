@@ -36,4 +36,4 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 - Gebäude versetzen: T auf einem Gebäude gedrückt halten (mit jedem Werkzeug), dann trägst du es samt Inhalt. Eine Vorschau zeigt den neuen Platz (grün frei, rot blockiert). Linksklick setzt es ab, R dreht, Q gedrückt halten packt es ein. Monumente, Händlerstände, Karren und Trommel bleiben stehen.
 - Die Konsole (Strg+K) darf der Host immer öffnen, Gäste nur, wenn er sie unter Einstellungen → Spiel freigibt. Befehle stehen in `docs/KONSOLE.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.12 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.13 (`tools\docs.ps1`). Nicht von Hand ändern.

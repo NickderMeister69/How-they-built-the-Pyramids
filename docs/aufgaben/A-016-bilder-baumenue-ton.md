@@ -1,6 +1,6 @@
 # A-016 · Eigene Bilder für die Bauplan-Karten im Reiter „Ton“
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode · **Status:** ERLEDIGT (von Claude überarbeitet, 03.12.2026)
 
 ## Ziel
 Die Karten im Baumenü haben bisher kein Bild. Für die 9 Baupläne der Kategorie „ton“ soll es ein kleines, **selbst gezeichnetes** Bild geben: nur aus Grundformen, gezeichnet mit `draw_*`-Befehlen. Keine Bilddateien, nichts aus dem Original nachzeichnen.
@@ -73,3 +73,10 @@ Die Ausgabe **wörtlich** als Codeblock in den Bericht kopieren.
 Einbau in `scripts/ui/PlansMenu.gd` (`_card`), Screenshot vom Reiter „Ton“, Test, dass es für jeden Ton-Plan einen Zweig gibt. Wenn die Bilder gut aussehen, folgen weitere Reiter als eigene Aufgaben.
 
 ## Bericht
+**Review Claude (03.12.2026):** OpenCode hat die Datei angelegt, aber Status und Bericht nicht gepflegt. Die Bilder waren nicht abnahmefähig:
+- Formen saßen nicht in der Mitte: `c - Vector2(10, -8)` schiebt sie nach unten.
+- Speichen und Fächerblätter hatten dieselbe Farbe wie die gefüllte Scheibe und waren deshalb unsichtbar.
+- Der Trichter war nur ein Rechteck, das Schlammrad blau statt aus hellem Holz.
+- Feste Pixelmaße wuchsen nicht mit der Kartengröße mit.
+
+Claude hat `PlanIcon.gd` neu geschrieben: eine 64er-Fläche mit Hilfsfunktionen `_box/_frame/_circ/_line/_poly/_wheel`, die Liste `PLANS` und `has_icon()`. Eingebaut ist das Bild in `PlansMenu._card` (56 px hoch, nur bei Plänen mit eigenem Bild). Der Logik-Test steht in `_plan_icon_tests`. Die nächsten Reiter folgen in A-018.

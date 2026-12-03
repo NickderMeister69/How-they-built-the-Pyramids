@@ -1,6 +1,15 @@
 # Entwicklungsstand
 
-**Version 0.9.12 · 03.12.2026 · Lehmbagger nach Video umgebaut, Hilfe und README aufgefrischt**
+**Version 0.9.13 · 03.12.2026 · Eigene Bilder im Baumenü (Reiter Ton und Formen), Straßenband geprüft**
+
+## Neu in 0.9.13 (getestet)
+
+Punkt 2 und der erste Teil von Punkt 6 aus Nicks Liste vom 03.12.
+- **Bilder auf den Bauplan-Karten (A-016).** Die 8 Karten im Reiter „Ton und Formen“ zeigen jetzt ein kleines, selbst gezeichnetes Bild aus Grundformen. Keine Bilddateien, nichts aus dem Original. Dazu gehören Formgestell, Wedelständer, Lehmtrichter, Lehmhaufen, Schlammschöpfrad, Lehmbagger, Topfblasebalg und Brennofen. Die Glutnadel gibt es nur beim Händler, sie hat ebenfalls ein Bild. Die neue Klasse `scripts/ui/PlanIcon.gd` zeichnet in einer 64er-Fläche, die mit der Kartengröße mitwächst. Pläne ohne eigenes Bild zeigen keins (`PlanIcon.has_icon`), die Karten bleiben gleich groß.
+- Der Entwurf von OpenCode war nicht abnahmefähig: Die Formen saßen nicht in der Mitte, und die Speichen waren unsichtbar. Claude hat die Datei neu geschrieben, die Bewertung steht in A-016. Die Reiter „Gold“ und „Veredeln“ folgen über A-018.
+- **Straßenband und Formen auf Bändern geprüft (nur Doku):** Ein Straßenband gibt es im Original nicht. Formen auf Bändern sind zurückgestellt, siehe offene Aufgabe 1.
+- **Werkzeuge:** `tools\frames.ps1` erzeugt Standbilder und Kontaktbögen aus den Videos. `tools\test.ps1` gibt jetzt die Zählung für die Commit-Zeile aus (`ZAEHLUNG: PASS=… FAIL=…`) und lässt sich direkt als `.\tools\test.ps1` starten.
+- Protokoll 29, Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.12 (getestet)
 
@@ -591,7 +600,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest:** Straßenband; Formen auf Bändern. **Händlerkarten (geplant für 0.9.11):** Die zweite Videoauswertung (`docs/REFERENZ_VIDEOS.md`, Abschnitt „Händler am Nil-Kai …“) belegt weitere Karten: Segen (Shabti-Lernen, Bänder, Glasurofen/Tiegel), Proviant-Kiste, Leinenhandschuhe (2 pro Klick), Trainingsgerät +1, Schuhwerk 5 %, Herd-Zutaten Gerste 1.450, Ziegenmilch 3.600, Sirup 2.700 [V].
+1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten (geplant für 0.9.11):** Die zweite Videoauswertung (`docs/REFERENZ_VIDEOS.md`, Abschnitt „Händler am Nil-Kai …“) belegt weitere Karten: Segen (Shabti-Lernen, Bänder, Glasurofen/Tiegel), Proviant-Kiste, Leinenhandschuhe (2 pro Klick), Trainingsgerät +1, Schuhwerk 5 %, Herd-Zutaten Gerste 1.450, Ziegenmilch 3.600, Sirup 2.700 [V].
 2. **Shabti-Feinheiten (geplant für 0.9.11):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
@@ -611,6 +620,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 15. ~~Beitreten per Spielcode~~ – **verworfen** (Nick, 03.12.2026: „wenns nicht kostenlos geht dann lass es lieber so“). Ein Code, der das VPN ersetzt, braucht einen Vermittlungsdienst. Der kostenlose Weg wäre Steam-Lobbys, die setzen aber einen kostenpflichtigen Steam-Eintrag voraus. Ein Code ohne Dienst würde nur IP und Port verpacken und das VPN-Problem nicht lösen. Es bleibt bei IP-Adresse, UPnP und notfalls VPN (Tailscale, ZeroTier, Radmin). Wieder aufgreifen, falls das Spiel auf Steam kommt.
 
 16. **Schlammschöpfrad weicht vom Original ab** (gefunden in 0.9.12): Im Original läuft es ohne Welle in der Tongrube, schöpft 250 g/s bzw. „15 kg Lehm pro Minute“, man läuft selbst darin oder setzt zwei Shabti ein „für 4x so viel“ [V vG 1:47:22, v5 2:38:11]; Upgrades Lehmleistung, Trog, Gussweite, Wurfintervall [V v5 2:38:11]. Bei uns braucht es eine Welle (600 g je Umdrehung [A]) und hat keine Upgrades.
+
+17. **Bilder im Baumenü – Rest** (begonnen in 0.9.13): Der Reiter „Ton und Formen“ ist fertig. „Gold“ und „Veredeln“ laufen als A-018 (OpenCode). Danach folgen Transport, Förderbänder, Antrieb, Pyramide, Monumente, Ausruhen und Spaß.
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -632,7 +643,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Bauplan-Menü zeigt nur Kategorien mit funktionierenden Bauplänen (keine leeren Reiter).
 - Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
-- Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren Ziegel und Tonklumpen, noch keine Formen.
+- Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren Ziegel und Tonklumpen, keine Formen (im Original nur per Kartentext belegt, s. Aufgabe 1).
 - Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
 - Veredeln: Schreiberbank-Tempo, die höheren Stufen von Polierrad, Glasurofen und Druckerpresse und der Wellenbonus sind geschätzt [A].
@@ -643,8 +654,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.12):
-- 492/492 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.13):
+- 495/495 Logik-Tests
 - 178/178 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

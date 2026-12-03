@@ -31,5 +31,6 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-013 | Bauplan-Liste: Wurfmaschinen, Maurermeißel, Reiter „Pyramide“ (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (desc statt short, Zahlenformat korrigiert) |
 | A-014 | Eigene Kartentexte in Bauplan- und Upgrade-Liste (`docs/BAUPLAENE.md`, `docs/UPGRADES.md`) | Claude (statt OpenCode) | ABGENOMMEN |
 | A-015 | Bauplan-Liste: Gerüste und Schrägaufzug; Steuerung: Taste T (`docs/BAUPLAENE.md`, `docs/STEUERUNG.md`) | OpenCode → Claude | ERLEDIGT (0.9.10, von Claude; OpenCode wird nicht mehr genutzt) |
-| A-016 | Eigene Bilder für die Bauplan-Karten im Reiter „Ton“ (`scripts/ui/PlanIcon.gd`, neu) | OpenCode | OFFEN |
+| A-016 | Eigene Bilder für die Bauplan-Karten im Reiter „Ton“ (`scripts/ui/PlanIcon.gd`, neu) | OpenCode → Claude | ERLEDIGT (Ergebnis unbrauchbar, von Claude neu geschrieben) |
 | A-017 | Spielerdoku prüfen: steht alles drin? (nur Bericht) | OpenCode | OFFEN |
+| A-018 | Eigene Bilder für die Reiter „Gold“ und „Veredeln“ (`scripts/ui/PlanIcon.gd` ergänzen) | OpenCode | OFFEN |

@@ -186,6 +186,12 @@ func _card(i: int, id: String) -> PanelContainer:
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(name)
+	if PlanIcon.has_icon(id):   # A-016: eigenes, gezeichnetes Bild
+		var ic := PlanIcon.new()
+		ic.plan = id
+		ic.custom_minimum_size = Vector2(0, 56)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(ic)
 	var s := Ui.label(str(p.short), 12, Color(0.92, 0.9, 0.85))
 	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

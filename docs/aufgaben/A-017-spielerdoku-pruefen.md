@@ -1,6 +1,6 @@
 # A-017 · Spielerdoku prüfen: Steht alles drin, was im Spiel ist?
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode · **Status:** FERTIG – WARTET AUF REVIEW
 
 ## Ziel
 Die Spielerdoku (`docs/BAUPLAENE.md`, `docs/MASCHINEN.md`, `docs/MONUMENTE.md`, `docs/SHABTI.md`, `docs/STEUERUNG.md`, `docs/UPGRADES.md`) wird aus den Spieldaten erzeugt (`scripts/core/DocsGen.gd`). Prüfe, ob **alles, was es im Spiel gibt, darin vorkommt**, und schreib eine Liste der Lücken.

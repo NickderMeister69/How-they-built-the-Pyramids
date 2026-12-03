@@ -2,6 +2,25 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (03.12.2026 spätabends – 0.9.13 fertig, wartet auf Nicks Commit)
+- 0.9.13 = Bilder im Reiter „Ton und Formen“ + Straßenband-Doku + Werkzeuge. Version, Protokoll 29, Spielerdoku, DEVELOPMENT_STATUS (Aufgabe 17 neu), TESTING, FEATURE_MATRIX, `docs/BERICHT_0.9.13.md`, EXE 0.9.13.0 gebaut. Logik 495/495, Netzwerk 178/178.
+- **Befehle:** Skripte direkt starten (`.\tools\test.ps1`), nicht über `powershell -ExecutionPolicy Bypass` – das fragt trotz Freigabe jedes Mal.
+- **Als Nächstes:** A-017/A-018 prüfen, wenn Nick meldet, dass OpenCode fertig ist. Sonst Punkt 3 (Folgepreise, Video-Agent neu starten, siehe Stand darunter).
+
+## Stand (03.12.2026 spätabends – Bilder im Baumenü, Teil von 0.9.13)
+- **A-016 erledigt:** Das Ergebnis von OpenCode war nicht abnahmefähig, Claude hat `scripts/ui/PlanIcon.gd` neu geschrieben (64er-Fläche, Hilfsfunktionen, `PLANS`, `has_icon`). Eingebaut in `PlansMenu._card` (56 px, nur bei Plänen mit Bild), Test `_plan_icon_tests`, Screenshot `build\shots\bilder_ton.png` angesehen. Logik-Tests 0 Fehler, Netzwerktest 178/178, Prüfsummen gleich, fails=0.
+- **A-018 neu** (Bilder für die Reiter Gold und Veredeln), **A-017 weiter OFFEN**.
+- **Rückfragen bei Befehlen:** Claude darf `.claude/settings.local.json` nicht ändern (vom System blockiert). Nick soll selbst eintragen: `PowerShell(powershell *)`, `PowerShell(.\\build\\godot\\godot.cmd *)`, `PowerShell(git *)`.
+- Danach: 0.9.13 fertig machen (Version, Doku, Netzwerktest, Bericht), dann Punkt 3 (Folgepreise) weiter.
+
+## Stand (03.12.2026 abends – 0.9.12 committet `8df3d89`, 0.9.13 noch nicht begonnen)
+- **Punkt 2 der Liste erledigt (nur Doku, kein Code):** Ein Straßenband gibt es im Original nicht (Bänder-Reiter hat nur 5 Karten, vI 1:00:11). Formen auf Bändern nur per Kartentext belegt, in keiner Szene gesehen → zurückgestellt. Eingetragen in DEVELOPMENT_STATUS (Aufgabe 1, Bekannte Probleme) und REFERENZ_VIDEOS (Abschnitt „Formen und Bänder“, Straßenband durchgestrichen, Zeile „Ziegelform in den Händen“ als unbelegt markiert). Noch nicht committet.
+- **Punkt 3 (Folgepreise) begonnen:** Funde bisher: Gerüste ×1,08 [V], Formgestell 65→70 passt zu ×1,08; Siebschale 250→312, Goldschmelze 1.500→2.100, Goldtruhe 150→180, Ziegelkiste 40→44, Lager 400→420, Arbeitsposten 300 bei 1 – je nur EIN Folgepreis, Regel offen. **Abweichungen zu v5 (neuere Spielversion):** Lehmhaufen kostet 100 (bei uns 150); „Königlicher Wagen“ 101 bei 2 Stück, 30 Ziegel (bei uns Ziegelschubkarre 250+100, 90 Ziegel aus v2). Nächster Schritt: Video-Agent neu starten (Preise mit „Im Besitz“-Zahl sammeln, Auftrag wie zuvor), dann `Cfg.plan_price` ggf. auf Faktor je Bauplan umstellen.
+- **Neues Skript `tools\frames.ps1`** (Standbilder/Kontaktbögen per einfachem Aufruf, getestet). Agent `video-auswertung` muss es benutzen (keine cd/Variablen/Heredocs, Hilfsskripte nach build/video_frames/_skripte/, Write-Werkzeug ergänzt).
+- **Freigaben:** Nick trägt selbst in `.claude/settings.local.json` ein: Bash/PowerShell(powershell *), (python *), (git *), PowerShell(.\build\godot\godot.cmd *), Write/Edit(build/**). Claude darf die eigenen Freigaben nicht ändern. Nicks `~/.claude/settings.json` hatte ein überzähliges Komma – repariert. `.claude/settings.json` war gelöscht – per git zurückgeholt.
+- **A-016 (OpenCode)** noch IN ARBEIT, `scripts/ui/PlanIcon.gd` existiert noch nicht. Danach prüfen und in `PlansMenu._card` einbauen. A-017 offen.
+- Danach: Punkt 4 (Spielerdoku prüfen), Punkt 6 (Bilder im Baumenü, über A-016).
+
 ## Stand (03.12.2026 spätnachmittags – 0.9.12 fertig, wartet auf Nicks Commit)
 - 0.9.12 komplett inkl. Doku (DEVELOPMENT_STATUS, TESTING, FEATURE_MATRIX, REFERENZ_VIDEOS, NAMENSLISTE) und `docs/BERICHT_0.9.12.md`. Logik 492/492, Netzwerk 178/178. Screenshot angesehen.
 - **EXE nicht neu gebaut:** Nick hat den Build-Aufruf abgelehnt. `PyramidCoop.exe` ist noch 0.9.11. Bauen mit `tools\build.ps1`, wenn Nick es will.

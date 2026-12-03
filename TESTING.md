@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.13)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 495/495, Ladeprüfung 0 Fehler. Neu: `_plan_icon_tests`. Jeder Ton-Bauplan hat ein eigenes Bild, jeder Eintrag in `PlanIcon.PLANS` ist ein Bauplan mit Zeichenzweig, und ein Plan ohne Bild (Baugerüst) zeigt keins |
+| 2-Instanzen-Netzwerktest | ✅ 178/178 Client, Prüfsummen identisch (3544427191), `fails=0`. Kein neuer Ablauf: Die Bilder sind reine Anzeige |
+| Screenshot | ✅ `build\shots\bilder_ton.png` (`--menu plans --tab ton`): Alle 8 Karten des Reiters zeigen ihr Bild mittig, die Karten bleiben gleich groß, nichts wird abgeschnitten. Die Bilder sind eher klein (56 px hoch) |
+| Nicht automatisch getestet | Bilder bei anderen Fenstergrößen. Die Glutnadel-Zeichnung ist im Baumenü nicht zu sehen (gibt es nur beim Händler) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.12)
 
 | Test | Ergebnis |

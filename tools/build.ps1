@@ -7,3 +7,6 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 New-Item -ItemType Directory -Force build\windows | Out-Null
 Copy-Item PyramidCoop.exe build\windows\PyramidCoop.exe -Force
 Get-FileHash PyramidCoop.exe -Algorithm MD5
+# Export bricht bei Fehlern nicht ab: Zeitstempel und Version zeigen, ob die EXE wirklich neu ist
+$exe = Get-Item PyramidCoop.exe
+"EXE: Version $($exe.VersionInfo.FileVersion), geschrieben $($exe.LastWriteTime)"

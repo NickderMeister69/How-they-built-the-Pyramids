@@ -167,7 +167,24 @@ func _initialize() -> void:
 	_namen0910_tests()
 	_player_id_tests()
 	_v0911_tests()
+	_plan_icon_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## A-016: eigene Bilder im Baumenü
+func _plan_icon_tests() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/PlanIcon.gd")
+	var ton_ok := true
+	for id: String in Cfg.PLANS:
+		var p: Dictionary = Cfg.PLANS[id]
+		if str(p.cat) == "ton" and not p.get("hidden", false) and not PlanIcon.has_icon(id):
+			ton_ok = false
+	check(ton_ok, "Bilder: jeder Ton-Bauplan hat ein eigenes Bild")
+	var branch_ok := true
+	for id: String in PlanIcon.PLANS:
+		if not Cfg.PLANS.has(id) or src.find("\t\t\"%s\":" % id) < 0:
+			branch_ok = false
+	check(branch_ok, "Bilder: jeder Eintrag in PlanIcon.PLANS ist ein Bauplan und hat einen Zeichenzweig")
+	check(not PlanIcon.has_icon("geruest"), "Bilder: Pläne ohne eigenes Bild zeigen keins")
 
 func _bsim(ws: WorldState, seconds: float) -> void:
 	var t := 0.0

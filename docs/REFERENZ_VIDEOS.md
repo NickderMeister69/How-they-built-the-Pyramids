@@ -79,7 +79,7 @@ Karten: Nummer 1–0, Kategorie-Etikett, Bild, Name, Kurztext, Preis-Knopf „BA
 Bauleiste beim Platzieren: „TON UND FORMEN · Formenregal ×4 · LMB bauen · R drehen · RMB Baupläne · Q halten zum Abreißen · 70“.
 Förderband: „Schilfband · 3 pro Stück · LMB ziehen zum Verlegen · R Pfeil · Ctrl umkehren · Shift gerade · Ctrl+R gebautes drehen · Scroll Ebene · Q gedrückt halten entfernen“.
 
-Bekannte Einträge: Formenregal ×4, Tontrichter, Standventilator, Ton-&-Formen-Ofen, Ziegelkiste, Lager (Storehouse), Königlicher Karren (Royal Trolley, 90 → 240 Ziegel), Schilfband, Förderrampe (Belt Ramp), Straßenband (Road Belt), Polierstein, Polierrad (2 Sitzplätze), Schreiberbank (Schnitzen), Glasurofen, Druckpresse, Siebschale, Goldschmiedetiegel, Goldtruhe, Wiegesieb, Mittagsherd (Lunch Hearth), Wiegenrüttler (Rocker Cradle), Monumente (5).
+Bekannte Einträge: Formenregal ×4, Tontrichter, Standventilator, Ton-&-Formen-Ofen, Ziegelkiste, Lager (Storehouse), Königlicher Karren (Royal Trolley, 90 → 240 Ziegel), Schilfband, Förderrampe (Belt Ramp), ~~Straßenband (Road Belt)~~ (unbelegt: der Bänder-Reiter hat nur 5 Karten, s. „Förderbänder und Transportieren“, geprüft vI 1:00:11 und v5 1:19:50), Polierstein, Polierrad (2 Sitzplätze), Schreiberbank (Schnitzen), Glasurofen, Druckpresse, Siebschale, Goldschmiedetiegel, Goldtruhe, Wiegesieb, Mittagsherd (Lunch Hearth), Wiegenrüttler (Rocker Cradle), Monumente (5).
 
 ## Hitze („THE SUN IS UP“, v3 10:50)
 
@@ -111,6 +111,13 @@ Bauplan-Reiter **Belts / Förderbänder** (5):
 - **Splitter**: „Deals a belt's items out front, left and right.“ · 40 each.
 - **Merger**: „Joins up to three belts into one, taking turns.“ · 40 each.
 - **Sorter**: „Sends each kind to the exit you choose.“ · 90 each.
+
+**Formen und Bänder (ausgewertet 03.12.2026, Bilder in `build/video_frames/formen_band/`):**
+- In keiner gesichteten Szene fährt eine Form auf einem Band. Formen stehen fest am Boden (einzeln oder als Formenregal ×4), Bänder daneben tragen Ziegel [V vG 1:54:39, 2:04:01, 2:05:18, vI 1:29:37, vG 1:27:41, 1:44:08].
+- Tooltip Formenregal ×4: „Trocknet · 17 % · Trocknung ×4.5 — Brennofen +300 %, Standventilator +50 % (gestapelt) · eingesammelt von Ziegelkiste · gespeist von Tontrichter · E GEDRÜCKT HALTEN Aufheben · [Maus] Pust darauf“ [V vG 2:04:01]; mit Ton „Ton 1.8 kg / 2.4 kg“ und „2 Take out your clay bucket to pour“ [V vG 2:05:18]. Englisch: „Mold Rack ×4 · Drying · 44 % · Drying ×2.5 — Standing Fan +100 %, Standing Fan +50 % (stacked) · collected by Brick Crate · fed by Clay Hopper“ [V vI 1:29:37].
+- Einzelne Form am Boden: „Trocknung ×2 — Standventilator +100 % · eingesammelt von Ziegelkiste · gespeist von Tontrichter“ [V vG 1:54:39]. Ob die Einzelform ein eigener Bauplan ist, ist nicht erkennbar.
+- Tontrichter: „Schleudert Ton · 4.5 m · would reach 2 molds“ [V vG 1:58:57].
+- Zahnradhand: „Collects ready bricks · 4.5 m around a spot 5.5 m ahead · 7 molds“ [V vI 1:30:24].
 
 Reiter **Transportieren** (8):
 - **Königlicher Rollsteig**, 20: „Ein Laufband: Tritt drauf und gleite in Pfeilrichtung davon.“
@@ -191,7 +198,7 @@ Einzelbilder in `build/video_frames/treffer2/` (nicht im Git).
 - **Beim Tragen:**
   - Werkzeugplatz 1 zeigt das Gebäude [V].
   - Gegenstandsleiste: „Trägt · Standventilator – LMB setzen · R drehen · Q gedrückt halten einpacken“ [V] (v5 0:21:30, v2 1:06:30).
-  - Das Modell hängt verkleinert in den Händen vor der Kamera [V] (Lager v2 1:06:30; Ventilator, Ziegelform, Formenregal v5 0:26:07, vS 0:16:44).
+  - Das Modell hängt verkleinert in den Händen vor der Kamera [V] (Lager v2 1:06:30; Ventilator, Ziegelform, Formenregal v5 0:26:07, vS 0:16:44). Nachgeprüft 03.12.2026: Das Bild v5 0:26:07 zeigt einen Ventilator und Formen am Boden, keine getragene Ziegelform – „Ziegelform in den Händen“ ist damit nicht belegt.
   - Am Ziel steht ein Geistermodell in voller Größe: grün = frei, rot = blockiert [V]. Der Tooltip nennt den Grund („Da ist etwas im Weg“) [V].
 - **Einpacken:** Q halten beim Tragen gibt denselben Betrag wie Abreißen (+24 beim Ventilator) [V] (v5 0:26:07).
 - **Absetzen:** LMB. Danach hat man sofort wieder leere Hände [V] (v5 0:21:31).
