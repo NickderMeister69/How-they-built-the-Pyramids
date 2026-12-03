@@ -41,6 +41,7 @@ func _ready() -> void:
 		if w and w.local_player:
 			w.local_player.set_view_mode(i))
 	_row(g, "Ansicht (Taste %s schaltet durch)" % Settings.key_name("view_toggle"), vm)
+	_build_console(g)
 	# --- Grafik
 	var gr := _page(tabs, "Grafik")
 	_check(gr, "Vollbild", Settings.fullscreen, func(b): Settings.fullscreen = b)
@@ -155,6 +156,37 @@ func _close() -> void:
 	Settings.apply()
 	closed.emit()
 	queue_free()
+
+# --- Konsole (0.9.9) -------------------------------------------------------------------
+## Nur der Host schaltet die Konsole an oder aus. Im Hauptmenü gilt der Schalter für Spiele, die man selbst hostet.
+func _build_console(g: VBoxContainer) -> void:
+	var w = get_tree().get_first_node_in_group("world") if is_inside_tree() else null
+	var host: bool = w == null or w.is_server()
+	var cb := CheckBox.new()
+	cb.name = "ConsoleToggle"
+	cb.button_pressed = bool(w.console_on) if w else Settings.console_enabled
+	cb.disabled = not host
+	cb.toggled.connect(func(b):
+		Settings.console_enabled = b
+		Settings.save_settings()
+		if w and w.is_server():
+			w.set_console(b))
+	_row(g, "Konsole erlauben (nur der Host)", cb)
+	var info := "Ist sie an, öffnet jeder im Spiel mit %s die Konsole. Jeder Befehl, der etwas ändert, erscheint für alle im Ereignisfeld. Gedacht für den Notfall, wenn etwas verbuggt ist." % _k("console")
+	if not host:
+		info = "Nur der Host kann die Konsole ein- oder ausschalten. Gerade ist sie [b]%s[/b]." % ("an" if bool(w.console_on) else "aus")
+	var rt := RichTextLabel.new()
+	rt.bbcode_enabled = true
+	rt.fit_content = true
+	rt.scroll_active = false
+	rt.custom_minimum_size.x = 820
+	rt.add_theme_font_size_override("normal_font_size", 14)
+	rt.add_theme_font_size_override("bold_font_size", 14)
+	rt.text = info + "
+
+[b]Befehle[/b] (auch in docs/KONSOLE.md):
+" + ConsoleCmd.help_bbcode()
+	g.add_child(rt)
 
 # --- Steuerung ------------------------------------------------------------------------
 func _build_controls(p: VBoxContainer) -> void:
@@ -272,6 +304,10 @@ static func help_text() -> String:
 	t += "Obelisk, Anubis, Tempel, Sphinx und Koloss gibt es je einmal pro Team. Füllt sie mit Ziegeln – ist eines voll, gilt sein [b]Segen für immer[/b] (z. B. schneller trocknen, mehr Münzen, mehr tragen). Bessere Ziegel geben einen stärkeren Segen.\n"
 	t += h.call("Zusammen spielen")
 	t += "Host: [b]Neue Welt[/b] erstellen, dann Esc → [b]Freunde einladen[/b] und den Code weitergeben. Freunde: [b]Spiel beitreten[/b] und den Code eingeben. Alle brauchen dieselbe Spielversion. Klappt es nicht, hilft ein VPN wie Tailscale (siehe docs/ANLEITUNG_MULTIPLAYER.md).\n"
+	t += h.call("Konsole (für den Notfall)")
+	t += "Wenn etwas verbuggt ist, kann der Host unter Einstellungen → Spiel die [b]Konsole[/b] erlauben. Dann öffnet jeder sie mit %s, tippt einen Befehl und drückt Enter. Alles, was etwas ändert, sehen alle im Ereignisfeld.
+" % _k("console")
+	t += ConsoleCmd.help_bbcode()
 	t += h.call("Alle Tasten")
 	for pair in Settings.BINDABLE:
 		t += "%s  %s\n" % [_k(pair[0]), pair[1]]

@@ -89,3 +89,4 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Speichern | JSON + Deflate/Base64 für die Pyramide, .tmp → .bak → Rotation, Autosave 60 s, Migrationshook | `scripts/core/SaveSystem.gd` |
 | Reconnect | Inventar ist an den Spielernamen gebunden; „Erneut verbinden“-Button | `Main.gd` |
 | Join-Code | IPv4+Port → 10-stelliger Code (z. B. `AFQS2-TZTHZ`) | `scripts/core/JoinCode.gd` |
+| Konsole (0.9.9, eigene Erweiterung, nicht im Original) | Nur der Host schaltet sie an (Einstellungen → Spiel, Standard aus); dann öffnet jeder sie mit ^. Server prüft jeden Befehl, Eingriffe erscheinen für alle im Ereignisfeld. Befehle: hilfe, geld, karten, karte, haendler, befreien, speichern, zurueck (Sicherung) | `scripts/core/ConsoleCmd.gd`, `World.req_console`, `docs/KONSOLE.md` |

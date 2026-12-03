@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.9)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 444/444. Neu: `_console_tests` (Eingabe mit „/“, Großbuchstaben und Umlauten; geld +/−, nie unter 0, höchstens 1.000.000; Händlerkarten gratis, doppelt abgelehnt; Almanach +1 Stufe; Obelisk-Bauplan frei; Aktionen befreien/speichern/händler/zurück/zurück sicherung; unbekannter Befehl; Hilfe und `docs/KONSOLE.md` enthalten alle Befehle und Kartenkürzel; Handel vergibt Karten wie bisher; Konsole von Haus aus aus, Taste ^ frei belegbar), `_soft_sound_tests` (kein Sound setzt in den ersten 5 ms mit mehr als halbem Pegel ein; Schritt besonders weich, leiser, dunkel) |
+| 2-Instanzen-Netzwerktest | ✅ 165/165 Client, Prüfsummen identisch, `fails=0`. Neu: `_plans_menu_run` (Baumenü bei 8 Suchen immer 1180 × 776), `_console_run` (Konsole aus: Befehl abgelehnt; Gast kann sie nicht einschalten; Host schaltet ein, Gast sieht es; geld 1234 kommt an; Händlerkarte gratis; befreien setzt ins Lager; speichern; nach geld 777 lädt „zurück“ den gespeicherten Stand bei Host und Gast; unbekannter Befehl; Host schaltet aus). Behoben: zufälliger Fehler im Basar-Test durch goldene Ziegel (siehe DEVELOPMENT_STATUS) |
+| Screenshot | ✅ `docs/screenshots/v099_baumenue_suche.png` (Suche „st“, Scrollleiste, gleiche Größe wie ohne Treffer), `docs/screenshots/v099_konsole.png` (Konsole mit geld, karte, befreien; links das Ereignisfeld mit den Einträgen), `docs/screenshots/v099_einstellungen.png` (Reiter Spiel mit Schalter und Befehlsliste) |
+| EXE | ✅ gebaut 03.12.2026 01:36 (112.481.224 Byte), startet headless mit Exitcode 0 |
+| Nicht automatisch getestet | Sounds angehört (nur Messwerte), Taste ^ auf echter Tastatur, Konsole mit echter Maus/Tastatur |
+
 ## Testbericht – 03.12.2026 (Version 0.9.8)
 
 | Test | Ergebnis |

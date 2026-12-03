@@ -50,6 +50,7 @@ var _fade: ColorRect
 var _players_box: VBoxContainer
 var _chat_log: VBoxContainer
 var _chat_edit: LineEdit
+var console: ConsoleView   # 0.9.9
 var _loading: Control
 var _tip_key := ""
 var _overview: OverviewPanel
@@ -142,6 +143,10 @@ func _ready() -> void:
 	_build_center()
 	_build_bottom()
 	_build_chat()
+	console = ConsoleView.new()
+	console.world = world
+	console.hud = self
+	_root.add_child(console)
 	_overview = OverviewPanel.new()
 	_overview.world = world
 	_root.add_child(_overview)
@@ -864,6 +869,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_overview._refresh()
 	elif event.is_action_released("players"):
 		_overview.visible = false
+	if menus_open == 0 and event.is_action_pressed("console"):
+		get_viewport().set_input_as_handled()
+		console.open()
+		return
 	if menus_open == 0 and event.is_action_pressed("chat"):
 		get_viewport().set_input_as_handled()
 		open_chat()

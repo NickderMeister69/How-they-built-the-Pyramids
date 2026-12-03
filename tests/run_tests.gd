@@ -161,6 +161,8 @@ func _initialize() -> void:
 	_herd_tests()
 	_litter_tests()
 	_upgrade098_tests()
+	_console_tests()
+	_soft_sound_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -1861,3 +1863,88 @@ func _upgrade098_tests() -> void:
 	ws.tick(0.1)
 	check(WorldState.take_mold(m) == Cfg.MAT_PLAIN, "Ohne Glück kommt ein Lehmziegel")
 	check(Cfg.GOLDEN_MOLD_CHANCE > 0.0 and Cfg.GOLDEN_MOLD_CHANCE < 0.01, "Goldene Ziegel sind selten [A]")
+
+## 0.9.9: Konsole (Wunsch von Nick) – reine Logik; Netz und Rechte prüft der Netzwerktest
+func _console_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Konsole")
+	ws.coins = 100
+	var p := ConsoleCmd.parse("  /Zurück   Sicherung ")
+	check(p.cmd == "zurueck" and p.args == ["sicherung"], "Konsole: Schrägstrich, Großbuchstaben und Umlaute werden verstanden")
+	var r := ConsoleCmd.run(ws, "geld 5000")
+	check(r.ok and ws.coins == 5100 and r.sync == "coins", "geld 5000 legt 5.000 Münzen in die Teamkasse")
+	r = ConsoleCmd.run(ws, "geld -999999")
+	check(r.ok and ws.coins == 0, "geld negativ nimmt Münzen heraus, nie unter 0")
+	ConsoleCmd.run(ws, "geld 99999999")
+	check(ws.coins == Cfg.CONSOLE_MAX_COINS, "geld: höchstens 1.000.000 auf einmal")
+	r = ConsoleCmd.run(ws, "geld viel")
+	check(not r.ok and ws.coins == Cfg.CONSOLE_MAX_COINS, "geld ohne Zahl: Hinweis, nichts geändert")
+	r = ConsoleCmd.run(ws, "karte goldhandschuhe")
+	check(r.ok and ws.gloves and r.sync == "trader" and r.id == "goldhandschuhe", "karte goldhandschuhe gibt die Handschuhe gratis")
+	r = ConsoleCmd.run(ws, "karte goldhandschuhe")
+	check(not r.ok, "Dieselbe Karte ein zweites Mal: abgelehnt")
+	var lvl := ws.team_lvl("sonnentrocknung")
+	ConsoleCmd.run(ws, "karte ras_almanach")
+	check(ws.team_lvl("sonnentrocknung") == lvl + 1, "karte ras_almanach: Sonnentrocknung eine Stufe höher")
+	ConsoleCmd.run(ws, "karte sonnenobelisk")
+	check(ws.blueprints.has("sonnenobelisk") and ws.plan_available("sonnenobelisk"), "karte sonnenobelisk: Bauplan freigeschaltet")
+	check(not ConsoleCmd.run(ws, "karte gibtsnicht").ok, "Unbekannte Karte: abgelehnt")
+	r = ConsoleCmd.run(ws, "karten")
+	check(r.ok and str(r.text).contains("goldhandschuhe") and str(r.text).contains("sonnenobelisk"), "karten listet alle Kürzel")
+	check(ConsoleCmd.run(ws, "befreien").action == "free" and ConsoleCmd.run(ws, "speichern").action == "save"
+		and ConsoleCmd.run(ws, "händler").action == "trader_call", "befreien, speichern, händler gehen an World")
+	r = ConsoleCmd.run(ws, "zurück")
+	var r2 := ConsoleCmd.run(ws, "zurueck sicherung")
+	check(r.action == "reload" and not r.backup and r2.action == "reload" and r2.backup, "zurueck lädt den letzten Stand, zurueck sicherung die Kopie davor")
+	r = ConsoleCmd.run(ws, "fliegen")
+	check(not r.ok and str(r.text).contains("hilfe"), "Unbekannter Befehl: Hinweis auf „hilfe“")
+	check(not ConsoleCmd.is_visible_to_all("hilfe") and ConsoleCmd.is_visible_to_all("geld"), "Eingriffe sehen alle, Hilfe nicht")
+	var help := ConsoleCmd.help_text()
+	var doc := FileAccess.get_file_as_string("res://docs/KONSOLE.md")
+	var missing := []
+	for c in ConsoleCmd.COMMANDS:
+		if not help.contains(c[0]) or not doc.contains("`%s" % c[0]):
+			missing.append(c[0])
+	for id in Cfg.TRADER_CARDS:
+		if not doc.contains("`%s`" % id):
+			missing.append(id)
+	check(missing.is_empty(), "Alle Befehle und Kartenkürzel in der Hilfe und in docs/KONSOLE.md %s" % [missing])
+	check(ConsoleCmd.fmt(1234567) == "1.234.567" and ConsoleCmd.fmt(-5000) == "-5.000" and ConsoleCmd.fmt(12) == "12", "Zahlen mit Tausenderpunkt")
+	# Händlerkarte über den normalen Handel wirkt weiter genauso
+	var ws2 := WorldState.new()
+	ws2.setup_new_world("Handel")
+	ws2.trader.offers = [{"id": "goldhandschuhe", "coins": 0, "need": {}}]
+	ws2.trader.active = 0
+	check(ws2.trader_complete() == "goldhandschuhe" and ws2.gloves, "Handel abgeschlossen gibt die Karte wie bisher")
+	var st = root.get_node_or_null("Settings")
+	check(st != null and st.console_enabled == false and st.DEFAULT_KEYS.has("console")
+		and st.BINDABLE.any(func(b): return b[0] == "console"), "Konsole ist von Haus aus aus, Taste frei belegbar")
+	check(st != null and st.code_name(KEY_QUOTELEFT) == "^", "Konsolen-Taste heißt „^“")
+
+## 0.9.9: weichere Sounds (Rückmeldung von Nick: „zu hart, vor allem beim Laufen“)
+func _soft_sound_tests() -> void:
+	var sfx = load("res://scripts/autoload/Sfx.gd").new()
+	sfx._ready()
+	# Anschlag: Pegel in den ersten 5 ms im Verhältnis zum Höchstwert (klein = weicher Einsatz)
+	var onset := func(name: String) -> float:
+		var d: PackedByteArray = sfx._streams[name].data
+		var mx := 0
+		for i in range(0, mini(d.size(), int(0.005 * sfx.RATE) * 2), 2):
+			mx = maxi(mx, absi(d.decode_s16(i)))
+		return mx / 32000.0 / maxf(sfx.peak_of(name), 0.001)
+	var hard := []
+	for k in sfx.PEAK:
+		if onset.call(k) > 0.5:
+			hard.append("%s=%.2f" % [k, onset.call(k)])
+	check(hard.is_empty(), "Kein Sound setzt hart ein (erste 5 ms unter halbem Pegel) %s" % [hard])
+	check(onset.call("step") < 0.15, "Schritt setzt besonders weich ein (%.2f)" % onset.call("step"))
+	check(sfx.peak_of("step") <= 0.10, "Schritte leiser als bisher (%.2f statt 0,16)" % sfx.peak_of("step"))
+	# Helligkeit: Anteil schneller Wechsel (grobes Maß für hohe Töne) beim Schritt klein
+	var d2: PackedByteArray = sfx._streams["step"].data
+	var diff := 0.0
+	var sum := 0.0
+	for i in range(2, d2.size(), 2):
+		diff += absf(d2.decode_s16(i) - d2.decode_s16(i - 2))
+		sum += absf(d2.decode_s16(i))
+	check(sum > 0.0 and diff / sum < 0.15, "Schritt klingt dunkel, keine harten Höhen (%.3f)" % (diff / maxf(sum, 1.0)))
+	sfx.free()

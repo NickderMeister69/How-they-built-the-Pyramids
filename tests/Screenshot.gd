@@ -375,6 +375,19 @@ func _run() -> void:
 			for m in get_parent().hud.get_children():
 				if m is PlansMenu:
 					m._set_cat(str(args.tab))
+		if args.has("search"):   # 0.9.9: Suche im Baumenü (Fenster muss gleich groß bleiben)
+			await get_tree().process_frame
+			for m in get_parent().hud.get_children():
+				if m is PlansMenu:
+					m._search.text = str(args.search)
+					m._search.text_changed.emit(m._search.text)
+	if args.has("console") and world.is_server():   # 0.9.9: Konsole an, öffnen, Befehle mit „;“ getrennt
+		world.set_console(true)
+		var hud: HUD = get_parent().hud
+		hud.console.open()
+		for c in str(args.console).split(";"):
+			hud.console._submit(c.replace("_", " "))
+			await get_tree().create_timer(0.3).timeout
 	if args.has("crown"):
 		world.summit = [world.my_name()]
 		world.summit_total = 1

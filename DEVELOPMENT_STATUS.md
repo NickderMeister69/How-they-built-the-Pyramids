@@ -1,6 +1,29 @@
 # Entwicklungsstand
 
-**Version 0.9.8 · 03.12.2026 · Upgrades für Glasurofen, Druckerpresse, Siebschale, Wiegesieb; goldener Ziegel in der Form**
+**Version 0.9.9 · 03.12.2026 · Baumenü bleibt beim Suchen gleich groß, weichere Sounds, Konsole für den Notfall**
+
+## Neu in 0.9.9 (getestet)
+
+Drei Wünsche von Nick nach dem Anspielen von 0.9.8. Die Namensliste (geplant für 0.9.9) rutscht auf 0.9.10.
+- **Baumenü bleibt gleich groß.** Beim Tippen in der Suche wuchs und schrumpfte das Fenster je nach Zahl der Treffer. Es gab zwei Ursachen:
+  - Die Höhe richtete sich nach der Zahl der Kartenreihen. Jetzt liegen die Karten in einem festen Bereich mit Scrollleiste (zwei Reihen sichtbar). Alte Karten werden sofort entfernt, nicht erst am Ende des Bildes.
+  - Die Breite richtete sich nach der breitesten Karte. Texte ohne Umbruch („WÄHLEN · 3 pro Stück“, „Freigeschaltet bei 2.601 Ziegeln“, lange Reiternamen) machten einzelne Karten breiter als 160 Pixel. Diese Texte brechen jetzt um oder enden mit „…“. Die Beschreibung unten hat zwei Zeilen fest.
+  - Der Netzwerktest misst das Fenster bei acht Suchen: immer 1180 × 776.
+- **Weichere Sounds** (Nick: „bisschen zu hart, vor allem beim Laufen“):
+  - Jeder Sound blendet länger und runder ein (Standard 8 ms statt 4 ms, Schritte 25 ms) und läuft durch einen Tiefpass gegen harte Höhen (Standard ca. 2,4 kHz, Schritte ca. 0,5 kHz).
+  - Schlaggeräusche (Ziegel setzen, Aufprall, Trommel, Peitsche, Klick) sind leiser.
+  - **Schritte** sind neu: ein weiches, dunkles Rascheln ohne harten Anschlag, Pegel 0,09 statt 0,16. Die Tonhöhe schwankt nur noch um ±6 % statt ±15 %.
+  - Der Menü-Klick ist ein tieferer, weicherer Ton.
+  - Neue Tests prüfen, dass kein Sound hart einsetzt und dass der Schritt dunkel klingt. Zum Probehören liegen die neuen WAVs in `build/sounds/`, die alten von 0.9.8 in `build/sounds_alt_098/`.
+- **Konsole für den Notfall** (eigene Erweiterung, im Original nicht vorhanden):
+  - **Nur der Host** schaltet sie an oder aus: Einstellungen → Spiel → „Konsole erlauben (nur der Host)“, Standard aus. Bei Gästen ist der Schalter ausgegraut, darunter steht, ob sie an ist. Die Einstellung liegt in `settings.cfg` des Hosts, nicht im Spielstand.
+  - Ist sie an, öffnet jeder Spieler sie mit **^** (frei belegbar). Der Server prüft jeden Befehl. Alles, was etwas ändert, sehen alle im Ereignisfeld („Konsole (Name): geld 5000“).
+  - Befehle: `hilfe`, `geld <Zahl>` (±, höchstens 1.000.000 auf einmal, nie unter 0), `karten`, `karte <Kürzel>` (Händlerkarte gratis), `haendler` (Händler sofort an den Kai), `befreien` (zurück ins Lager), `speichern`, `zurueck` (letzten gespeicherten Stand laden), `zurueck sicherung` (Stand davor).
+  - Nach `zurueck` bekommen alle Mitspieler den geladenen Stand sofort, niemand muss neu beitreten.
+  - Befehlsliste in `docs/KONSOLE.md`, in Einstellungen → Spiel und in der Hilfe, alle aus derselben Liste (`ConsoleCmd.COMMANDS`). Ein Test prüft, dass `docs/KONSOLE.md` alle Befehle enthält.
+- **Testfehler behoben:** Seit 0.9.8 kann mit 1 : 400 ein goldener Ziegel (×30 Münzen) trocknen. Im Netzwerktest war das einmal einer der ersten Ziegel, und der Basar-Test „Kauf ohne genug Münzen“ wurde rot. Der Netzwerktest schaltet dieses Glück jetzt ab, goldene Ziegel prüft er gezielt mit `TEST_GOLDEN`.
+- Händlerkarten vergibt jetzt eine gemeinsame Funktion `WorldState.trader_grant` (Handel und Konsole).
+- Protokoll 25. Spielstand-Version unverändert (7).
 
 ## Neu in 0.9.8 (getestet)
 
@@ -529,28 +552,29 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest:** Straßenband; Formen auf Bändern. **Händlerkarten (geplant für 0.9.10):** Die zweite Videoauswertung (`docs/REFERENZ_VIDEOS.md`, Abschnitt „Händler am Nil-Kai …“) belegt weitere Karten: Segen (Shabti-Lernen, Bänder, Glasurofen/Tiegel), Proviant-Kiste, Leinenhandschuhe (2 pro Klick), Trainingsgerät +1, Schuhwerk 5 %, Herd-Zutaten Gerste 1.450, Ziegenmilch 3.600, Sirup 2.700 [V].
-2. **Shabti-Feinheiten (geplant für 0.9.10):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
+1. **Transport-Rest:** Straßenband; Formen auf Bändern. **Händlerkarten (geplant für 0.9.11):** Die zweite Videoauswertung (`docs/REFERENZ_VIDEOS.md`, Abschnitt „Händler am Nil-Kai …“) belegt weitere Karten: Segen (Shabti-Lernen, Bänder, Glasurofen/Tiegel), Proviant-Kiste, Leinenhandschuhe (2 pro Klick), Trainingsgerät +1, Schuhwerk 5 %, Herd-Zutaten Gerste 1.450, Ziegenmilch 3.600, Sirup 2.700 [V].
+2. **Shabti-Feinheiten (geplant für 0.9.11):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
 5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
-9. **Teeküche – Rest** (seit 0.9.7 gebaut): Händlerware fehlt. Belegt sind inzwischen Gerste 1.450, Ziegenmilch 3.600 und Sirup 2.700 [V] (Sirup ist bei uns noch von Anfang an frei) – Umsetzung in 0.9.10. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
+9. **Teeküche – Rest** (seit 0.9.7 gebaut): Händlerware fehlt. Belegt sind inzwischen Gerste 1.450, Ziegenmilch 3.600 und Sirup 2.700 [V] (Sirup ist bei uns noch von Anfang an frei) – Umsetzung in 0.9.11. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
 
-10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“. Seit 0.9.7 heißt der „Mittagsherd“ (Übersetzung von „Lunch Hearth“) vorläufig **Teeküche**. **Stand 03.12.2026:** Nick hat die Vorschlagsliste `docs/NAMENSLISTE.md` mit „passt“ bestätigt – alle Vorschläge werden in **0.9.9** übernommen (nur Anzeigenamen, IDs bleiben).
+10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“. Seit 0.9.7 heißt der „Mittagsherd“ (Übersetzung von „Lunch Hearth“) vorläufig **Teeküche**. **Stand 03.12.2026:** Nick hat die Vorschlagsliste `docs/NAMENSLISTE.md` mit „passt“ bestätigt – alle Vorschläge werden in **0.9.10** übernommen (nur Anzeigenamen, IDs bleiben; verschoben, weil Nick für 0.9.9 Baumenü, Sounds und Konsole wollte). Dabei auch die englische Unterzeile im Baumenü ersetzen („THE BUILDER'S HAMMER · BUILT WHERE YOU AIM · PAID FROM THE TEAM WALLET“, `scripts/ui/PlansMenu.gd`), die beim Screenshot von 0.9.9 aufgefallen ist.
 11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
 
 12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
 
 13. **Lehmbagger** (Bauplan 3.000 laut `docs/FEATURE_MATRIX.md`, Zeile „Bauplan-Preise“): noch nicht gebaut. Stand bis 0.9.8 nur in der Feature-Matrix und im Bericht 0.9.8, hier am 03.12.2026 nachgetragen. Vor dem Bau Aussehen, Bedienung und Leistung in den Videos suchen.
-14. **Spielerdoku veraltet** (bei der Kontrolle am 03.12.2026 gefunden): `docs/BAUPLAENE.md` steht auf 0.9.3. Es fehlen Teeküche, Prunksänfte, die Gerüste und der Schrägaufzug, und beim Horn steht „sofort“ statt „ab 500“. `docs/MASCHINEN.md` steht auf 0.8.5 und kennt die Upgrades aus 0.9.8 (Glasurofen, Druckerpresse, Siebschale, Wiegesieb) nicht. `docs/STEUERUNG.md` steht auf 0.8.4. Erst **nach 0.9.9** auffrischen, weil sich dort Anzeigenamen ändern (z. B. Weckhorn, Stufenrampe). A-015 dann um diese Punkte erweitern oder durch eine neue Aufgabe ersetzen.
+14. **Spielerdoku veraltet** (bei der Kontrolle am 03.12.2026 gefunden): `docs/BAUPLAENE.md` steht auf 0.9.3. Es fehlen Teeküche, Prunksänfte, die Gerüste und der Schrägaufzug, und beim Horn steht „sofort“ statt „ab 500“. `docs/STEUERUNG.md` fehlen außerdem die Tasten T (Gebäude tragen) und ^ (Konsole, seit 0.9.9). `docs/MASCHINEN.md` steht auf 0.8.5 und kennt die Upgrades aus 0.9.8 (Glasurofen, Druckerpresse, Siebschale, Wiegesieb) nicht. `docs/STEUERUNG.md` steht auf 0.8.4. Erst **nach 0.9.10** auffrischen, weil sich dort Anzeigenamen ändern (z. B. Weckhorn, Stufenrampe). A-015 dann um diese Punkte erweitern oder durch eine neue Aufgabe ersetzen.
 
 ## Bekannte Probleme / Einschränkungen
 
 - Steinrampe: Der geschobene Karren folgt dem Schieber auf dessen Höhe und sinkt auf der Schräge optisch etwas ein (keine Auswirkung auf Spiel oder Netzwerk). Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
-- Sounds sind nur über Pegel/Länge geprüft, nicht angehört; Nicks Rückmeldung steht aus. Es gibt keine Taste zum Stummschalten, nur den Regler im Menü (Bericht 0.9.3).
+- Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Es gibt keine Taste zum Stummschalten, nur den Regler im Menü (Bericht 0.9.3).
+- Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. In der Third-Person-Sicht stecken die geraden Beine der Figur unter der Sitzfläche.
 - Gebäude tragen (Bericht 0.9.5): Die Vorschau ist eine Box, kein durchscheinendes Modell wie im Original.
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
@@ -576,8 +600,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.8):
-- 420/420 Logik-Tests
-- 152/152 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.9):
+- 444/444 Logik-Tests
+- 165/165 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

@@ -1,12 +1,14 @@
-# Übergabe (Stand 03.12.2026 – 0.9.8 committet, als Nächstes 0.9.9)
+# Übergabe (Stand 03.12.2026 – 0.9.9 fertig, wartet auf Nicks Commit; als Nächstes 0.9.10 Namensliste)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Stand
-- Letzter Commit: **0.9.8** (`ce433ef`), danach Doku-Nachträge (`5c69781`).
+- Letzter Commit: **0.9.8** (`ce433ef`), danach Doku-Nachträge (`5c69781`) und die Kontrolle aller Commits (`ebbcbeb`).
+- **0.9.9 ist fertig, aber noch nicht committet** (Wunsch von Nick vom 03.12.): Baumenü bleibt beim Suchen gleich groß, weichere Sounds (vor allem Schritte), Konsole für den Notfall (nur der Host schaltet sie an; Befehle in `docs/KONSOLE.md`). Logik 444/444, Netzwerk 165/165. Bericht `docs/BERICHT_0.9.9.md`.
+- **Offen von Nick zu 0.9.9:** Sounds anhören (neu `build/sounds/`, alt `build/sounds_alt_098/`), Konsole mit ^ ausprobieren, sagen, ob nur der Host Befehle geben soll (jetzt: alle, wenn an).
 - **0.9.8 ist committet** (Upgrade-Menüs für Glasurofen, Druckerpresse, Siebschale, Wiegesieb; Prägequalität; goldener Ziegel in der Form). Logik 420/420, Netzwerk 152/152 (Hash 713021226), Screenshots `docs/screenshots/v098_*.png`, Bericht `docs/BERICHT_0.9.8.md`, EXE 00:41.
-- **Namensliste** `docs/NAMENSLISTE.md`: Nick hat am 03.12. mit „passt“ geantwortet. Gelesen als „alle Vorschläge übernehmen“, Nick hat nicht widersprochen. Das kommt in **0.9.9**: nur die Anzeigenamen ändern, IDs bleiben. Hilfe-Text, Tooltips, Tests und Spielerdoku mitziehen. Wörtliche Texte aus dem Original dabei neu formulieren. Bekannte Kandidaten sind „bezahlt aus der Teamkasse“ in BasarMenu/PlansMenu und die Tiegel-Upgrade-Texte.
-- **Zweite Videoauswertung** (Händler, Herd-Rezepte, Shabti-Eigenschaften) ist doch fertig geworden und steht in `docs/REFERENZ_VIDEOS.md`, letzter Abschnitt, mit Abgleich gegen den Nachbau. Daraus wird 0.9.10: Eigenschaften an das Original angleichen, fehlende Händlerkarten (Segen, Proviant, Leinenhandschuhe, Schuhwerk, Trainingsgerät, Herd-Zutaten 1.450/3.600/2.700). Sirup wird dann Händlerware. Zwiebeln/Rettich und Honig sind weiter nicht belegt.
+- **Namensliste** `docs/NAMENSLISTE.md`: Nick hat am 03.12. mit „passt“ geantwortet. Gelesen als „alle Vorschläge übernehmen“, Nick hat nicht widersprochen. Das kommt in **0.9.10** (verschoben wegen Nicks Wünschen für 0.9.9): nur die Anzeigenamen ändern, IDs bleiben. Dabei die englische Unterzeile im Baumenü ersetzen. Hilfe-Text, Tooltips, Tests und Spielerdoku mitziehen. Wörtliche Texte aus dem Original dabei neu formulieren. Bekannte Kandidaten sind „bezahlt aus der Teamkasse“ in BasarMenu/PlansMenu und die Tiegel-Upgrade-Texte.
+- **Zweite Videoauswertung** (Händler, Herd-Rezepte, Shabti-Eigenschaften) ist doch fertig geworden und steht in `docs/REFERENZ_VIDEOS.md`, letzter Abschnitt, mit Abgleich gegen den Nachbau. Daraus wird 0.9.11: Eigenschaften an das Original angleichen, fehlende Händlerkarten (Segen, Proviant, Leinenhandschuhe, Schuhwerk, Trainingsgerät, Herd-Zutaten 1.450/3.600/2.700). Sirup wird dann Händlerware. Zwiebeln/Rettich und Honig sind weiter nicht belegt.
 - OpenCode-Aufgabe **A-015** ist OFFEN (wartet auf Nicks Start).
 - **Offen von Nick:** Rückmeldung zu den Sounds. Tragen, Aufzug, Gieß-Minispiel und Sänfte von Hand prüfen.
 - Die Dateien `074.png` und `074.png.import` hat Nick mit Commit `47adb3e` („files deleted“) selbst entfernt. Erledigt.
@@ -38,7 +40,7 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 1. ~~Gerüstplattformen~~ (0.9.4), ~~Gebäude versetzen und Schrägaufzug~~ (0.9.5), ~~Blockade-Hinweis~~ (0.9.6).
 2. ~~Sänfte, Horn ab 500, Mittagsherd~~ (0.9.7, Herd heißt vorläufig „Teeküche“).
    Videoauswertungen über den Agenten `video-auswertung` (Sonnet) starten, nicht über `general-purpose`.
-3. ~~0.9.8~~ fertig. Als Nächstes 0.9.9 Namensliste. Früher geplant: Punkte 2, 3, 4 aus DEVELOPMENT_STATUS (Shabti-Feinheiten, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden. Für die Teeküche fehlen Händlerware und drei Rezepte (Punkt 9) – ebenfalls erst in den Videos suchen.
+3. ~~0.9.8~~ und ~~0.9.9~~ (Baumenü, Sounds, Konsole) fertig. Als Nächstes 0.9.10 Namensliste, dann 0.9.11 Händler/Shabti aus der zweiten Videoauswertung, dann die Spielerdoku (offene Aufgabe 14, A-015 erweitern). Früher geplant: Punkte 2, 3, 4 aus DEVELOPMENT_STATUS (Shabti-Feinheiten, Druckerpresse-Upgrades, Gold-Feinheiten): fehlende Werte in den Videos suchen, nichts erfinden. Für die Teeküche fehlen Händlerware und drei Rezepte (Punkt 9) – ebenfalls erst in den Videos suchen.
 4. OpenCode-Aufgabe **A-015** ist geschrieben (Gerüste, Schrägaufzug, Taste T). Nick startet OpenCode, Claude reviewt.
 5. **Punkt 10 (eigene Namen)**: Nick eine Vorschlagsliste vorlegen, Nick entscheidet.
 6. Pro Version den vollen Ablauf aus CLAUDE.md durchziehen und den Bericht `docs/BERICHT_X.Y.Z.md` schreiben (wird von einer zweiten Claude-Sitzung geprüft). Am Ende die Commit-Zeile an Nick geben.

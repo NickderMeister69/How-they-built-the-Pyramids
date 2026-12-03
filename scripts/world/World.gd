@@ -77,6 +77,7 @@ func my_name() -> String:
 # ============================================================== Start
 func start_host(ws: WorldState) -> void:
 	state = ws
+	console_on = Settings.console_enabled
 	_apply_full_state()
 	_ensure_ship()
 	_register(1, Settings.player_name)
@@ -143,6 +144,7 @@ func req_join(pname: String, protocol: int) -> void:
 		n += 1
 	_register(id, final_name)
 	ev_snapshot.rpc_id(id, state.to_dict(), roster)
+	ev_console_state.rpc_id(id, console_on)
 	_power_hash = 0
 	ev_roster.rpc(roster)
 	ev_chat.rpc("", "%s ist beigetreten." % final_name, Color(0.8, 0.8, 0.8))
@@ -2016,6 +2018,109 @@ func ev_toast(text: String) -> void:
 func ev_sfx(sfx: String, pos: Vector3) -> void:
 	Sfx.play_at(sfx, pos, self)
 
+# ============================================================== Konsole (0.9.9)
+## Wunsch von Nick, im Original nicht vorhanden: Hilfsbefehle, falls etwas verbuggt ist.
+## Nur der Host schaltet sie an oder aus (Einstellungen → Spiel); dann dürfen alle Spieler sie benutzen.
+## Jeder Eingriff erscheint für alle im Ereignisfeld. Befehle: ConsoleCmd.COMMANDS, docs/KONSOLE.md.
+signal console_changed(on: bool)
+signal console_reply(text: String, ok: bool)
+var console_on := false
+
+## Nur Host: Konsole für dieses Spiel an- oder ausschalten.
+func set_console(on: bool) -> void:
+	if not is_server():
+		return
+	ev_console_state.rpc(on)
+	ev_feed.rpc("Der Host hat die Konsole %s." % ("eingeschaltet" if on else "ausgeschaltet"))
+
+@rpc("authority", "call_local", "reliable")
+func ev_console_state(on: bool) -> void:
+	console_on = on
+	console_changed.emit(on)
+
+@rpc("any_peer", "call_local", "reliable")
+func req_console(line: String) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "":
+		return
+	if not console_on:
+		ev_console_reply.rpc_id(s, "Die Konsole ist aus. Nur der Host kann sie einschalten (Einstellungen → Spiel).", false)
+		return
+	var line2 := line.strip_edges().substr(0, 100)
+	var r := ConsoleCmd.run(state, line2)
+	match str(r.get("sync", "")):
+		"coins":
+			ev_coins.rpc(state.coins)
+		"trader":
+			ev_trader_reward.rpc(str(r.id), state.gloves, state.blueprints, state.team)
+			ev_trader.rpc(state.trader)
+	match str(r.get("action", "")):
+		"free":
+			if stations.has(s):
+				ev_station.rpc(s, -1, 0)
+			ev_teleport.rpc_id(s, Cfg.CONSOLE_FREE_POS)
+			r.text = "Zurück ins Lager gesetzt."
+		"save":
+			r.ok = save_now()
+			r.text = "Gespeichert." if r.ok else "Speichern hat nicht geklappt."
+		"trader_call":
+			if bool(state.trader.here):
+				r.ok = false
+				r.text = "Der Händler ist schon am Nil-Kai."
+			else:
+				state.trader.t = 0.05   # kommt beim nächsten Takt an
+				r.text = "Der Händler ist unterwegs zum Nil-Kai."
+		"reload":
+			r.merge(_console_reload(bool(r.backup)), true)
+	if r.ok and ConsoleCmd.is_visible_to_all(str(r.cmd)):
+		ev_feed.rpc("Konsole (%s): %s" % [pname, line2])
+	ev_console_reply.rpc_id(s, str(r.text), bool(r.ok))
+
+@rpc("authority", "call_local", "reliable")
+func ev_console_reply(text: String, ok: bool) -> void:
+	console_reply.emit(text, ok)
+	if not ok:
+		Sfx.play("error")
+
+## Server schickt einen Spieler an einen Ort (Konsole „befreien“).
+@rpc("authority", "call_local", "reliable")
+func ev_teleport(pos: Vector3) -> void:
+	if local_player:
+		local_player.global_position = pos
+		local_player.velocity = Vector3.ZERO
+
+## Server: letzten gespeicherten Stand (oder die Sicherung davor) laden und an alle verteilen.
+func _console_reload(backup: bool) -> Dictionary:
+	var path := SaveSystem.path_for(state.world_name) + (".bak" if backup else "")
+	var d := SaveSystem._read(path)
+	if d.is_empty():
+		return {"ok": false, "text": "Keine %s gefunden." % ("Sicherungskopie" if backup else "gespeicherte Welt")}
+	var ws := WorldState.from_dict(d)
+	ws.golden_chance = state.golden_chance   # nicht gespeichert; Tests setzen sie
+	# Laufende Dinge, die an Objekt-IDs hängen, beenden: Stationen, Takte, Spuren
+	for peer in stations.keys():
+		ev_station.rpc(peer, -1, 0)
+	stations.clear()
+	station_seats.clear()
+	_last_polish.clear()
+	_sieve_busy.clear()
+	_lift_until.clear()
+	_conga_trail.clear()
+	_power_hash = 0
+	state = ws
+	for id in roster:
+		state.ensure_player(str(roster[id].name))
+	_apply_full_state()
+	_ensure_ship()
+	for id in roster:
+		if id != multiplayer.get_unique_id():
+			ev_snapshot.rpc_id(id, state.to_dict(), roster)
+	var when := Time.get_datetime_string_from_unix_time(FileAccess.get_modified_time(path) + int(Time.get_time_zone_from_system().bias) * 60, true)
+	return {"ok": true, "text": "%s geladen (gespeichert %s)." % ["Sicherungskopie" if backup else "Letzter Spielstand", when]}
+
 # ============================================================== Nil-Kai und Nilhändler
 signal trader_changed
 
@@ -2849,6 +2954,9 @@ func ev_crowned(c: Dictionary) -> void:
 
 # --- Lager abbauen: Mutterschiff [V v2 74:30–75:30] --------------------------------
 func _ensure_ship() -> void:
+	if not state.packup_active() and mothership != null:   # nach „zurueck“ (Konsole) auf einen Stand vor dem Abbau
+		mothership.queue_free()
+		mothership = null
 	if state.packup_active() and mothership == null:
 		mothership = Mothership.new()
 		add_child(mothership)

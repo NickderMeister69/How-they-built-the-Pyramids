@@ -716,14 +716,31 @@ func trader_complete() -> String:
 	if int(trader.active) < 0 or not trader_missing().is_empty():
 		return ""
 	var id: String = trader.offers[int(trader.active)].id
-	match id:
-		"goldhandschuhe": gloves = true
-		"ras_almanach": team["sonnentrocknung"] = mini(team_lvl("sonnentrocknung") + 1, int(Cfg.TEAM_UPGRADES.sonnentrocknung.max))
-		"sonnenobelisk": blueprints[id] = true
+	trader_grant(id)
 	trader.offers.remove_at(int(trader.active))
 	trader.active = -1
 	trader.got = {}
 	return id
+
+## Wirkung einer Händlerkarte vergeben (Handel abgeschlossen oder Konsole). false, wenn das Team sie schon voll hat.
+func trader_grant(id: String) -> bool:
+	match id:
+		"goldhandschuhe":
+			if gloves:
+				return false
+			gloves = true
+		"ras_almanach":
+			var mx := int(Cfg.TEAM_UPGRADES.sonnentrocknung.max)
+			if team_lvl("sonnentrocknung") >= mx:
+				return false
+			team["sonnentrocknung"] = team_lvl("sonnentrocknung") + 1
+		"sonnenobelisk":
+			if blueprints.has(id):
+				return false
+			blueprints[id] = true
+		_:
+			return false
+	return true
 
 ## by: Spielername (von Hand oder aus dem Karren) – zählt für „Fleißigste Bauer“ der Schicht.
 func apply_place(id: int, mat: int, by := "") -> int:

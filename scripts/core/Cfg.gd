@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.8"
+const GAME_VERSION := "0.9.9"
 const SAVE_VERSION := 7
-const NET_PROTOCOL := 24
+const NET_PROTOCOL := 25
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -126,6 +126,9 @@ const TRADER_CARDS := {
 		"coins": 1850, "need": {"m4": 15, "clay": 75000}},
 }
 const GLOVES_PER_CLICK := 4          # [V] Vergoldete Handschuhe
+## Konsole (0.9.9, Wunsch von Nick – im Original nicht vorhanden, eigene Hilfe gegen Fehler): Grenzen der Befehle
+const CONSOLE_MAX_COINS := 1000000    # höchstens so viele Münzen auf einmal (eigener Wert)
+const CONSOLE_FREE_POS := Vector3(0, 1.0, -78.0)   # „befreien“: im Lager, wo neue Spieler starten (WorldState.CAMP_Z + 6)
 const SONNENOBELISK_RANGE := 7.0     # [V]
 const SONNENOBELISK_MULT := 1.6      # [V] „trocknet 60 % schneller“
 # Peitsche des Aufsehers [V v5 2:22:45: Werkzeug 4 „Peitsche des Aufsehers“]; Wirkung im Video nicht erklärt → [A]

@@ -215,7 +215,7 @@ func _physics_process(delta: float) -> void:
 		_step_t += delta * speed
 		if _step_t > 2.2:
 			_step_t = 0.0
-			Sfx.play("step", 0.15)
+			Sfx.play("step", 0.06)
 	_send_t += delta
 	if _send_t >= 0.05:
 		_send_t = 0.0

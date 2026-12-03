@@ -25,6 +25,7 @@ var upscaler := 0          # 0 aus, 1 FSR 1.0, 2 FSR 2.2
 var antialias := 3         # 0 aus, 1 FXAA, 2 TAA, 3 MSAA 4×
 var quality := 1           # 0 Standard (wie im Original), 1 Realistisch
 var sdfgi := false         # Globale Beleuchtung (teuer)
+var console_enabled := false   # 0.9.9: Konsole in Spielen, die ich hoste (nur der Host entscheidet)
 
 func _ready() -> void:
 	_setup_input()
@@ -38,7 +39,7 @@ const DEFAULT_KEYS := {
 	"jump": KEY_SPACE, "sprint": KEY_SHIFT, "primary": -MOUSE_BUTTON_LEFT, "secondary": -MOUSE_BUTTON_RIGHT,
 	"interact": KEY_E, "inspect": KEY_F, "drop": KEY_G, "rotate": KEY_R, "demolish": KEY_Q, "carry": KEY_T,
 	"tool_hands": KEY_1, "tool_bowl": KEY_2, "tool_hammer": KEY_3, "tool_whip": KEY_4, "hammer_b": KEY_B,
-	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE,
+	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE, "console": KEY_QUOTELEFT,
 	"tab_switch": KEY_Q, "lock": KEY_SPACE,
 }
 ## Was im Menü „Steuerung“ einstellbar ist, mit deutscher Bezeichnung (Reihenfolge = Anzeige).
@@ -52,6 +53,7 @@ const BINDABLE := [
 	["tool_hands", "Hände"], ["tool_bowl", "Lehmschale"], ["tool_hammer", "Baumeisterhammer"], ["hammer_b", "Baumeisterhammer (2. Taste)"],
 	["tool_whip", "Peitsche"], ["view_toggle", "Ansicht wechseln (Ego / Third-Person)"],
 	["players", "Übersicht (halten)"], ["chat", "Chat"], ["pause", "Pausemenü"],
+	["console", "Konsole (wenn der Host sie erlaubt)"],
 ]
 const LINKED := {"tab_switch": "demolish", "lock": "jump"}
 var tut_progress := {}   # Weltdatei-Kürzel -> erledigte „Erste Schritte“ (Sicherung, falls sich der Spielername ändert)
@@ -130,6 +132,7 @@ static func code_name(code: int) -> String:
 		KEY_TAB: return "Tab"
 		KEY_BACKSPACE: return "Rücktaste"
 		KEY_CAPSLOCK: return "Feststell"
+		KEY_QUOTELEFT: return "^"   # deutsche Tastatur: links neben der 1
 	return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(code) if DisplayServer.get_name() != "headless" else code)
 
 func key_name(action: String) -> String:
@@ -185,6 +188,7 @@ func load_settings() -> void:
 	antialias = cf.get_value("video", "antialias", antialias)
 	quality = cf.get_value("video", "quality", quality)
 	sdfgi = cf.get_value("video", "sdfgi", sdfgi)
+	console_enabled = cf.get_value("game", "console", console_enabled)
 	tut_progress = {}
 	if cf.has_section("tut"):
 		for k in cf.get_section_keys("tut"):
@@ -225,6 +229,7 @@ func save_settings() -> void:
 	cf.set_value("video", "antialias", antialias)
 	cf.set_value("video", "quality", quality)
 	cf.set_value("video", "sdfgi", sdfgi)
+	cf.set_value("game", "console", console_enabled)
 	for k in tut_progress:
 		cf.set_value("tut", k, int(tut_progress[k]))
 	cf.save(PATH)

@@ -2,6 +2,8 @@ extends Node
 ## Prozedural erzeugte Soundeffekte (keine fremden Audiodateien nötig).
 ## 0.9.3: weicher klingende Neufassung – gefiltertes statt rohes Rauschen, Glocken- statt Piepstöne,
 ## automatisches Ein-/Ausblenden gegen Knacken und einheitliche Pegel (jeder Sound wird auf PEAK normiert).
+## 0.9.9: noch weicher (Wunsch von Nick) – längeres Einblenden (ATTACK), Tiefpass gegen harte Höhen (SOFT),
+## leisere Pegel bei Schlaggeräuschen und neue, dunklere Schritte im Sand.
 ## Effekte laufen über den Bus „SFX“, Brabbel-Stimmen über „Stimmen“ (Lautstärke in den Einstellungen → Audio).
 
 const RATE := 22050
@@ -9,11 +11,15 @@ const BUS_SFX := "SFX"
 const BUS_VOICE := "Stimmen"
 ## Zielpegel je Sound (0–1). Häufige Sounds (Schritte, Klicks) bewusst leise.
 const PEAK := {
-	"scoop": 0.40, "pour": 0.32, "place": 0.50, "coin": 0.32, "throw": 0.30,
-	"crank": 0.30, "gear": 0.28, "belt": 0.22, "water": 0.30, "kiln": 0.30,
-	"thud": 0.45, "step": 0.16, "click": 0.22, "buy": 0.36, "error": 0.32, "ready": 0.32,
-	"whip": 0.50, "horn": 0.45, "drum": 0.50, "purr": 0.32,
+	"scoop": 0.36, "pour": 0.30, "place": 0.40, "coin": 0.28, "throw": 0.26,
+	"crank": 0.26, "gear": 0.22, "belt": 0.20, "water": 0.28, "kiln": 0.26,
+	"thud": 0.36, "step": 0.09, "click": 0.16, "buy": 0.32, "error": 0.28, "ready": 0.28,
+	"whip": 0.38, "horn": 0.40, "drum": 0.40, "purr": 0.28,
 }
+## Einblendzeit in Sekunden (länger = weicherer Anschlag). Standard 8 ms.
+const ATTACK := {"step": 0.025, "place": 0.012, "thud": 0.014, "drum": 0.010, "scoop": 0.012, "click": 0.015, "gear": 0.010, "coin": 0.012, "buy": 0.012, "ready": 0.012}
+## Tiefpass nach dem Erzeugen (0–1, kleiner = dunkler/weicher). Standard 0,5 ≈ 2,4 kHz.
+const SOFT := {"step": 0.14, "thud": 0.25, "place": 0.3, "drum": 0.35, "coin": 0.6, "buy": 0.6, "ready": 0.6, "click": 0.4, "whip": 0.4}
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _lp := 0.0
@@ -56,10 +62,10 @@ func _build_all() -> void:
 	_add("kiln", 0.7, func(t, d): return _lpn(0.08) * (0.6 + 0.4 * sin(TAU * 3.0 * t)) + _crackle(0.004))
 	# dumpfer Aufprall (Ziegel fällt, Karren beladen)
 	_add("thud", 0.2, func(t, d): return sin(TAU * 75.0 * t) * exp(-t * 20.0) + _lpn(0.18) * 0.6 * exp(-t * 30.0))
-	# Schritt im Sand: kurzes, dunkles Knirschen
-	_add("step", 0.12, func(t, d): return _lpn(0.10) * exp(-t * 38.0) + sin(TAU * 85.0 * t) * 0.25 * exp(-t * 45.0))
+	# Schritt im Sand: weiches, dunkles Rascheln ohne harten Anschlag (0.9.9)
+	_add("step", 0.16, func(t, d): return _lpn(0.05) * sin(PI * minf(t / d, 1.0)) * exp(-t * 14.0) + sin(TAU * 70.0 * t) * 0.12 * sin(PI * t / d))
 	# Menü-Klick: leiser Holz-Tick
-	_add("click", 0.05, func(t, d): return sin(TAU * 1100.0 * t) * exp(-t * 110.0) + _lpn(0.4) * 0.3 * exp(-t * 150.0))
+	_add("click", 0.08, func(t, d): return sin(TAU * 900.0 * t) * exp(-t * 55.0) + _lpn(0.3) * 0.2 * exp(-t * 80.0))
 	# Kaufen: zwei Glockentöne aufwärts (E5 → H5)
 	_add("buy", 0.6, func(t, d): return _bell(t, 659.0, 7.0) + _bell(t - 0.11, 988.0, 7.0) * float(t >= 0.11))
 	# Fehler: zwei weiche, tiefe Töne abwärts statt Schnarren
@@ -79,7 +85,7 @@ func _build_all() -> void:
 		_streams["syl%d" % k] = _make(0.11, func(t, d): return _syl(t, d, k), 0.32)
 
 func _add(name: String, duration: float, fn: Callable) -> void:
-	_streams[name] = _make(duration, fn, float(PEAK.get(name, 0.3)))
+	_streams[name] = _make(duration, fn, float(PEAK.get(name, 0.3)), float(ATTACK.get(name, 0.008)), float(SOFT.get(name, 0.5)))
 
 # --- Bausteine -------------------------------------------------------------------
 
@@ -156,20 +162,24 @@ func _syl(t: float, d: float, k: int) -> float:
 	var e := sin(PI * t / d)
 	return (sin(TAU * f0 * t) * 0.5 + sin(TAU * f0 * vow * t) * 0.25 + sin(TAU * f0 * 2.0 * t) * 0.15) * e
 
-## Erzeugt den Klang, blendet 4 ms ein und 15 ms aus (gegen Knacken) und normiert auf peak.
-func _make(duration: float, fn: Callable, peak := 0.3) -> AudioStreamWAV:
+## Erzeugt den Klang, blendet weich ein (attack, Sinus-Kurve) und 30 ms aus, glättet ihn mit einem
+## Tiefpass (soft: 1 = aus) und normiert auf peak.
+func _make(duration: float, fn: Callable, peak := 0.3, attack := 0.008, soft := 0.5) -> AudioStreamWAV:
 	_lp = 0.0
 	_lp2 = 0.0
 	var n := int(duration * RATE)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
 	var mx := 0.0
+	var y := 0.0
 	for i in n:
 		var t := float(i) / RATE
 		var v := float(fn.call(t, duration))
-		v *= minf(t / 0.004, 1.0) * clampf((duration - t) / 0.015, 0.0, 1.0)
-		buf[i] = v
-		mx = maxf(mx, absf(v))
+		var a := minf(t / maxf(attack, 0.001), 1.0)
+		v *= (0.5 - 0.5 * cos(PI * a)) * clampf((duration - t) / 0.03, 0.0, 1.0)
+		y = lerpf(y, v, clampf(soft, 0.01, 1.0))
+		buf[i] = y
+		mx = maxf(mx, absf(y))
 	var g := peak / mx if mx > 0.0 else 0.0
 	var data := PackedByteArray()
 	data.resize(n * 2)

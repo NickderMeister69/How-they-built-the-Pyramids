@@ -18,6 +18,9 @@ func _ready() -> void:
 		Engine.time_scale = 1.0
 		multiplayer.peer_disconnected.connect(_host_on_client_left)
 		world.chat_received.connect(_host_test_hooks)
+		# Seit 0.9.8 trocknet mit 1 : 400 ein goldener Ziegel (×30 Münzen). Das machte den Basar-Test zufällig rot
+		# (31 statt 2 Münzen). Goldene Ziegel prüft TEST_GOLDEN gezielt. Verzögert, weil der Zustand erst nach _ready kommt.
+		(func(): world.state.golden_chance = 0.0).call_deferred()
 		get_tree().create_timer(380.0, true, false, true).timeout.connect(func():
 			print("HOST TIMEOUT"); get_tree().quit(3))
 	else:
@@ -245,6 +248,8 @@ func _client_run() -> void:
 	await _crown_run()
 	await _deck_run()
 	await _carry_lift_run()
+	await _plans_menu_run()
+	await _console_run()
 	await _pack_run()
 	world.req_chat.rpc_id(1, "Hallo vom Testclient")
 	await wait(0.5)
@@ -256,7 +261,11 @@ func _client_run() -> void:
 func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	if not world.is_server() or sender == "":
 		return
-	if text == "TEST_COINS":
+	if text == "TEST_CONSOLE_ON":
+		world.set_console(true)
+	elif text == "TEST_CONSOLE_OFF":
+		world.set_console(false)
+	elif text == "TEST_COINS":
 		world.state.coins += 2000
 		world.ev_coins.rpc(world.state.coins)
 	elif text == "TEST_GOLDEN":
@@ -1140,3 +1149,69 @@ func _upgrade098_run() -> void:
 	check((inv().stack as Array).has(Cfg.MAT_GOLD) and not world.state.objects[rack].molds[0].has("gold"), "Goldenen Ziegel aus der Form genommen")
 	world.req_chat.rpc_id(1, "TEST_STACK_CLEAR")
 	await wait(0.4)
+
+## 0.9.9: Baumenü behält beim Suchen seine Größe (Rückmeldung von Nick: wuchs und schrumpfte je Buchstabe)
+func _plans_menu_run() -> void:
+	var hud: HUD = get_parent().hud
+	var pm := PlansMenu.new()
+	pm.world = world
+	pm.hud = hud
+	hud.add_child(pm)
+	await wait(0.3)
+	var sizes := []
+	for q in ["", "s", "st", "sta", "z", "ziegel", "xyzq", ""]:
+		pm._search.text = q
+		pm._search.text_changed.emit(q)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		sizes.append(pm._panel.size)
+	var same := true
+	for sz in sizes:
+		same = same and sz == sizes[0]
+	check(same, "Baumenü bleibt beim Suchen gleich groß %s" % [sizes[0] if same else sizes])
+	pm.close()
+	await wait(0.2)
+
+## 0.9.9: Konsole – nur der Host schaltet sie an; Geld, Händlerkarte, befreien, speichern, zurück
+var _console_last := ""
+var _console_ok := false
+func _console_run() -> void:
+	world.console_reply.connect(func(t, ok): _console_last = t; _console_ok = ok)
+	var c0 := world.state.coins
+	world.req_console.rpc_id(1, "geld 500")
+	await wait(0.5)
+	check(not _console_ok and world.state.coins == c0 and _console_last.contains("aus"), "Konsole aus: Befehl abgelehnt, Kasse unverändert")
+	check(not world.console_on, "Gast sieht: Konsole ist aus")
+	world.req_console.rpc_id(1, "TEST_CONSOLE_ON")   # kein Befehl – Gäste können sie nicht einschalten
+	world.set_console(true)                          # Gast ruft die Host-Funktion auf: wirkt nicht
+	await wait(0.4)
+	check(not world.console_on, "Gast kann die Konsole nicht einschalten")
+	world.req_chat.rpc_id(1, "TEST_CONSOLE_ON")
+	await wait(0.5)
+	check(world.console_on, "Host schaltet die Konsole ein, Gast sieht es")
+	world.req_console.rpc_id(1, "geld 1234")
+	await wait(0.5)
+	check(_console_ok and world.state.coins == c0 + 1234, "geld 1234 kommt in der Teamkasse an (%d)" % (world.state.coins - c0))
+	world.req_console.rpc_id(1, "karte sonnenobelisk")
+	await wait(0.5)
+	check(world.state.blueprints.has("sonnenobelisk"), "Händlerkarte gratis, Gast hat den Bauplan")
+	me().global_position = Vector3(30, 1, 30)
+	world.req_console.rpc_id(1, "befreien")
+	await wait(0.5)
+	check(me().global_position.distance_to(Cfg.CONSOLE_FREE_POS) < 3.0, "befreien setzt mich ins Lager")
+	world.req_console.rpc_id(1, "speichern")
+	await wait(0.6)
+	check(_console_ok, "speichern über die Konsole")
+	var saved := world.state.coins
+	world.req_console.rpc_id(1, "geld 777")
+	await wait(0.5)
+	check(world.state.coins == saved + 777, "Nach dem Speichern noch 777 dazu")
+	world.req_console.rpc_id(1, "zurück")
+	await wait(1.5)
+	check(_console_ok and world.state.coins == saved and world.synced, "zurück: gespeicherter Stand geladen, Gast hat ihn (%d)" % world.state.coins)
+	world.req_console.rpc_id(1, "quatsch")
+	await wait(0.4)
+	check(not _console_ok and _console_last.contains("hilfe"), "Unbekannter Befehl: Hinweis")
+	world.req_chat.rpc_id(1, "TEST_CONSOLE_OFF")
+	await wait(0.5)
+	check(not world.console_on, "Host schaltet die Konsole wieder aus")

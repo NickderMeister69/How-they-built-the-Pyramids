@@ -15,6 +15,12 @@ var _desc: Label
 var _search: LineEdit
 var _coins: Label
 var _shown: Array[String] = []
+var _panel: PanelContainer
+## Höhe des Kartenbereichs (zwei Kartenreihen); mehr Karten werden gescrollt.
+const GRID_HEIGHT := 460.0
+const DESC_HEIGHT := 48.0
+## Feste Kartenbreite: kein Text darin darf breiter werden (sonst wächst das Fenster je nach Suchtreffern).
+const CARD_W := 160.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -28,6 +34,7 @@ func _ready() -> void:
 	var pc := PanelContainer.new()
 	pc.custom_minimum_size = Vector2(1180, 660)
 	cc.add_child(pc)
+	_panel = pc
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	pc.add_child(v)
@@ -82,15 +89,24 @@ func _ready() -> void:
 	line.color = Color(0.8, 0.6, 0.3)
 	line.custom_minimum_size = Vector2(0, 2)
 	right.add_child(line)
+	# 0.9.9: fester Kartenbereich mit Scrollleiste – sonst wuchs und schrumpfte das Fenster beim Suchen
+	# mit der Zahl der Treffer (Rückmeldung von Nick).
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, GRID_HEIGHT)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 5
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
-	right.add_child(_grid)
+	scroll.add_child(_grid)
 	_desc = Ui.label("Wähl einen Bauplan, dann baut ein Linksklick ihn dort, wo du hinzielst – bezahlt aus der Teamkasse. Fahr über eine Karte, um mehr zu lesen.", 15)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_desc.custom_minimum_size = Vector2(1100, 48)
+	_desc.custom_minimum_size = Vector2(1100, DESC_HEIGHT)
+	_desc.max_lines_visible = 2
+	_desc.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(_desc)
 	var foot := Ui.label("[1–0] Karte · [Q] [E] / Pfeiltasten: Reiter · [F] Suche, [Enter] wählt den ersten Treffer · [Rechtsklick] / [Esc] zurück", 12, Color(0.5, 0.4, 0.3))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -133,6 +149,7 @@ func _refresh() -> void:
 	for cid in _cat_buttons:
 		_cat_buttons[cid].modulate = Color(1.15, 1.05, 0.85) if cid == _cat else Color(1, 1, 1)
 	for c in _grid.get_children():
+		_grid.remove_child(c)   # sofort raus, nicht erst am Bildende (sonst kurz doppelt so viele Karten)
 		c.queue_free()
 	var q := _search.text.strip_edges().to_lower()
 	_shown.clear()
@@ -153,7 +170,7 @@ func _card(i: int, id: String) -> PanelContainer:
 	var p: Dictionary = Cfg.PLANS[id]
 	var pc := PanelContainer.new()
 	pc.add_theme_stylebox_override("panel", Ui.dark_box(0.92))
-	pc.custom_minimum_size = Vector2(160, 220)
+	pc.custom_minimum_size = Vector2(CARD_W, 220)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	pc.add_child(v)
@@ -163,6 +180,7 @@ func _card(i: int, id: String) -> PanelContainer:
 	var tag := Ui.label(_cat_name(str(p.cat)).to_upper(), 10, Color(0.98, 0.8, 0.45))
 	tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # 0.9.9: Karten bleiben gleich breit
 	top.add_child(tag)
 	var name := Ui.label(str(p.name), 17, Color(0.98, 0.88, 0.62))
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -178,6 +196,7 @@ func _card(i: int, id: String) -> PanelContainer:
 	if locked:
 		var l := Ui.label("Freigeschaltet bei %s Ziegeln" % Ui.fmt(int(p.unlock)), 11, Color(0.9, 0.85, 0.75))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		v.add_child(l)
 		var pb := ProgressBar.new()
 		pb.show_percentage = false
@@ -191,6 +210,8 @@ func _card(i: int, id: String) -> PanelContainer:
 		var price := Cfg.plan_price(id, owned)
 		var b := Ui.button(("WÄHLEN · %s pro Stück" % Ui.fmt(price)) if id in Cfg.BELT_KINDS else ("BAUEN %s" % Ui.fmt(price)), func(): _choose(id), 140)
 		b.disabled = world.state.coins < price
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # 0.9.9: lange Preise umbrechen statt die Karte zu verbreitern
+		b.custom_minimum_size.x = 0
 		v.add_child(b)
 	pc.mouse_entered.connect(func(): _desc.text = "%s (%s) — %s" % [p.name, _cat_name(str(p.cat)), p.desc])
 	pc.mouse_filter = Control.MOUSE_FILTER_PASS
