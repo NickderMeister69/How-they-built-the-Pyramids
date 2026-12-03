@@ -75,7 +75,7 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Monumente | Obelisk 151 (Trocknung +25 %), Anubis 228 (Laufen/Klettern +12 %), Tempel 407 (Veredeln +25 %), Sphinx 460 (Münzen +15 %), Koloss 755 (+3 Ziegel/Stapel); bessere Ziegel segnen mehr | G | ✅ 0.8.2: alle 5, Segen nach Ziegelqualität, Baukosten Tempel 1.500 [V], Sphinx 2.500 und Koloss 4.000 [A] |
 | Goldenes Ereignis | ab 200 Ziegeln alle 150–300 s ein Goldziegel, 90 s Zeit, ×30 | G | ⬜ |
 | Wertung/Prestige | Punkte je Material, Multiplikatoren (Golden Skin, Hand-Made …), Zeitlimits | G | ⬜ |
-| Menüs im Detail | Aufbau von Bauplan-Menü (Tabs), Shabti-Markt, Gold-Menü | W, B | 🟡 Bauplan-Menü mit Tabs/Q-E/F-Suche; exaktes Layout unbekannt. 0.9.13: Karten im Reiter „Ton und Formen“ mit eigenem, gezeichnetem Bild (keine Originalbilder). Übrige Reiter folgen (A-018 Gold/Veredeln) |
+| Menüs im Detail | Aufbau von Bauplan-Menü (Tabs), Shabti-Markt, Gold-Menü | W, B | 🟡 Bauplan-Menü mit Tabs/Q-E/F-Suche; exaktes Layout unbekannt. 0.9.13: Karten im Reiter „Ton und Formen“ mit eigenem, gezeichnetem Bild (keine Originalbilder). 0.9.15: auch „Gold“ und „Veredeln“ (18 Bilder), dazu ein eigenes Symbol je Reiter. Übrige Reiter folgen |
 
 ## 3. Technische Umsetzung im Nachbau
 

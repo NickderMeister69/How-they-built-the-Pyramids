@@ -21,6 +21,11 @@ const GRID_HEIGHT := 460.0
 const DESC_HEIGHT := 48.0
 ## Feste Kartenbreite: kein Text darin darf breiter werden (sonst wächst das Fenster je nach Suchtreffern).
 const CARD_W := 160.0
+## Höhe von Suchfeld links und Überschrift samt Linie rechts (0.9.15: beide Spalten bündig).
+const HEAD_H := 40.0
+## Kantenlänge der Reiter-Symbole in den Knöpfen links (0.9.15).
+const CAT_ICON := 28.0
+var _cat_icon: PlanIcon
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -67,6 +72,7 @@ func _ready() -> void:
 	left.add_theme_constant_override("separation", 6)
 	body.add_child(left)
 	_search = LineEdit.new()
+	_search.custom_minimum_size.y = HEAD_H   # 0.9.15: gleich hoch wie Überschrift + Linie rechts (bündig)
 	_search.placeholder_text = "Suchen … [F]"
 	_search.text_changed.connect(func(_x): _refresh())
 	_search.text_submitted.connect(func(_x):
@@ -80,27 +86,61 @@ func _ready() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		left.add_child(b)
 		_cat_buttons[cid] = b
+		if PlanIcon.has_cat_icon(cid):   # 0.9.15: Symbol links im Knopf, Text rückt um seine Breite nach rechts
+			for sn: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+				var sb := b.get_theme_stylebox(sn).duplicate() as StyleBox
+				sb.content_margin_left = maxf(sb.content_margin_left, 0.0) + CAT_ICON + 6
+				b.add_theme_stylebox_override(sn, sb)
+			var ic := PlanIcon.new()
+			ic.plan = "cat_" + cid
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ic.position = Vector2(8, (44 - CAT_ICON) * 0.5)
+			ic.size = Vector2(CAT_ICON, CAT_ICON)
+			b.add_child(ic)
+	# 0.9.15 (Wunsch von Nick): rechte Seite bündig zur linken Spalte. Überschrift + Linie sind so hoch
+	# wie das Suchfeld, danach derselbe Abstand wie zwischen den Reitern → die Karten beginnen auf der
+	# Höhe des ersten Reiters; die Kartenabstände füllen die Breite, die letzte Karte schließt rechts ab.
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 0)
 	body.add_child(right)
+	var th := HBoxContainer.new()   # 0.9.15: Symbol des Reiters vor der Überschrift
+	th.custom_minimum_size.y = HEAD_H - 2
+	th.add_theme_constant_override("separation", 8)
+	right.add_child(th)
+	_cat_icon = PlanIcon.new()
+	_cat_icon.custom_minimum_size = Vector2(HEAD_H - 6, HEAD_H - 6)
+	_cat_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_cat_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	th.add_child(_cat_icon)
 	_cat_title = Ui.label("", 26)
-	right.add_child(_cat_title)
+	_cat_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cat_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_cat_title.clip_text = true
+	th.add_child(_cat_title)
 	var line := ColorRect.new()
 	line.color = Color(0.8, 0.6, 0.3)
 	line.custom_minimum_size = Vector2(0, 2)
 	right.add_child(line)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 6   # = Abstand in der linken Spalte
+	right.add_child(gap)
 	# 0.9.9: fester Kartenbereich mit Scrollleiste – sonst wuchs und schrumpfte das Fenster beim Suchen
 	# mit der Zahl der Treffer (Rückmeldung von Nick).
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, GRID_HEIGHT)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# SHOW_NEVER statt DISABLED: Sonst zählt die Rasterbreite zur Mindestbreite, und der angepasste
+	# Kartenabstand (_fit_grid) würde das ganze Fenster breiter machen.
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	right.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 5
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(_grid)
+	scroll.resized.connect(func(): _fit_grid(scroll))
+	scroll.get_v_scroll_bar().visibility_changed.connect(func(): _fit_grid(scroll))   # Leiste kommt erst bei >10 Karten
 	_desc = Ui.label("Wähl einen Bauplan, dann baut ein Linksklick ihn dort, wo du hinzielst. Die Kosten gehen von der Teamkasse ab. Fahr über eine Karte, um mehr zu lesen.", 15)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -115,6 +155,16 @@ func _ready() -> void:
 	if recent.size() > 0:
 		_cat = "recent"
 	_refresh()
+
+## Waagrechter Kartenabstand so, dass 5 Karten genau die Breite füllen (mindestens 12 px).
+## Eine eingeblendete Scrollleiste wird abgezogen.
+func _fit_grid(scroll: ScrollContainer) -> void:
+	var w := scroll.size.x
+	var bar := scroll.get_v_scroll_bar()
+	if bar.visible:
+		w -= bar.size.x
+	var cols := _grid.columns
+	_grid.add_theme_constant_override("h_separation", maxi(12, floori((w - cols * CARD_W) / (cols - 1))))
 
 func _items_in(cat: String) -> Array[String]:
 	var out: Array[String] = []
@@ -161,6 +211,9 @@ func _refresh() -> void:
 	else:
 		_cat_title.text = _cat_name(_cat)
 		_shown = _items_in(_cat)
+	_cat_icon.visible = q == "" and PlanIcon.has_cat_icon(_cat)
+	_cat_icon.plan = "cat_" + _cat
+	_cat_icon.queue_redraw()
 	for i in _shown.size():
 		_grid.add_child(_card(i, _shown[i]))
 	if _shown.is_empty():

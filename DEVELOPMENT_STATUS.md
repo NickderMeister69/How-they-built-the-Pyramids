@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.14 · 03.12.2026 · Folgepreise je Bauplan nach Video, Upgrade-Doku aus den Spieldaten**
+**Version 0.9.15 · 03.12.2026 · Eigene Bilder für die Reiter „Gold“ und „Veredeln“, Reiter-Symbole, Baumenü bündig**
+
+## Neu in 0.9.15 (getestet)
+
+Teil von Punkt 6 aus Nicks Liste vom 03.12. (offene Aufgabe 17).
+- **Bilder für Gold und Veredeln:** Neun weitere Bauplan-Karten haben jetzt ein selbst gezeichnetes Bild aus Grundformen (`scripts/ui/PlanIcon.gd`): Polierstein (Steinplatte mit glänzendem Ziegel), Schleifrad (Steinrad im Holzbock), Ritzbank (Bank, Ziegel mit Ritzlinien, Griffel), Fayenceofen (Ofen mit türkisem Glasurtopf), Musterpresse (Rahmen mit Stempel über gemustertem Ziegel), Waschpfanne (Schale mit Wasser und Goldkörnern), Goldschmelze (Steinofen mit Tiegel voll Gold), Schatzkiste (Kiste mit Goldbeschlägen und Gold), Schüttelsieb (schräges Gitter auf Beinen, darunter eine Schale). Neue Farben: Wasser, Ziegel, Grau, Türkis. A-018 (OpenCode) war nicht abnahmefähig, Claude hat die Bilder selbst gezeichnet.
+- **Baumenü bündig (Wunsch von Nick):** Überschrift und Linie rechts sind so hoch wie das Suchfeld links, die Karten beginnen auf der Höhe des ersten Reiters. Die Kartenabstände füllen jetzt die Breite (`_fit_grid`), deshalb schließt die fünfte Karte rechts mit der Linie ab. Der Bildlaufbereich zählt die Rasterbreite nicht mehr mit, sodass das Fenster in allen Reitern gleich groß bleibt.
+- **Symbole für die Reiter (Wunsch von Nick):** Jeder der 11 Reiter hat ein eigenes, gezeichnetes Symbol, klein (28 px) links im Knopf und größer vor der Überschrift rechts (bei der Suche ausgeblendet): Uhr (Kürzlich), Form mit Lehm und Ziegel (Ton), Schubkarre (Transport), Band mit Ziegel (Förderbänder), Zahnrad (Antrieb), glänzender türkiser Ziegel (Veredeln), Goldbarren (Gold), Stufenpyramide (Pyramide), Obelisk (Monumente), Hantel (Ausruhen & Trainieren), Jonglierbälle (Spaß). Gezeichnet in `PlanIcon.gd` unter `cat_<id>`, Liste `PlanIcon.CATS`. Die linke Spalte ist dadurch etwas breiter, das Fenster bleibt gleich groß.
+- Protokoll 31, Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.14 (getestet)
 
@@ -629,7 +637,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 16. **Schlammschöpfrad weicht vom Original ab** (gefunden in 0.9.12): Im Original läuft es ohne Welle in der Tongrube, schöpft 250 g/s bzw. „15 kg Lehm pro Minute“, man läuft selbst darin oder setzt zwei Shabti ein „für 4x so viel“ [V vG 1:47:22, v5 2:38:11]; Upgrades Lehmleistung, Trog, Gussweite, Wurfintervall [V v5 2:38:11]. Bei uns braucht es eine Welle (600 g je Umdrehung [A]) und hat keine Upgrades.
 
-17. **Bilder im Baumenü – Rest** (begonnen in 0.9.13): Der Reiter „Ton und Formen“ ist fertig. „Gold“ und „Veredeln“ laufen als A-018 (OpenCode). Danach folgen Transport, Förderbänder, Antrieb, Pyramide, Monumente, Ausruhen und Spaß.
+17. **Bilder im Baumenü – Rest** (begonnen in 0.9.13): Die Reiter „Ton und Formen“, „Gold“ und „Veredeln“ sind fertig (0.9.15). Es fehlen noch Transport, Förderbänder, Antrieb, Pyramide, Monumente, Ausruhen und Spaß.
 
 ## Bekannte Probleme / Einschränkungen
 

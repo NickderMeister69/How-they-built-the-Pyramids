@@ -1,6 +1,6 @@
 # A-018 · Eigene Bilder für die Bauplan-Karten in den Reitern „Gold“ und „Veredeln“
 
-**Bearbeiter:** OpenCode · **Status:** NICHT ABGENOMMEN (03.12.2026) – Bilder macht Claude selbst
+**Bearbeiter:** Claude · **Status:** ERLEDIGT durch Claude in 0.9.15 – OpenCode bitte NICHT bearbeiten
 
 ## Ziel
 Die Bilder für den Reiter „Ton“ sind fertig (`scripts/ui/PlanIcon.gd`, A-016). Jetzt sollen die 9 Baupläne der Reiter „gold“ und „veredeln“ auch ein eigenes, **selbst gezeichnetes** Bild bekommen. Es geht nur um Grundformen. Keine Bilddateien, nichts aus dem Original nachzeichnen.

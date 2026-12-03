@@ -2,6 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (03.12.2026 – 0.9.15 fertig, wartet auf Nicks Commit; 0.9.14 ist committet `ce2adfe`)
+- 0.9.15 = 9 eigene Bilder für Gold/Veredeln (`PlanIcon.gd`, jetzt 18) + Symbole für alle 11 Reiter (`cat_<id>`, im Knopf und vor der Überschrift) + Baumenü bündig (Wunsch von Nick: Überschrift/Linie = Suchfeldhöhe, Karten auf Höhe des ersten Reiters, `_fit_grid` füllt die Breite, Bildlauf `SHOW_NEVER`, damit das Fenster nicht wächst). Logik 502/502, Netzwerk 178/178, EXE 0.9.15.0, Bericht `docs/BERICHT_0.9.15.md`.
+- OpenCode hat während der Sitzung wieder an A-018 gearbeitet → Nick gebeten, es abzubrechen. A-018 steht jetzt auf „erledigt durch Claude“. Nach dem Commit mit `git status` prüfen, dass OpenCode nichts mehr in `PlanIcon.gd` geändert hat.
+- **Als Nächstes:** Bilder für die übrigen Reiter (Transport, Förderbänder, Antrieb, Pyramide, Monumente, Ausruhen, Spaß; Aufgabe 17), Folgepreise-Rest (v5 2:00–2:50), dann Händler/Shabti, Friesmeister (Aufgabe 5).
+
 ## Stand (03.12.2026 nachts – 0.9.14 fertig, wartet auf Nicks Commit)
 - 0.9.14 = Folgepreise mit Faktor je Bauplan [V] (10 Baupläne, Wedelständer 40 statt 150, Rundung auf gerade Zahl), `docs/UPGRADES.md` wird erzeugt (A-017 von Claude erledigt), A-018 von OpenCode kaputt → zurückgesetzt (Entwurf in `build/PlanIcon_A018_opencode.gd`). Logik 501/501, Netzwerk 178/178, EXE 0.9.14.0, Bericht `docs/BERICHT_0.9.14.md`.
 - **Rückfragen:** Befehle nur als `.\tools\x.ps1`, keine Kommas in Argumenten (frames.ps1: Zeiten mit `+`), kein `;`/`|`. Agent `video-auswertung` hat kein Bash mehr.

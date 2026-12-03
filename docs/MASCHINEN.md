@@ -57,4 +57,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Wurfweite | Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter. | 3,5 m → 4,5 m → 6 m | 600 / 1.200 |
 | Wurftakt | Pause zwischen zwei Würfen aus dem Kasten. | 0,4 s → 0,3 s → 0,1 s | 1.000 / 3.000 |
 
-Erzeugt aus den Spieldaten, Version 0.9.14 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.15 (`tools\docs.ps1`). Nicht von Hand ändern.

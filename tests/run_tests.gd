@@ -177,15 +177,22 @@ func _plan_icon_tests() -> void:
 	var ton_ok := true
 	for id: String in Cfg.PLANS:
 		var p: Dictionary = Cfg.PLANS[id]
-		if str(p.cat) == "ton" and not p.get("hidden", false) and not PlanIcon.has_icon(id):
+		if str(p.cat) in ["ton", "gold", "veredeln"] and not p.get("hidden", false) and not PlanIcon.has_icon(id):
 			ton_ok = false
-	check(ton_ok, "Bilder: jeder Ton-Bauplan hat ein eigenes Bild")
+	check(ton_ok, "Bilder: jeder Bauplan in Ton, Gold und Veredeln hat ein eigenes Bild")
+	check(PlanIcon.PLANS.size() == 18, "Bilder: 18 Baupläne mit eigenem Bild")
 	var branch_ok := true
 	for id: String in PlanIcon.PLANS:
 		if not Cfg.PLANS.has(id) or src.find("\t\t\"%s\":" % id) < 0:
 			branch_ok = false
 	check(branch_ok, "Bilder: jeder Eintrag in PlanIcon.PLANS ist ein Bauplan und hat einen Zeichenzweig")
 	check(not PlanIcon.has_icon("geruest"), "Bilder: Pläne ohne eigenes Bild zeigen keins")
+	var cat_ok := true   # 0.9.15: jeder Reiter hat ein Symbol mit Zeichenzweig
+	for c: Array in Cfg.CATEGORIES:
+		if not PlanIcon.has_cat_icon(str(c[0])) or src.find("\t\t\"cat_%s\":" % c[0]) < 0:
+			cat_ok = false
+	check(cat_ok, "Bilder: jeder Reiter im Baumenü hat ein eigenes Symbol")
+	check(PlanIcon.CATS.size() == Cfg.CATEGORIES.size(), "Bilder: keine Symbole für Reiter, die es nicht gibt")
 
 func _bsim(ws: WorldState, seconds: float) -> void:
 	var t := 0.0

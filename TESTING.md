@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.15)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 504/504, Ladeprüfung 0 Fehler (nach der letzten Änderung noch einmal gelaufen). `_plan_icon_tests` prüft jetzt alle Baupläne in Ton, Gold und Veredeln, genau 18 Bilder und ein Symbol für jeden der 11 Reiter |
+| 2-Instanzen-Netzwerktest | ✅ 178/178 Client, Prüfsummen identisch (3618986522), `fails=0`. Kein neuer Ablauf: Bilder, Symbole und Menü-Layout sind reine Anzeige |
+| Screenshot | ✅ `build\shots\bilder_gold.png`, `bilder_veredeln.png`, `bilder_ton.png`: Alle 9 neuen Bilder sind zu erkennen und sitzen mittig. Linie unter der Überschrift auf Höhe der Suchfeld-Unterkante, die Karten beginnen etwa auf der Höhe des ersten Reiters (±2 px durch den Knopfrand), die fünfte Karte schließt rechts ab. Das Fenster ist in „Ton“ und „Gold“ gleich groß (ein erster Versuch machte das Fenster in „Ton“ breiter, behoben). `bilder_suche.png` (`--search e`, mehr als 10 Treffer): Scrollleiste erscheint, die Karten rücken zusammen, nichts wird abgeschnitten, das Fenster bleibt gleich groß. `reiter_symbole.png` (`--tab antrieb`): alle 11 Symbole links im Knopf erkennbar, Zahnrad vor der Überschrift, Text nicht überdeckt |
+| EXE | ✅ 0.9.15.0 gebaut |
+| Nicht automatisch getestet | Andere Fenstergrößen |
+
 ## Testbericht – 03.12.2026 (Version 0.9.14)
 
 | Test | Ergebnis |
