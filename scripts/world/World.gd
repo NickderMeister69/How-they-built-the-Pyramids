@@ -80,12 +80,12 @@ func start_host(ws: WorldState) -> void:
 	console_on = Settings.console_enabled
 	_apply_full_state()
 	_ensure_ship()
-	_register(1, Settings.player_name)
+	_register(1, state.claim_player(Settings.player_id, Settings.player_name, []))
 	synced = true
 	synced_changed.emit()
 
 func start_client() -> void:
-	req_join.rpc_id(1, Settings.player_name, Cfg.NET_PROTOCOL)
+	req_join.rpc_id(1, Settings.player_name, Cfg.NET_PROTOCOL, Settings.player_id)
 
 func _apply_full_state() -> void:
 	if not has_node("Environment"):
@@ -124,26 +124,20 @@ func _spawn_view(oid: int) -> void:
 
 # ============================================================== Beitritt
 @rpc("any_peer", "call_remote", "reliable")
-func req_join(pname: String, protocol: int) -> void:
+func req_join(pname: String, protocol: int, pid := "") -> void:
 	if not is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if protocol != Cfg.NET_PROTOCOL:
 		ev_kicked.rpc_id(id, "Falsche Spielversion (Host: %s)" % Cfg.GAME_VERSION)
 		return
-	var final_name := pname.strip_edges().substr(0, 20)
-	if final_name == "":
-		final_name = "Spieler"
+	# Eigener Fortschritt hängt an der Kennung, nicht am Namen (0.9.10); Namen im Spiel bleiben eindeutig
 	var taken := []
 	for r in roster.values():
 		taken.append(r.name)
-	var base := final_name
-	var n := 2
-	while final_name in taken:
-		final_name = "%s%d" % [base, n]
-		n += 1
+	var final_name := state.claim_player(str(pid).strip_edges().substr(0, 64), pname, taken)
 	_register(id, final_name)
-	ev_snapshot.rpc_id(id, state.to_dict(), roster)
+	ev_snapshot.rpc_id(id, state.to_client_dict(), roster)
 	ev_console_state.rpc_id(id, console_on)
 	_power_hash = 0
 	ev_roster.rpc(roster)
@@ -738,11 +732,11 @@ func place_spot(type: String, pos: Vector3, rot: float) -> Dictionary:
 	if not placement_free(pos, type, type in ["arbeitsposten", "lager", "crate"], rot):
 		return {"err": "Hier ist kein Platz."}
 	if type == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
-		return {"err": "Das Nil-Wasserrad gehört direkt ans Flussufer."}
+		return {"err": "Das Strömungsrad gehört direkt ans Flussufer."}
 	if type == "tonschoepfer" and not PowerSim.near_bank(pos, Cfg.TONSCHOEPFER_BANK):
 		return {"err": "Der Tonschöpfer muss nah am Flussufer stehen."}
 	if type == "schlammrad" and not PowerSim.near_bank(pos, Cfg.SCHLAMMRAD_BANK):
-		return {"err": "Das Nil-Schlammrad muss nah am Flussufer stehen, um Grubenlehm zu schöpfen."}
+		return {"err": "Das Schlammschöpfrad muss nah am Flussufer stehen, um Grubenlehm zu schöpfen."}
 	return {"pos": pos, "rot": rot}
 
 static func footprint(type: String) -> float:
@@ -2117,7 +2111,7 @@ func _console_reload(backup: bool) -> Dictionary:
 	_ensure_ship()
 	for id in roster:
 		if id != multiplayer.get_unique_id():
-			ev_snapshot.rpc_id(id, state.to_dict(), roster)
+			ev_snapshot.rpc_id(id, state.to_client_dict(), roster)
 	var when := Time.get_datetime_string_from_unix_time(FileAccess.get_modified_time(path) + int(Time.get_time_zone_from_system().bias) * 60, true)
 	return {"ok": true, "text": "%s geladen (gespeichert %s)." % ["Sicherungskopie" if backup else "Letzter Spielstand", when]}
 
@@ -2563,7 +2557,7 @@ func req_horn(oid: int) -> void:
 	o.ready_at = state.play_time + Cfg.HORN_COOLDOWN
 	_send_obj(oid)
 	ev_horn.rpc(state.horn_until, o.pos)
-	ev_feed.rpc("%s bläst ins Horn des Pharaos – eine Minute lang trocknet und läuft das Team schneller!" % pname)
+	ev_feed.rpc("%s bläst ins Weckhorn – eine Minute lang trocknet und läuft das Team schneller!" % pname)
 
 @rpc("authority", "call_local", "reliable")
 func ev_horn(until: float, pos: Vector3) -> void:

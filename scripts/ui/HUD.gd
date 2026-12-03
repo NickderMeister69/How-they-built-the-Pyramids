@@ -58,7 +58,7 @@ var _overview: OverviewPanel
 ## Erste Schritte: Titel und Anleitung je Schritt. {aktion} wird durch die aktuelle Taste ersetzt.
 const TUT_STEPS := [
 	["Lehm holen", "Nimm die Lehmschale [{tool_bowl}] und halte [{primary}] am Lehmhaufen am Nilufer, bis die Schale voll ist."],
-	["Form füllen", "Geh zum Formenregal und gieß den Lehm mit [{primary}] in eine leere Form."],
+	["Form füllen", "Geh zum Formgestell und gieß den Lehm mit [{primary}] in eine leere Form."],
 	["Schneller trocknen", "Nimm die leeren Hände [{tool_hands}] und puste mit [{secondary}] auf die nasse Form. Sie trocknet dann schneller."],
 	["Ziegel herausnehmen", "Ist die Form hell und fertig, nimm den Ziegel mit leeren Händen und [{primary}] heraus."],
 	["Ziegel verbauen", "Geh zur großen Pyramide in der Mitte. Zeig auf ein freies Feld (die Vorschau zeigt, wo der Ziegel landet) und setz ihn mit [{primary}]. Jeder Ziegel bringt Münzen."],
@@ -544,13 +544,13 @@ func _update_item(lp: Player) -> void:
 				var g := int(inv.gold)
 				var bricks := g / Cfg.GOLD_PER_BRICK
 				_item_title.text = "Gold · vergoldet %d Ziegel" % bricks
-				_item_hint.text = "[Linksklick] in den Tiegel oder die Truhe"
+				_item_hint.text = "[Linksklick] in die Goldschmelze oder die Schatzkiste"
 				_item_count.text = "%d / %d" % [g, Cfg.GOLD_CARRY_CAP]
 			elif tid >= 0:
 				icon.kind = "brick"
 				var tn := (world.state.objects[tid].bricks as Array).size()
 				_item_tag.text = "TRANSPORTIEREN"
-				_item_title.text = "Schieben · Königlicher Karren"
+				_item_title.text = "Schieben · Ziegelschubkarre"
 				_item_hint.text = "[Linksklick] aus dem Karren setzen · eingesammelte Ziegel landen im Karren · [E] loslassen"
 				_item_count.text = "%d / %d" % [tn, Cfg.TROLLEY_CAP]
 			elif n > 0:
@@ -593,7 +593,7 @@ func _update_item(lp: Player) -> void:
 				_item_count.text = ""
 		Player.TOOL_WHIP:
 			icon.kind = "whip"
-			_item_title.text = "Peitsche des Aufsehers"
+			_item_title.text = "Antreiberpeitsche"
 			_item_hint.text = "[Linksklick] knallen: Shabti vor dir arbeiten %d s lang %d %% schneller · [Rechtsklick] Zuruf ans Team" % [int(Cfg.WHIP_TIME), int(round((Cfg.WHIP_BOOST - 1.0) * 100.0))]
 			_item_count.text = ""
 	_item_hint.text = Settings.remap_text(_item_hint.text)

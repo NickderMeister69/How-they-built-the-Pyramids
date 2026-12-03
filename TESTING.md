@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.10)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 465/465. Neu: `_namen0910_tests` (keine alten Namen aus dem Original in Spieltexten aller Skripte, Kommentare ausgenommen; eindeutige Bauplannamen; Händlernamen ≠ Shabti-Namen; Stichproben; Spielerdoku passt zu den Spieldaten; keine alten Namen in der Doku; T und ^ in der Steuerung; Schrägaufzug +8 % und Weckhorn ab 500), `_player_id_tests` (Fortschritt an Kennung statt Name: Umbenennen mit Upgrades, fremder Name, alter Eintrag, kein Überschreiben, zweites Fenster, ohne Kennung, Speichern/Laden, nicht an Gäste, Migration v7 → v8). Sound-Test „kein harter Einsatz“ jetzt reproduzierbar |
+| 2-Instanzen-Netzwerktest | ✅ 166/166 Client, Prüfsummen identisch (1470609680), `fails=0`. Neu: Gast mit eigener Kennung (`--pid gast_autotest`) heißt „Gast“ und bekommt keine Kennungen im Snapshot |
+| Screenshot | ✅ `docs/screenshots/v0910_baumenue.png` (Reiter „Spaß und Chaos“ mit neuen Namen, deutsche Unterzeile), `docs/screenshots/v0910_upgrade_goldschmelze.png` („Stufe 3/11“, Schmelztopf, Vergoldedauer, Ziegelablage) |
+| EXE | ✅ gebaut 03.12.2026 02:06 (112.490.592 Byte), startet headless mit Exitcode 0 |
+| Nicht automatisch getestet | Grammatik der neuen Namen in allen Menüs (nur Diff gelesen); `HILFE.md` nicht mit einem echten zweiten Netz durchgespielt; Umbenennen mit echtem Wiederbeitritt über das Netz (nur Logik-Test) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.9)
 
 | Test | Ergebnis |

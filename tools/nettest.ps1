@@ -9,7 +9,7 @@ $hostLog = Join-Path $env:TEMP "pyr_host.log"
 $gastLog = Join-Path $env:TEMP "pyr_gast.log"
 $h = Start-Process -FilePath $g -ArgumentList "--headless --path . -- --host autotest_welt --autotest" -RedirectStandardOutput $hostLog -PassThru -NoNewWindow
 Start-Sleep -Seconds 6
-& $g --headless --path . -- --join 127.0.0.1:24680 --autotest --name Gast *> $gastLog
+& $g --headless --path . -- --join 127.0.0.1:24680 --autotest --name Gast --pid gast_autotest *> $gastLog
 Start-Sleep -Seconds 4
 if (-not $h.HasExited) { Stop-Process -Id $h.Id -Force }
 Select-String -Path $gastLog, $hostLog -Pattern "HASH"

@@ -427,20 +427,20 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Kein Platz mehr an den Speichen"
 				return
 			if not _move(ws, sh, o.pos, dt):
-				sh.status = "Läuft zum Polierrad"
+				sh.status = "Läuft zum Schleifrad"
 				return
-			sh.status = "Schiebt das Polierrad" if not (o.inp as Array).is_empty() else "Wartet am Polierrad auf Lehmziegel"
+			sh.status = "Schiebt das Schleifrad" if not (o.inp as Array).is_empty() else "Wartet am Schleifrad auf Lehmziegel"
 		"goldtiegel":
 			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
 				sh.status = "Kein Platz mehr am Tiegel"
 				return
 			if not _move(ws, sh, o.pos, dt):
-				sh.status = "Läuft zum Goldschmiedetiegel"
+				sh.status = "Läuft zur Goldschmelze"
 				return
 			sh.status = "Hält das Feuer heiß (%d %%)" % int(round(float(o.heat) * 100.0))
 		"siebschale":
 			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
-				sh.status = "Kein Platz mehr an der Siebschale"
+				sh.status = "Kein Platz mehr an der Waschpfanne"
 				return
 			_job_sieve(ws, sid, sh, o, dt, ev)
 		"glasurofen", "wiegesieb":
@@ -453,7 +453,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 			if o.type == "glasurofen":
 				sh.status = "Schürt das Feuer" if not (o.inp as Array).is_empty() else "Wartet am Ofen auf polierte Ziegel"
 			else:
-				sh.status = "Schaukelt die Wiege" if int(o.ton) > 0 else "Wartet am Wiegesieb auf Ton"
+				sh.status = "Schaukelt die Wiege" if int(o.ton) > 0 else "Wartet am Schüttelsieb auf Ton"
 		"saenfte":
 			var i := _crew_index(ws, sid, job)
 			if i >= Cfg.LITTER_BEARERS:
@@ -473,7 +473,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
 				return
 			sh.status = {"handkurbel": "Kurbelt", "tretrad": "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.shabti_rpm(sh)),
-				"wasserrad": "Pflegt das Nil-Wasserrad"}[o.type]
+				"wasserrad": "Pflegt das Strömungsrad"}[o.type]
 		"hantelbank", "laufband":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum Training"
@@ -506,7 +506,7 @@ static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary
 		ev.append(["obj", cr])
 		return
 	if rack < 0:
-		sh.status = "Wartet: keine fertigen Ziegel in Reichweite" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formenregal in Reichweite"
+		sh.status = "Wartet: keine fertigen Ziegel in Reichweite" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formgestell in Reichweite"
 		return
 	if not _move(ws, sh, ws.objects[rack].pos, dt):
 		sh.status = "Holt fertige Ziegel"
@@ -522,7 +522,7 @@ static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary,
 	var need := _nearest(ws, sh.pos, post.pos, "rack", _rack_needs_clay)
 	if int(sh.clay) <= 0:
 		if need < 0:
-			sh.status = "Wartet: alle Formen voll" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formenregal in Reichweite"
+			sh.status = "Wartet: alle Formen voll" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formgestell in Reichweite"
 			return
 		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
 		if not _move(ws, sh, bank, dt):
@@ -551,7 +551,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 	if int(o.ton) <= 0 and int(sh.clay) <= 0:
 		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
 		if not _move(ws, sh, bank, dt):
-			sh.status = "Holt Ton für die Siebschale"
+			sh.status = "Holt Ton für die Waschpfanne"
 			sh.timer = scoop_time(sh)
 			return
 		sh.status = "Schöpft Ton"
@@ -559,7 +559,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 			sh.clay = clay_cap(ws, sh)
 		return
 	if not _move(ws, sh, o.pos, dt):
-		sh.status = "Trägt %s kg Ton zur Siebschale" % PowerSim._n(int(sh.clay) / 1000.0) if int(sh.clay) > 0 else "Läuft zur Siebschale"
+		sh.status = "Trägt %s kg Ton zur Waschpfanne" % PowerSim._n(int(sh.clay) / 1000.0) if int(sh.clay) > 0 else "Läuft zur Waschpfanne"
 		return
 	if int(sh.clay) > 0:
 		sh.clay = int(sh.clay) - GoldSim.pour(o, int(sh.clay))

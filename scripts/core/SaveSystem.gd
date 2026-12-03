@@ -150,6 +150,11 @@ static func migrate(d: Dictionary) -> Dictionary:
 		# Marktangebote ohne Spezialgebiet neu würfeln (World füllt leere Angebote auf)
 		d.offers = []
 		v = 7
+	if v < 8:
+		# 0.9.10: Spieler-Kennungen (eigener Fortschritt hängt nicht mehr am Namen); alte Einträge übernimmt, wer zuerst mit dem Namen kommt
+		if not d.has("ids"):
+			d["ids"] = {}
+		v = 8
 	d["save_version"] = v
 	return d
 

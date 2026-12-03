@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.9"
-const SAVE_VERSION := 7
-const NET_PROTOCOL := 25
+const GAME_VERSION := "0.9.10"
+const SAVE_VERSION := 8
+const NET_PROTOCOL := 26
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -110,19 +110,19 @@ const HUT_SEATS := 3
 const TRADER_AWAY := 120.0           # [V] „Nächster Händler in ca. 2 Minuten“
 const TRADER_STAY := 240.0           # [V] „Ein Händler legt am Nil-Kai an – 4 Min. zum Handeln!“
 const TRADER_UNLOCK := 2000          # [A] ab so vielen Ziegeln kommen Händler
-const TRADER_NAMES := ["Händlerin Tiye", "Kapitän Ahmose"]   # [V]
+const TRADER_NAMES := ["Händlerin Nebet", "Kapitän Huni"]   # [V]
 const TRADER_PRICE_VAR := 0.2        # [A] „Die Preise ändern sich bei jedem Besuch“ (±20 %)
 ## Karten: coins = Münzen beim Annehmen; need = Waren, die zum Kai gebracht werden müssen
 ## (m<Sorte> = Ziegel dieser Sorte, gold = Goldplättchen, clay = Gramm Ton). Grundpreise [V], Texte eigen.
 const TRADER_CARDS := {
-	"goldhandschuhe": {"name": "Vergoldete Handschuhe", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "gloves",
+	"goldhandschuhe": {"name": "Goldfäustlinge", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "gloves",
 		"desc": "Selten! Prunkhandschuhe aus Pharaos eigener Schatzkammer, besetzt mit einem blauen Skarabäus. Mit ihnen setzt du 4 Ziegel pro Klick – glitzernd.",
 		"coins": 2400, "need": {"gold": 50, "m3": 75}},
-	"ras_almanach": {"name": "Ras Almanach", "kind": "WISSEN · FÜR ALLE", "icon": "book",
-		"desc": "Für alle: Sonnentrocknungs-Wissen steigt um eine Stufe. Ein Bündel Schriftrollen voller Kniffe, wie Ziegel in der Sonne schneller trocken werden.",
+	"ras_almanach": {"name": "Sonnenkalender", "kind": "WISSEN · FÜR ALLE", "icon": "book",
+		"desc": "Für alle: Trockenkunde steigt um eine Stufe. Ein Bündel Schriftrollen voller Kniffe, wie Ziegel in der Sonne schneller trocken werden.",
 		"coins": 3200, "need": {}},
-	"sonnenobelisk": {"name": "Sonnenobelisk", "kind": "BAUPLAN · FÜRS TEAM", "icon": "obelisk",
-		"desc": "Ein goldüberzogener Obelisk, der die Sonnenwärme bündelt: Formen bis 7 m entfernt trocknen 60 % schneller. Sobald ihr den Bauplan habt, baut ihr ihn mit dem Hammer.",
+	"sonnenobelisk": {"name": "Glutnadel", "kind": "BAUPLAN · FÜRS TEAM", "icon": "obelisk",
+		"desc": "Eine schlanke, vergoldete Steinnadel, die Sonnenglut sammelt: Formen bis 7 m entfernt trocknen 60 % schneller. Sobald ihr den Bauplan habt, baut ihr sie mit dem Hammer.",
 		"coins": 1850, "need": {"m4": 15, "clay": 75000}},
 }
 const GLOVES_PER_CLICK := 4          # [V] Vergoldete Handschuhe
@@ -256,53 +256,53 @@ const CATEGORIES := [
 	["pyramide", "Pyramide"], ["monumente", "Monumente"], ["ausruhen", "Ausruhen & Trainieren"], ["spass", "Spaß und Chaos"]]
 
 const PLANS := {
-	"rack":   {"name": "Formenregal ×4", "cat": "ton", "cost": 65, "step": 5, "unlock": 0,
+	"rack":   {"name": "Formgestell ×4", "cat": "ton", "cost": 65, "step": 5, "unlock": 0,
 		"short": "Ein Gestell mit vier Ziegelformen.", "desc": "Jede Form fasst 600 g Lehm. Mit Rechtsklick pustest du drauf und beschleunigst das Trocknen."},
-	"fan":    {"name": "Standventilator", "cat": "ton", "cost": 150, "step": 50, "unlock": 50,
+	"fan":    {"name": "Wedelständer", "cat": "ton", "cost": 150, "step": 50, "unlock": 50,
 		"short": "Verdoppelt das Trocknungstempo der Formen davor.", "desc": "Papyrusflügel auf einem Ständer wedeln Luft nach vorn: Formen davor trocknen doppelt so schnell."},
-	"hopper": {"name": "Tontrichter", "cat": "ton", "cost": 400, "step": 150, "unlock": 300,
+	"hopper": {"name": "Lehmtrichter", "cat": "ton", "cost": 400, "step": 150, "unlock": 300,
 		"short": "Fasst 20 kg Ton und füllt damit leere Formen in der Nähe.", "desc": "Nimmt bis zu 20 kg Ton auf und verteilt ihn von selbst auf leere Formen im Umkreis von 3,5 m. Befüllen mit der Lehmschale oder über ein Band mit Tonklumpen."},
 	"lehmhaufen": {"name": "Lehmhaufen", "cat": "ton", "cost": 150, "step": 50, "unlock": 400,
 		"short": "Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg.",
-		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Tontrichter. Preis [A]."},
+		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter. Preis [A]."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 40, "unlock": 300,
 		"short": "Reib Lehmziegel von Hand blank: doppelter Wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
-	"polierrad": {"name": "Polierrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
+	"polierrad": {"name": "Schleifrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
 		"short": "Poliert automatisch, solange Shabti die Speichen drehen.",
 		"desc": "Setz Shabti an die Speichen: Je mehr Mannschaft, desto schneller (jeder weitere bringt etwas weniger). Eine Welle am Eingangskasten treibt es zusätzlich an. Bänder füllen den Eingang mit Lehmziegeln und leeren den Ausgang. F öffnet die Upgrades."},
-	"schreiberbank": {"name": "Schreiberbank", "cat": "veredeln", "cost": 900, "step": 100, "unlock": 1000,
+	"schreiberbank": {"name": "Ritzbank", "cat": "veredeln", "cost": 900, "step": 100, "unlock": 1000,
 		"short": "Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert.",
 		"desc": "Leg einen Lehmziegel auf (Linksklick) und schnitz ihn: E gedrückt halten und die Maus bewegen. Geschnitzte Ziegel zahlen auf der Pyramide dreifach. Ein Shabti an der Bank schnitzt von selbst."},
-	"glasurofen": {"name": "Glasurofen", "cat": "veredeln", "cost": 2800, "step": 400, "unlock": 2601, "grid": true,
+	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2800, "step": 400, "unlock": 2601, "grid": true,
 		"short": "Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert.",
 		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen."},
-	"druckpresse": {"name": "Druckerpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
+	"druckpresse": {"name": "Musterpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
 		"short": "Prägt Ziegeln per Wellenkraft im Takt ein Muster ein.",
 		"desc": "Drückt jedem Lehmziegel eine Hieroglyphenreihe ein – bei 16 U/min einen alle 10 s. Läuft nur mit Welle und gibt geschnitzte Ziegel (×3) aus."},
 	# --- Gold [V v5 1:47:20 / 1:52:50]: Preise [V], Texte eigen; 2. Exemplar 312 / 2.100 / 180 [V] ---
-	"siebschale": {"name": "Siebschale", "cat": "gold", "cost": 250, "step": 62, "unlock": 5002, "grid": true,
+	"siebschale": {"name": "Waschpfanne", "cat": "gold", "cost": 250, "step": 62, "unlock": 5002, "grid": true,
 		"short": "Schwenk Ton im Wasser, bis Gold aufblitzt.",
 		"desc": "Ton hineinkippen und die Schale mit A / D passend zur Strömung hin- und herschwenken – dabei kommen Goldsplitter zum Vorschein. Bänder können Ton bringen und Splitter abholen; ein Shabti kann das auch, nur gemächlicher."},
-	"goldtiegel": {"name": "Goldschmiedetiegel", "cat": "gold", "cost": 1500, "step": 600, "unlock": 5002, "grid": true,
+	"goldtiegel": {"name": "Goldschmelze", "cat": "gold", "cost": 1500, "step": 600, "unlock": 5002, "grid": true,
 		"short": "Überzieht Ziegel mit geschmolzenem Gold: ×30 auf der Pyramide.",
 		"desc": "Goldsplitter in die Schale, Ziegel in den Korb. Ist die Glut heiß genug (Rechtsklick facht an, Shabti schaffen bis 75 %), schmilzt das Gold und überzieht die Ziegel einen nach dem anderen. Ab 85 % Weißglut brauchst du 25 % weniger Gold. F öffnet die Upgrades."},
-	"goldtruhe": {"name": "Goldtruhe", "cat": "gold", "cost": 150, "step": 30, "unlock": 5002, "grid": true,
+	"goldtruhe": {"name": "Schatzkiste", "cat": "gold", "cost": 150, "step": 30, "unlock": 5002, "grid": true,
 		"short": "Ein sicherer Aufbewahrungsort für Goldplättchen.",
 		"desc": "Linksklick mit Gold in den Händen legt alles hinein, mit leeren Händen nimmst du dir bis zu 100 Goldplättchen heraus."},
-	"wiegesieb": {"name": "Wiegesieb", "cat": "gold", "cost": 2500, "step": 300, "unlock": 9236, "grid": true, "power": true,
+	"wiegesieb": {"name": "Schüttelsieb", "cat": "gold", "cost": 2500, "step": 300, "unlock": 9236, "grid": true, "power": true,
 		"short": "Wäscht Gold aus dem Ton, angetrieben über eine Welle.",
 		"desc": "Hängt an einer Welle und schwenkt den Ton selbst: 100 g/s bei 16 U/min, Höchsttempo bei 32 U/min. Ton oben hinein, Goldplättchen aus der Schale holen."},
-	"karren": {"name": "Königlicher Karren", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
+	"karren": {"name": "Ziegelschubkarre", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
 		"short": "Ein Schiebewagen für bis zu 90 Ziegel.", "desc": "E schiebt den Karren. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 260, "step": 40, "unlock": 400,
 		"short": "Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide.",
 		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
 	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 4, "unlock": 0, "grid": true,
 		"short": "Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein.", "desc": "Linksklick legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
-	"lager": {"name": "Lagerhaus", "cat": "transport", "cost": 400, "step": 20, "unlock": 1000, "grid": true,
+	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 400, "step": 20, "unlock": 1000, "grid": true,
 		"short": "Großlager für 400 Ziegel, an Förderbänder anschließbar.",
 		"desc": "Bänder, die hineinzeigen, füllen es; Bänder, die von ihm wegführen, leeren es. Linksklick legt Ziegel ab, E nimmt sie. Darf auf der Pyramide stehen – blockiert dort aber die Ziegel darunter."},
-	"rollsteig": {"name": "Königlicher Rollsteig", "cat": "transport", "cost": 20, "step": 0, "unlock": 200, "line": true,
+	"rollsteig": {"name": "Schiebeweg", "cat": "transport", "cost": 20, "step": 0, "unlock": 200, "line": true,
 		"short": "Ein rollender Weg, der dich in Pfeilrichtung trägt.", "desc": "Zieh eine Linie (linke Maustaste gedrückt halten und ziehen). Wer draufsteht, gleitet in Pfeilrichtung. R dreht den Pfeil, Strg kehrt ihn um."},
 	# --- Antrieb [V v5 1:06:20 / 1:31:50] ---------------------------------------
 	"welle": {"name": "Welle", "cat": "antrieb", "cost": 4, "step": 0, "unlock": 1500, "line": true, "shaft": true,
@@ -320,18 +320,18 @@ const PLANS := {
 	"wellenaufsatz": {"name": "Wellenaufsatz", "cat": "antrieb", "cost": 40, "step": 0, "unlock": 1500, "shaft": true,
 		"short": "Führt eine Welle eine Pyramidenstufe hinauf.",
 		"desc": "Vor eine Pyramidenstufe setzen, mit R zur Stufe drehen: Die Welle läuft eine Stufe hinauf."},
-	"tempo": {"name": "Tempo-Zahnräder", "cat": "antrieb", "cost": 80, "step": 0, "unlock": 2000, "shaft": true,
+	"tempo": {"name": "Übersetzungsrad", "cat": "antrieb", "cost": 80, "step": 0, "unlock": 2000, "shaft": true,
 		"short": "Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades).",
 		"desc": "Die Kraft kommt von der Seite, an der die Welle ankommt. F öffnet die Einstellung: Übersetzung von ÷2 bis ×3, mit Upgrades bis ×8."},
-	"wasserrad": {"name": "Nil-Wasserrad", "cat": "antrieb", "cost": 1600, "step": 400, "unlock": 3500, "grid": true, "power": true,
+	"wasserrad": {"name": "Strömungsrad", "cat": "antrieb", "cost": 1600, "step": 400, "unlock": 3500, "grid": true, "power": true,
 		"short": "Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung.",
 		"desc": "Läuft ohne Pause, solange der Nil fließt: Am Ufer gebaut liefert es 8 U/min und 256 Belastung. Mit zwei Shabti als Pfleger bis zu 40 % mehr."},
 	# Maschinen, die Antrieb brauchen
-	"schlammrad": {"name": "Nil-Schlammrad", "cat": "ton", "cost": 977, "step": 200, "unlock": 2000, "grid": true, "power": true,
+	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 977, "step": 200, "unlock": 2000, "grid": true, "power": true,
 		"short": "Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen.",
 		"desc": "Am Flussufer bauen und per Welle antreiben: schleudert Lehm in Formen im Umkreis von 3,5 m. Braucht 6 Belastung je U/min – schnellere Welle, schnelleres Rad."},
 	"tonschoepfer": {"name": "Tonschöpfer", "cat": "ton", "cost": 2400, "step": 400, "unlock": 6000, "grid": true, "power": true,
-		"short": "Wie das Schlammrad, nur größer: liefert Ton für ganze Bandstraßen.",
+		"short": "Wie das Schlammschöpfrad, nur größer: liefert Ton für ganze Bandstraßen.",
 		"desc": "Am Flussufer bauen und per Welle antreiben: schöpft Ton und legt ihn als Klumpen (1 kg) auf Bänder, die von ihm wegführen. Braucht 12 Belastung je U/min. Werte [A]."},
 	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 2500, "grid": true, "power": true,
 		"short": "Bläst per Wellenkraft Luft auf die Formen davor.",
@@ -339,12 +339,12 @@ const PLANS := {
 	"brennofen": {"name": "Brennofen", "cat": "ton", "cost": 1200, "step": 200, "unlock": 2000, "grid": true,
 		"short": "Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell.",
 		"desc": "Ein kleiner Lehmofen voller Glut. Formen in 2,4 m trocknen viermal so schnell; mit Ventilatoren zusammen etwas weniger als die Summe."},
-	"zahnradhand": {"name": "Zahnradhand", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3000, "grid": true, "power": true,
+	"zahnradhand": {"name": "Greifarm", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3000, "grid": true, "power": true,
 		"short": "Greift per Wellenkraft fertige Ziegel aus den Formen vor sich.",
-		"desc": "Per Welle antreiben. Pflückt fertige Ziegel aus dem Formenregal vor ihr und legt sie hinter sich ab: auf ein Band, in eine Kiste oder ein Lager. 8 Belastung je U/min."},
-	"schilfband": {"name": "Schilfband", "cat": "foerder", "cost": 3, "step": 0, "unlock": 400, "line": true,
-		"short": "Ein Band aus Schilf, das Ziegel und Ton weiterträgt.", "desc": "Linke Maustaste gedrückt ziehen: verlegen · R: Richtung · Strg: umkehren. Ein Band nimmt nur von hinten auf; zum Zusammenführen gibt es den Merger. Ziegel am Bandende warten, bis vorne Platz ist (Kiste, Lager oder nächstes Band)."},
-	"rampe": {"name": "Förderrampe", "cat": "foerder", "cost": 15, "step": 0, "unlock": 600,
+		"desc": "Per Welle antreiben. Pflückt fertige Ziegel aus dem Formgestell vor ihm und legt sie hinter sich ab: auf ein Band, in eine Kiste oder ein Lager. 8 Belastung je U/min."},
+	"schilfband": {"name": "Binsenband", "cat": "foerder", "cost": 3, "step": 0, "unlock": 400, "line": true,
+		"short": "Ein geflochtenes Band aus Binsen, das Ziegel und Ton weiterträgt.", "desc": "Linke Maustaste gedrückt ziehen: verlegen · R: Richtung · Strg: umkehren. Ein Band nimmt nur von hinten auf; zum Zusammenführen gibt es den Merger. Ziegel am Bandende warten, bis vorne Platz ist (Kiste, Lager oder nächstes Band)."},
+	"rampe": {"name": "Bandrampe", "cat": "foerder", "cost": 15, "step": 0, "unlock": 600,
 		"short": "Führt ein Band eine Stufe hinauf oder hinab.", "desc": "Vor eine Stufe setzen und mit R in Fahrtrichtung drehen: zeigt sie auf die Stufe, geht es hinauf; zeigt sie von der Stufe weg, geht es hinunter."},
 	"splitter": {"name": "Splitter", "cat": "foerder", "cost": 40, "step": 0, "unlock": 800,
 		"short": "Teilt einen Bandstrom auf drei Ausgänge auf.", "desc": "Nimmt von hinten auf und gibt reihum nach vorne, links und rechts ab – wo gerade Platz ist."},
@@ -353,35 +353,35 @@ const PLANS := {
 	"sortierer": {"name": "Sortierer", "cat": "foerder", "cost": 90, "step": 0, "unlock": 1200,
 		"short": "Leitet jede Ziegelsorte an den gewünschten Ausgang.", "desc": "E stellt für die Ziegelsorte in deiner Hand (sonst polierte Ziegel) den Ausgang um: vorne, links oder rechts."},
 	# Monumente [V v2 28:50, v5 2:27:20]: mit Ziegeln füllen; der Segen hängt von der Qualität der Ziegel ab
-	"obelisk": {"name": "Obelisk des Ra", "cat": "monumente", "cost": 300, "step": 0, "unlock": 0, "unique": true, "need": 151,
-		"blessing": "Ras Segen", "effect": "Trocknet +%d %%", "base": 25.0,
-		"short": "Mit Ziegeln gefüllt beschleunigt er dauerhaft das Trocknen.",
-		"desc": "Eine 23 m hohe Steinsäule zu Ehren des Sonnengotts. Sind alle 151 Ziegel drin, trocknet beim ganzen Team alles dauerhaft 25 % schneller. Edlere Ziegel verstärken den Segen – nur polierte +34 %, nur glasierte +60 %, nur goldene +279 %. Nur einer pro Team."},
-	"anubis": {"name": "Statue des Anubis", "cat": "monumente", "cost": 800, "step": 0, "unlock": 0, "unique": true, "need": 228,
-		"blessing": "Flinkheit des Anubis", "effect": "Gehen & Klettern +%d %%", "base": 12.0,
-		"short": "Mit Ziegeln gefüllt macht sie das Team dauerhaft flinker.",
-		"desc": "Der schakalköpfige Gott behält die Baustelle im Blick. Sind alle 228 Ziegel drin, gehen und klettern alle dauerhaft 12 % schneller. Edlere Ziegel verstärken den Segen. Nur eine pro Team."},
-	"tempel": {"name": "Tempel des Ptah", "cat": "monumente", "cost": 1500, "step": 0, "unlock": 3000, "unique": true, "need": 407,
-		"blessing": "Handwerk des Ptah", "effect": "Veredeln +%d %%", "base": 25.0,
-		"short": "Mit Ziegeln gefüllt beschleunigt er dauerhaft das Veredeln.",
-		"desc": "Ein Tempeltor für den Schutzgott der Handwerker. Sind alle 407 Ziegel drin, gehen Polieren, Schnitzen, Glasieren und Prägen dauerhaft 25 % schneller. Edlere Ziegel verstärken den Segen. Nur einer pro Team."},
-	"sphinx": {"name": "Große Sphinx", "cat": "monumente", "cost": 2500, "step": 0, "unlock": 6000, "unique": true, "need": 460,
-		"blessing": "Gunst der Sphinx", "effect": "Münzen pro Pyramidenziegel +%d %%", "base": 15.0,
+	"obelisk": {"name": "Sonnensäule", "cat": "monumente", "cost": 300, "step": 0, "unlock": 0, "unique": true, "need": 151,
+		"blessing": "Sonnengunst", "effect": "Trocknet +%d %%", "base": 25.0,
+		"short": "Mit Ziegeln gefüllt beschleunigt sie dauerhaft das Trocknen.",
+		"desc": "Eine 23 m hohe Steinsäule zu Ehren des Sonnengotts. Sind alle 151 Ziegel drin, trocknet beim ganzen Team alles dauerhaft 25 % schneller. Edlere Ziegel verstärken den Segen – nur polierte +34 %, nur glasierte +60 %, nur goldene +279 %. Nur eine pro Team."},
+	"anubis": {"name": "Schakalwächter", "cat": "monumente", "cost": 800, "step": 0, "unlock": 0, "unique": true, "need": 228,
+		"blessing": "Schakalschritt", "effect": "Gehen & Klettern +%d %%", "base": 12.0,
+		"short": "Mit Ziegeln gefüllt macht er das Team dauerhaft flinker.",
+		"desc": "Der schakalköpfige Gott behält die Baustelle im Blick. Sind alle 228 Ziegel drin, gehen und klettern alle dauerhaft 12 % schneller. Edlere Ziegel verstärken den Segen. Nur einer pro Team."},
+	"tempel": {"name": "Handwerkertor", "cat": "monumente", "cost": 1500, "step": 0, "unlock": 3000, "unique": true, "need": 407,
+		"blessing": "Meisterhand", "effect": "Veredeln +%d %%", "base": 25.0,
+		"short": "Mit Ziegeln gefüllt beschleunigt es dauerhaft das Veredeln.",
+		"desc": "Ein Tempeltor für den Schutzgott der Handwerker. Sind alle 407 Ziegel drin, gehen Polieren, Schnitzen, Glasieren und Prägen dauerhaft 25 % schneller. Edlere Ziegel verstärken den Segen. Nur eins pro Team."},
+	"sphinx": {"name": "Löwenwächter", "cat": "monumente", "cost": 2500, "step": 0, "unlock": 6000, "unique": true, "need": 460,
+		"blessing": "Löwengunst", "effect": "Münzen pro Pyramidenziegel +%d %%", "base": 15.0,
 		"short": "Mit Ziegeln gefüllt bringt jeder Pyramidenziegel mehr Münzen.",
-		"desc": "Ein ruhender Löwenkörper mit Königskopf. Sind alle 460 Ziegel drin, bringt jeder Ziegel auf der Pyramide dauerhaft 15 % mehr Münzen. Edlere Ziegel verstärken den Segen. Nur eine pro Team."},
-	"koloss": {"name": "Koloss des Ramses", "cat": "monumente", "cost": 4000, "step": 0, "unlock": 10000, "unique": true, "need": 755,
-		"blessing": "Stärke des Ramses", "effect": "+%d Ziegel pro Stapel", "base": 3.0,
+		"desc": "Ein ruhender Löwenkörper mit Königskopf. Sind alle 460 Ziegel drin, bringt jeder Ziegel auf der Pyramide dauerhaft 15 % mehr Münzen. Edlere Ziegel verstärken den Segen. Nur einer pro Team."},
+	"koloss": {"name": "Steinkönig", "cat": "monumente", "cost": 4000, "step": 0, "unlock": 10000, "unique": true, "need": 755,
+		"blessing": "Königskraft", "effect": "+%d Ziegel pro Stapel", "base": 3.0,
 		"short": "Mit Ziegeln gefüllt kann jeder mehr Ziegel tragen.",
 		"desc": "Ein thronender Steinkönig. Sind alle 755 Ziegel drin, trägt jeder dauerhaft 3 Ziegel mehr – mit lauter goldenen sogar 33. Nur einer pro Team."},
 	"hantelbank": {"name": "Hantelbank", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Hier trainierst du Stärke.", "desc": "E: Kombo-Training. Stärke erhöht, wie viele Ziegel du tragen kannst."},
 	"laufband": {"name": "Laufband", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Hier trainierst du Tempo.", "desc": "E: Kombo-Training. Tempo erhöht deine Laufgeschwindigkeit."},
-	"sonnensegel": {"name": "Sonnensegel", "cat": "ausruhen", "cost": 30, "step": 10, "unlock": 0,
+	"sonnensegel": {"name": "Schattentuch", "cat": "ausruhen", "cost": 30, "step": 10, "unlock": 0,
 		"short": "Ein Tuch auf vier Pfosten spendet Schatten zum Abkühlen.", "desc": "Im Schatten darunter sinkt deine Hitze. In der Sonne zu arbeiten treibt sie nach oben."},
 	"wasserkrug": {"name": "Wasserkrug", "cat": "ausruhen", "cost": 25, "step": 10, "unlock": 0,
 		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
-	"schilfliege": {"name": "Schilfliege", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
+	"schilfliege": {"name": "Ruhematte", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
 		"short": "E: kurz hinlegen und ausgeruht aufstehen.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
 	# Teeküche [V Preis 150 (v5 2:25:54), Ablauf v2 0:55:46–0:56:50]; Name und Texte eigen, Folgepreis [A]
 	"herd": {"name": "Teeküche", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
@@ -389,39 +389,39 @@ const PLANS := {
 		"desc": "E: Zutaten aus dem Teamvorrat wählen und ins Glas gießen (Wasser kostet nichts). Rechtsklick facht das Feuer an, dann braut es schneller. Fertig gibt es ein Tablett mit vier Gläsern: nimm es mit E, stell es ab, wo die anderen sind, und jeder trinkt per Linksklick. Jedes Getränk wirkt eine Weile – ein schlecht gemischtes hat eine Nebenwirkung."},
 	"tablett": {"name": "Tablett", "cat": "ausruhen", "cost": 0, "step": 0, "unlock": 0, "hidden": true,
 		"short": "Gläser zum Verteilen.", "desc": "Kommt aus der Teeküche."},
-	"garderobe": {"name": "Garderobe", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
+	"garderobe": {"name": "Spiegelecke", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
 		"short": "Wähl vor dem Bronzespiegel deine Schuh- und Handschuhfarbe.",
 		"desc": "E: Vor den Bronzespiegel treten und Handschuh- und Schuhfarbe wählen. Alle sehen, was du trägst."},
 	# --- Spaß und Chaos [V v5 0:54: Name, Preis; Texte eigen] -----------------------------------
 	# Horn: frei ab 500 Ziegeln [V vI 0:12:29] (bis 0.9.6 fälschlich ab 0)
-	"horn": {"name": "Horn des Pharaos", "cat": "spass", "cost": 350, "step": 100, "unlock": 500,
+	"horn": {"name": "Weckhorn", "cat": "spass", "cost": 350, "step": 100, "unlock": 500,
 		"short": "Ein kräftiger Ton spornt das ganze Team an.",
 		"desc": "E: hineinblasen. Eine Minute lang trocknen alle Formen 25 % schneller und alle laufen 15 % schneller; danach braucht das Horn 3 Minuten Pause (Werte geschätzt)."},
 	# Sänfte [V Preis 250, frei ab 400 (vI 0:12:29, 0:19:07)]; Name eigen, Folgepreis und Bedienung [A]
 	"saenfte": {"name": "Prunksänfte", "cat": "spass", "cost": 250, "step": 80, "unlock": 400,
 		"short": "Vier Shabti tragen dich – ein Peitschenknall macht ihnen Beine.",
 		"desc": "Setz vier Shabti als Träger an die Sänfte (Linksklick mit einem Shabti in der Hand). E: einsteigen. Du lenkst, die Träger laufen in ihrem eigenen Tempo – der langsamste gibt es vor. Knall mit der Peitsche, dann laufen alle vier eine Weile schneller; übertreib es, und sie setzen dich ab. Unter dem Baldachin ist Schatten. E oder Leertaste: aussteigen (Werte geschätzt)."},
-	"bastet": {"name": "Bastet, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 0,
+	"bastet": {"name": "Miu, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 0,
 		"short": "Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen.",
 		"desc": "E: streicheln. 30 Sekunden lang schnurrt sie, und Formen in 6 m trocknen 50 % schneller (Werte geschätzt)."},
-	"palmenschleuder": {"name": "Palmenschleuder", "cat": "spass", "cost": 120, "step": 40, "unlock": 0,
+	"palmenschleuder": {"name": "Palmenwippe", "cat": "spass", "cost": 120, "step": 40, "unlock": 0,
 		"short": "Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert.",
 		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
-	"conga": {"name": "Conga-Trommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 0,
+	"conga": {"name": "Tanztrommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 0,
 		"short": "Trommelst du, reihen sich die Shabti tanzend hinter dir ein.",
 		"desc": "Eine Bechertrommel. Mit [E] aufheben, mit [LMB] spielen: Shabti in der Nähe lassen fallen, was sie tragen, und tanzen dir in einer Reihe hinterher. Noch einmal [LMB], und sie halten an."},
-	"tonkatapult": {"name": "Tonkatapult", "cat": "spass", "cost": 700, "step": 200, "unlock": 0,
+	"tonkatapult": {"name": "Lehmschleuder", "cat": "spass", "cost": 700, "step": 200, "unlock": 0,
 		"short": "Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb.",
-		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt es auf einen Schlag alle leeren Formen in 10 m – findet es keine, wirft es den Ton in eine Siebschale oder ein Wiegesieb (Werte geschätzt)."},
-	"taubenschlag": {"name": "Taubenschlag", "cat": "spass", "cost": 2800, "step": 800, "unlock": 3000,
+		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt sie auf einen Schlag alle leeren Formen in 10 m – findet sie keine, wirft sie den Ton in eine Waschpfanne oder ein Schüttelsieb (Werte geschätzt)."},
+	"taubenschlag": {"name": "Brieftaubenturm", "cat": "spass", "cost": 2800, "step": 800, "unlock": 3000,
 		"short": "Brieftauben bringen Ziegel Stück für Stück nach oben.",
-		"desc": "Fasst 20 Ziegel (von Hand, Band oder Zahnradhand). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
+		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
 	# --- Pyramide [V v5 0:25:00] --------------------------------------------------------------
-	"ziegeltribok": {"name": "Ziegeltribok", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 400, "unlock": 1200,
+	"ziegeltribok": {"name": "Ziegelblide", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 400, "unlock": 1200,
 		"short": "Wirft ganze Ziegelladungen auf die Pyramide.",
-		"desc": "Fasst 20 Ziegel (von Hand, Band oder Zahnradhand). Alle 5 s schleudert es eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
+		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 5 s schleudert sie eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
 	# Steinrampe [V v5 0:25:00: Preis 25, „eine Stufe hoch, drei Blöcke lang“, Karren fahren hinauf, Zickzack]; Preisaufschlag [A]
-	"steinrampe": {"name": "Steinrampe", "cat": "pyramide", "cost": 25, "step": 5, "unlock": 0, "grid": true,
+	"steinrampe": {"name": "Stufenrampe", "cat": "pyramide", "cost": 25, "step": 5, "unlock": 0, "grid": true,
 		"short": "Ein schräger Steinweg eine Stufe hinauf – auch mit Karren.",
 		"desc": "Drei Felder lang, steigt um eine Pyramidenstufe. R dreht sie in die Richtung, in die es hinaufgeht. Oben rollst du seitlich auf die nächste Stufe; mehrere Rampen im Zickzack bringen dich samt Karren nach oben."},
 	# Baugerüste [V Preise 40/70, Folgepreis ×1,08, beide ohne Freischaltgrenze (vS 1:04:49)]; Namen eigen
@@ -430,20 +430,20 @@ const PLANS := {
 		"desc": "Zwei mal zwei Felder, auf Höhe der Stufe, auf die du zeigst, und nach außen über die Kante gebaut. Auf das Deck passen Bänder, Lager, Maschinen und Wurfgeräte. Abreißen geht erst, wenn nichts mehr darauf steht und niemand darauf ist. Jedes weitere Gerüst kostet 8 % mehr."},
 	"geruest_breit": {"name": "Breites Baugerüst", "cat": "pyramide", "cost": 70, "step": 0, "mult": DECK_PRICE_MULT, "unlock": 0, "grid": true,
 		"short": "Doppelt so lang wie das Baugerüst – genug Platz für große Gebäude.",
-		"desc": "Vier Felder entlang der Stufenkante und zwei nach außen. Zusammen mit der Stufe dahinter trägt es auch ein Lager oder einen Ziegeltribok. Abreißen erst, wenn es leer ist. Jedes weitere breite Gerüst kostet 8 % mehr."},
+		"desc": "Vier Felder entlang der Stufenkante und zwei nach außen. Zusammen mit der Stufe dahinter trägt es auch ein Lager oder eine Ziegelblide. Abreißen erst, wenn es leer ist. Jedes weitere breite Gerüst kostet 8 % mehr."},
 	# Schrägaufzug [V Preis 200, frei ab 800]; Name eigen, Folgepreis ×1,08 wie bei den Gerüsten [A]
 	"schlittenaufzug": {"name": "Schrägaufzug", "cat": "pyramide", "cost": 200, "step": 0, "mult": DECK_PRICE_MULT, "unlock": 800, "grid": true,
 		"short": "Ein Käfig auf Kufen zieht dich samt getragenem Gebäude die Pyramide hinauf.",
 		"desc": "Gehört an den Fuß einer Pyramidenseite und zeigt von selbst zur Pyramide. E: einsteigen – der Käfig fährt die Stufen hinauf bis zur obersten fertigen Stufe darüber und kommt leer zurück. Was du trägst, fährt mit: Ziegel oder ein aufgehobenes Gebäude (Tempo geschätzt)."},
-	"meissel": {"name": "Maurermeißel", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
+	"meissel": {"name": "Ziegelbrecher", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
 		"short": "Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren.",
 		"desc": "Einmal kaufen, dann mit dem Hammer auswählen: Linksklick auf einen Pyramidenziegel schlägt ihn heraus. Nur Ziegel, auf denen nichts liegt."},
 	# Eigene Ergänzung auf Spielerwunsch (nicht im Original belegt)
 	"nilkai": {"name": "Nil-Kai", "cat": "transport", "cost": 0, "step": 0, "unlock": 0, "unique": true, "hidden": true,
 		"short": "Hier legen die Händlerboote an.", "desc": "Anlegestelle am Nil: Alle paar Minuten kommt ein Händler mit drei Angeboten. Nimm eine Karte an und bring die Waren per Förderband oder von Hand zum Kai. Das Boot wartet nicht!"},
-	"sonnenobelisk": {"name": "Sonnenobelisk", "cat": "ton", "cost": 600, "step": 200, "unlock": 0, "trader": true,
+	"sonnenobelisk": {"name": "Glutnadel", "cat": "ton", "cost": 600, "step": 200, "unlock": 0, "trader": true,
 		"short": "Formen bis 7 m entfernt trocknen 60 % schneller.",
-		"desc": "Ein goldüberzogener Obelisk, der die Sonnenwärme bündelt. Nur baubar, wenn ihr den Bauplan beim Nilhändler gekauft habt. Baupreis [A]."},
+		"desc": "Eine schlanke, vergoldete Steinnadel, die Sonnenglut sammelt. Nur baubar, wenn ihr den Bauplan beim Nilhändler gekauft habt. Baupreis [A]."},
 	"schattenhuette": {"name": "Schattenhütte", "cat": "ausruhen", "cost": 90, "step": 30, "unlock": 0,
 		"short": "E: Hinsetzen – Schatten und Ventilator.", "desc": "Ein kleiner Lehmraum mit Dach, Sitzbank und Fächer. Drinnen bist du im Schatten; wer sich setzt, kühlt doppelt so schnell ab. Platz für 3."},
 }
@@ -459,32 +459,32 @@ static func plan_price(plan_id: String, owned: int) -> int:
 # --- Ziegelbasar ------------------------------------------------------------
 ## [V] Namen und erste Preise aus dem Original, Texte eigen; spätere Stufenpreise [A].
 const TEAM_UPGRADES := {
-	"bronzehanteln": {"name": "Bronzehanteln", "max": 5, "costs": [600, 1500, 4000, 10000, 25000],
+	"bronzehanteln": {"name": "Kupfergewichte", "max": 5, "costs": [600, 1500, 4000, 10000, 25000],
 		"text": "Alle sammeln beim Training ×%s Erfahrung.", "vals": [1, 2, 5, 10, 20, 40]},
-	"sonnentrocknung": {"name": "Sonnentrocknungs-Wissen", "max": 5, "costs": [200, 500, 1200, 3000, 7500],
+	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 500, 1200, 3000, 7500],
 		"text": "Formen trocknen um %s %% schneller.", "vals": [0, 20, 40, 60, 80, 100]},
-	"shabti_zauber": {"name": "Shabti-Zauber", "max": 3, "costs": [600, 1800, 5000],
+	"shabti_zauber": {"name": "Belebungsformel", "max": 3, "costs": [600, 1800, 5000],
 		"text": "Shabti: +%s %% Tempo und Traglast.", "vals": [0, 25, 50, 75]},
-	"geschmierte_rollen": {"name": "Geschmierte Rollen", "max": 3, "costs": [400, 1200, 3600],
+	"geschmierte_rollen": {"name": "Talgachsen", "max": 3, "costs": [400, 1200, 3600],
 		"text": "Förderbänder: +%s %% Tempo.", "vals": [0, 25, 50, 75]},
-	"weite_reichweite": {"name": "Weite Reichweite", "max": 4, "costs": [300, 800, 2000, 5000],
+	"weite_reichweite": {"name": "Wurfarm", "max": 4, "costs": [300, 800, 2000, 5000],
 		"text": "Wurfweite für Ziegel: %s m · Setzweite +1,5 m.", "vals": [9, 12, 15, 18, 21]},
 }
 const PERSONAL_UPGRADES := {
-	"handfaecher": {"name": "Papyrus-Handfächer", "max": 2, "costs": [15, 150],
+	"handfaecher": {"name": "Palmwedel", "max": 2, "costs": [15, 150],
 		"text": "Rechte Maustaste: Formen vor dir trocknen beim Fächeln %s-mal so schnell.", "vals": [0, 2.5, 4]},
 	"amphore": {"name": "Amphore", "max": 6, "costs": [60, 250, 900, 2500, 6000, 15000],
 		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 12, 16, 24, 32]},
-	"lange_arme": {"name": "Lange Arme", "max": 4, "costs": [25, 200, 800, 3000],
+	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 800, 3000],
 		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 13, 16, 20]},
-	"zus_haende": {"name": "Zusätzliche Hände", "max": 4, "costs": [300, 1200, 4000, 12000],
+	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 12000],
 		"text": "%s Ziegel pro Klick (nur aus deinem eigenen Stapel).", "vals": [1, 2, 3, 4, 5]},
 }
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]
 
 # --- Shabti --------------------------------------------------------------------
 const SHABTI_MARKET_UNLOCK := 400       # [V] "OPENS AT 400 BRICKS"
-const SHABTI_TIERS := ["Ton", "Faience", "Lapis"]   # [V] Clay/Faience/Lapis Shabti
+const SHABTI_TIERS := ["Ton", "Fayence", "Lapis"]   # [V] Clay/Faience/Lapis Shabti; deutsche Schreibweise seit 0.9.10
 const SHABTI_TIER_COLORS := [Color(0.72, 0.42, 0.25), Color(0.25, 0.72, 0.66), Color(0.18, 0.28, 0.75)]
 const SHABTI_STAT_RANGE := [[1, 4], [3, 6], [5, 8]]  # [A]
 const SHABTI_BASE_PRICE := [60, 500, 900]           # [A] ergibt ~120 / ~860 / ~1.400 [V]
@@ -613,20 +613,20 @@ const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Mer
 	"Bener", "Djehuti", "Khui", "Nakht", "Merit", "Paser", "Teti", "Sitre", "Henut", "Rumathra", "Kawab", "Hesy", "Neferu", "Satamun"]
 ## [V] Namen aus dem Original, Wirkung [A] wo nicht ablesbar
 const SHABTI_TRAITS := {
-	"feine_haende": {"name": "Feine Hände", "good": true, "desc": "Poliert 30 % schneller"},
-	"vorsaenger": {"name": "Arbeitslied-Vorsänger", "good": true, "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
-	"thoths_hand": {"name": "Thoths Hand", "good": true, "desc": "Fähigkeit wächst doppelt so schnell"},
-	"lastentraeger": {"name": "Lastenträger", "good": true, "desc": "Trägt 2 Ziegel mehr"},
-	"flinke_fuesse": {"name": "Flinke Füße", "good": true, "desc": "Läuft 20 % schneller"},
-	"brotbauch": {"name": "Brotbauch", "good": false, "desc": "Will 30 % mehr Lohn"},
-	"traege": {"name": "Träge", "good": false, "desc": "Arbeitet 15 % langsamer"},
+	"feine_haende": {"name": "Zartgefühl", "good": true, "desc": "Poliert 30 % schneller"},
+	"vorsaenger": {"name": "Taktgeber", "good": true, "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
+	"thoths_hand": {"name": "Schnelllerner", "good": true, "desc": "Fähigkeit wächst doppelt so schnell"},
+	"lastentraeger": {"name": "Breite Schultern", "good": true, "desc": "Trägt 2 Ziegel mehr"},
+	"flinke_fuesse": {"name": "Leichtfuß", "good": true, "desc": "Läuft 20 % schneller"},
+	"brotbauch": {"name": "Vielfraß", "good": false, "desc": "Will 30 % mehr Lohn"},
+	"traege": {"name": "Schlafmütze", "good": false, "desc": "Arbeitet 15 % langsamer"},
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
 	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},
 	"krugtraeger": {"name": "Krugträger", "good": true, "spec": true, "desc": "Trägt 50 % mehr Lehm pro Gang"},
 	"meistermaurer": {"name": "Meistermaurer", "good": true, "spec": true, "desc": "Trägt beim Bauen doppelt so viele Ziegel und setzt sie 50 % schneller"},
 	"laufbursche": {"name": "Laufbursche", "good": true, "spec": true, "desc": "Läuft beim Schleppen und Bauen 40 % schneller"},
 	"goldwaescher": {"name": "Goldwäscher", "good": true, "spec": true, "desc": "Siebt Gold 100 % schneller"},
-	"meisterpolierer": {"name": "Meisterpolierer", "good": true, "spec": true, "desc": "Poliert 100 % schneller (Polierstein und Polierrad)"},
+	"meisterpolierer": {"name": "Meisterpolierer", "good": true, "spec": true, "desc": "Poliert 100 % schneller (Polierstein und Schleifrad)"},
 	"kraftsportler": {"name": "Kraftsportler", "good": true, "spec": true, "desc": "Trainiert an Hantelbank und Laufband 100 % schneller"},
 	"tretradlaeufer": {"name": "Tretradläufer", "good": true, "spec": true, "desc": "Dreht das Tretrad 50 % schneller"},
 }

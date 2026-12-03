@@ -6,6 +6,8 @@ signal changed
 const PATH := "user://settings.cfg"
 
 var player_name := "Spieler"
+## Zufällige Kennung dieses Spiels (0.9.10): Daran hängt der eigene Fortschritt in einer Welt, nicht am Namen.
+var player_id := ""
 var persist := true          # false bei Testläufen (--name/--autotest): echte settings.cfg nicht überschreiben
 var mouse_sensitivity := 0.12
 var fov := 75.0
@@ -163,8 +165,10 @@ func load_settings() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(PATH) != OK:
 		player_name = "Spieler%d" % (randi() % 900 + 100)
+		_ensure_player_id()
 		return
 	player_name = cf.get_value("player", "name", player_name)
+	player_id = str(cf.get_value("player", "id", ""))
 	last_join = cf.get_value("player", "last_join", "")
 	mouse_sensitivity = cf.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	fov = cf.get_value("video", "fov", fov)
@@ -193,6 +197,7 @@ func load_settings() -> void:
 	if cf.has_section("tut"):
 		for k in cf.get_section_keys("tut"):
 			tut_progress[k] = int(cf.get_value("tut", k, 0))
+	_ensure_player_id()   # erst nach allen Werten, weil es speichert
 
 ## „Erste Schritte“ je Welt: Server-Stand und lokale Sicherung zusammenführen.
 ## Gibt die Bits zurück, die nur lokal bekannt sind (der Server soll sie übernehmen).
@@ -205,11 +210,19 @@ func merge_tut(world_name: String, server_bits: int) -> int:
 		save_settings()
 	return local & ~server_bits
 
+## Legt beim ersten Start eine zufällige Kennung an und speichert sie.
+func _ensure_player_id() -> void:
+	if player_id != "":
+		return
+	player_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	save_settings()
+
 func save_settings() -> void:
 	if not persist:
 		return
 	var cf := ConfigFile.new()
 	cf.set_value("player", "name", player_name)
+	cf.set_value("player", "id", player_id)
 	cf.set_value("player", "last_join", last_join)
 	cf.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cf.set_value("video", "fov", fov)

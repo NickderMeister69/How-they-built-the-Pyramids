@@ -15,6 +15,8 @@ func _ready() -> void:
 		Settings.persist = false   # Testläufe ändern die gespeicherten Einstellungen nicht
 	if _args.has("name"):
 		Settings.player_name = _args.name
+	if _args.has("pid"):   # Tests: eigene Spieler-Kennung (zwei Fenster am selben PC)
+		Settings.player_id = str(_args.pid)
 	Net.join_failed.connect(_on_join_failed)
 	Net.server_lost.connect(func(): leave_to_menu("Verbindung zum Host verloren.", true))
 	if _args.has("host"):

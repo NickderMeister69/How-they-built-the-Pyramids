@@ -35,7 +35,7 @@ func _ready() -> void:
 	ch.add_child(_coins)
 	cb.custom_minimum_size = Vector2(170, 0)
 	head.add_child(cb)
-	v.add_child(_section("TEAM-VERBESSERUNGEN", "für alle · bezahlt aus der Teamkasse"))
+	v.add_child(_section("TEAM-VERBESSERUNGEN", "wirkt für alle · die Teamkasse zahlt"))
 	_team_row = HBoxContainer.new()
 	_team_row.add_theme_constant_override("separation", 12)
 	v.add_child(_team_row)
@@ -83,7 +83,7 @@ func _card(kind: String, id: String, u: Dictionary, lvl: int, tag: String) -> Pa
 	var t := Ui.label(name, 19, Color(0.98, 0.85, 0.55))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var lt := Ui.label("%s · LEVEL %d/%d" % [tag, lvl, int(u.max)], 11, Color(0.45, 0.7, 1.0))
+	var lt := Ui.label("%s · Stufe %d/%d" % [tag, lvl, int(u.max)], 11, Color(0.45, 0.7, 1.0))
 	lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(lt)
 	var val = u.vals[shown]

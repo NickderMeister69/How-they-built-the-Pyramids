@@ -47,7 +47,7 @@ func _ready() -> void:
 	var t := Ui.label("BAUPLÄNE", 40)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tv.add_child(t)
-	var st := Ui.label("THE BUILDER'S HAMMER · BUILT WHERE YOU AIM · PAID FROM THE TEAM WALLET", 13, Color(0.45, 0.35, 0.25))
+	var st := Ui.label("Baumeisterhammer · Linksklick setzt den Bau ans Fadenkreuz · die Teamkasse zahlt", 13, Color(0.45, 0.35, 0.25))
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tv.add_child(st)
 	var cb := PanelContainer.new()
@@ -101,7 +101,7 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("h_separation", 12)
 	_grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(_grid)
-	_desc = Ui.label("Wähl einen Bauplan, dann baut ein Linksklick ihn dort, wo du hinzielst – bezahlt aus der Teamkasse. Fahr über eine Karte, um mehr zu lesen.", 15)
+	_desc = Ui.label("Wähl einen Bauplan, dann baut ein Linksklick ihn dort, wo du hinzielst. Die Kosten gehen von der Teamkasse ab. Fahr über eine Karte, um mehr zu lesen.", 15)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_desc.custom_minimum_size = Vector2(1100, DESC_HEIGHT)

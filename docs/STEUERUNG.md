@@ -18,6 +18,7 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 | Fallen lassen | G |
 | Drehen | R |
 | Abreißen / Shabti absetzen (halten) | Q |
+| Gebäude aufheben (halten) | T |
 | Hände | 1 |
 | Lehmschale | 2 |
 | Baumeisterhammer | 3 |
@@ -27,9 +28,12 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 | Übersicht (halten) | Tab |
 | Chat | Enter |
 | Pausemenü | Esc |
+| Konsole (wenn der Host sie erlaubt) | ^ |
 
 ## Gut zu wissen
 - Mit Ziegeln in der Hand zeigt eine Vorschau, wo der Ziegel auf der Pyramide landet.
-- Die Taste für „Ansicht wechseln“ schaltet durch: Ego, Third-Person von hinten, Third-Person von vorne.
+- „Ansicht wechseln“ schaltet durch: Ego, Third-Person von hinten, Third-Person von vorne.
+- Gebäude versetzen: T auf einem Gebäude gedrückt halten (mit jedem Werkzeug), dann trägst du es samt Inhalt. Eine Vorschau zeigt den neuen Platz (grün frei, rot blockiert). Linksklick setzt es ab, R dreht, Q gedrückt halten packt es ein. Monumente, Händlerstände, Karren und Trommel bleiben stehen.
+- Die Konsole (^) geht nur, wenn der Host sie unter Einstellungen → Spiel erlaubt. Befehle stehen in `docs/KONSOLE.md`.
 
-Stand: Version 0.8.4 (aus `GAME_VERSION` in scripts/core/Cfg.gd)
+Erzeugt aus den Spieldaten, Version 0.9.10 (`tools\docs.ps1`). Nicht von Hand ändern.

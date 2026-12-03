@@ -1,5 +1,7 @@
 # Feature-Matrix – Referenzspiel vs. Nachbau
 
+> **Update 0.9.10:** Alle Anzeigenamen sind jetzt eigene (Liste alt → neu in `docs/NAMENSLISTE.md`). In dieser Matrix stehen in den älteren Zeilen noch die Originalnamen bzw. unsere früheren Namen, damit der Abgleich mit den Videos möglich bleibt. Globus und Weltrangliste am Spielende sind gestrichen (brauchen einen Server, 0-€-Budget).
+
 > **Update 0.9.3:** Steinrampe (Reiter „Pyramide“). Neue, weichere eigene Sounds; Lautstärke für Effekte und Stimmen getrennt, Ton ganz aus.
 >
 > **Update 0.9.2:** Mechaniken und Werte bleiben am Original ausgerichtet; Kartentexte, Namensvorschläge und der Titel auf der Prestige-Karte sind jetzt eigene Formulierungen. Die Spalte „Original“ beschreibt weiter das Referenzspiel.

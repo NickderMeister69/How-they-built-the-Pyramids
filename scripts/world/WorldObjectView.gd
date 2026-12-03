@@ -1349,7 +1349,7 @@ func _process(delta: float) -> void:
 func _name() -> String:
 	if Cfg.PLANS.has(type):
 		return str(Cfg.PLANS[type].name)
-	return {"basar": "Ziegelbasar", "schabti_markt": "Shabti-Markt"}.get(type, type)
+	return {"basar": "Werkbude", "schabti_markt": "Shabti-Markt"}.get(type, type)
 
 ## {title, sub, sub_color, lines:[[taste, text], ...]}
 func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:

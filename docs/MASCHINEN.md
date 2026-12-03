@@ -1,21 +1,52 @@
 # Maschinen-Upgrades
 
-Schau eine Maschine an und drück F. Upgrades bezahlt ihr aus der Teamkasse, sie gelten für diese eine Maschine.
+Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nur für diese eine Maschine. Jede Spalte steigt für sich auf.
 
-## Polierrad
+## Schleifrad
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Polierzeit | Sekunden pro Ziegel. | 2 s → 1,4 s → 0,9 s → 0,6 s | 1.200 / 2.500 / 4.000 |
+| Polierzeit | Wie lange ein Ziegel am Rad braucht. | 2 s/Ziegel → 1,4 s/Ziegel → 0,9 s/Ziegel → 0,6 s/Ziegel | 1.200 / 2.500 / 4.000 |
 | Behälter | Ziegel, die Ein- und Ausgang fassen. | ×1 → ×2 → ×4 | 600 / 1.200 |
-| Mannschaft | Shabti-Plätze, die er bietet – jeder weitere Shabti bringt etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 2.500 / 5.000 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 2.500 / 5.000 |
 
-## Goldschmiedetiegel
+## Goldschmelze
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Tiegel | Flüssiges Gold, das der Topf fasst, und Goldsplitter, die die Schale nimmt (beides wächst). | 40 Goldsplitter → 80 Goldsplitter → 120 Goldsplitter | 800 / 2.400 |
-| Gusszeit | Sekunden pro vergoldetem Ziegel. | 2 s → 1,5 s → 1 s | 1.500 / 4.000 |
+| Schmelztopf | Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können. | 40 Goldsplitter → 80 Goldsplitter → 120 Goldsplitter | 800 / 2.400 |
+| Vergoldedauer | So lange dauert es, bis ein Ziegel seinen Goldüberzug hat. | 2 s → 1,5 s → 1 s | 1.500 / 4.000 |
 | Hitzeverlust | Hitze, die das Feuer jede Sekunde verliert. | 4 %/s → 3 %/s → 2 %/s | 600 / 1.800 |
-| Ziegelbehälter | Ziegel, die aufs Vergolden warten, und goldene, die abgeholt werden wollen. | ×1 → ×2 → ×4 | 800 / 2.000 |
-| Mannschaft | Shabti-Plätze, die er bietet – jeder weitere Shabti bringt etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 1.500 / 4.000 |
+| Ziegelablage | Platz für Ziegel vor dem Vergolden und für fertige Goldziegel. | ×1 → ×2 → ×4 | 800 / 2.000 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 1.500 / 4.000 |
 
-Stand: Version 0.8.5 (aus `GAME_VERSION` in scripts/core/Cfg.gd)
+## Fayenceofen
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Brenndauer | Wie lange ein Ziegel im Feuer bleibt. | 3 s/Ziegel → 2 s/Ziegel → 1,5 s/Ziegel → 1 s/Ziegel | 2.000 / 5.000 / 10.000 |
+| Ladung | Polierte Ziegel, die auf einmal hineinpassen (der Ausgang fasst das Dreifache). | 20 Ziegel → 30 Ziegel → 45 Ziegel → 60 Ziegel | 1.500 / 3.500 / 7.000 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze | 4.000 |
+
+## Musterpresse
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Takt | Ziegel pro Minute bei gleicher Drehzahl. | ×1 → ×1,5 → ×2,2 | 2.500 / 8.000 |
+| Prägeplatte | Schlechteste Qualität, die die Platte prägt – die beste ist immer 100 %. | 85 % → 90 % → 95 % | 2.000 / 6.000 |
+
+## Waschpfanne
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Waschtempo | Wie schnell der Schlamm beim vollen Schwenk fortgespült wird. | ×1 → ×1,3 → ×1,5 → ×2 | 400 / 1.200 / 3.000 |
+| Goldgehalt | Goldsplitter, die ein Kilo Ton im Schnitt hergibt. | 4 Splitter/kg → 4,6 Splitter/kg → 5,2 Splitter/kg → 5,8 Splitter/kg | 600 / 1.800 / 4.000 |
+| Tonbehälter | Ton, der aufs Waschen wartet. | 6 kg → 12 kg → 24 kg | 200 / 600 |
+| Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 60 Goldsplitter → 120 Goldsplitter → 250 Goldsplitter | 150 / 450 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 1 Platz → 2 Plätze | 1.500 |
+
+## Schüttelsieb
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Schaukeltempo | Wie schnell die Wiege schaukelt und den Ton wäscht. | ×1 → ×1,5 → ×2 → ×2,5 | 2.000 / 6.000 / 12.000 |
+| Goldgehalt | Goldsplitter, die ein Kilo Ton im Schnitt hergibt. | 3 Splitter/kg → 3,4 Splitter/kg → 3,8 Splitter/kg | 2.000 / 6.000 |
+| Tonbehälter | Ton, der aufs Waschen wartet. | 12 kg → 24 kg → 48 kg | 500 / 1.500 |
+| Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 120 Goldsplitter → 250 Goldsplitter → 500 Goldsplitter | 400 / 1.200 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 3.000 / 6.000 |
+
+Erzeugt aus den Spieldaten, Version 0.9.10 (`tools\docs.ps1`). Nicht von Hand ändern.

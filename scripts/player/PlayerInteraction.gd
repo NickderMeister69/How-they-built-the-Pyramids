@@ -334,7 +334,7 @@ func belt_tip(w: World, k: int) -> Dictionary:
 				parts.append("%s → %s" % [Cfg.MAT_NAMES[m].capitalize(), BeltSim.SIDE_NAMES[int(t.rule.get(str(m), 0))]])
 			tp.sub = " · ".join(parts.slice(0, 2))
 		_:
-			tp.sub = "%d Ziegel · %s" % [items.size(), "Band läuft %d %% schneller" % int(Cfg.TEAM_UPGRADES.geschmierte_rollen.vals[w.state.team_lvl("geschmierte_rollen")]) if w.state.team_lvl("geschmierte_rollen") > 0 else "Geschmierte Rollen im Basar machen es schneller"]
+			tp.sub = "%d Ziegel · %s" % [items.size(), "Band läuft %d %% schneller" % int(Cfg.TEAM_UPGRADES.geschmierte_rollen.vals[w.state.team_lvl("geschmierte_rollen")]) if w.state.team_lvl("geschmierte_rollen") > 0 else "Talgachsen aus der Werkbude machen es schneller"]
 	if player.tool == Player.TOOL_HAMMER:
 		var cost := int(Cfg.PLANS[t.t].cost)
 		var refund := cost if w.state.play_time - float(t.get("t0", 0.0)) <= Cfg.SELL_FULL_REFUND_S else cost / 2
@@ -436,17 +436,17 @@ var chisel_cell := -1
 func _update_chisel(w: World, hit: Dictionary, reach: float) -> void:
 	chisel_cell = -1
 	if hit.is_empty() or (hit.position as Vector3).distance_to(player.camera.global_position) > reach + 1.0:
-		tip = {"title": "Maurermeißel", "sub": "Zeig auf einen Ziegel der Pyramide", "lines": []}
+		tip = {"title": "Ziegelbrecher", "sub": "Zeig auf einen Ziegel der Pyramide", "lines": []}
 		return
 	var cell := w.state.layout.world_to_cell((hit.position as Vector3) - (hit.normal as Vector3) * (Cfg.BRICK * 0.5))
 	if cell < 0 or w.state.placed[cell] == 0:
-		tip = {"title": "Maurermeißel", "sub": "Zeig auf einen Ziegel der Pyramide", "lines": []}
+		tip = {"title": "Ziegelbrecher", "sub": "Zeig auf einen Ziegel der Pyramide", "lines": []}
 		return
 	chisel_cell = cell
 	var ok := w.state.can_chisel(cell)
 	w.pyramid.show_ghost(cell, ok)
 	var owned := int(w.state.plans_bought.get("meissel", 0)) > 0
-	tip = {"title": "Maurermeißel · %s" % Cfg.MAT_NAMES[int(w.state.placed[cell])],
+	tip = {"title": "Ziegelbrecher · %s" % Cfg.MAT_NAMES[int(w.state.placed[cell])],
 		"sub": ("Der Ziegel geht dabei verloren." if owned else "Einmalig %s Münzen, danach gratis. Der Ziegel geht dabei verloren." % Ui.fmt(int(Cfg.PLANS.meissel.cost))) if ok else "Darauf liegt noch ein Ziegel",
 		"lines": [["Linksklick", "Herausschlagen"]] if ok else []}
 

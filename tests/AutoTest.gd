@@ -88,6 +88,8 @@ func _client_run() -> void:
 	await wait(1.0)
 	check(world.state != null and world.state.layout.total == 23426, "Snapshot empfangen, Pyramide hat 23.426 Zellen")
 	check(world.roster.size() == 2 and world.players_root.get_child_count() == 2, "Beide Spieler im Roster und gespawnt")
+	# 0.9.10: Gast tritt mit eigener Kennung bei (--pid), bekommt aber keine Kennungen geschickt
+	check(world.my_name() == "Gast" and world.state.ids.is_empty() and Settings.player_id == "gast_autotest", "Kennung: Gast heißt Gast, keine Kennungen im Snapshot")
 	var rack := _first("rack")
 	# 1. Ziegel: schöpfen, gießen, pusten, nehmen, setzen
 	await _fill_bowl()
@@ -165,18 +167,18 @@ func _client_run() -> void:
 	world.req_buy_upgrade.rpc_id(1, "pers", "handfaecher")
 	world.req_buy_upgrade.rpc_id(1, "team", "sonnentrocknung")
 	await wait(0.5)
-	check(world.state.pers_lvl(world.my_name(), "handfaecher") == 1 and world.state.team_lvl("sonnentrocknung") == 1, "Basar: Handfächer und Sonnentrocknungs-Wissen gekauft")
+	check(world.state.pers_lvl(world.my_name(), "handfaecher") == 1 and world.state.team_lvl("sonnentrocknung") == 1, "Basar: Handfächer und Trockenkunde gekauft")
 	# Bauen mit dem Hammer
 	var site := Vector3(20, 0, -78)
 	await goto(site + Vector3(0, 0.1, -4))
 	var n_racks: int = world.state.plans_bought.get("rack", 0)
 	world.req_build.rpc_id(1, "rack", site, 0.0)
 	await wait(0.4)
-	check(int(world.state.plans_bought.get("rack", 0)) == int(n_racks) + 1, "Formenregal ×4 gebaut")
+	check(int(world.state.plans_bought.get("rack", 0)) == int(n_racks) + 1, "Formgestell ×4 gebaut")
 	world.req_build.rpc_id(1, "obelisk", Vector3(30, 0, -88), 0.0)
 	await wait(0.4)
 	var ob := _first("obelisk")
-	check(ob >= 0, "Obelisk des Ra gebaut")
+	check(ob >= 0, "Sonnensäule gebaut")
 	world.req_build.rpc_id(1, "obelisk", Vector3(-30, 0, -88), 0.0)
 	await wait(0.4)
 	check(int(world.state.plans_bought.get("obelisk", 0)) == 1, "Nur ein Obelisk pro Team")
@@ -186,7 +188,7 @@ func _client_run() -> void:
 	world.req_monument_add.rpc_id(1, ob)
 	await wait(0.5)
 	check(world.state.blessings.has("obelisk") and is_equal_approx(world.state.dry_mult(), 1.2 * 1.25), "Obelisk vollendet: Segen des Ra auf dem Client aktiv")
-	check(is_equal_approx(float(world.state.blessings.obelisk), 1.0) and WorldState.blessing_text("obelisk", world.state.blessings.obelisk) == "Ras Segen · Trocknet +25 %", "Segensstärke (Qualität ×1.0) auf dem Client: „Ras Segen · Trocknet +25 %“")
+	check(is_equal_approx(float(world.state.blessings.obelisk), 1.0) and WorldState.blessing_text("obelisk", world.state.blessings.obelisk) == "Sonnengunst · Trocknet +25 %", "Segensstärke (Qualität ×1.0) auf dem Client: „Sonnengunst · Trocknet +25 %“")
 	# Polierstein
 	world.req_chat.rpc_id(1, "TEST_POLISH")
 	await wait(0.6)
@@ -486,7 +488,7 @@ func _belt_run() -> void:
 	var coins0 := world.state.coins
 	world.req_belt_line.rpc_id(1, "schilfband", a, b, 1)
 	await wait(0.5)
-	check(world.state.belts.size() == 5 and world.state.coins == coins0 - 15 and world.belts.tiles.size() == 5, "Schilfband ×5 verlegt (-15), auf dem Client sichtbar")
+	check(world.state.belts.size() == 5 and world.state.coins == coins0 - 15 and world.belts.tiles.size() == 5, "Binsenband ×5 verlegt (-15), auf dem Client sichtbar")
 	world.req_build.rpc_id(1, "crate", BeltSim.tile_center(world.state, BeltSim.key(-15, -27, 0)) + Vector3(0.4, 0, 0.3), 0.0)
 	await wait(0.5)
 	var cr := -1
@@ -516,7 +518,7 @@ func _belt_run() -> void:
 	await goto(lpos + Vector3(0, 0.1, 5))
 	world.req_build.rpc_id(1, "lager", lpos, 0.0)
 	await wait(0.5)
-	check(_first("lager") >= 0, "Lagerhaus gebaut")
+	check(_first("lager") >= 0, "Ziegelspeicher gebaut")
 
 func _power_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_POWER")
@@ -546,7 +548,7 @@ func _power_run() -> void:
 				if (o.pos as Vector3).distance_to(BeltSim.tile_center(world.state, BeltSim.key(-26, j + 1, 0))) < 2.0:
 					rack = oid
 	check(crank >= 0 and wheel >= 0 and rack >= 0 and world.state.shafts.size() == 3 and world.power_view.pieces.size() == 3,
-		"Handkurbel, 3 Wellen, Schlammrad und Regal gebaut, Wellen auf dem Client sichtbar [%d %d %d %d]" % [crank, wheel, rack, world.state.shafts.size()])
+		"Handkurbel, 3 Wellen, Schlammschöpfrad und Regal gebaut, Wellen auf dem Client sichtbar [%d %d %d %d]" % [crank, wheel, rack, world.state.shafts.size()])
 	if crank < 0 or wheel < 0 or rack < 0:
 		return
 	await wait(0.5)
@@ -560,7 +562,7 @@ func _power_run() -> void:
 	for m in world.state.objects[rack].molds:
 		if int(m.state) != WorldState.MOLD_EMPTY or int(m.clay) > 0:
 			poured += 1
-	check(poured >= 1, "Schlammrad hat Lehm in die Formen geschleudert (%d)" % poured)
+	check(poured >= 1, "Schlammschöpfrad hat Lehm in die Formen geschleudert (%d)" % poured)
 	var mid := BeltSim.key(-28, j, 0)
 	world.req_shaft_remove.rpc_id(1, mid)
 	await wait(0.3)
@@ -569,7 +571,7 @@ func _power_run() -> void:
 		world.req_crank.rpc_id(1, crank)
 		await wait(0.25)
 	pw = world.state.power.get("o", {}).get(wheel, [0, 0, 0, 0])
-	check(world.state.shafts.has(mid) and world.state.shafts[mid].t == "tempo" and int(pw[3]) == 1, "Tempo-Zahnräder ×2 → überlastet, gestoppt")
+	check(world.state.shafts.has(mid) and world.state.shafts[mid].t == "tempo" and int(pw[3]) == 1, "Übersetzungsrad ×2 → überlastet, gestoppt")
 	world.req_gear_ratio.rpc_id(1, mid, 0.5)
 	for i in 8:
 		world.req_crank.rpc_id(1, crank)
@@ -589,7 +591,7 @@ func _refine_run() -> void:
 	for oid in world.state.objects:
 		if world.state.objects[oid].type == "polierrad":
 			rad = oid
-	check(rad >= 0 and world.views.has(rad), "Polierrad gebaut und auf dem Client sichtbar")
+	check(rad >= 0 and world.views.has(rad), "Schleifrad gebaut und auf dem Client sichtbar")
 	if rad < 0:
 		return
 	world.req_machine.rpc_id(1, rad)
@@ -614,7 +616,7 @@ func _refine_run() -> void:
 			await wait(0.3)
 			if (world.state.objects[rad].out as Array).size() >= 1:
 				break
-	check((world.state.objects[rad].out as Array).size() >= 1, "Shabti schiebt, Polierrad poliert (%d fertig)" % (world.state.objects[rad].out as Array).size())
+	check((world.state.objects[rad].out as Array).size() >= 1, "Shabti schiebt, Schleifrad poliert (%d fertig)" % (world.state.objects[rad].out as Array).size())
 	await goto(pos + Vector3(0, 0.1, 2.5))
 	world.req_machine.rpc_id(1, rad)
 	await wait(0.5)
@@ -640,12 +642,12 @@ func _gold_run() -> void:
 		match str(world.state.objects[oid].type):
 			"siebschale": sb = oid
 			"goldtiegel": tg = oid
-	check(sb >= 0 and tg >= 0 and world.views.has(sb) and world.views.has(tg), "Siebschale und Goldschmiedetiegel gebaut und sichtbar")
+	check(sb >= 0 and tg >= 0 and world.views.has(sb) and world.views.has(tg), "Waschpfanne und Goldschmelze gebaut und sichtbar")
 	if sb < 0 or tg < 0:
 		return
 	world.req_pour.rpc_id(1, sb)
 	await wait(0.4)
-	check(int(world.state.objects[sb].ton) == 3000, "Lehmschale in die Siebschale gegossen (3 kg)")
+	check(int(world.state.objects[sb].ton) == 3000, "Lehmschale in die Waschpfanne gegossen (3 kg)")
 	for i in 14:
 		world.req_sieve_hit.rpc_id(1, sb, 3, i + 1)
 		await wait(0.22)
@@ -682,7 +684,7 @@ func _trader_run() -> void:
 	var lv := world.state.team_lvl("sonnentrocknung")
 	world.req_trade.rpc_id(1, ia, true)
 	await wait(0.6)
-	check(ia >= 0 and world.state.team_lvl("sonnentrocknung") == lv + 1 and int(world.state.trader.active) == -1, "Ras Almanach angenommen: Sonnentrocknung +1 auf dem Client")
+	check(ia >= 0 and world.state.team_lvl("sonnentrocknung") == lv + 1 and int(world.state.trader.active) == -1, "Sonnenkalender angenommen: Sonnentrocknung +1 auf dem Client")
 	for i in (world.state.trader.offers as Array).size():
 		if str(world.state.trader.offers[i].id) == "sonnenobelisk":
 			io = i
@@ -693,7 +695,7 @@ func _trader_run() -> void:
 	world.req_kai_deliver.rpc_id(1, kai)
 	await wait(0.5)
 	check(int(world.state.trader.active) >= 0 and int(world.state.trader.got.get("m4", 0)) == 2 and (inv().stack as Array).is_empty(),
-		"Sonnenobelisk angenommen, 2 goldene Ziegel von Hand am Kai abgegeben")
+		"Glutnadel angenommen, 2 goldene Ziegel von Hand am Kai abgegeben")
 
 func _reroll_run() -> void:
 	var m := _first("schabti_markt")
@@ -722,7 +724,7 @@ func _ramp_run() -> void:
 	world.req_build.rpc_id(1, "steinrampe", c + Vector3(0.4, 0, -0.3), WorldState.yaw_of_dir(0) + 0.3)
 	await wait(0.6)
 	var r := _first("steinrampe")
-	check(r >= 0, "Steinrampe gebaut (Client)")
+	check(r >= 0, "Stufenrampe gebaut (Client)")
 	if r < 0:
 		return
 	var o: Dictionary = ws.objects[r]
@@ -777,7 +779,7 @@ func _deck_run() -> void:
 	world.req_build.rpc_id(1, "fan", BeltSim.tile_center(ws, tiles[3]), 0.0)
 	await wait(0.6)
 	var fan := _first("fan")
-	check(fan >= 0 and absf((ws.objects[fan].pos as Vector3).y - mid.y) < 0.05, "Standventilator steht auf dem Gerüst (Client)")
+	check(fan >= 0 and absf((ws.objects[fan].pos as Vector3).y - mid.y) < 0.05, "Wedelständer steht auf dem Gerüst (Client)")
 	world.req_sell.rpc_id(1, dk)
 	await wait(0.5)
 	check(ws.objects.has(dk), "Gerüst mit Gebäude darauf lässt sich nicht abreißen")
@@ -953,7 +955,7 @@ func _fun_run() -> void:
 	await wait(0.6)
 	var horn := _first("horn")
 	var cat := _first("bastet")
-	check(horn >= 0 and cat >= 0, "Horn des Pharaos und Bastet gebaut")
+	check(horn >= 0 and cat >= 0, "Weckhorn und Miu gebaut")
 	if horn < 0 or cat < 0:
 		return
 	await goto(Vector3(-30, 0.1, -88.0))
@@ -967,7 +969,7 @@ func _fun_run() -> void:
 	await goto(Vector3(-33, 0.1, -88.0))
 	world.req_pet.rpc_id(1, cat)
 	await wait(0.5)
-	check(float(world.state.objects[cat].get("purr_until", 0.0)) > world.state.play_time, "Bastet gestreichelt: sie schnurrt (Client)")
+	check(float(world.state.objects[cat].get("purr_until", 0.0)) > world.state.play_time, "Miu gestreichelt: sie schnurrt (Client)")
 	# Conga-Trommel: aufheben, Shabti tanzen Polonaise, wieder anhalten
 	world.req_build.rpc_id(1, "conga", Vector3(-36, 0, -90), 0.0)
 	await wait(0.6)
@@ -977,7 +979,7 @@ func _fun_run() -> void:
 		if str(world.state.shabti[sid].carried_by) == "":
 			sid0 = sid
 			break
-	check(drum >= 0 and sid0 >= 0, "Conga-Trommel gebaut, ein Shabti zum Tanzen da")
+	check(drum >= 0 and sid0 >= 0, "Tanztrommel gebaut, ein Shabti zum Tanzen da")
 	if drum >= 0 and sid0 >= 0:
 		await goto(Vector3(-36, 0.1, -88.0))
 		world.req_conga_take.rpc_id(1, drum)
@@ -1000,14 +1002,14 @@ func _fun_run() -> void:
 	# Garderobe
 	world.req_look.rpc_id(1, 2, 3)
 	await wait(0.4)
-	check(world.state.ensure_player(world.my_name()).look == {"g": 2, "s": 3}, "Garderobe: Lapis-Handschuhe und Goldschuhe (Client)")
+	check(world.state.ensure_player(world.my_name()).look == {"g": 2, "s": 3}, "Spiegelecke: Lapis-Handschuhe und Goldschuhe (Client)")
 	# Ziegeltribok: von Hand befüllen, Salve landet beim Gast auf der Pyramide
 	var edge := world.state.layout.center.z - world.state.layout.base_side * Cfg.BRICK * 0.5
 	await goto(Vector3(22, 0.1, edge - 4.0))
 	world.req_build.rpc_id(1, "ziegeltribok", Vector3(20, 0, edge - 7.0), 0.0)
 	await wait(0.6)
 	var tri := _first("ziegeltribok")
-	check(tri >= 0, "Ziegeltribok gebaut")
+	check(tri >= 0, "Ziegelblide gebaut")
 	if tri >= 0:
 		world.req_chat.rpc_id(1, "TEST_REFINE")
 		await wait(0.4)
@@ -1131,14 +1133,14 @@ func _join_only() -> void:
 func _upgrade098_run() -> void:
 	var sb := _first("siebschale")
 	if sb < 0:
-		check(false, "Siebschale für den Upgrade-Test fehlt")
+		check(false, "Waschpfanne für den Upgrade-Test fehlt")
 		return
 	var coins0 := world.state.coins
 	world.req_machine_upgrade.rpc_id(1, sb, "bowl")
 	await wait(0.6)
 	var o: Dictionary = world.state.objects[sb]
 	check(int(o.up.bowl) == 1 and GoldSim.pan_cap(o) == 120 and world.state.coins == coins0 - 150,
-		"Siebschale: Schale für 150 auf 120 verbessert, Client sieht es (%d Münzen weniger)" % (coins0 - world.state.coins))
+		"Waschpfanne: Schale für 150 auf 120 verbessert, Client sieht es (%d Münzen weniger)" % (coins0 - world.state.coins))
 	var rack := _first("rack")
 	world.req_chat.rpc_id(1, "TEST_GOLDEN")
 	await wait(0.8)

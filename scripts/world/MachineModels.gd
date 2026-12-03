@@ -309,7 +309,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 ## Titel mit Gesamtstufe [V „Glasurofen · LEVEL 1/8“].
 static func _upgrade_tip(v: WorldObjectView, ws: WorldState, t: Dictionary) -> void:
 	if MachineSim.UPGRADES.has(v.type) and ws.objects.has(v.oid):
-		t.title = "%s · LEVEL %d/%d" % [t.title, MachineSim.total_level(ws.objects[v.oid]) + 1, MachineSim.max_level(v.type)]
+		t.title = "%s · Stufe %d/%d" % [t.title, MachineSim.total_level(ws.objects[v.oid]) + 1, MachineSim.max_level(v.type)]
 
 ## „Upgrades (2 bezahlbar)“ [V].
 static func _upgrade_key(v: WorldObjectView, ws: WorldState) -> String:

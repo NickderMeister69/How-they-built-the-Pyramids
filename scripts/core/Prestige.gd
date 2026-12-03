@@ -21,7 +21,7 @@ const AWARDS := [
 	["schreiber", "Der Schreiber", 2000, "carved", "%s geschnitzte Ziegel verbaut."],
 	["schlamm", "Schlammschleuderer", 1500, "clay_kg", "%s kg Lehm geschöpft."],
 	["manager", "Mittleres Management", 1500, "hired", "%s Shabti angeheuert. Alles delegiert."],
-	["basar", "Basar-Tycoon", 1000, "bazaar", "%s Münzen im Ziegelbasar ausgegeben."],
+	["basar", "Stammkunde", 1000, "bazaar", "%s Münzen in der Werkbude ausgegeben."],
 	["karren", "Karrenkapitän", 1000, "trolley", "%s Ziegel direkt aus dem Karren gesetzt."],
 ]
 

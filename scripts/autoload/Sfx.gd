@@ -17,13 +17,15 @@ const PEAK := {
 	"whip": 0.38, "horn": 0.40, "drum": 0.40, "purr": 0.28,
 }
 ## Einblendzeit in Sekunden (länger = weicherer Anschlag). Standard 8 ms.
-const ATTACK := {"step": 0.025, "place": 0.012, "thud": 0.014, "drum": 0.010, "scoop": 0.012, "click": 0.015, "gear": 0.010, "coin": 0.012, "buy": 0.012, "ready": 0.012}
+const ATTACK := {"purr": 0.04, "step": 0.025, "place": 0.012, "thud": 0.014, "drum": 0.010, "scoop": 0.012, "click": 0.015, "gear": 0.010, "coin": 0.012, "buy": 0.012, "ready": 0.012}
 ## Tiefpass nach dem Erzeugen (0–1, kleiner = dunkler/weicher). Standard 0,5 ≈ 2,4 kHz.
 const SOFT := {"step": 0.14, "thud": 0.25, "place": 0.3, "drum": 0.35, "coin": 0.6, "buy": 0.6, "ready": 0.6, "click": 0.4, "whip": 0.4}
 var _streams := {}
 var _pool: Array[AudioStreamPlayer] = []
 var _lp := 0.0
 var _lp2 := 0.0
+## Eigener Zufall mit festem Startwert: Die Klänge sind bei jedem Start gleich (Tests schwanken nicht, 0.9.10).
+var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	ensure_buses()
@@ -44,6 +46,7 @@ static func ensure_buses() -> void:
 			AudioServer.set_bus_send(i, "Master")
 
 func _build_all() -> void:
+	_rng.seed = 20261203
 	# Lehm schöpfen: nasses Schmatzen (gefiltertes Rauschen + fallender tiefer Ton)
 	_add("scoop", 0.24, func(t, d): return _lpn(0.22) * exp(-t * 13.0) + _sweep(t, 300.0, 110.0, d) * 0.6 * exp(-t * 18.0))
 	# Gießen: weiches Gluckern
@@ -74,23 +77,25 @@ func _build_all() -> void:
 	_add("ready", 0.4, func(t, d): return _bell(t, 880.0, 9.0))
 	# Peitsche: Zischen, dann Knall
 	_add("whip", 0.32, func(t, d): return _whip(t))
-	# Horn des Pharaos: warmer, tiefer Blechton mit Vibrato, langsam ein- und ausgeblendet
+	# Weckhorn: warmer, tiefer Blechton mit Vibrato, langsam ein- und ausgeblendet
 	_add("horn", 1.6, func(t, d): return _horn(t) * minf(t / 0.15, 1.0) * clampf((d - t) / 0.4, 0.0, 1.0))
-	# Trommel (Conga): zwei Schläge
+	# Tanztrommel: zwei Schläge
 	_add("drum", 0.5, func(t, d): return _sweep(t, 180.0, 110.0, 0.3) * exp(-t * 9.0) + sin(TAU * 95.0 * maxf(0.0, t - 0.18)) * exp(-maxf(0.0, t - 0.18) * 14.0) * float(t > 0.18))
-	# Bastet: Schnurren
+	# Miu (Tempelkatze): Schnurren
 	_add("purr", 1.2, func(t, d): return (sin(TAU * 26.0 * t) * 0.5 + 0.5) * (_lpn(0.1) + sin(TAU * 55.0 * t) * 0.4))
 	# Brabbel-Silben für Zurufe (tiefer = Aufseher, höher = Shabti)
 	for k in 6:
 		_streams["syl%d" % k] = _make(0.11, func(t, d): return _syl(t, d, k), 0.32)
 
 func _add(name: String, duration: float, fn: Callable) -> void:
+	_lp = 0.0   # Filter nicht vom vorigen Klang erben
+	_lp2 = 0.0
 	_streams[name] = _make(duration, fn, float(PEAK.get(name, 0.3)), float(ATTACK.get(name, 0.008)), float(SOFT.get(name, 0.5)))
 
 # --- Bausteine -------------------------------------------------------------------
 
 func _noise() -> float:
-	return randf() * 2.0 - 1.0
+	return _rng.randf() * 2.0 - 1.0
 
 ## Tiefpass-gefiltertes Rauschen: a klein = dunkel/weich, a groß = hell. Pegel wird später normiert.
 func _lpn(a: float) -> float:
@@ -99,7 +104,7 @@ func _lpn(a: float) -> float:
 
 ## Zweiter, unabhängiger Filter (für Knistern o. Ä.).
 func _crackle(p: float) -> float:
-	_lp2 = lerpf(_lp2, (_noise() if randf() < p else 0.0) * 3.0, 0.5)
+	_lp2 = lerpf(_lp2, (_noise() if _rng.randf() < p else 0.0) * 3.0, 0.5)
 	return _lp2
 
 ## Sinus, dessen Tonhöhe in d Sekunden von f0 nach f1 gleitet (phasenrichtig).

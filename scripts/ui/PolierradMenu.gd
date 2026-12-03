@@ -45,7 +45,7 @@ func _refresh() -> void:
 	var head := HBoxContainer.new()
 	_body.add_child(head)
 	head.add_child(Ui.button("✕", close_menu, 44))
-	var title := Ui.label("%s · LEVEL %d/%d · aus der Teamkasse" % [Cfg.PLANS[o.type].name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)], 26)
+	var title := Ui.label("%s · Stufe %d/%d · die Teamkasse zahlt" % [Cfg.PLANS[o.type].name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)], 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(title)
@@ -89,7 +89,7 @@ func _column(o: Dictionary, key: String) -> Control:
 	var n := Ui.label(info.name, 20)
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(n)
-	var l := Ui.label("LEVEL %d/%d" % [lvl + 1, levels.size()], 13, Color(0.45, 0.35, 0.25))
+	var l := Ui.label("Stufe %d/%d" % [lvl + 1, levels.size()], 13, Color(0.45, 0.35, 0.25))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(l)
 	var d := Ui.label(info.text, 13, Color(0.35, 0.25, 0.15))

@@ -1,6 +1,22 @@
 # Entwicklungsstand
 
-**Version 0.9.9 · 03.12.2026 · Baumenü bleibt beim Suchen gleich groß, weichere Sounds, Konsole für den Notfall**
+**Version 0.9.10 · 03.12.2026 · Eigene Namen für alles, Spielerdoku aus den Spieldaten**
+
+## Neu in 0.9.10 (getestet)
+
+Die Namensliste aus `docs/NAMENSLISTE.md` (von Nick am 03.12. mit „passt“ bestätigt) ist umgesetzt, dazu die Spielerdoku (A-015 und offene Aufgabe 14).
+- **Eigene Anzeigenamen:** Alle Baupläne, Monumente, Segen, Team- und eigene Upgrades, Shabti-Eigenschaften, Händler und Händlerkarten heißen jetzt wie in der Liste, z. B. Formgestell, Ziegelschubkarre, Werkbude, Goldschmelze, Weckhorn, Stufenrampe, Sonnensäule. Die internen IDs bleiben, deshalb laden alte Spielstände wie bisher.
+  - Wo sich das Geschlecht geändert hat (der Karren → die Ziegelschubkarre, das Tonkatapult → die Lehmschleuder, der Ziegelbasar → die Werkbude …), sind Artikel und Pronomen in Beschreibungen, Hilfe und Statuszeilen angepasst.
+  - Die Händlerin heißt **Nebet** statt Merit, weil „Merit“ schon ein Shabti-Name ist.
+  - Zusätzlich neu formuliert, weil wörtlich aus dem Original: die Unterzeile im Baumenü (vorher englisch), „bezahlt aus der Teamkasse“, die Upgrade-Spalten der Goldschmelze (Schmelztopf, Vergoldedauer, Ziegelablage), „LEVEL“ → „Stufe“ in allen Upgrade-Menüs, der Gold-Hinweis „in die Goldschmelze oder die Schatzkiste“, die Auszeichnung „Stammkunde“ (vorher Basar-Tycoon). Der Shabti-Rang heißt „Fayence“ statt „Faience“.
+  - Ein neuer Test liest alle Skripte und meldet jeden alten Namen in einem Spieltext. In Kommentaren dürfen die Originalnamen als Beleg stehen bleiben.
+- **Spielerdoku aus den Spieldaten:** `docs/BAUPLAENE.md`, `MASCHINEN.md`, `MONUMENTE.md`, `SHABTI.md` und `STEUERUNG.md` werden jetzt mit `tools\docs.ps1` erzeugt (`scripts/core/DocsGen.gd`). Damit sind auch die bisher fehlenden Einträge drin: Teeküche, Prunksänfte, Gerüste und Schrägaufzug (Folgepreis +8 %), Weckhorn ab 500, alle Upgrades aus 0.9.8, die Tasten T und ^. Ein Test schlägt fehl, wenn die Doku nicht mehr zu den Daten passt.
+- **OpenCode eingestellt** (Nick: „nutze opencode nicht mehr“). A-015 hat Claude erledigt, `docs/aufgaben/` bleibt als Verlauf.
+- **Sounds:** Der Test „Kein Sound setzt hart ein“ schlug ab und zu beim Schnurren fehl (Zufallsrauschen). Die Klänge entstehen jetzt aus einem festen Zufalls-Startwert, der Rauschfilter startet bei jedem Klang neu, und das Schnurren blendet 40 ms ein.
+- **Eigener Fortschritt hängt nicht mehr am Namen** (Wunsch von Nick): Jedes Spiel legt beim ersten Start eine zufällige Kennung an (`settings.cfg`, `[player] id`). Der Host merkt sich in der Welt, welche Kennung zu welchem Spieler gehört. Wer seinen Namen ändert, behält Upgrades, Training und Statistik. Einen Namen, der zu einer anderen Kennung gehört, bekommt niemand (Zahl dahinter). Alte Einträge ohne Kennung übernimmt, wer zuerst mit dem Namen kommt. Kennungen gehen nicht an die Gäste. Spielstand-Version 8 (Migration ergänzt `ids`).
+- **Hilfe-Datei `HILFE.md`** (Wunsch von Nick): Welt eröffnen, beitreten, welcher Beitrittscode wann passt, Problemlösungen (Firewall, UPnP, Portweiterleitung, VPN, falsche Version, Verbindung verloren, festgesteckt, Spielstände). `docs/ANLEITUNG_MULTIPLAYER.md` verweist darauf.
+- README, AGENTS und das Hauptmenü beschreiben das Projekt nicht mehr als „Nachbau“.
+- Protokoll 26. Spielstand-Version 8.
 
 ## Neu in 0.9.9 (getestet)
 
@@ -556,19 +572,20 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 2. **Shabti-Feinheiten (geplant für 0.9.11):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
-5. Spielende: alles aus dem Video umgesetzt außer Globus/Weltrangliste (online) und „Friesmeister“.
+5. **Spielende:** Alles aus dem Video ist umgesetzt bis auf den „Friesmeister“. ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). **Friesmeister offen:** Laut Prestige-Tafel (v2 ~72:30) gibt es +7.500 für „20 frieze bricks in a row on layer 6“ [V]. Plan: eine Auszeichnung für mindestens 20 geschnitzte Ziegel in einer Reihe auf einer Schicht. Dass „Friesziegel“ geschnitzte Ziegel sind und welche Schicht oder Reihe zählt, ist [A]. Vorher in den Videos nach weiteren Belegen suchen.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
 9. **Teeküche – Rest** (seit 0.9.7 gebaut): Händlerware fehlt. Belegt sind inzwischen Gerste 1.450, Ziegenmilch 3.600 und Sirup 2.700 [V] (Sirup ist bei uns noch von Anfang an frei) – Umsetzung in 0.9.11. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
 
-10. **Eigene Namen (Regel aus 0.9.2):** Namen der Baupläne, Upgrades, Segen und Shabti-Eigenschaften prüfen und wo nötig eigene finden (z. B. „Königlicher Karren“ = „Royal Trolley“). Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, konnte der Abgleich nicht erkennen. `README.md`/`AGENTS.md` beschreiben das Projekt noch als „Nachbau“. Seit 0.9.7 heißt der „Mittagsherd“ (Übersetzung von „Lunch Hearth“) vorläufig **Teeküche**. **Stand 03.12.2026:** Nick hat die Vorschlagsliste `docs/NAMENSLISTE.md` mit „passt“ bestätigt – alle Vorschläge werden in **0.9.10** übernommen (nur Anzeigenamen, IDs bleiben; verschoben, weil Nick für 0.9.9 Baumenü, Sounds und Konsole wollte). Dabei auch die englische Unterzeile im Baumenü ersetzen („THE BUILDER'S HAMMER · BUILT WHERE YOU AIM · PAID FROM THE TEAM WALLET“, `scripts/ui/PlansMenu.gd`), die beim Screenshot von 0.9.9 aufgefallen ist.
+10. ~~Eigene Namen~~: umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.
 11. **EXE-Dateieigenschaften:** `PyramidCoop.exe` zeigt als Dateiversion „4.7.2“ (Godot) und keine Produktversion – die Werte aus `export_presets.cfg` (0.9.2.0) landen nicht in der EXE. Vermutlich fehlt `rcedit` (Godot-Editoreinstellung *export/windows/rcedit*). Ob 0.9.1 genauso war, ist nicht geprüft. Kein Einfluss aufs Spiel.
 
 12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
 
 13. **Lehmbagger** (Bauplan 3.000 laut `docs/FEATURE_MATRIX.md`, Zeile „Bauplan-Preise“): noch nicht gebaut. Stand bis 0.9.8 nur in der Feature-Matrix und im Bericht 0.9.8, hier am 03.12.2026 nachgetragen. Vor dem Bau Aussehen, Bedienung und Leistung in den Videos suchen.
-14. **Spielerdoku veraltet** (bei der Kontrolle am 03.12.2026 gefunden): `docs/BAUPLAENE.md` steht auf 0.9.3. Es fehlen Teeküche, Prunksänfte, die Gerüste und der Schrägaufzug, und beim Horn steht „sofort“ statt „ab 500“. `docs/STEUERUNG.md` fehlen außerdem die Tasten T (Gebäude tragen) und ^ (Konsole, seit 0.9.9). `docs/MASCHINEN.md` steht auf 0.8.5 und kennt die Upgrades aus 0.9.8 (Glasurofen, Druckerpresse, Siebschale, Wiegesieb) nicht. `docs/STEUERUNG.md` steht auf 0.8.4. Erst **nach 0.9.10** auffrischen, weil sich dort Anzeigenamen ändern (z. B. Weckhorn, Stufenrampe). A-015 dann um diese Punkte erweitern oder durch eine neue Aufgabe ersetzen.
+14. ~~Spielerdoku veraltet~~: erledigt in 0.9.10, die Doku wird jetzt aus den Spieldaten erzeugt (`tools\docs.ps1`).
+15. ~~Beitreten per Spielcode~~ – **verworfen** (Nick, 03.12.2026: „wenns nicht kostenlos geht dann lass es lieber so“). Ein Code, der das VPN ersetzt, braucht einen Vermittlungsdienst. Der kostenlose Weg wäre Steam-Lobbys, die setzen aber einen kostenpflichtigen Steam-Eintrag voraus. Ein Code ohne Dienst würde nur IP und Port verpacken und das VPN-Problem nicht lösen. Es bleibt bei IP-Adresse, UPnP und notfalls VPN (Tailscale, ZeroTier, Radmin). Wieder aufgreifen, falls das Spiel auf Steam kommt.
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -600,8 +617,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.9):
-- 444/444 Logik-Tests
-- 165/165 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.10):
+- 465/465 Logik-Tests
+- 166/166 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

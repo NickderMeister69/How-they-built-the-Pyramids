@@ -34,7 +34,7 @@ Unter `-s` (Logik-Tests) gibt es **keine Autoloads** (`Settings`, `Sfx`, `Net`):
 2. Logik-Tests in `tests/run_tests.gd` ergänzen (eigene `_xyz_tests()`-Funktion, `check(bedingung, "Text")`).
 3. Netzwerk-Ablauf in `tests/AutoTest.gd` ergänzen (läuft als Gast gegen einen Host; Test-Hilfen per Chat-Befehl `TEST_…` im Host-Teil).
 4. Screenshot ansehen (Hook in `tests/Screenshot.gd`).
-5. `GAME_VERSION`/`NET_PROTOCOL` in `Cfg.gd` und `export_presets.cfg` hochzählen; `SAVE_VERSION` + Migration in `SaveSystem.migrate` nur bei Spielstand-Änderungen.
+5. `GAME_VERSION`/`NET_PROTOCOL` in `Cfg.gd` und `export_presets.cfg` hochzählen; `SAVE_VERSION` + Migration in `SaveSystem.migrate` nur bei Spielstand-Änderungen. Danach `tools\docs.ps1` (Spielerdoku neu erzeugen).
 6. Doku: `DEVELOPMENT_STATUS.md` (Abschnitt „Neu in X.Y.Z“, offene Aufgaben, Testzahlen), `TESTING.md` (Testbericht), `docs/FEATURE_MATRIX.md`, Hilfe-Text in `scripts/ui/SettingsMenu.gd` (`help_text()`).
 7. EXE bauen, Commit-Zeile an Nick.
 
@@ -54,14 +54,13 @@ Kleine Aufgaben mit wenigen Werkzeugaufrufen erledigt die Hauptsitzung selbst, o
 
 **Lange Chats (Wunsch von Nick):** Wird der Chat lang, an der nächsten ruhigen Stelle (Version fertig oder Zwischenstand getestet) von selbst alles sichern: `docs/UEBERGABE.md` (Abschnitt „Stand“ mit den nächsten Schritten) und das Gedächtnis aktualisieren. Dann Nick in einer Zeile sagen: „Gesichert – du kannst jetzt /clear eingeben.“ `/clear` kann nur Nick eintippen, Claude kann es nicht selbst auslösen. Nach einem /clear zuerst `docs/UEBERGABE.md` lesen und dort weitermachen.
 
-## OpenCode (zweiter Agent, lokales Modell)
-- OpenCode bekommt nur Doku-Aufgaben in `docs/aufgaben/A-xxx.md` (Regeln in `AGENTS.md`), Status-Tabelle in `docs/aufgaben/README.md`.
-- Claude schreibt die Aufgabe, Nick startet OpenCode, Claude reviewt („Review (Claude)“-Abschnitt in der Aufgabe, Status auf ABGENOMMEN).
-- Dateien, die OpenCode gerade bearbeitet („Erlaubte Dateien“), nicht anfassen. Werte in seinen Ergebnissen immer gegen `Cfg.gd` prüfen (A-011 hatte erfundene Werte).
+## OpenCode – eingestellt seit 0.9.10
+- Nick am 03.12.2026: „nutze opencode nicht mehr“. Claude schreibt keine `docs/aufgaben/A-xxx.md` mehr und erledigt Doku selbst. `docs/aufgaben/` und `AGENTS.md` bleiben als Verlauf.
+- Die Spielerdoku wird aus den Spieldaten erzeugt: `powershell -ExecutionPolicy Bypass -File tools\docs.ps1` (Code in `scripts/core/DocsGen.gd`). Ein Logik-Test schlägt fehl, wenn sie nicht zu den Daten passt – nach Änderungen an Bauplänen, Upgrades, Monumenten, Shabti oder Tasten und nach jedem Versionswechsel neu erzeugen.
 
 ## Wo steht was
 - `DEVELOPMENT_STATUS.md` – Stand, Versionsgeschichte, **offene Aufgaben**, bekannte Probleme.
 - `docs/REFERENZ_VIDEOS.md` – alles, was aus den 6 Videos (Ordner `Videos/`, nicht im Git) abgelesen wurde, mit Zeitstempeln. Vor neuen Funktionen hier nachsehen.
 - `docs/FEATURE_MATRIX.md` – Original vs. Nachbau.
-- `docs/BAUPLAENE.md`, `docs/SHABTI.md`, `docs/MONUMENTE.md`, `docs/STEUERUNG.md`, `docs/MASCHINEN.md` – Spielerdoku (von OpenCode gepflegt).
+- `docs/BAUPLAENE.md`, `docs/SHABTI.md`, `docs/MONUMENTE.md`, `docs/STEUERUNG.md`, `docs/MASCHINEN.md` – Spielerdoku (erzeugt mit `tools\docs.ps1`, nicht von Hand ändern).
 - `docs/UEBERGABE.md` – Übergabe aus der claude.ai-Sitzung (aktueller Stand, nächste Schritte).

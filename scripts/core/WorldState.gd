@@ -27,6 +27,7 @@ var play_time := 0.0
 var next_id := 1
 var objects := {}       # int -> Dictionary
 var players := {}       # Spielername -> Dictionary
+var ids := {}           # Spieler-Kennung (Settings.player_id) -> Schlüssel in players; nur auf dem Host (0.9.10)
 var loose := {}         # int -> {mat, pos, rot}
 var plans_bought := {}  # plan_id -> Anzahl
 var team := {}          # Team-Verbesserung -> Stufe
@@ -530,6 +531,47 @@ func ensure_player(pname: String) -> Dictionary:
 			"upgrades": {}, "tut": 0, "placed": 0, "carried": [], "gold": 0, "st": {}, "look": {"g": 0, "s": 0},
 			"pos": Vector3(randf_range(-4, 4), 1.0, CAMP_Z + 6.0)}
 	return players[pname]
+
+## Eigener Fortschritt hängt an der Spieler-Kennung, nicht am Namen (Wunsch Nick, 0.9.10).
+## pid: Kennung des Spielers ("" = unbekannt), wanted: gewünschter Name, online: Namen, die gerade im Spiel sind.
+## Gibt den Namen zurück, unter dem der Spieler in players geführt wird:
+## - bekannte Kennung mit neuem Namen → Eintrag samt Upgrades zieht auf den neuen Namen um
+## - Name gehört einer anderen Kennung oder ist gerade im Spiel → Zahl anhängen (Nick → Nick2)
+## - alter Eintrag ohne Kennung (Spielstände vor 0.9.10) → wer zuerst mit dem Namen kommt, übernimmt ihn
+func claim_player(pid: String, wanted: String, online: Array) -> String:
+	var base := wanted.strip_edges().substr(0, 20)
+	if base == "":
+		base = "Spieler"
+	var owner := {}   # Name -> Kennung
+	for k in ids:
+		owner[ids[k]] = k
+	var old := str(ids.get(pid, "")) if pid != "" else ""
+	if old in online:
+		old = ""   # dieselbe Kennung ist schon im Spiel (zweites Fenster am selben PC): wie ohne Kennung
+		pid = ""
+	var final := base
+	var n := 2
+	# Beim Umziehen auch alte Einträge ohne Kennung nicht überschreiben
+	while final != old and (final in online or (owner.has(final) and owner[final] != pid)
+			or (old != "" and players.has(final) and not owner.has(final))):
+		final = "%s%d" % [base, n]
+		n += 1
+	if old != "" and old != final and players.has(old):
+		players[final] = players[old]
+		players.erase(old)
+		for oid in objects:
+			var o: Dictionary = objects[oid]
+			if str(o.get("pusher", "")) == old:
+				o.pusher = ""
+			if str(o.get("rider", "")) == old:
+				o.rider = ""
+		for oid in held:
+			if str(held[oid].by) == old:
+				held[oid].by = final
+	if pid != "":
+		ids[pid] = final
+	ensure_player(final)
+	return final
 
 func pers_lvl(pname: String, id: String) -> int:
 	return int(ensure_player(pname).upgrades.get(id, 0))
@@ -1153,6 +1195,7 @@ func to_dict() -> Dictionary:
 		"objects": objs,
 		"held_by": held_by,
 		"players": pls,
+		"ids": ids.duplicate(),
 		"loose": ls,
 		"plans_bought": plans_bought.duplicate(),
 		"team": team.duplicate(),
@@ -1210,6 +1253,12 @@ static func _ints(a) -> Array:
 	for x in a:
 		out.append(int(x))
 	return out
+
+## Spielstand für Gäste: ohne Spieler-Kennungen (sonst könnte jemand eine fremde Kennung abschreiben).
+func to_client_dict() -> Dictionary:
+	var d := to_dict()
+	d.erase("ids")
+	return d
 
 static func from_dict(d: Dictionary) -> WorldState:
 	var ws := WorldState.new(int(d.get("layers", Cfg.LAYERS_CLASSIC)))
@@ -1269,6 +1318,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 				m.state = int(m.state)
 				m.t_left = float(m.t_left)
 		ws.objects[int(k)] = o
+	for k in d.get("ids", {}):
+		ws.ids[str(k)] = str(d.ids[k])
 	for pn in d.get("players", {}):
 		var p: Dictionary = d.players[pn].duplicate(true)
 		p.pos = _to_v3(p.pos)

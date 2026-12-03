@@ -44,7 +44,7 @@ func _ready() -> void:
 	_status = Ui.label("", 18, Color(0.6, 0.15, 0.1))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	outer.add_child(_status)
-	var ver := Ui.outlined("Version %s · Fan-Nachbau mit eigenen Assets" % Cfg.GAME_VERSION, 14)
+	var ver := Ui.outlined("Version %s · eigenständiges Koop-Spiel mit eigenen Assets" % Cfg.GAME_VERSION, 14)
 	ver.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	ver.position = Vector2(12, -30)
 	add_child(ver)

@@ -1,6 +1,6 @@
 # PyramidCoop
 
-Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trocknen, gemeinsam eine Stufenpyramide aus **23.426 einzelnen Ziegeln** errichten. Nachbau des Gameplays von *How They Built the Pyramids* (Pattez Games) mit **eigenem Code und eigenen, prozedural erzeugten Assets** – keine Originaldateien, keine Originalnamen/-logos.
+Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trocknen, gemeinsam eine Stufenpyramide aus **23.426 einzelnen Ziegeln** errichten. Mechaniken und Werte orientieren sich an *How They Built the Pyramids* (Pattez Games); Code, Texte, Namen und die prozedural erzeugten Assets sind eigene – keine Originaldateien, keine Originalnamen/-logos.
 
 ## Spielen (Windows)
 
@@ -36,9 +36,9 @@ Alle Tasten lassen sich unter **Einstellungen → Steuerung** ändern. Unter **E
 ### Spielablauf
 
 1. Lehmschale [2] → am Nil (Tongrube) LMB halten.
-2. Lehm ins Formenregal gießen, mit RMB pusten, bis die Ziegel trocken sind.
+2. Lehm ins Formgestell gießen, mit RMB pusten, bis die Ziegel trocken sind.
 3. Ziegel nehmen [1] → zur Pyramide → setzen. Jeder Ziegel zahlt den Wert seiner Schicht.
-4. Münzen im **Ziegelbasar** (E) und für **Baupläne** (B, RMB) ausgeben; im **Fitnessstudio** Stärke und Tempo trainieren.
+4. Münzen an der **Werkbude** (E) und für **Baupläne** (B, RMB) ausgeben; im **Fitnessstudio** Stärke und Tempo trainieren.
 5. Bleib im Schatten oder trink aus dem Wasserkrug – sonst kippst du in der Hitze um.
 6. Ab 400 Ziegeln öffnet der **Shabti-Markt**: Shabti kaufen, zu einem **Arbeitsposten** tragen und sie schleppen, schlammen oder bauen lassen. Sie kosten ein wenig Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie.
 7. **Förderbänder** bringen Ziegel aus Kisten und Lagern automatisch dorthin, wo sie gebraucht werden, mit Rampen auch die Pyramidenstufen hinauf.
@@ -55,6 +55,8 @@ Der Host-PC ist der Server (UDP-Port **24680**). Kein Abo, kein Relay, kein Miet
 | **Virtuelles LAN** (empfohlen bei CGNAT/DS-Lite) | Alle installieren z. B. Tailscale, ZeroTier oder Radmin VPN (kostenlose Stufen). Code „VPN“ weitergeben. |
 
 Die Windows-Firewall fragt beim ersten Hosten nach – **Zugriff erlauben**. Kostenlose VPN-Stufen können vom Anbieter geändert werden; das Spiel selbst hängt von keinem Dienst ab.
+
+**Schritt für Schritt und Hilfe bei Problemen:** [HILFE.md](HILFE.md).
 
 ## Entwickeln
 

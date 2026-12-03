@@ -1,6 +1,6 @@
 # A-015 · Bauplan-Liste: Gerüste und Schrägaufzug; Steuerung: Taste T
 
-**Bearbeiter:** OpenCode · **Status:** OFFEN
+**Bearbeiter:** OpenCode · **Status:** ERLEDIGT DURCH CLAUDE (0.9.10) – Nick am 03.12.2026: „mach du die aufgabe, nutze opencode nicht mehr“. Die Spielerdoku wird seit 0.9.10 aus den Spieldaten erzeugt (`tools\docs.ps1`).
 
 ## Ziel
 Seit 0.9.4/0.9.5 gibt es drei neue Baupläne im Reiter „Pyramide“ (Baugerüst, Breites Baugerüst, Schrägaufzug) und eine neue Taste T („Gebäude aufheben (halten)“).

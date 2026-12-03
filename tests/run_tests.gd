@@ -45,7 +45,7 @@ func _initialize() -> void:
 	for oid in ws.objects:
 		if ws.objects[oid].type == "rack":
 			rack = oid
-	check(rack >= 0 and ws.objects[rack].molds.size() == 4, "Startwelt hat ein Formenregal ×4")
+	check(rack >= 0 and ws.objects[rack].molds.size() == 4, "Startwelt hat ein Formgestell ×4")
 	var used := ws.pour_into_rack(rack, 1000)
 	check(used == 1000 and int(ws.objects[rack].molds[0].state) == WorldState.MOLD_DRYING and int(ws.objects[rack].molds[1].clay) == 400, "1 kg Lehm füllt Form 1 und 400 g in Form 2")
 	ws.tick(Cfg.DRY_TIME * 0.5)
@@ -57,9 +57,9 @@ func _initialize() -> void:
 	var rpos: Vector3 = ws.objects[rack].pos
 	ws.add_object("fan", rpos - Vector3(0, 0, 3), 0.0)
 	ws.objects[rack].blow_until = 0.0
-	check(is_equal_approx(ws.rack_rate(rack), 2.0), "Standventilator: Trocknung x2 (%.2f)" % ws.rack_rate(rack))
+	check(is_equal_approx(ws.rack_rate(rack), 2.0), "Wedelständer: Trocknung x2 (%.2f)" % ws.rack_rate(rack))
 	ws.team["sonnentrocknung"] = 1
-	check(is_equal_approx(ws.rack_rate(rack), 2.4), "Sonnentrocknungs-Wissen I: +20 %")
+	check(is_equal_approx(ws.rack_rate(rack), 2.4), "Trockenkunde I: +20 %")
 	ws.blessings["obelisk"] = true
 	check(is_equal_approx(ws.rack_rate(rack), 3.0), "Segen des Ra: weitere +25 %")
 	# Tontrichter füllt Formen
@@ -70,17 +70,17 @@ func _initialize() -> void:
 		m.clay = 0
 	for i in 20:
 		ws.tick(0.5)
-	check(int(ws.objects[h].clay) == 5000 - 2400, "Tontrichter hat alle 4 Formen gefüllt")
+	check(int(ws.objects[h].clay) == 5000 - 2400, "Lehmtrichter hat alle 4 Formen gefüllt")
 	# Upgrades und Training
 	check(ws.place_reach("Anna") == 6.0 and ws.bricks_per_click("Anna") == 1, "Startwerte: 6 m Reichweite, 1 Ziegel pro Klick")
 	ws.ensure_player("Anna").upgrades = {"lange_arme": 1, "zus_haende": 1, "amphore": 2}
-	check(ws.place_reach("Anna") == 10.0 and ws.bricks_per_click("Anna") == 2, "Lange Arme I: 10 m · Zusätzliche Hände I: 2 Ziegel")
+	check(ws.place_reach("Anna") == 10.0 and ws.bricks_per_click("Anna") == 2, "Greifzange I: 10 m · Doppelgriff I: 2 Ziegel")
 	check(int(ws.bowl_level("Anna")[0]) == 8000, "Amphore Stufe 2: 8 kg")
 	check(Cfg.xp_needed(1) == 122, "Stärke Lv 1 braucht 122 XP")
 	var leveled := ws.add_xp("Anna", "strength", 100)
 	check(leveled and int(ws.ensure_player("Anna").strength) == 1 and ws.stack_cap("Anna") == 6, "100 XP → Stärke Lv 1, 6 Ziegel pro Stapel")
 	ws.blessings["anubis"] = true
-	check(is_equal_approx(ws.move_mult("Anna"), 1.12), "Statue des Anubis: Laufen +12 %")
+	check(is_equal_approx(ws.move_mult("Anna"), 1.12), "Schakalwächter: Laufen +12 %")
 	# Polierstein und Karren
 	var ps := ws.add_object("polierstein", Vector3(30, 0, -80), 0.0)
 	ws.objects[ps].brick = Cfg.MAT_PLAIN
@@ -163,6 +163,8 @@ func _initialize() -> void:
 	_upgrade098_tests()
 	_console_tests()
 	_soft_sound_tests()
+	_namen0910_tests()
+	_player_id_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 func _bsim(ws: WorldState, seconds: float) -> void:
@@ -294,7 +296,7 @@ func _belt_tests() -> void:
 	# Geschmierte Rollen
 	var v0 := BeltSim.speed(ws6)
 	ws6.team["geschmierte_rollen"] = 1
-	check(absf(BeltSim.speed(ws6) / v0 - 1.25) < 0.001, "Geschmierte Rollen I: Bänder +25 %")
+	check(absf(BeltSim.speed(ws6) / v0 - 1.25) < 0.001, "Talgachsen I: Bänder +25 %")
 	# Lager füllen über das Band und Fassungsvermögen
 	ws6.belts[top].d = 0
 	ws6.rebuild_caches()
@@ -359,26 +361,26 @@ func _power_tests() -> void:
 		PowerSim.add_piece(ws, BeltSim.key(i, j, 0), "welle", 1)
 	var rad := ws.add_object("schlammrad", BeltSim.tile_center(ws, BeltSim.key(-15, j, 0)), 0.0)
 	PowerSim.solve(ws)
-	check(PowerSim.rpm_of(ws, rad) == 0.0, "Ohne Kurbeln steht das Schlammrad still")
+	check(PowerSim.rpm_of(ws, rad) == 0.0, "Ohne Kurbeln steht das Schlammschöpfrad still")
 	check(PowerSim.status_lines(ws, kurbel)[0].begins_with("Steht still"), "Kurbel-Tooltip: steht still")
 	var rack := ws.add_object("rack", BeltSim.tile_center(ws, BeltSim.key(-15, j + 1, 0)) + Vector3(0, 0, 0.5), 0.0)
 	_psim(ws, 3.0, kurbel)
 	var pw: Array = ws.power.o[rad]
 	check(absf(float(pw[0]) - 8.0) < 0.01 and absf(float(pw[1]) - 48.0) < 0.01 and absf(float(pw[2]) - 64.0) < 0.01,
-		"Handkurbel treibt Schlammrad: 8 U/min, braucht 48 von 64 Belastung [V]")
+		"Handkurbel treibt Schlammschöpfrad: 8 U/min, braucht 48 von 64 Belastung [V]")
 	check(absf(float(ws.power.s[BeltSim.key(-17, j, 0)]) - 8.0) < 0.01, "Welle dreht mit 8 U/min")
 	_psim(ws, 32.0, kurbel)
 	var filled := 0
 	for m in ws.objects[rack].molds:
 		if int(m.state) != WorldState.MOLD_EMPTY:
 			filled += 1
-	check(filled == 4, "Schlammrad schleudert Lehm in alle 4 Formen (%d)" % filled)
+	check(filled == 4, "Schlammschöpfrad schleudert Lehm in alle 4 Formen (%d)" % filled)
 	# Übersetzung ×2 → 96 > 64 → überlastet, gestoppt
 	PowerSim.remove_piece(ws, BeltSim.key(-17, j, 0))
 	PowerSim.add_piece(ws, BeltSim.key(-17, j, 0), "tempo", 1)
 	_psim(ws, 0.5, kurbel)
 	pw = ws.power.o[rad]
-	check(int(pw[3]) == 1 and float(pw[0]) == 0.0 and absf(float(pw[1]) - 96.0) < 0.01, "Tempo-Zahnräder ×2: braucht 96 > 64 → überlastet, gestoppt")
+	check(int(pw[3]) == 1 and float(pw[0]) == 0.0 and absf(float(pw[1]) - 96.0) < 0.01, "Übersetzungsrad ×2: braucht 96 > 64 → überlastet, gestoppt")
 	check(PowerSim.status_lines(ws, rad)[-1].begins_with("Überlastet: braucht 96 Belastung, die Leitung liefert 64"), "Tooltip zeigt Überlastung wie im Original")
 	ws.shafts[BeltSim.key(-17, j, 0)].r = 0.5
 	_psim(ws, 0.5, kurbel)
@@ -406,7 +408,7 @@ func _power_tests() -> void:
 	var bl := ws2.add_object("blasebalg", BeltSim.tile_center(ws2, BeltSim.key(3, j + 2, 0)), 0.0)
 	PowerSim.solve(ws2)
 	check(absf(float(ws2.power.o[wr][2]) - 256.0) < 0.01 and absf(PowerSim.rpm_of(ws2, bl) - 8.0) < 0.01,
-		"Nil-Wasserrad liefert 256 Stress bei 8 U/min, Getriebe lenkt um die Ecke")
+		"Strömungsrad liefert 256 Stress bei 8 U/min, Getriebe lenkt um die Ecke")
 	ws2.offers = [{"name": "A", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 1}, {"name": "B", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 1}]
 	for i in 2:
 		var s2 := ShabtiSim.buy(ws2, 0, ws2.objects[wr].pos)
@@ -451,7 +453,7 @@ func _power_tests() -> void:
 	for m in ws4.objects[rk].molds:
 		m.state = WorldState.MOLD_READY
 	_psim(ws4, 40.0, kk)
-	check((ws4.objects[cr].bricks as Array).size() == 4 and ws4.rack_ready_count(rk) == 0, "Zahnradhand pflückt alle fertigen Ziegel in die Kiste dahinter (%d)" % (ws4.objects[cr].bricks as Array).size())
+	check((ws4.objects[cr].bricks as Array).size() == 4 and ws4.rack_ready_count(rk) == 0, "Greifarm pflückt alle fertigen Ziegel in die Kiste dahinter (%d)" % (ws4.objects[cr].bricks as Array).size())
 	# Tretrad: Drehzahl nach Tempo des Läufers
 	check(PowerSim.tretrad_rpm(0) == 6.0 and PowerSim.tretrad_rpm(20) == 28.0, "Tretrad 6–28 U/min [V]")
 	# Speichern/Laden
@@ -477,8 +479,8 @@ func _machine_tests() -> void:
 	ws.setup_new_world("Veredeln")
 	var rad := ws.add_object("polierrad", BeltSim.tile_center(ws, BeltSim.key(14, -30, 0)), 0.0)
 	var o: Dictionary = ws.objects[rad]
-	check(MachineSim.capacity(o) == 40 and MachineSim.seats(o) == 2, "Polierrad startet mit Behälter ×1 (40) und 2 Plätzen")
-	check(not MachineSim.put(o, Cfg.MAT_POLISHED), "Polierrad nimmt keine polierten Ziegel")
+	check(MachineSim.capacity(o) == 40 and MachineSim.seats(o) == 2, "Schleifrad startet mit Behälter ×1 (40) und 2 Plätzen")
+	check(not MachineSim.put(o, Cfg.MAT_POLISHED), "Schleifrad nimmt keine polierten Ziegel")
 	for i in 10:
 		MachineSim.put(o, Cfg.MAT_PLAIN)
 	_msim(ws, 5.0)
@@ -500,7 +502,7 @@ func _machine_tests() -> void:
 	check(absf(MachineSim.seconds_per_brick(ws, rad) - 1.4 / 1.6) < 0.01, "1,4 s pro Ziegel ÷ Tempo 1,6")
 	check(ws.shabti[sids[2]].status == "Kein Platz mehr an den Speichen", "Dritter Shabti findet keinen Platz (2 Plätze)")
 	_msim(ws, 6.0)
-	check(o.out.size() >= 5 and o.out.size() + o.inp.size() == 10 and int(o.out[0]) == Cfg.MAT_POLISHED, "Polierrad poliert Lehmziegel (%d fertig)" % o.out.size())
+	check(o.out.size() >= 5 and o.out.size() + o.inp.size() == 10 and int(o.out[0]) == Cfg.MAT_POLISHED, "Schleifrad poliert Lehmziegel (%d fertig)" % o.out.size())
 	# Upgrade Mannschaft → 3 Plätze, dritter Shabti zählt (+0,4)
 	o.up.crew = 1
 	_msim(ws, 0.3)
@@ -508,7 +510,7 @@ func _machine_tests() -> void:
 	check(MachineSim.upgrade_cost("polierrad", "zeit", 1) == 2500 and MachineSim.upgrade_cost("polierrad", "bin", 1) == 1200 and MachineSim.upgrade_cost("polierrad", "crew", 0) == 2500,
 		"Upgrade-Preise wie im Video (2.500 / 1.200 / 2.500)")
 	check(MachineSim.value_text("polierrad", "zeit", 2) == "%s s/Ziegel" % PowerSim._n(0.9), "Polierzeit-Stufe 3 = 0,9 s")
-	check(MachineSim.max_level("polierrad") == 8 and MachineSim.max_level("goldtiegel") == 11, "LEVEL x/8 (Polierrad) und x/11 (Tiegel) wie im Video")
+	check(MachineSim.max_level("polierrad") == 8 and MachineSim.max_level("goldtiegel") == 11, "LEVEL x/8 (Schleifrad) und x/11 (Tiegel) wie im Video")
 	# Bänder: Band in das Rad füllt den Eingang, Band aus dem Rad leert den Ausgang
 	var out_before: int = o.out.size()
 	ws.rebuild_caches()
@@ -523,30 +525,30 @@ func _machine_tests() -> void:
 	# Glasurofen: poliert → glasiert
 	var ofen := ws.add_object("glasurofen", BeltSim.tile_center(ws, BeltSim.key(20, -30, 0)), 0.0)
 	var g: Dictionary = ws.objects[ofen]
-	check(not MachineSim.put(g, Cfg.MAT_PLAIN) and MachineSim.put(g, Cfg.MAT_POLISHED), "Glasurofen nimmt nur polierte Ziegel")
+	check(not MachineSim.put(g, Cfg.MAT_PLAIN) and MachineSim.put(g, Cfg.MAT_POLISHED), "Fayenceofen nimmt nur polierte Ziegel")
 	_msim(ws, Cfg.GLASUROFEN_TIME[0] + 0.3)
-	check(g.out.size() == 1 and int(g.out[0]) == Cfg.MAT_GLAZED, "Glasurofen brennt glasierten Ziegel")
+	check(g.out.size() == 1 and int(g.out[0]) == Cfg.MAT_GLAZED, "Fayenceofen brennt glasierten Ziegel")
 	check(int(Cfg.MAT_COIN_MULT[Cfg.MAT_GLAZED]) == 5 and int(Cfg.MAT_COIN_MULT[Cfg.MAT_CARVED]) == 3, "Glasiert ×5, geschnitzt ×3 [V]")
 	# Druckerpresse: braucht Welle, 10 s bei 16 rpm
 	var presse := ws.add_object("druckpresse", BeltSim.tile_center(ws, BeltSim.key(26, -30, 0)), 0.0)
 	var pr: Dictionary = ws.objects[presse]
 	MachineSim.put(pr, Cfg.MAT_PLAIN)
 	_msim(ws, 3.0)
-	check(pr.out.is_empty(), "Druckerpresse ohne Welle steht still")
+	check(pr.out.is_empty(), "Musterpresse ohne Welle steht still")
 	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(26, -26, 0)), 0.0)
 	for jj in range(-29, -26):
 		PowerSim.add_piece(ws, BeltSim.key(26, jj, 0), "welle", 0)
 	_msim(ws, 0.3, kurbel)
 	check(absf(MachineSim.seconds_per_brick(ws, presse) - 20.0) < 0.01, "Presse bei 8 U/min: 20 s pro Ziegel (10 s bei 16)")
 	_msim(ws, 20.5, kurbel)
-	check(pr.out.size() == 1 and int(pr.out[0]) == Cfg.MAT_CARVED, "Druckerpresse prägt geschnitzten Ziegel")
+	check(pr.out.size() == 1 and int(pr.out[0]) == Cfg.MAT_CARVED, "Musterpresse prägt geschnitzten Ziegel")
 	# Schreiberbank: schnitzt halb so schnell wie Polieren
 	var bank := ws.add_object("schreiberbank", BeltSim.tile_center(ws, BeltSim.key(30, -34, 0)), 0.0)
 	ws.objects[bank].brick = Cfg.MAT_PLAIN
 	ws.add_polish(bank, 0.6)
-	check(absf(float(ws.objects[bank].progress) - 0.3) < 0.001, "Schreiberbank: Schnitzen braucht doppelt so lange")
+	check(absf(float(ws.objects[bank].progress) - 0.3) < 0.001, "Ritzbank: Schnitzen braucht doppelt so lange")
 	ws.add_polish(bank, 2.0)
-	check(int(ws.objects[bank].brick) == Cfg.MAT_CARVED, "Schreiberbank ergibt geschnitzten Ziegel")
+	check(int(ws.objects[bank].brick) == Cfg.MAT_CARVED, "Ritzbank ergibt geschnitzten Ziegel")
 	# Speichern/Laden
 	var ws2 := WorldState.from_dict(ws.to_dict())
 	check(ws2.objects[rad].up.crew == 1 and ws2.objects[presse].out.size() == 1 and ws2.state_hash() == ws.state_hash(), "Maschinen überstehen Speichern/Laden")
@@ -567,7 +569,7 @@ func _gsim(ws: WorldState, seconds: float, crank := -1) -> void:
 func _gold_tests() -> void:
 	check(Cfg.plan_price("siebschale", 1) == 312 and Cfg.plan_price("goldtiegel", 1) == 2100 and Cfg.plan_price("goldtruhe", 1) == 180,
 		"Gold-Preise wie im Video: 250→312, 1.500→2.100, 150→180")
-	check(int(Cfg.PLANS.wiegesieb.cost) == 2500 and int(Cfg.PLANS.wiegesieb.unlock) == 9236, "Wiegesieb 2.500, frei ab 9.236 Ziegeln [V]")
+	check(int(Cfg.PLANS.wiegesieb.cost) == 2500 and int(Cfg.PLANS.wiegesieb.unlock) == 9236, "Schüttelsieb 2.500, frei ab 9.236 Ziegeln [V]")
 	var ws := WorldState.new()
 	ws.setup_new_world("Gold")
 	var rng := RandomNumberGenerator.new()
@@ -575,7 +577,7 @@ func _gold_tests() -> void:
 	# --- Siebschale
 	var sb := ws.add_object("siebschale", BeltSim.tile_center(ws, BeltSim.key(12, -36, 0)), 0.0)
 	var o: Dictionary = ws.objects[sb]
-	check(GoldSim.pour(o, 8000) == 6000 and int(o.ton) == 6000 and GoldSim.washed_pct(o) == 0, "Siebschale fasst 6 kg Ton [V]")
+	check(GoldSim.pour(o, 8000) == 6000 and int(o.ton) == 6000 and GoldSim.washed_pct(o) == 0, "Waschpfanne fasst 6 kg Ton [V]")
 	var miss := GoldSim.sieve_hit(ws, sb, 0, 0, 0, rng)
 	check(int(miss.flakes) == 0 and int(o.ton) == 5750, "Daneben geschwenkt: Ton weg, kein Gold")
 	var got := 0
@@ -631,9 +633,9 @@ func _gold_tests() -> void:
 	ws.shabti.erase(sid)
 	# --- Goldtruhe
 	var tr := ws.add_object("goldtruhe", BeltSim.tile_center(ws, BeltSim.key(16, -36, 0)), 0.0)
-	check(int(ws.objects[tr].gold) == 0, "Goldtruhe startet leer")
+	check(int(ws.objects[tr].gold) == 0, "Schatzkiste startet leer")
 	# --- Wiegesieb mit Welle
-	check(absf(GoldSim.wiege_tempo(8.0) - 0.5) < 0.001 and absf(GoldSim.wiege_tempo(36.0) - 2.0) < 0.001, "Wiegesieb: 8 U/min → ×0,5, 36 U/min → ×2 (max bei 32) [V]")
+	check(absf(GoldSim.wiege_tempo(8.0) - 0.5) < 0.001 and absf(GoldSim.wiege_tempo(36.0) - 2.0) < 0.001, "Schüttelsieb: 8 U/min → ×0,5, 36 U/min → ×2 (max bei 32) [V]")
 	var j := int(round((PowerSim.WorldBuilder_BANK_Z + 3.0 - ws.layout.center.z) / Cfg.BRICK))
 	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(-20, j, 0)), 0.0)
 	for i in range(-19, -17):
@@ -642,9 +644,9 @@ func _gold_tests() -> void:
 	GoldSim.pour(ws.objects[wg], 12000)
 	_gsim(ws, 10.0, kurbel)
 	var pw: Array = ws.power.o.get(wg, [0, 0, 0, 0])
-	check(absf(float(pw[1]) - 48.0) < 0.01, "Wiegesieb braucht 48 Belastung bei 8 U/min [V]")
+	check(absf(float(pw[1]) - 48.0) < 0.01, "Schüttelsieb braucht 48 Belastung bei 8 U/min [V]")
 	var washed := 12000 - int(ws.objects[wg].ton)
-	check(washed >= 450 and washed <= 520, "Wiegesieb wäscht 50 g/s bei 8 U/min (%d g in 10 s)" % washed)
+	check(washed >= 450 and washed <= 520, "Schüttelsieb wäscht 50 g/s bei 8 U/min (%d g in 10 s)" % washed)
 	# --- Goldschmiedetiegel
 	var tg := ws.add_object("goldtiegel", BeltSim.tile_center(ws, BeltSim.key(20, -36, 0)), 0.0)
 	var g: Dictionary = ws.objects[tg]
@@ -761,15 +763,15 @@ func _shabti_tests() -> void:
 	check(not bool(ws2.shabti[s2].strike) and ws2.coins == 1000 - ShabtiSim.wage(ws2.shabti[s2]), "Lohn bezahlt → Streik endet (Lohn %d)" % ShabtiSim.wage(ws2.shabti[s2]))
 	# Eigenschaften
 	var a := {"tier": 2, "traits": ["brotbauch"]}
-	check(ShabtiSim.wage(a) == 8, "Brotbauch: +30 % Lohn (Lapis 6 → 8)")
+	check(ShabtiSim.wage(a) == 8, "Vielfraß: +30 % Lohn (Lapis 6 → 8)")
 	var sp0 := ShabtiSim.speed(ws2, ws2.shabti[s2])
 	ws2.team["shabti_zauber"] = 1
-	check(absf(ShabtiSim.speed(ws2, ws2.shabti[s2]) / sp0 - 1.25) < 0.01, "Shabti-Zauber I: +25 % Tempo")
+	check(absf(ShabtiSim.speed(ws2, ws2.shabti[s2]) / sp0 - 1.25) < 0.01, "Belebungsformel I: +25 % Tempo")
 	ws2.shabti[s2].traits = ["vorsaenger"]
 	var s3 := ShabtiSim.buy(ws2, 0, Vector3.ZERO)
 	ws2.shabti[s3].job = post2
 	ws2.shabti[s3].traits = []
-	check(absf(ShabtiSim.work_mult(ws2, s3) / (1.0 + 0.05 * int(ws2.shabti[s3].skl)) - 1.1) < 0.01, "Arbeitslied-Vorsänger: +10 % für andere am selben Posten")
+	check(absf(ShabtiSim.work_mult(ws2, s3) / (1.0 + 0.05 * int(ws2.shabti[s3].skl)) - 1.1) < 0.01, "Taktgeber: +10 % für andere am selben Posten")
 	check(ShabtiSim.aptitudes(ws2.shabti[s2]).size() == 4, "Profil 'AM BESTEN IN' berechnet")
 	# Polieren mit Nachschub aus Kiste
 	var ws3 := WorldState.new()
@@ -823,9 +825,9 @@ func _shabti_tests() -> void:
 func _monument_tests() -> void:
 	var ws := WorldState.new()
 	# Pläne [V v2 28:50 / v5 2:27:20]
-	check(Cfg.PLANS.tempel.need == 407 and Cfg.PLANS.tempel.unlock == 3000 and Cfg.PLANS.tempel.cost == 1500, "Tempel des Ptah: 407 Ziegel, frei ab 3.000, kostet 1.500 [V]")
-	check(Cfg.PLANS.sphinx.need == 460 and Cfg.PLANS.sphinx.unlock == 6000, "Große Sphinx: 460 Ziegel, frei ab 6.000 [V]")
-	check(Cfg.PLANS.koloss.need == 755 and Cfg.PLANS.koloss.unlock == 10000, "Koloss des Ramses: 755 Ziegel, frei ab 10.000 [V]")
+	check(Cfg.PLANS.tempel.need == 407 and Cfg.PLANS.tempel.unlock == 3000 and Cfg.PLANS.tempel.cost == 1500, "Handwerkertor: 407 Ziegel, frei ab 3.000, kostet 1.500 [V]")
+	check(Cfg.PLANS.sphinx.need == 460 and Cfg.PLANS.sphinx.unlock == 6000, "Löwenwächter: 460 Ziegel, frei ab 6.000 [V]")
+	check(Cfg.PLANS.koloss.need == 755 and Cfg.PLANS.koloss.unlock == 10000, "Steinkönig: 755 Ziegel, frei ab 10.000 [V]")
 	# Qualität
 	var ob := ws.add_object("obelisk", Vector3(60, 0, 60), 0.0)
 	var o: Dictionary = ws.objects[ob]
@@ -842,21 +844,21 @@ func _monument_tests() -> void:
 	ws.ensure_player("Anna")
 	var cap0 := ws.stack_cap("Anna")
 	ws.blessings["koloss"] = 1.0
-	check(ws.stack_cap("Anna") == cap0 + 3, "Stärke des Ramses: +3 Ziegel pro Stapel")
+	check(ws.stack_cap("Anna") == cap0 + 3, "Königskraft: +3 Ziegel pro Stapel")
 	var c0 := ws.apply_place(ws.layout.cell_id(0, 2, 2), Cfg.MAT_GOLD)
 	ws.blessings["sphinx"] = 1.0
 	var c1 := 0
 	for i in 20:
 		c1 += ws.apply_place(ws.layout.cell_id(0, 2, 4 + i), Cfg.MAT_GOLD)
-	check(c0 == 30 and c1 == 690, "Gunst der Sphinx: +15 %% Münzen pro Pyramidenziegel (20 goldene: %d statt 600)" % c1)
+	check(c0 == 30 and c1 == 690, "Löwengunst: +15 %% Münzen pro Pyramidenziegel (20 goldene: %d statt 600)" % c1)
 	var pr := ws.add_object("polierrad", Vector3(70, 0, 70), 0.0)
 	ws.objects[pr].up = MachineSim.default_up("polierrad")
 	var tg := ws.add_object("goldtiegel", Vector3(76, 0, 70), 0.0)
 	var t0 := GoldSim.tiegel_tempo(ws, tg)
 	ws.blessings["tempel"] = 1.0
-	check(is_equal_approx(GoldSim.tiegel_tempo(ws, tg), t0 * 1.25) and is_equal_approx(ws.refine_mult(), 1.25), "Handwerk des Ptah: Veredeln +25 %")
-	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ws.add_object("glasurofen", Vector3(80, 0, 76), 0.0)), float(Cfg.GLASUROFEN_TIME[0]) / 1.25), "Glasurofen brennt mit Tempel 25 % schneller")
-	check(WorldState.blessing_text("obelisk", 1.36) == "Ras Segen · Trocknet +34 %", "Segen-Text wie im Original [V „Ras Segen · Trocknet +31 %“]")
+	check(is_equal_approx(GoldSim.tiegel_tempo(ws, tg), t0 * 1.25) and is_equal_approx(ws.refine_mult(), 1.25), "Meisterhand: Veredeln +25 %")
+	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ws.add_object("glasurofen", Vector3(80, 0, 76), 0.0)), float(Cfg.GLASUROFEN_TIME[0]) / 1.25), "Fayenceofen brennt mit Tempel 25 % schneller")
+	check(WorldState.blessing_text("obelisk", 1.36) == "Sonnengunst · Trocknet +34 %", "Segen-Text wie im Original [V „Sonnengunst · Trocknet +31 %“]")
 	# Speichern: Qualität und Segensstärke bleiben erhalten; alte Listen-Spielstände werden migriert
 	ws.blessings["obelisk"] = 2.4
 	var ws2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
@@ -951,12 +953,12 @@ func _hut_tests() -> void:
 	d3.save_version = 4
 	d3.objects[str(huts[0])].pos = [36.0, 0.0, -81.0]
 	var ws4 := WorldState.from_dict(SaveSystem.migrate(d3))
-	check((ws4.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Gratis-Hütte aus der ersten 0.8.4 wandert neben den Ziegelbasar")
+	check((ws4.objects[huts[0]].pos as Vector3).distance_to(WorldState.HUT_POS) < 0.01, "Gratis-Hütte aus der ersten 0.8.4 wandert neben die Werkbude")
 	var market := -1
 	for oid in ws4.objects:
 		if ws4.objects[oid].type == "schabti_markt":
 			market = oid
-	check(market >= 0 and (ws4.objects[market].pos as Vector3).distance_to(WorldState.MARKET_POS) < 0.01, "Shabti-Markt steht links neben dem Ziegelbasar (auch in alten Spielständen)")
+	check(market >= 0 and (ws4.objects[market].pos as Vector3).distance_to(WorldState.MARKET_POS) < 0.01, "Shabti-Markt steht links neben dem Werkbude (auch in alten Spielständen)")
 
 # ============================================================== Ton auf Bändern: Lehmhaufen → Band → Tontrichter
 func _clay_belt_tests() -> void:
@@ -964,7 +966,7 @@ func _clay_belt_tests() -> void:
 	ws.setup_new_world("Ton")
 	var z0 := -30
 	check(Cfg.PLANS.lehmhaufen.unlock == 400 and Cfg.HOPPER_CAP_G == 20000 and Cfg.LEHMHAUFEN_CAP_G == 40000 and Cfg.PLANS.tonschoepfer.unlock == 6000,
-		"Lehmhaufen 40 kg ab 400, Tontrichter 20 kg, Tonschöpfer ab 6.000 [V]")
+		"Lehmhaufen 40 kg ab 400, Lehmtrichter 20 kg, Tonschöpfer ab 6.000 [V]")
 	var heap := ws.add_object("lehmhaufen", BeltSim.tile_center(ws, BeltSim.key(-10, z0, 0)), 0.0)
 	ws.objects[heap].clay = 5500
 	for i in range(1, 5):
@@ -974,11 +976,11 @@ func _clay_belt_tests() -> void:
 	check((ws.obj_out.get(heap, []) as Array).has(BeltSim.key(-10, z0 + 1, 0)), "Wegführendes Band ist Ausgang des Lehmhaufens")
 	_bsim(ws, 25.0)
 	check(int(ws.objects[hop].clay) == 5000 and int(ws.objects[heap].clay) == 500 and BeltSim.item_count(ws) == 0,
-		"Band trägt 5 Tonklumpen (je 1 kg) vom Lehmhaufen in den Tontrichter (%d g)" % int(ws.objects[hop].clay))
+		"Band trägt 5 Tonklumpen (je 1 kg) vom Lehmhaufen in den Lehmtrichter (%d g)" % int(ws.objects[hop].clay))
 	# Ziegel gehören nicht in den Lehmhaufen, Ton nicht in den Goldtiegel
 	check(not BeltSim._deposit(ws, heap, Cfg.MAT_PLAIN) and not MachineSim.accepts_mat("goldtiegel", Cfg.MAT_CLAY), "Ziegel nicht in den Lehmhaufen, Ton nicht in den Goldtiegel")
 	ws.objects[hop].clay = Cfg.HOPPER_CAP_G
-	check(not BeltSim._deposit(ws, hop, Cfg.MAT_CLAY), "Voller Tontrichter nimmt keinen Klumpen mehr")
+	check(not BeltSim._deposit(ws, hop, Cfg.MAT_CLAY), "Voller Lehmtrichter nimmt keinen Klumpen mehr")
 	BeltSim.put(ws, BeltSim.key(-10, z0 + 2, 0), Cfg.MAT_CLAY)
 	check(BeltSim.peek(ws, BeltSim.key(-10, z0 + 2, 0)) == Cfg.MAT_CLAY, "Tonklumpen auf dem Band erkennbar (für die Lehmschale)")
 	# Tonschöpfer füllt seinen Vorrat nur am Ufer und gibt Klumpen auf wegführende Bänder
@@ -1021,7 +1023,7 @@ func _trader_tests() -> void:
 	check(ws.trader_deliver("m4", 9999) == int(need.m4) and ws.trader_deliver("m3", 5) == 0, "Kai nimmt nur, was die Karte braucht")
 	check(ws.trader_complete() == "", "Ohne Ton ist die Karte noch nicht erfüllt")
 	ws.trader_deliver("clay", int(need.clay))
-	check(ws.trader_complete() == "sonnenobelisk" and ws.plan_available("sonnenobelisk") and (ws.trader.offers as Array).size() == 2, "Alles geliefert: Bauplan Sonnenobelisk gehört dem Team")
+	check(ws.trader_complete() == "sonnenobelisk" and ws.plan_available("sonnenobelisk") and (ws.trader.offers as Array).size() == 2, "Alles geliefert: Bauplan Glutnadel gehört dem Team")
 	# Sonnenobelisk lässt Formen in 7 m 60 % schneller trocknen
 	var rack := -1
 	for oid in ws.objects:
@@ -1029,7 +1031,7 @@ func _trader_tests() -> void:
 			rack = oid
 	var r0 := ws.rack_rate(rack)
 	ws.add_object("sonnenobelisk", (ws.objects[rack].pos as Vector3) + Vector3(5, 0, 0), 0.0)
-	check(is_equal_approx(ws.rack_rate(rack), r0 * 1.6), "Sonnenobelisk: Formen in 7 m trocknen 60 % schneller [V]")
+	check(is_equal_approx(ws.rack_rate(rack), r0 * 1.6), "Glutnadel: Formen in 7 m trocknen 60 % schneller [V]")
 	# Ras Almanach: Sonnentrocknungs-Wissen +1; Handschuhe: 4 Ziegel pro Klick
 	idx = -1
 	for i in (ws.trader.offers as Array).size():
@@ -1037,10 +1039,10 @@ func _trader_tests() -> void:
 			idx = i
 	ws.trader.active = idx
 	var lv := ws.team_lvl("sonnentrocknung")
-	check(ws.trader_complete() == "ras_almanach" and ws.team_lvl("sonnentrocknung") == lv + 1, "Ras Almanach: Sonnentrocknungs-Wissen +1 für alle [V]")
+	check(ws.trader_complete() == "ras_almanach" and ws.team_lvl("sonnentrocknung") == lv + 1, "Sonnenkalender: Trockenkunde +1 für alle [V]")
 	ws.ensure_player("Anna")
 	ws.gloves = true
-	check(ws.bricks_per_click("Anna") == 4, "Vergoldete Handschuhe: jeder Klick setzt 4 Ziegel [V]")
+	check(ws.bricks_per_click("Anna") == 4, "Goldfäustlinge: jeder Klick setzt 4 Ziegel [V]")
 	# Abfahrt nach 4 Minuten, Karte verfällt; Speichern hält Händler, Handschuhe und Baupläne
 	ws.trader.active = 0
 	check(ws.trader_tick(Cfg.TRADER_STAY + 1.0, rng) == "leave" and int(ws.trader.active) == -1 and (ws.trader.offers as Array).is_empty(), "Nach 4 Minuten legt das Boot ab, offene Karte verfällt [V]")
@@ -1078,7 +1080,7 @@ func _spec_tests() -> void:
 	check(is_equal_approx(ShabtiSim.scoop_time(with.call("lehmgraeber")), Cfg.SHABTI_SCOOP_TIME * 0.5), "Lehmgräber schöpft Lehm doppelt so schnell")
 	check(ShabtiSim.clay_cap(ws, with.call("krugtraeger")) == int(ShabtiSim.clay_cap(ws, base) * 1.5), "Krugträger trägt 50 % mehr Lehm")
 	check(is_equal_approx(PowerSim.shabti_rpm(with.call("tretradlaeufer")), PowerSim.tretrad_rpm(3) * 1.5), "Tretradläufer dreht das Tretrad 50 % schneller")
-	check(is_equal_approx(MachineSim.shabti_factor(with.call("meisterpolierer")), MachineSim.shabti_factor(base) * 2.0), "Meisterpolierer poliert am Polierrad doppelt so gut")
+	check(is_equal_approx(MachineSim.shabti_factor(with.call("meisterpolierer")), MachineSim.shabti_factor(base) * 2.0), "Meisterpolierer poliert am Schleifrad doppelt so gut")
 	var ap := ShabtiSim.aptitudes(with.call("meistermaurer"))
 	check(ap[0][0] == "Bauen", "Profil „Am besten in“: Meistermaurer ganz oben bei Bauen")
 	# Laufbursche: schneller nur bei Schleppen/Bauen
@@ -1236,26 +1238,26 @@ func _fun_tests() -> void:
 	var r0 := ws.rack_rate(rack)
 	var m0 := ws.move_mult("Nick")
 	ws.horn_until = ws.play_time + Cfg.HORN_TIME
-	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.HORN_DRY_MULT) and is_equal_approx(ws.move_mult("Nick"), m0 * Cfg.HORN_WALK_MULT), "Horn des Pharaos: Formen +25 %, Laufen +15 %")
+	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.HORN_DRY_MULT) and is_equal_approx(ws.move_mult("Nick"), m0 * Cfg.HORN_WALK_MULT), "Weckhorn: Formen +25 %, Laufen +15 %")
 	ws.horn_until = 0.0
 	# Bastet: nur schnurrend und nur in der Nähe
 	var cat := ws.add_object("bastet", (ws.objects[rack].pos as Vector3) + Vector3(3, 0, 0), 0.0)
-	check(is_equal_approx(ws.rack_rate(rack), r0), "Bastet ohne Streicheln: keine Wirkung")
+	check(is_equal_approx(ws.rack_rate(rack), r0), "Miu ohne Streicheln: keine Wirkung")
 	ws.objects[cat].purr_until = ws.play_time + Cfg.BASTET_TIME
-	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.BASTET_MULT), "Bastet schnurrt: Formen in 6 m trocknen 50 % schneller")
+	check(is_equal_approx(ws.rack_rate(rack), r0 * Cfg.BASTET_MULT), "Miu schnurrt: Formen in 6 m trocknen 50 % schneller")
 	ws.objects[cat].pos = (ws.objects[rack].pos as Vector3) + Vector3(Cfg.BASTET_RANGE + 2.0, 0, 0)
-	check(is_equal_approx(ws.rack_rate(rack), r0), "Bastet zu weit weg: keine Wirkung")
+	check(is_equal_approx(ws.rack_rate(rack), r0), "Miu zu weit weg: keine Wirkung")
 	# Garderobe: Aussehen wird gespeichert; Polonaise-Tänzer machen keine Arbeit
 	ws.ensure_player("Nick").look = {"g": 2, "s": 3}
 	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
-	check(back.ensure_player("Nick").look == {"g": 2, "s": 3} and back.ensure_player("Neu").look == {"g": 0, "s": 0}, "Garderobe: Handschuhe und Schuhe werden gespeichert")
+	check(back.ensure_player("Nick").look == {"g": 2, "s": 3} and back.ensure_player("Neu").look == {"g": 0, "s": 0}, "Spiegelecke: Handschuhe und Schuhe werden gespeichert")
 	ws.shabti[sid].conga = "Nick"
 	ws.shabti[sid].status = "Tanzt"
 	ShabtiSim.tick(ws, 0.5)
 	check(str(ws.shabti[sid].status) == "Tanzt", "Shabti in der Polonaise arbeiten nicht")
 	for id in ["horn", "bastet", "palmenschleuder", "conga"]:
 		check(Cfg.PLANS.has(id) and Cfg.PLANS[id].cat == "spass", "Bauplan %s im Reiter „Spaß und Chaos“ [V]" % Cfg.PLANS[id].name)
-	check(Cfg.PLANS.garderobe.cat == "ausruhen", "Garderobe im Reiter „Ausruhen & Trainieren“ [V]")
+	check(Cfg.PLANS.garderobe.cat == "ausruhen", "Spiegelecke im Reiter „Ausruhen & Trainieren“ [V]")
 
 # ============================================================== Wurfmaschinen und Maurermeißel
 func _throw_tests() -> void:
@@ -1270,11 +1272,11 @@ func _throw_tests() -> void:
 	var kat := ws.add_object("tonkatapult", (ws.objects[rack].pos as Vector3) + Vector3(5, 0, 2), 0.0)
 	ws.objects[kat].clay = Cfg.TONKATAPULT_CAP_G
 	ws.tick(Cfg.TONKATAPULT_INTERVAL - 1.0)
-	check(ws.rack_ready_count(rack) == 0 and _empty_molds(ws, rack) == Cfg.MOLDS_PER_RACK, "Tonkatapult wartet bis zum nächsten Wurf")
+	check(ws.rack_ready_count(rack) == 0 and _empty_molds(ws, rack) == Cfg.MOLDS_PER_RACK, "Lehmschleuder wartet bis zum nächsten Wurf")
 	ws.tick(1.1)
 	check(_empty_molds(ws, rack) == 0 and _empty_molds(ws, r2) == 0 and int(ws.objects[kat].clay) == Cfg.TONKATAPULT_CAP_G - 2 * Cfg.MOLDS_PER_RACK * Cfg.MOLD_CLAY_G,
-		"Tonkatapult füllt auf einen Schlag alle leeren Formen in 10 m (2 Regale) [V]")
-	check(BeltSim._deposit(ws, kat, Cfg.MAT_CLAY) and not BeltSim._deposit(ws, kat, Cfg.MAT_PLAIN), "Band liefert Tonklumpen ins Tonkatapult, keine Ziegel")
+		"Lehmschleuder füllt auf einen Schlag alle leeren Formen in 10 m (2 Regale) [V]")
+	check(BeltSim._deposit(ws, kat, Cfg.MAT_CLAY) and not BeltSim._deposit(ws, kat, Cfg.MAT_PLAIN), "Band liefert Tonklumpen ins Lehmschleuder, keine Ziegel")
 	# Ziegeltribok: Salve aus 5 Ziegeln auf die Pyramide
 	var edge := ws.layout.center.z - ws.layout.base_side * Cfg.BRICK * 0.5
 	var tri := ws.add_object("ziegeltribok", Vector3(0, 0, edge - 6.0), 0.0)
@@ -1283,7 +1285,7 @@ func _throw_tests() -> void:
 	var c0 := ws.coins
 	ws.tick(Cfg.TRIBOK_INTERVAL + 0.1)
 	check(ws.placed_count == Cfg.TRIBOK_SALVO and ws.machine_placed == Cfg.TRIBOK_SALVO and (ws.objects[tri].bricks as Array).size() == 12 - Cfg.TRIBOK_SALVO
-		and ws.pending_throws.size() == Cfg.TRIBOK_SALVO and ws.coins > c0, "Ziegeltribok schleudert eine Salve aus 5 Ziegeln auf die Pyramide, Münzen fürs Team [V]")
+		and ws.pending_throws.size() == Cfg.TRIBOK_SALVO and ws.coins > c0, "Ziegelblide schleudert eine Salve aus 5 Ziegeln auf die Pyramide, Münzen fürs Team [V]")
 	var near := true
 	for th in ws.pending_throws:
 		var cc := ws.layout.id_center(int(th[1]))
@@ -1295,7 +1297,7 @@ func _throw_tests() -> void:
 	var p0 := ws.placed_count
 	ws.objects[tri].bricks = []
 	ws.tick(Cfg.TAUBEN_INTERVAL + 0.1)
-	check(ws.placed_count == p0 + 1 and (ws.objects[tb].bricks as Array).size() == 2, "Taubenschlag: eine Taube trägt einen Ziegel auf die Pyramide [V]")
+	check(ws.placed_count == p0 + 1 and (ws.objects[tb].bricks as Array).size() == 2, "Brieftaubenturm: eine Taube trägt einen Ziegel auf die Pyramide [V]")
 	# Maurermeißel: nur freie obere Ziegel
 	var lay := ws.layout
 	var full := WorldState.new()
@@ -1425,7 +1427,7 @@ func _blocker_tests() -> void:
 	check(n_lager > 0 and (info.list as Array).size() == 1 and str(info.list[0][0]) == "object" and int(info.list[0][1]) == lg and int(info.list[0][2]) == n_lager,
 		"Lager auf Schicht 1 blockiert %d Plätze und wird als Blocker genannt" % n_lager)
 	var t := ws.blocker_text(0, "T")
-	check(t.begins_with("Lagerhaus blockiert %d Ziegel auf Schicht 1" % n_lager) and t.contains("T halten zum Versetzen"), "Warnzeile nennt Gebäude, Anzahl, Schicht und die Tragen-Taste")
+	check(t.begins_with("Ziegelspeicher blockiert %d Ziegel auf Schicht 1" % n_lager) and t.contains("T halten zum Versetzen"), "Warnzeile nennt Gebäude, Anzahl, Schicht und die Tragen-Taste")
 	BeltSim.add_tile(ws, BeltSim.key(-5, -5, 0), "schilfband", 1)
 	info = ws.layer_blockers(0)
 	t = ws.blocker_text(0, "T")
@@ -1440,7 +1442,7 @@ func _blocker_tests() -> void:
 			ws.apply_place(i, Cfg.MAT_PLAIN)
 	info = ws.layer_blockers(0)
 	t = ws.blocker_text(0, "T")
-	check(int(info.free) == 0 and t.begins_with("Lagerhaus steht auf den letzten %d Plätzen von Schicht 1" % n_lager), "Nur noch blockierte Plätze: „steht auf den letzten …“")
+	check(int(info.free) == 0 and t.begins_with("Ziegelspeicher steht auf den letzten %d Plätzen von Schicht 1" % n_lager), "Nur noch blockierte Plätze: „steht auf den letzten …“")
 	ws.pick_up(lg, "Anna")
 	check(ws.blocker_text(0, "T") == "", "Lager aufgehoben → Warnung weg")
 
@@ -1621,11 +1623,11 @@ func _ramp_tests() -> void:
 	var cell0 := BeltSim.pyramid_cell(ws, c0.x, c0.y, 0)
 	check(cell0 < 0, "Testfeld für den Boden liegt außerhalb der Pyramide")
 	var p := Cfg.PLANS.steinrampe
-	check(p.cat == "pyramide" and int(p.cost) == 25 and bool(p.grid), "Bauplan Steinrampe im Reiter Pyramide, 25 Münzen [V]")
+	check(p.cat == "pyramide" and int(p.cost) == 25 and bool(p.grid), "Bauplan Stufenrampe im Reiter Pyramide, 25 Münzen [V]")
 
 # ============================================================== 0.9.7: Horn-Korrektur und Teeküche
 func _herd_tests() -> void:
-	check(int(Cfg.PLANS.horn.unlock) == 500, "Horn des Pharaos frei ab 500 Ziegeln [V vI 0:12:29]")
+	check(int(Cfg.PLANS.horn.unlock) == 500, "Weckhorn frei ab 500 Ziegeln [V vI 0:12:29]")
 	check(int(Cfg.PLANS.herd.cost) == 150 and Cfg.PLANS.herd.cat == "ausruhen", "Teeküche: 150 im Reiter „Ausruhen & Trainieren“ [V]")
 	check(Cfg.PLANS.tablett.get("hidden", false), "Tablett ist kein Bauplan in der Liste")
 	# Rezepte und Güte
@@ -1762,9 +1764,9 @@ func _upgrade098_tests() -> void:
 	check(MachineSim.max_level("glasurofen") == 8 and MachineSim.max_level("druckpresse") == 5
 		and MachineSim.max_level("siebschale") == 12 and MachineSim.max_level("wiegesieb") == 12, "LEVEL x/8, x/5, x/12, x/12 wie im Video")
 	check(MachineSim.capacity(g) == 20 and MachineSim.out_capacity(g) == 60 and is_equal_approx(MachineSim.seconds_per_brick(ws, ofen), 3.0),
-		"Glasurofen: 20 rein, 60 raus, alle 3 s [V]")
+		"Fayenceofen: 20 rein, 60 raus, alle 3 s [V]")
 	check(MachineSim.upgrade_cost("glasurofen", "zeit", 0) == 2000 and MachineSim.upgrade_cost("glasurofen", "charge", 0) == 1500
-		and MachineSim.upgrade_cost("glasurofen", "crew", 0) == 4000, "Glasurofen-Preise 2.000 / 1.500 / 4.000 [V]")
+		and MachineSim.upgrade_cost("glasurofen", "crew", 0) == 4000, "Fayenceofen-Preise 2.000 / 1.500 / 4.000 [V]")
 	g.up.zeit = 1
 	g.up.charge = 1
 	check(is_equal_approx(MachineSim.seconds_per_brick(ws, ofen), 2.0) and MachineSim.capacity(g) == 30, "Nach den Upgrades: 2 s pro Ziegel, Ladung 30 [V]")
@@ -1802,9 +1804,9 @@ func _upgrade098_tests() -> void:
 	var sb := ws.add_object("siebschale", BeltSim.tile_center(ws, BeltSim.key(12, -36, 0)), 0.0)
 	var o: Dictionary = ws.objects[sb]
 	check(GoldSim.ton_cap(o) == 6000 and GoldSim.pan_cap(o) == 60 and is_equal_approx(GoldSim.flakes_per_kg(o), 4.0) and MachineSim.slots(o) == 1,
-		"Siebschale startet mit 6 kg, Schale 60, 4,0 Splitter/kg, 1 Platz [V]")
+		"Waschpfanne startet mit 6 kg, Schale 60, 4,0 Splitter/kg, 1 Platz [V]")
 	check(MachineSim.upgrade_cost("siebschale", "wash", 0) == 400 and MachineSim.upgrade_cost("siebschale", "gold", 0) == 600 and MachineSim.upgrade_cost("siebschale", "bin", 0) == 200
-		and MachineSim.upgrade_cost("siebschale", "bowl", 0) == 150 and MachineSim.upgrade_cost("siebschale", "crew", 0) == 1500, "Siebschale-Preise 400 / 600 / 200 / 150 / 1.500 [V]")
+		and MachineSim.upgrade_cost("siebschale", "bowl", 0) == 150 and MachineSim.upgrade_cost("siebschale", "crew", 0) == 1500, "Waschpfanne-Preise 400 / 600 / 200 / 150 / 1.500 [V]")
 	for k in ["wash", "gold", "bin", "bowl", "crew"]:
 		o.up[k] = 1
 	check(GoldSim.ton_cap(o) == 12000 and GoldSim.pan_cap(o) == 120 and is_equal_approx(GoldSim.flakes_per_kg(o), 4.6)
@@ -1817,10 +1819,10 @@ func _upgrade098_tests() -> void:
 	var wg := ws.add_object("wiegesieb", BeltSim.tile_center(ws, BeltSim.key(-17, -36, 0)), 0.0)
 	var w: Dictionary = ws.objects[wg]
 	check(GoldSim.ton_cap(w) == 12000 and GoldSim.pan_cap(w) == 120 and MachineSim.slots(w) == 2 and is_equal_approx(GoldSim.flakes_per_kg(w), 3.0),
-		"Wiegesieb startet mit 12 kg, Schale 120, 2 Plätze [V]")
+		"Schüttelsieb startet mit 12 kg, Schale 120, 2 Plätze [V]")
 	check(MachineSim.upgrade_cost("wiegesieb", "rock", 0) == 2000 and MachineSim.upgrade_cost("wiegesieb", "rock", 1) == 6000 and MachineSim.upgrade_cost("wiegesieb", "gold", 1) == 6000
 		and MachineSim.upgrade_cost("wiegesieb", "bin", 0) == 500 and MachineSim.upgrade_cost("wiegesieb", "bowl", 0) == 400 and MachineSim.upgrade_cost("wiegesieb", "crew", 0) == 3000,
-		"Wiegesieb-Preise wie im Video")
+		"Schüttelsieb-Preise wie im Video")
 	w.up.gold = 1
 	check(is_equal_approx(GoldSim.flakes_per_kg(w), 3.4), "Gold pro kg Stufe 2 = 3,4 [V]")
 	GoldSim.pour(w, 12000)
@@ -1828,7 +1830,7 @@ func _upgrade098_tests() -> void:
 	ws.shabti[sid2].job = wg
 	ws.shabti[sid2].pos = (w.pos as Vector3) + Vector3(1, 0, 0)
 	_gsim(ws, 5.0)
-	check(int(w.ton) < 12000, "Ein Shabti schaukelt das Wiegesieb auch ohne Welle (%d g gewaschen)" % (12000 - int(w.ton)))
+	check(int(w.ton) < 12000, "Ein Shabti schaukelt das Schüttelsieb auch ohne Welle (%d g gewaschen)" % (12000 - int(w.ton)))
 	ws.shabti.erase(sid2)
 	check(MachineSim.affordable(w, 2500) == 3 and MachineSim.affordable(w, 100) == 0, "„Upgrades (n bezahlbar)“ zählt richtig")
 	# --- Alte Spielstände: Maschinen ohne Upgrades bekommen LEVEL 1
@@ -1948,3 +1950,128 @@ func _soft_sound_tests() -> void:
 		sum += absf(d2.decode_s16(i))
 	check(sum > 0.0 and diff / sum < 0.15, "Schritt klingt dunkel, keine harten Höhen (%.3f)" % (diff / maxf(sum, 1.0)))
 	sfx.free()
+
+## 0.9.10: eigene Anzeigenamen (docs/NAMENSLISTE.md). Alte Namen dürfen nur noch in Kommentaren (Belege) stehen.
+const OLD_NAMES_0910 := ["Formenregal", "Standventilator", "Tontrichter", "Königliche", "Lagerhaus", "Schilfband", "Förderrampe",
+	"Polierrad", "Schreiberbank", "Glasurofen", "Druckerpresse", "Siebschale", "Goldschmiedetiegel", "Goldtruhe", "Wiegesieb",
+	"Nil-Wasserrad", "Nil-Schlammrad", "Tempo-Zahnräder", "Zahnradhand", "Sonnensegel", "Schilfliege", "Garderobe",
+	"Peitsche des Aufsehers", "Conga", "Bastet", "Horn des Pharaos", "Palmenschleuder", "Tonkatapult", "Ziegeltribok",
+	"Taubenschlag", "Steinrampe", "Maurermeißel", "Obelisk", "Anubis", "Ptah", "Sphinx", "Ramses", "Ziegelbasar",
+	"Bronzehanteln", "Sonnentrocknungs", "Shabti-Zauber", "Geschmierte Rollen", "Weite Reichweite", "Handfächer", "Lange Arme",
+	"Zusätzliche Hände", "Feine Hände", "Arbeitslied", "Thoth", "Lastenträger", "Flinke Füße", "Brotbauch", "Tiye",
+	"Vergoldete Handschuhe", "Almanach", "Sonnenobelisk", "TEAM WALLET", "BUILDER", "LEVEL", "Gusszeit", "Ziegelbehälter", "Nachbau"]
+
+## Alle String-Literale einer GDScript-Datei (ohne Kommentare); auch """-Strings über mehrere Zeilen.
+static func _string_literals(src: String) -> Array:
+	var out := []
+	var i := 0
+	var n := src.length()
+	while i < n:
+		var c := src[i]
+		if c == "#":
+			while i < n and src[i] != "\n":
+				i += 1
+		elif src.substr(i, 3) == "\"\"\"":
+			var j := src.find("\"\"\"", i + 3)
+			if j < 0:
+				j = n
+			out.append(src.substr(i + 3, j - i - 3))
+			i = j + 3
+		elif c == "\"" or c == "'":
+			var j := i + 1
+			while j < n and src[j] != c and src[j] != "\n":
+				j += 2 if src[j] == "\\" else 1
+			out.append(src.substr(i + 1, j - i - 1))
+			i = j + 1
+		else:
+			i += 1
+	return out
+
+static func _gd_files(dir: String, acc: Array) -> Array:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return acc
+	for f in d.get_files():
+		if f.ends_with(".gd"):
+			acc.append(dir.path_join(f))
+	for sub in d.get_directories():
+		_gd_files(dir.path_join(sub), acc)
+	return acc
+
+func _namen0910_tests() -> void:
+	# Prüfung der Hilfsfunktion selbst
+	var lits := _string_literals("var a := \"Eins\" # \"Kommentar\"\nvar b := 'Zwei' + \"x \\\" y\"")
+	check(lits == ["Eins", "Zwei", "x \\\" y"], "String-Suche findet Strings, überspringt Kommentare %s" % [lits])
+	var files := _gd_files("res://scripts", [])
+	check(files.size() > 30, "Quelltexte gefunden (%d)" % files.size())
+	var found := []
+	for f in files:
+		for s in _string_literals(FileAccess.get_file_as_string(f)):
+			for old in OLD_NAMES_0910:
+				if (s as String).contains(old):
+					found.append("%s: %s" % [(f as String).get_file(), old])
+	check(found.is_empty(), "Keine alten Namen aus dem Original mehr in Spieltexten %s" % [found.slice(0, 8)])
+	var seen := {}
+	var dup := []
+	for k in Cfg.PLANS:
+		var nm := str(Cfg.PLANS[k].name)
+		if seen.has(nm):
+			dup.append(nm)
+		seen[nm] = true
+	check(dup.is_empty(), "Jeder Bauplan hat einen eigenen Namen %s" % [dup])
+	var clash := []
+	for tn in Cfg.TRADER_NAMES:
+		if Cfg.SHABTI_NAMES.has((tn as String).get_slice(" ", 1)):
+			clash.append(tn)
+	check(clash.is_empty(), "Händlernamen sind keine Shabti-Namen %s" % [clash])
+	check(Cfg.PLANS.rack.name == "Formgestell ×4" and Cfg.PLANS.goldtiegel.name == "Goldschmelze" and Cfg.TEAM_UPGRADES.sonnentrocknung.name == "Trockenkunde"
+		and Cfg.SHABTI_TRAITS.traege.name == "Schlafmütze" and Cfg.TRADER_CARDS.sonnenobelisk.name == "Glutnadel", "Stichproben der neuen Namen")
+
+	# Spielerdoku wird aus den Daten erzeugt (tools\docs.ps1) und muss dazu passen
+	var stale := []
+	var docs := DocsGen.all()
+	for path in docs:
+		if FileAccess.get_file_as_string("res://" + path) != docs[path]:
+			stale.append(path)
+	check(stale.is_empty(), "Spielerdoku passt zu den Spieldaten (sonst tools/docs.ps1 ausführen) %s" % [stale])
+	var all_docs := "".join(docs.values())
+	var old_in_docs := []
+	for old in OLD_NAMES_0910:
+		if all_docs.contains(old):
+			old_in_docs.append(old)
+	check(old_in_docs.is_empty(), "Keine alten Namen in der Spielerdoku %s" % [old_in_docs])
+	check(docs["docs/STEUERUNG.md"].contains("| Gebäude aufheben (halten) | T |") and docs["docs/STEUERUNG.md"].contains("| ^ |"), "Steuerung nennt T (Tragen) und ^ (Konsole)")
+	check(docs["docs/BAUPLAENE.md"].contains("| Schrägaufzug | 200 | +8 % | 800 |") and docs["docs/BAUPLAENE.md"].contains("| Weckhorn | 350 | +100 | 500 |"), "Bauplan-Liste mit Schrägaufzug (+8 %) und Weckhorn ab 500")
+
+## 0.9.10: Eigener Fortschritt hängt an der Spieler-Kennung, nicht am Namen (Wunsch Nick).
+func _player_id_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Kennungen")
+	check(ws.claim_player("A", "Nick", []) == "Nick" and ws.ids.get("A") == "Nick", "Kennung: neuer Spieler bekommt seinen Namen")
+	ws.ensure_player("Nick").upgrades["lange_arme"] = 2
+	var kid := ws.add_object("karren", Vector3(0, 0, 0), 0.0, false)
+	ws.objects[kid].pusher = "Nick"
+	check(ws.claim_player("A", "Nicko", []) == "Nicko" and ws.pers_lvl("Nicko", "lange_arme") == 2 and not ws.players.has("Nick"),
+		"Kennung: neuer Name, Upgrades ziehen mit um")
+	check(str(ws.objects[kid].pusher) == "", "Kennung: Karren unter altem Namen wird freigegeben")
+	check(ws.claim_player("B", "Nicko", []) == "Nicko2" and ws.pers_lvl("Nicko2", "lange_arme") == 0,
+		"Kennung: fremder Spieler bekommt den Namen eines anderen nicht (Zahl dahinter, eigener Stand)")
+	ws.ensure_player("Alt").upgrades["lange_arme"] = 3
+	check(ws.claim_player("C", "Alt", []) == "Alt" and ws.pers_lvl("Alt", "lange_arme") == 3 and ws.ids.get("C") == "Alt",
+		"Kennung: alter Eintrag ohne Kennung wird übernommen (Spielstände vor 0.9.10)")
+	ws.ensure_player("Frei").upgrades["lange_arme"] = 1
+	check(ws.claim_player("A", "Frei", []) == "Frei2" and ws.pers_lvl("Frei", "lange_arme") == 1 and ws.pers_lvl("Frei2", "lange_arme") == 2,
+		"Kennung: Umziehen überschreibt keinen alten Eintrag ohne Kennung")
+	check(ws.claim_player("A", "Frei2", ["Frei2"]) == "Frei22" and ws.ids.get("A") == "Frei2",
+		"Kennung: zweites Fenster mit derselben Kennung bekommt einen eigenen Namen und übernimmt nichts")
+	var n_ids := ws.ids.size()
+	check(ws.claim_player("", "Gast", []) == "Gast" and ws.ids.size() == n_ids, "Ohne Kennung: wie früher nur über den Namen")
+	var back := WorldState.from_dict(ws.to_dict())
+	check(back.ids == ws.ids and back.pers_lvl("Frei2", "lange_arme") == 2, "Kennungen werden gespeichert und geladen")
+	check(not ws.to_client_dict().has("ids") and ws.to_dict().has("ids"), "Gäste bekommen keine Kennungen geschickt")
+	var old := ws.to_dict()
+	old.erase("ids")
+	old["save_version"] = 7
+	var mig := SaveSystem.migrate(old)
+	check(int(mig.save_version) == Cfg.SAVE_VERSION and mig.has("ids") and (mig.ids as Dictionary).is_empty(), "Spielstand v7 → v8: leere Kennungsliste")
+
