@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.12)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 492/492. Neu: `_dredger_tests` (Preis 3.000, frei ab 6.000, Stufe bis 10, 2 Plätze; frisch 3,5 m / 40 kg / ×1; ohne Fahrer kein Graben; mit Fahrer 1,2 kg/s bei 16 U/min, doppelt bei 32; in 10 s rund 12 kg; Kasten voll bei 40 kg; Tooltip ohne Ziel; wirft in Formen in 3 m, nicht in 5 m; füllt Lehmtrichter; mit 6 m erreicht er die 5-m-Formen; Grabkraft ×1,5 → 1,8 kg/s; keine Klumpen auf Bändern; fern vom Ufer kein Graben; alte Spielstände bekommen Upgrades). Alter Band-Test des Tonschöpfers entfernt. Namensprüfung um „Tonschöpfer“ und die Original-Upgradenamen erweitert |
+| 2-Instanzen-Netzwerktest | ✅ 178/178 Client, Prüfsummen identisch (2357122903), `fails=0`. Neu `_dredge_run` (Host-Hilfe `TEST_DREDGE`): 6.000 Ziegel, Lehmbagger + Kurbel + Übersetzung ÷2 + Regal bauen, kostet 3.000, ohne Fahrer Faktor 0, E → Gast sieht Faktor ×1, Regal in 3,7 m außer Reichweite, Upgrade Wurfweite für 600, 4 U/min ohne Überlast, Ton im Regal, Tooltip mit 4,5 m |
+| Screenshot | ✅ `build\shots\lehmbagger.png` (Hook `--clay`): Schöpfrad mit Töpfen, Gestell und Antriebskasten am Ufer, ragt nirgends hindurch. Der Kasten ist vom Regal davor verdeckt |
+| Nicht automatisch getestet | E am Bagger und Shabti in der Mannschaft von Hand, Upgrade-Menü (F) im Bild, Hilfe-Text im Spiel im Bild |
+
 ## Testbericht – 03.12.2026 (Version 0.9.11)
 
 | Test | Ergebnis |

@@ -1,6 +1,6 @@
 # Regeln für KI-Agenten in diesem Projekt (OpenCode / lokales Modell)
 
-Dieses Projekt ist ein eigenständiges Godot-4.7-Koopspiel; Mechaniken und Werte orientieren sich an „How They Built the Pyramids“. Hinweis: OpenCode wird seit 0.9.10 (03.12.2026) nicht mehr eingesetzt, diese Datei bleibt als Verlauf.
+Dieses Projekt ist ein eigenständiges Godot-4.7-Koopspiel; Mechaniken und Werte orientieren sich an „How They Built the Pyramids“. Hinweis: OpenCode war von 0.9.10 bis 0.9.12 ausgesetzt und ist seit 03.12.2026 nachmittags wieder im Einsatz.
 Zwei KIs arbeiten daran: **Claude** (Architektur, Netzwerk, Simulationen, Integration, Builds, Review)
 und **OpenCode mit lokalem Modell** (klar abgegrenzte Einzelaufgaben aus `docs/aufgaben/`).
 

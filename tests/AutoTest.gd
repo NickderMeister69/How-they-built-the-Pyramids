@@ -239,6 +239,7 @@ func _client_run() -> void:
 	await _power_run()
 	await _refine_run()
 	await _gold_run()
+	await _dredge_run()
 	await _upgrade098_run()
 	await _station_run()
 	await _trader_run()
@@ -377,6 +378,18 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		gp.bowl = 3000
 		gp.stack = [1]
 		world._send_inv(sender)
+	elif text == "TEST_DREDGE":
+		# 0.9.12: 6.000 Ziegel für den Lehmbagger und Geld für Bau und Upgrade
+		world.state.coins += 12000
+		var lay5 := world.state.layout
+		for l in 5:
+			for z in lay5.side(l):
+				for x in lay5.side(l):
+					var cell := lay5.cell_id(l, x, z)
+					if world.state.placed_count < 6000 and world.state.can_place(cell, true):
+						world.state.apply_place(cell, 1)
+						world.ev_placed.rpc(cell, 1, world.state.coins, 0)
+		world.ev_coins.rpc(world.state.coins)
 	elif text == "TEST_TRADER":
 		world.state.coins += 10000
 		world.ev_coins.rpc(world.state.coins)
@@ -625,6 +638,65 @@ func _refine_run() -> void:
 	world.req_machine.rpc_id(1, rad)
 	await wait(0.5)
 	check((inv().stack as Array).size() >= 1 and int(inv().stack[0]) == Cfg.MAT_POLISHED, "Polierte Ziegel mit Linksklick entnommen")
+
+## 0.9.12: Lehmbagger (Original: Tonschöpfer) – bauen, mit E antreiben, Kurbel über ÷2, wirft Ton ins Regal, Upgrade.
+func _dredge_run() -> void:
+	world.req_chat.rpc_id(1, "TEST_DREDGE")
+	for i in 40:
+		await wait(0.25)
+		if world.state.placed_count >= 6000:
+			break
+	check(world.state.placed_count >= 6000, "6.000 Ziegel für den Lehmbagger (%d)" % world.state.placed_count)
+	await wait(1.5)
+	var j := -40
+	var kc := BeltSim.key(-17, j, 0)
+	await goto(BeltSim.tile_center(world.state, BeltSim.key(-14, j, 0)) + Vector3(0, 0.1, 3.5))
+	var c0 := world.state.coins
+	world.req_build.rpc_id(1, "handkurbel", BeltSim.tile_center(world.state, kc), 0.0)
+	world.req_shaft_line.rpc_id(1, "welle", BeltSim.key(-16, j, 0), BeltSim.key(-16, j, 0), 1)
+	world.req_shaft_line.rpc_id(1, "tempo", BeltSim.key(-15, j, 0), BeltSim.key(-15, j, 0), 1)
+	world.req_build.rpc_id(1, "tonschoepfer", BeltSim.tile_center(world.state, BeltSim.key(-14, j, 0)), 0.0)
+	world.req_build.rpc_id(1, "rack", BeltSim.tile_center(world.state, BeltSim.key(-14, j + 1, 0)) + Vector3(0, 0, 1.2), 0.0)
+	await wait(0.8)
+	var crank := -1
+	var bag := -1
+	var rack := -1
+	for oid in world.state.objects:
+		var o: Dictionary = world.state.objects[oid]
+		if o.type == "tonschoepfer":
+			bag = oid
+		elif o.type == "handkurbel" and (o.pos as Vector3).distance_to(BeltSim.tile_center(world.state, kc)) < 1.0:
+			crank = oid
+		elif o.type == "rack" and (o.pos as Vector3).distance_to(BeltSim.tile_center(world.state, BeltSim.key(-14, j + 1, 0))) < 2.0:
+			rack = oid
+	check(bag >= 0 and crank >= 0 and rack >= 0 and world.views.has(bag), "Lehmbagger, Kurbel und Regal gebaut, Bagger auf dem Client sichtbar [%d %d %d]" % [bag, crank, rack])
+	if bag < 0 or crank < 0 or rack < 0:
+		return
+	check(c0 - world.state.coins >= 3000, "Lehmbagger kostet 3.000 (%d ausgegeben)" % (c0 - world.state.coins))
+	world.req_gear_ratio.rpc_id(1, BeltSim.key(-15, j, 0), 0.5)
+	await wait(0.3)
+	check(float(world.state.objects[bag].get("dv", 0.0)) == 0.0, "Ohne Fahrer: Faktor 0 (steht still)")
+	world.req_crank.rpc_id(1, bag)   # E: selbst antreiben
+	await wait(0.6)
+	check(float(world.state.objects[bag].get("dv", 0.0)) >= 1.0, "E am Lehmbagger: Client sieht den Fahrer-Faktor ×1")
+	# Regal steht 3,7 m entfernt: erst mit Wurfweite 4,5 m erreichbar
+	check(PowerSim.dredger_targets(world.state, bag).is_empty(), "Regal in 3,7 m liegt außerhalb der 3,5 m Wurfweite")
+	var c1 := world.state.coins
+	world.req_machine_upgrade.rpc_id(1, bag, "weite")
+	await wait(0.6)
+	check(int(world.state.objects[bag].up.weite) == 1 and c1 - world.state.coins == 600, "Upgrade Wurfweite 3,5 → 4,5 m für 600, auf dem Client sichtbar")
+	for i in 48:
+		world.req_crank.rpc_id(1, crank)
+		await wait(0.25)
+	var pw: Array = world.state.power.get("o", {}).get(bag, [0, 0, 0, 0])
+	check(absf(float(pw[0]) - 4.0) < 0.01 and int(pw[3]) == 0, "Kurbel über ÷2: Bagger dreht mit 4 U/min, nicht überlastet (%s)" % str(pw))
+	var poured := 0
+	for m in world.state.objects[rack].molds:
+		if int(m.state) != WorldState.MOLD_EMPTY or int(m.clay) > 0:
+			poured += 1
+	check(poured >= 1, "Mit 4,5 m wirft der Lehmbagger Ton ins Regal (%d Formen)" % poured)
+	var tip := PowerSim.dredger_lines(world.state, bag)
+	check("4,5 m" in str(tip), "Tooltip zeigt die neue Wurfweite %s" % str(tip))
 
 func _gold_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_GOLD")

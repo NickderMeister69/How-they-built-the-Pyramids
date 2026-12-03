@@ -1,6 +1,19 @@
 # Entwicklungsstand
 
-**Version 0.9.11 · 03.12.2026 · Konsole mit Strg+K, Ziegel am Stufenrand, Spielversion in der EXE**
+**Version 0.9.12 · 03.12.2026 · Lehmbagger nach Video umgebaut, Hilfe und README aufgefrischt**
+
+## Neu in 0.9.12 (getestet)
+
+Punkt 1 aus Nicks Liste vom 03.12. (offene Aufgabe 13). Zwei Videoauswertungen (Agent `video-auswertung`, Sonnet; Bilder in `build\video_frames\lehmbagger\`).
+- **Der „Lehmbagger 3.000“ ist der Tonschöpfer des Originals** [V v5 2:45:58 „BAUEN 3,000“]. In vG war die Karte immer gesperrt, deshalb kannte die Feature-Matrix nur den Preis. Eine eigene Baggermaschine gibt es nicht; das Bagger-Bild der Zahnradhand (bei uns Greifarm) war die Verwechslung.
+- **Umgebaut nach Video (v5 2:45–2:56):** gräbt 1,2 kg Ton/s bei 16 U/min, linear mit der Drehzahl [V]; nur mit Fahrer – Shabti (2 Plätze [V]) oder ein Spieler per E [V „treibt es an wie ein Shabti“, Dauer 20 s A]; Kasten 40 kg [V]; wirft in Formen und Lehmtrichter im Umkreis von 3,5 m [V], alle 0,4 s [A] bis 1 kg [A]. **Keine Klumpen mehr auf Bändern** (vorher [A], im Video wirft er nur in Formen/Trichter).
+- **Upgrades mit F** [V v5 2:54:50]: Grabkraft ×1 → ×1,5 (3.000), Kasten 40 → 80 kg (1.500), Wurfweite 3,5 → 4,5 → 6 m (600 [A], 1.200), Wurftakt 0,4 [A] → 0,25 → 0,15 s (1.000 [A], 3.000). Höhere Stufen [A]. Stufe bis 10 wie im Video.
+- Preis 3.000 [V] (vorher 2.400 [A]), frei ab 6.000. Belastung 10 je U/min [A, aus „braucht 210“ bei 21 U/min].
+- **Name im Spiel: „Lehmbagger“** – „Tonschöpfer“ ist der deutsche Originalname und steht jetzt in der Namensprüfung. Interne Kennung bleibt `tonschoepfer` (Spielstände).
+- **Eigenes Modell:** hohes dunkles Schöpfrad mit Töpfen, Holzgestell, Kasten vorne mit Füllstand, Antriebskasten mit Goldrand. Tooltip: Kasteninhalt, Grabtempo oder „niemand treibt ihn an“, Mannschaft, Wurfweite und erreichbare Ziele.
+- Der Server merkt sich den Fahrer-Faktor im Objekt (`dv`), weil Gäste die Spielzeit nicht mitzählen.
+- **Hilfe und README aufgefrischt:** README (Tasten T, F, Strg+K; Spielablauf bis zur Krönung; Links zur Spielerdoku; Befehle über `tools\*.ps1`), HILFE.md (Version, EXE-Eigenschaften, Upgrades/Konsole), Hilfe im Spiel (höhere Ebenen, Stufenrand, Lehmbagger, Verweis auf HILFE.md). Steuerungsdoku: Host darf die Konsole immer.
+- Protokoll 28. Spielstand-Version bleibt 8: Alte Tonschöpfer bekommen ihre Upgrades beim Laden (Test).
 
 ## Neu in 0.9.11 (getestet)
 
@@ -593,9 +606,11 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
 
-13. **Lehmbagger** (Bauplan 3.000 laut `docs/FEATURE_MATRIX.md`, Zeile „Bauplan-Preise“): noch nicht gebaut. Stand bis 0.9.8 nur in der Feature-Matrix und im Bericht 0.9.8, hier am 03.12.2026 nachgetragen. Vor dem Bau Aussehen, Bedienung und Leistung in den Videos suchen.
+13. ~~Lehmbagger~~: erledigt in 0.9.12 – ist der Tonschöpfer des Originals, nach Video umgebaut. Offen [A]: Ton pro Wurf, Dauer des Antreibens per E, Wurftakt Stufe 1, höhere Upgrade-Stufen, Wirkung eines zweiten Shabti, Größe in Feldern.
 14. ~~Spielerdoku veraltet~~: erledigt in 0.9.10, die Doku wird jetzt aus den Spieldaten erzeugt (`tools\docs.ps1`).
 15. ~~Beitreten per Spielcode~~ – **verworfen** (Nick, 03.12.2026: „wenns nicht kostenlos geht dann lass es lieber so“). Ein Code, der das VPN ersetzt, braucht einen Vermittlungsdienst. Der kostenlose Weg wäre Steam-Lobbys, die setzen aber einen kostenpflichtigen Steam-Eintrag voraus. Ein Code ohne Dienst würde nur IP und Port verpacken und das VPN-Problem nicht lösen. Es bleibt bei IP-Adresse, UPnP und notfalls VPN (Tailscale, ZeroTier, Radmin). Wieder aufgreifen, falls das Spiel auf Steam kommt.
+
+16. **Schlammschöpfrad weicht vom Original ab** (gefunden in 0.9.12): Im Original läuft es ohne Welle in der Tongrube, schöpft 250 g/s bzw. „15 kg Lehm pro Minute“, man läuft selbst darin oder setzt zwei Shabti ein „für 4x so viel“ [V vG 1:47:22, v5 2:38:11]; Upgrades Lehmleistung, Trog, Gussweite, Wurfintervall [V v5 2:38:11]. Bei uns braucht es eine Welle (600 g je Umdrehung [A]) und hat keine Upgrades.
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -628,8 +643,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.11):
-- 477/477 Logik-Tests
-- 168/168 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.12):
+- 492/492 Logik-Tests
+- 178/178 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

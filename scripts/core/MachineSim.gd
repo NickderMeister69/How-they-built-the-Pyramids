@@ -176,6 +176,13 @@ const UPGRADES := {
 		"bowl": {"name": "Schale", "text": "Goldsplitter, die hineinpassen, bevor das Waschen stoppt.", "levels": Cfg.WIEGE_BOWL, "costs": Cfg.WIEGE_BOWL_COST, "fmt": "chips"},
 		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.WIEGE_SEATS, "costs": Cfg.WIEGE_SEAT_COST, "fmt": "seats"},
 	},
+	# [V v5 2:54:50] Lehmbagger (Original: Tonschöpfer): vier Werte, Mannschaft fest 2 Plätze (ShabtiSim.job_slots)
+	"tonschoepfer": {
+		"dig": {"name": "Grabkraft", "text": "Wie viel Ton er bei gleicher Drehzahl holt (×1 = 1,2 kg/s bei 16 U/min).", "levels": Cfg.TONSCHOEPFER_DIG, "costs": Cfg.TONSCHOEPFER_DIG_COST, "fmt": "mult"},
+		"trog": {"name": "Tonkasten", "text": "So viel gegrabener Ton wartet darin auf den nächsten Wurf.", "levels": Cfg.TONSCHOEPFER_TROG_KG, "costs": Cfg.TONSCHOEPFER_TROG_COST, "fmt": "kg"},
+		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter.", "levels": Cfg.TONSCHOEPFER_RANGE, "costs": Cfg.TONSCHOEPFER_RANGE_COST, "fmt": "m"},
+		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Würfen aus dem Kasten.", "levels": Cfg.TONSCHOEPFER_INTERVAL, "costs": Cfg.TONSCHOEPFER_INTERVAL_COST, "fmt": "s"},
+	},
 }
 const CREW_TEXT := "Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …)."
 
@@ -217,6 +224,7 @@ static func value_text(type: String, key: String, lvl: int) -> String:
 		"x": return "×%d" % int(v)
 		"seats": return ("%d Platz" if int(v) == 1 else "%d Plätze") % int(v)
 		"pct": return "%d %%/s" % int(round(float(v) * 100.0))
+		"m": return "%s m" % PowerSim._n(v)
 		"chips": return "%d Goldsplitter" % int(v)
 	return str(v)
 

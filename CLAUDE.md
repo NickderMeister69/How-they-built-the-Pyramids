@@ -54,8 +54,11 @@ Kleine Aufgaben mit wenigen Werkzeugaufrufen erledigt die Hauptsitzung selbst, o
 
 **Lange Chats (Wunsch von Nick):** Wird der Chat lang, an der nächsten ruhigen Stelle (Version fertig oder Zwischenstand getestet) von selbst alles sichern: `docs/UEBERGABE.md` (Abschnitt „Stand“ mit den nächsten Schritten) und das Gedächtnis aktualisieren. Dann Nick in einer Zeile sagen: „Gesichert – du kannst jetzt /clear eingeben.“ `/clear` kann nur Nick eintippen, Claude kann es nicht selbst auslösen. Nach einem /clear zuerst `docs/UEBERGABE.md` lesen und dort weitermachen.
 
-## OpenCode – eingestellt seit 0.9.10
-- Nick am 03.12.2026: „nutze opencode nicht mehr“. Claude schreibt keine `docs/aufgaben/A-xxx.md` mehr und erledigt Doku selbst. `docs/aufgaben/` und `AGENTS.md` bleiben als Verlauf.
+## Dateien lesen
+- Dateien mit den eigenen Werkzeugen **Read** und **Grep** (bzw. Glob) lesen und durchsuchen, **nicht** mit `sed`, `head`, `tail`, `cat` oder `grep` in der Shell (Wunsch von Nick, 03.12.2026). Die Shell nur für Befehle, die etwas ausführen (Tests, Builds, git, Skripte).
+
+## OpenCode – wieder aktiv seit 03.12.2026 nachmittags
+- Von 0.9.10 bis 0.9.12 ausgesetzt („nutze opencode nicht mehr“), seit 03.12.2026 nachmittags wieder: „gib opencode aufgaben“. Claude schreibt klar abgegrenzte Aufgaben als `docs/aufgaben/A-xxx.md` (Ablauf in `docs/aufgaben/README.md`, Regeln in `AGENTS.md`) und prüft das Ergebnis.
 - Die Spielerdoku wird aus den Spieldaten erzeugt: `powershell -ExecutionPolicy Bypass -File tools\docs.ps1` (Code in `scripts/core/DocsGen.gd`). Ein Logik-Test schlägt fehl, wenn sie nicht zu den Daten passt – nach Änderungen an Bauplänen, Upgrades, Monumenten, Shabti oder Tasten und nach jedem Versionswechsel neu erzeugen.
 
 ## Wo steht was

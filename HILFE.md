@@ -6,7 +6,7 @@ Ein Konto braucht ihr nicht: Es gibt keinen Server und keine Anmeldung. Ihr verb
 ---
 
 ## 1. Vor dem ersten Spiel
-- Alle brauchen **dieselbe Version** von `PyramidCoop.exe`. Die Versionsnummer steht im Hauptmenü unten (z. B. „Version 0.9.10“). Mit unterschiedlichen Versionen lehnt der Host den Gast ab: „Falsche Spielversion (Host: …)“.
+- Alle brauchen **dieselbe Version** von `PyramidCoop.exe`. Die Versionsnummer steht im Hauptmenü unten (z. B. „Version 0.9.11“). Unter Windows siehst du sie auch mit Rechtsklick auf die EXE → Eigenschaften → Details. Mit unterschiedlichen Versionen lehnt der Host den Gast ab: „Falsche Spielversion (Host: …)“.
 - Trag im Hauptmenü oben deinen **Namen** ein. Du kannst ihn jederzeit ändern, dein Fortschritt bleibt erhalten. Deine eigenen Upgrades (z. B. von der Werkbude) und Trainingswerte hängen nicht am Namen, sondern an einer Kennung, die das Spiel auf deinem PC beim ersten Start anlegt.
 - **Anderer PC:** Dort hat das Spiel eine andere Kennung, und du fängst mit deinen eigenen Upgrades neu an. Willst du deinen Stand mitnehmen, kopier die Zeile `id=…` im Abschnitt `[player]` aus `settings.cfg` (Ort siehe Abschnitt 5, „Wo liegen die Spielstände?“) in die `settings.cfg` auf dem neuen PC. Gib diese Kennung niemandem weiter, wer sie hat, spielt mit deinem Stand.
 - Will jemand einen Namen, den schon ein anderer Spieler benutzt (auch wenn der gerade nicht da ist), hängt das Spiel eine Zahl an (aus „Nick“ wird „Nick2“).
@@ -73,7 +73,7 @@ Einstellungen → Audio: Gesamtlautstärke, Effekte und Stimmen (Zurufe) haben e
 ## 6. Im Spiel nachlesen
 - **Esc → Einstellungen → Hilfe:** alles zum Spielablauf, mit deiner aktuellen Tastenbelegung.
 - **Einstellungen → Steuerung:** Tasten ändern.
-- Übersichten zum Nachschlagen: `docs/STEUERUNG.md`, `docs/BAUPLAENE.md`, `docs/MASCHINEN.md`, `docs/MONUMENTE.md`, `docs/SHABTI.md`.
+- Übersichten zum Nachschlagen: `docs/STEUERUNG.md`, `docs/BAUPLAENE.md`, `docs/MASCHINEN.md`, `docs/MONUMENTE.md`, `docs/SHABTI.md`, `docs/UPGRADES.md`, Konsolenbefehle in `docs/KONSOLE.md`.
 
 ---
 Pyramid Coop ist ein eigenständiges Koop-Spiel mit eigenem Code, eigenen Texten und selbst erzeugten Grafiken und Sounds. Es läuft ohne eigenen Server, deshalb kostet es nichts, und ohne Anmeldung.

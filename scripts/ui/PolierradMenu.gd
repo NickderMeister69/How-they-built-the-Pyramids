@@ -63,6 +63,11 @@ func _refresh() -> void:
 	# Crew [V „CREW 2/2 · +138 % · up to 4 mit einer Verbesserung“]
 	var seat_lv := MachineSim.upgrade_levels(o.type, "crew")
 	if seat_lv.is_empty():
+		if o.type == "tonschoepfer":
+			# feste 2 Plätze [V „MANNSCHAFT 0/2 · +0 % · 2 frei“]
+			var n := mini(PowerSim._shabti_at(world.state, oid).size(), 2)
+			_center(Ui.label("Mannschaft %d/2 · %d frei" % [n, 2 - n], 16))
+			_center(Ui.label("Shabti in der Mannschaft treiben ihn dauerhaft an – trag einen her und Linksklick auf den Lehmbagger. Ohne Mannschaft: E treibt ihn %d s lang an." % int(Cfg.TONSCHOEPFER_DRIVE_S), 14, Color(0.35, 0.25, 0.15)))
 		_center(Ui.label(FOOT, 12, Color(0.45, 0.35, 0.25)))
 		return
 	var crew := PowerSim._shabti_at(world.state, oid)

@@ -10,7 +10,7 @@
 | Lehmtrichter | 400 | +150 | 300 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
 | Lehmhaufen | 150 | +50 | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
 | Schlammschöpfrad | 977 | +200 | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
-| Tonschöpfer | 2.400 | +400 | 6.000 | Wie das Schlammschöpfrad, nur größer: liefert Ton für ganze Bandstraßen. |
+| Lehmbagger | 3.000 | +400 | 6.000 | Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße. |
 | Topfblasebalg | 900 | +150 | 2.500 | Bläst per Wellenkraft Luft auf die Formen davor. |
 | Brennofen | 1.200 | +200 | 2.000 | Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell. |
 | Glutnadel | 600 | +200 | Bauplan vom Nilhändler | Formen bis 7 m entfernt trocknen 60 % schneller. |
@@ -107,4 +107,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.11 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.12 (`tools\docs.ps1`). Nicht von Hand ändern.

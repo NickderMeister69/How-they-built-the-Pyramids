@@ -244,7 +244,9 @@ func _run() -> void:
 		ws.objects[hop].clay = 9000
 		for i in range(1, 4):
 			BeltSim.put(ws, BeltSim.key(c.x + i, c.y, 0), Cfg.MAT_CLAY)
-		ws.add_object("tonschoepfer", Vector3(-24, 0, -100), 0.0)
+		var bag := ws.add_object("tonschoepfer", Vector3(-24, 0, -100), 0.0)
+		ws.objects[bag].acc = 28000.0   # Kasten zu 70 % voll (0.9.12)
+		ws.add_object("rack", Vector3(-24, 0, -96.5), 0.0)
 		ws.rebuild_caches()
 		world._apply_full_state()
 	if args.has("hut") and world.is_server():

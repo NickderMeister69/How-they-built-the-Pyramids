@@ -126,5 +126,5 @@ static func controls_md() -> String:
 	t += "- Mit Ziegeln in der Hand zeigt eine Vorschau, wo der Ziegel auf der Pyramide landet.\n"
 	t += "- „Ansicht wechseln“ schaltet durch: Ego, Third-Person von hinten, Third-Person von vorne.\n"
 	t += "- Gebäude versetzen: %s auf einem Gebäude gedrückt halten (mit jedem Werkzeug), dann trägst du es samt Inhalt. Eine Vorschau zeigt den neuen Platz (grün frei, rot blockiert). %s setzt es ab, %s dreht, %s gedrückt halten packt es ein. Monumente, Händlerstände, Karren und Trommel bleiben stehen.\n" % [s.code_name(int(keys.carry)), s.code_name(int(keys.primary)), s.code_name(int(keys.rotate)), s.code_name(int(keys.demolish))]
-	t += "- Die Konsole (%s) geht nur, wenn der Host sie unter Einstellungen → Spiel erlaubt. Befehle stehen in `docs/KONSOLE.md`.\n" % s.code_name(int(keys.console))
+	t += "- Die Konsole (%s) darf der Host immer öffnen, Gäste nur, wenn er sie unter Einstellungen → Spiel freigibt. Befehle stehen in `docs/KONSOLE.md`.\n" % s.code_name(int(keys.console))
 	return t + _footer()

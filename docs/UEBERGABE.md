@@ -2,6 +2,25 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (03.12.2026 spätnachmittags – 0.9.12 fertig, wartet auf Nicks Commit)
+- 0.9.12 komplett inkl. Doku (DEVELOPMENT_STATUS, TESTING, FEATURE_MATRIX, REFERENZ_VIDEOS, NAMENSLISTE) und `docs/BERICHT_0.9.12.md`. Logik 492/492, Netzwerk 178/178. Screenshot angesehen.
+- **EXE nicht neu gebaut:** Nick hat den Build-Aufruf abgelehnt. `PyramidCoop.exe` ist noch 0.9.11. Bauen mit `tools\build.ps1`, wenn Nick es will.
+- Graphify wurde von Nick deinstalliert, alle Reste entfernt.
+- **OpenCode wieder aktiv:** A-016 (eigene Bilder Reiter „Ton“, neue Datei `scripts/ui/PlanIcon.gd`) und A-017 (Spielerdoku prüfen, nur Bericht) sind OFFEN. Nach Rückmeldung von Nick prüfen; A-016 danach in `PlansMenu._card` einbauen.
+- Neue Regel in CLAUDE.md: Dateien mit Read/Grep lesen, nicht per Shell.
+- Als Nächstes: Punkt 2 der Liste (Straßenband und Formen auf Bändern), vorher Videos auswerten.
+
+## Stand (03.12.2026 nachmittags – 0.9.12 halb fertig, NICHT committet)
+- 0.9.11 ist committet (`de41608`). Danach in dieser Sitzung:
+  - **Hilfe/README aktualisiert:** README (Steuerung mit T, F, Strg+K; Spielablauf Monumente/Händler/Krönung; Links zur Spielerdoku; Befehle über tools\*.ps1), HILFE.md (Version 0.9.11, EXE-Eigenschaften, UPGRADES/KONSOLE), Hilfe im Spiel (höhere Ebenen, Stufenrand, Link auf HILFE.md), DocsGen: Konsole „Host immer, Gäste mit Freigabe“.
+  - **0.9.12 Lehmbagger:** Zwei Videoauswertungen ergaben: der „Lehmbagger 3.000“ ist der **Tonschöpfer** des Originals [V v5 2:45:58–2:56:27, Bilder in build\video_frames\lehmbagger\]. Umgebaut nach Video: Preis 3.000, ab 6.000; gräbt 1,2 kg/s bei 16 U/min (linear), nur mit Fahrer (Shabti, 2 Plätze, oder Spieler per E für 20 s [A]); Kasten 40 kg; wirft alle 0,4 s [A] bis 1 kg [A] in Formen/Lehmtrichter im Umkreis 3,5 m; **keine Bänder mehr**; 4 Upgrades (Grabkraft, Tonkasten, Wurfweite, Wurftakt; Werte in Cfg mit [V]/[A]); 10 Belastung/U/min [A]. Im Spiel heißt er jetzt **„Lehmbagger“** (Tonschöpfer = Originalname, steht jetzt in OLD_NAMES-Test). Eigenes Modell (`_build_dredger`), Fahrer-Faktor `dv` im Objekt (Gäste zählen play_time nicht). Keine SAVE_VERSION-Änderung (Upgrades kommen beim Laden automatisch).
+  - Version 0.9.12, NET_PROTOCOL 28, export_presets hochgezählt, Spielerdoku neu erzeugt.
+  - **Tests:** Logik 492/492, Netzwerk 178/178, Prüfsummen gleich, fails=0.
+  - `.claude/settings.json` repariert (permissions lag in hooks), `.claude/settings.local.json` bereinigt (Bash/PowerShell/Edit/Write/Read/Glob/Grep, acceptEdits) – Nick will keine Rückfragen.
+  - **Graphify geprüft:** 0.9.125 installiert (neueste), Hooks aktiv, aber **kein GDScript-Extraktor** (.gd fehlt in CODE_EXTENSIONS) → nur 6 .ps1 erkennbar. Graph absichtlich NICHT gebaut (wäre irreführend). Nick muss entscheiden.
+- **Noch offen für 0.9.12:** Screenshot `build\shots\lehmbagger.png` ansehen (erster Versuch zeigte Pausemenü), Doku: DEVELOPMENT_STATUS („Neu in 0.9.12“, Aufgabe 13 erledigt, Testzahlen, neue offene Aufgabe: Schlammrad weicht vom Original ab – Original 250 g/s ohne Welle, „in die Tongrube stellen, selbst drin laufen oder 2 Shabti, 4x“ [V vG 1:47:22]), TESTING.md, FEATURE_MATRIX (Zeile Bauplan-Preise, Lehmbagger), REFERENZ_VIDEOS (Tonschöpfer-Werte), NAMENSLISTE (Tonschöpfer → Lehmbagger), BERICHT_0.9.12.md, EXE bauen, Commit-Zeile.
+- Danach weiter mit Punkt 2 der Liste (Straßenband und Formen auf Bändern).
+
 ## Stand (03.12.2026 mittags – 0.9.11 fertig, nicht committet)
 - Letzter Commit: **0.9.10** (`ea83e68`). **0.9.11 ist fertig** (Bericht `docs/BERICHT_0.9.11.md`), Nick muss noch committen.
   - Konsole mit Strg+K, Host darf sie immer, Schalter gilt nur für Gäste.

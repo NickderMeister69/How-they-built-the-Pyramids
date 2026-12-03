@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 ## Logik-Tests ohne Grafik:  godot --headless --path . --script res://tests/run_tests.gd
 
 var fails := 0
@@ -145,6 +145,7 @@ func _initialize() -> void:
 	_key_tests()
 	_hut_tests()
 	_clay_belt_tests()
+	_dredger_tests()
 	_trader_tests()
 	_spec_tests()
 	_ending_tests()
@@ -984,18 +985,87 @@ func _clay_belt_tests() -> void:
 	check(not BeltSim._deposit(ws, hop, Cfg.MAT_CLAY), "Voller Lehmtrichter nimmt keinen Klumpen mehr")
 	BeltSim.put(ws, BeltSim.key(-10, z0 + 2, 0), Cfg.MAT_CLAY)
 	check(BeltSim.peek(ws, BeltSim.key(-10, z0 + 2, 0)) == Cfg.MAT_CLAY, "Tonklumpen auf dem Band erkennbar (für die Lehmschale)")
-	# Tonschöpfer füllt seinen Vorrat nur am Ufer und gibt Klumpen auf wegführende Bänder
-	var ws2 := WorldState.new()
-	ws2.setup_new_world("Schöpfer")
-	var ts := ws2.add_object("tonschoepfer", Vector3(-30, 0, WorldBuilder.BANK_Z + 3.0), 0.0)
-	ws2.objects[ts].acc = 2500.0
-	var tk := BeltSim.world_to_tile(ws2, ws2.objects[ts].pos)
+
+# ============================================================== Tonschöpfer (0.9.12) [V v5 2:45–2:56]
+func _dsim(ws: WorldState, seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		ws.tick(0.05)
+		PowerSim.tick(ws, 0.05)
+		BeltSim.tick(ws, 0.05, true)
+		t += 0.05
+
+func _dredger_tests() -> void:
+	check(Cfg.PLANS.tonschoepfer.cost == 3000 and Cfg.PLANS.tonschoepfer.unlock == 6000, "Tonschöpfer kostet 3.000 und ist ab 6.000 Ziegeln frei [V]")
+	check(MachineSim.max_level("tonschoepfer") == 10 and MachineSim.slots({"type": "tonschoepfer"}) == 2, "Tonschöpfer: Stufe bis 10, Mannschaft 2 Plätze [V „LEVEL 3/10“, „0/2“]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Bagger")
+	var ts := ws.add_object("tonschoepfer", Vector3(-30, 0, WorldBuilder.BANK_Z + 3.0), 0.0)
+	var o: Dictionary = ws.objects[ts]
+	check(float(MachineSim.level_value(o, "weite")) == 3.5 and int(MachineSim.level_value(o, "trog")) == 40 and float(MachineSim.level_value(o, "dig")) == 1.0,
+		"Frisch gebaut: 3,5 m Wurfweite, Trog 40 kg, Grabkraft ×1 [V]")
+	ws.power = {"o": {ts: [16.0, 160.0, 256.0, 0]}}
+	_dsim(ws, 2.0)
+	check(float(o.acc) == 0.0 and PowerSim.dredger_rate(ws, ts) == 0.0, "Ohne Fahrer gräbt er nicht (Leerlauf) [V „needs a driver“]")
+	o.crank_until = ws.play_time + Cfg.TONSCHOEPFER_DRIVE_S
+	check(is_equal_approx(PowerSim.dredger_rate(ws, ts), 1200.0), "Mit Fahrer: 1,2 kg/s bei 16 U/min [V]")
+	ws.power = {"o": {ts: [32.0, 320.0, 512.0, 0]}}
+	check(is_equal_approx(PowerSim.dredger_rate(ws, ts), 2400.0), "Doppelte Drehzahl, doppeltes Tempo [V]")
+	ws.power = {"o": {ts: [16.0, 160.0, 256.0, 0]}}
+	_dsim(ws, 10.0)
+	check(absf(float(o.acc) - 12000.0) < 150.0, "In 10 s kommen rund 12 kg in den Trog (%d g)" % int(o.acc))
+	o.crank_until = ws.play_time + 100.0
+	_dsim(ws, 40.0)
+	check(float(o.acc) == 40000.0, "Der Trog läuft bei 40 kg voll und gräbt nicht weiter")
+	check(PowerSim.dredger_targets(ws, ts).is_empty() and "kein Lehmtrichter erreichbar" in str(PowerSim.dredger_lines(ws, ts)), "Keine Ziele: Tooltip sagt es")
+	# Formen in 3 m werden gefüllt, Formen in 5 m erst mit Wurfweite 6 m
+	var near := ws.add_object("rack", (o.pos as Vector3) + Vector3(3.0, 0, 0), 0.0)
+	var far := ws.add_object("rack", (o.pos as Vector3) + Vector3(-5.0, 0, 0), 0.0)
+	var hop := ws.add_object("hopper", (o.pos as Vector3) + Vector3(0, 0, -3.2), 0.0)
+	ws.rebuild_caches()
+	_dsim(ws, 1.0)
+	var near_clay := 0
+	for m in ws.objects[near].molds:
+		near_clay += int(m.clay) if int(m.state) == WorldState.MOLD_EMPTY else Cfg.MOLD_CLAY_G
+	var far_clay := 0
+	for m in ws.objects[far].molds:
+		far_clay += int(m.clay)
+	check(near_clay > 0 and far_clay == 0, "Er wirft Ton in Formen in Reichweite, nicht in die 5 m entfernten (%d / %d g)" % [near_clay, far_clay])
+	_dsim(ws, 30.0)
+	check(int(ws.objects[hop].clay) > 0, "Er füllt auch den Tontrichter in Reichweite (%d g)" % int(ws.objects[hop].clay))
+	o.up.weite = 2
+	ws.objects[hop].clay = Cfg.HOPPER_CAP_G
+	_dsim(ws, 6.0)
+	far_clay = 0
+	for m in ws.objects[far].molds:
+		far_clay += int(m.clay) if int(m.state) == WorldState.MOLD_EMPTY else Cfg.MOLD_CLAY_G
+	check(far_clay > 0, "Mit 6 m Wurfweite erreicht er auch die Formen in 5 m")
+	o.up.dig = 1
+	check(is_equal_approx(PowerSim.dredger_rate(ws, ts), 1800.0), "Grabkraft ×1,5 → 1,8 kg/s")
+	# keine Bänder mehr: ein wegführendes Band bleibt leer
+	var tk := BeltSim.world_to_tile(ws, o.pos)
 	var c := BeltSim.unkey(tk)
-	BeltSim.add_tile(ws2, BeltSim.key(c.x, c.y + 1, 0), "schilfband", 0)
-	BeltSim.add_tile(ws2, BeltSim.key(c.x, c.y + 2, 0), "schilfband", 0)
-	ws2.rebuild_caches()
-	_bsim(ws2, 4.0)
-	check(BeltSim.item_count(ws2) == 2 and float(ws2.objects[ts].acc) == 500.0, "Tonschöpfer legt Klumpen auf das Band (%d, Rest %d g)" % [BeltSim.item_count(ws2), int(ws2.objects[ts].acc)])
+	BeltSim.add_tile(ws, BeltSim.key(c.x, c.y + 2, 0), "schilfband", 0)
+	BeltSim.add_tile(ws, BeltSim.key(c.x, c.y + 3, 0), "schilfband", 0)
+	ws.rebuild_caches()
+	_dsim(ws, 3.0)
+	check(BeltSim.item_count(ws) == 0, "Der Tonschöpfer legt keine Klumpen auf Bänder [V wirft in Formen und Trichter]")
+	# weit weg vom Ufer gräbt er nichts
+	var inland := ws.add_object("tonschoepfer", Vector3(-30, 0, WorldBuilder.BANK_Z + 30.0), 0.0)
+	ws.objects[inland].crank_until = ws.play_time + 50.0
+	ws.power = {"o": {inland: [16.0, 160.0, 256.0, 0]}}
+	check(PowerSim.dredger_rate(ws, inland) == 0.0, "Fern vom Ufer gräbt er nichts")
+	# alter Spielstand: Tonschöpfer ohne Upgrades bekommt sie beim Laden
+	var d := ws.to_dict()
+	for k in d.objects:
+		if str(d.objects[k].type) == "tonschoepfer":
+			d.objects[k].erase("up")
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(d)))
+	var ok := true
+	for k in back.objects:
+		if back.objects[k].type == "tonschoepfer":
+			ok = ok and back.objects[k].has("up") and int(back.objects[k].up.trog) == 0
+	check(ok, "Alte Spielstände: Tonschöpfer starten mit Upgrades auf Stufe 1")
 
 # ============================================================== Nil-Kai und Nilhändler
 func _trader_tests() -> void:
@@ -1960,7 +2030,7 @@ const OLD_NAMES_0910 := ["Formenregal", "Standventilator", "Tontrichter", "Köni
 	"Taubenschlag", "Steinrampe", "Maurermeißel", "Obelisk", "Anubis", "Ptah", "Sphinx", "Ramses", "Ziegelbasar",
 	"Bronzehanteln", "Sonnentrocknungs", "Shabti-Zauber", "Geschmierte Rollen", "Weite Reichweite", "Handfächer", "Lange Arme",
 	"Zusätzliche Hände", "Feine Hände", "Arbeitslied", "Thoth", "Lastenträger", "Flinke Füße", "Brotbauch", "Tiye",
-	"Vergoldete Handschuhe", "Almanach", "Sonnenobelisk", "TEAM WALLET", "BUILDER", "LEVEL", "Gusszeit", "Ziegelbehälter", "Nachbau"]
+	"Vergoldete Handschuhe", "Almanach", "Sonnenobelisk", "TEAM WALLET", "BUILDER", "LEVEL", "Gusszeit", "Ziegelbehälter", "Nachbau", "Tonschöpfer", "Baggerleistung", "Gussweite", "Wurfintervall", "Bagger anwerfen"]
 
 ## Alle String-Literale einer GDScript-Datei (ohne Kommentare); auch """-Strings über mehrere Zeilen.
 static func _string_literals(src: String) -> Array:

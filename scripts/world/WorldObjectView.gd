@@ -73,14 +73,7 @@ func setup(p_oid: int, d: Dictionary, p_world: World) -> void:
 		"tretrad": _build_treadwheel()
 		"wasserrad": _build_waterwheel()
 		"schlammrad": _build_mudwheel()
-		"tonschoepfer":
-			# wie das Schlammrad, dazu ein zweites Rad und eine Klumpenrutsche hinten
-			_build_mudwheel()
-			_wheel(_spin, 1.1, 0.5, 6, WOOD_DARK, 8, true)
-			var chute2 := _part(Vector3(0.9, 0.12, 1.6), Vector3(0, 1.1, 1.9), WOOD_DARK)
-			chute2.rotation.x = 0.45
-			for i in 3:
-				_part(Vector3(0.35, 0.3, 0.35), Vector3(-0.3 + i * 0.3, 0.55, 2.55), CLAY_WET)
+		"tonschoepfer": _build_dredger()
 		"lehmhaufen": _build_clayheap()
 		"blasebalg": _build_bellows()
 		"brennofen": _build_kiln()
@@ -1122,6 +1115,33 @@ func _build_mudwheel() -> void:
 	_spin_axis = Vector3(0, 0, 1)
 	_collider(Vector3(2.4, 3.4, 2.4), Vector3(0, 1.7, 0))
 
+var _trog_fill: MeshInstance3D
+
+## Lehmbagger (0.9.12, eigenes Aussehen): hohes dunkles Schöpfrad mit Töpfen im Holzgestell,
+## vorne ein Trog, der sich mit Ton füllt, unten der Antriebskasten mit Goldrand für die Welle [B v5 2:53:34].
+func _build_dredger() -> void:
+	_part(Vector3(2.4, 0.3, 2.4), Vector3(0, 0.15, 0), WOOD_DARK)
+	for x in [-1.0, 1.0]:
+		_part(Vector3(0.24, 3.6, 0.24), Vector3(x, 1.9, -0.3), WOOD_DARK)
+		var strut := _part(Vector3(0.16, 2.6, 0.16), Vector3(x, 1.4, 0.45), WOOD_DARK)
+		strut.rotation.x = -0.35
+	_part(Vector3(2.2, 0.2, 0.24), Vector3(0, 3.6, -0.3), WOOD_DARK)
+	# Antriebskasten mit Goldrand und blauer Kante
+	_part(Vector3(0.9, 0.6, 0.7), Vector3(0, 0.6, -0.3), WOOD)
+	_part(Vector3(0.96, 0.08, 0.76), Vector3(0, 0.92, -0.3), GOLD)
+	_part(Vector3(0.96, 0.06, 0.76), Vector3(0, 0.32, -0.3), BLUE)
+	# Trog vorne
+	_plank_box(Vector3(1.6, 0.5, 0.9), Vector3(0, 0.3, 0.85), WOOD)
+	_trog_fill = _part(Vector3(1.4, 0.1, 0.7), Vector3(0, 0.4, 0.85), CLAY_WET)
+	_trog_fill.visible = false
+	_spin = Node3D.new()
+	_spin.position = Vector3(0, 2.2, -0.3)
+	_spin.rotation.y = PI * 0.5
+	add_child(_spin)
+	_wheel(_spin, 1.9, 0.8, 8, Color(0.26, 0.18, 0.11), 12, true)
+	_spin_axis = Vector3(0, 0, 1)
+	_collider(Vector3(2.4, 4.2, 2.4), Vector3(0, 2.1, 0))
+
 var _heap_body: MeshInstance3D
 
 ## Lehmhaufen [V]: Bretterrahmen, darin ein Hügel aus nassem Ton, der mit dem Füllstand wächst.
@@ -1228,6 +1248,11 @@ func apply(d: Dictionary) -> void:
 			var lf := clampf(float(data.clay) / Cfg.LEHMHAUFEN_CAP_G, 0.0, 1.0)
 			_heap_body.visible = lf > 0.0
 			_heap_body.scale = Vector3(0.35 + 0.65 * lf, 0.1 + 1.6 * lf, 0.35 + 0.65 * lf)
+		"tonschoepfer":
+			var tf := clampf(float(data.get("acc", 0.0)) / maxf(1.0, PowerSim.dredger_cap(data)), 0.0, 1.0)
+			_trog_fill.visible = tf > 0.02
+			_trog_fill.scale.y = 1.0 + 3.0 * tf
+			_trog_fill.position.y = 0.4 + 0.15 * tf
 		"hopper":
 			var hf := clampf(float(data.clay) / Cfg.HOPPER_CAP_G, 0.0, 1.0)
 			_hopper_fill.visible = hf > 0.0
@@ -1467,10 +1492,11 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					if not PowerSim.near_bank(data.pos, Cfg.SCHLAMMRAD_BANK):
 						t.sub += " · zu weit vom Flussufer"
 				"tonschoepfer":
-					var outs2: Array = ws.obj_out.get(oid, [])
-					t.sub = "Schöpft Ton · legt Klumpen auf %d Band%s" % [outs2.size(), "" if outs2.size() == 1 else "er"] if outs2.size() > 0 else "Schöpft Ton · braucht ein Band, das von ihm wegführt"
-					if not PowerSim.near_bank(data.pos, Cfg.TONSCHOEPFER_BANK):
-						t.sub += " · zu weit vom Flussufer"
+					t.sub = "Gräbt Ton am Ufer und wirft ihn in Formen und Lehmtrichter"
+					t.notes = PowerSim.dredger_lines(ws, oid) + t.notes
+					t.lines.append(["E", "Selbst antreiben (%d s, zählt wie ein Shabti)" % int(Cfg.TONSCHOEPFER_DRIVE_S)])
+					t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+					MachineModels._upgrade_tip(self, ws, t)
 				"blasebalg":
 					t.sub = "Formen davor trocknen schneller"
 				"zahnradhand":

@@ -187,6 +187,7 @@ static func job_slots(type: String) -> int:
 		"glasurofen": return 3
 		"wasserrad": return 2
 		"siebschale": return 2
+		"tonschoepfer": return 2   # [V „MANNSCHAFT 0/2“]
 		"saenfte": return Cfg.LITTER_BEARERS
 	return 0
 

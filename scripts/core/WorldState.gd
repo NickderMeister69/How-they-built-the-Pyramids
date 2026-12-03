@@ -105,7 +105,9 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o["bricks"] = []
 			o["fired"] = 0.0
 		"tonschoepfer":
-			o["acc"] = 0.0
+			o["acc"] = 0.0        # Ton im Trog (g)
+			o["wt"] = 0.0         # Zeit seit dem letzten Wurf
+			o["dv"] = 0.0         # Fahrer-Faktor (Shabti/Spieler), vom Server gepflegt
 		"obelisk", "anubis", "tempel", "sphinx", "koloss":
 			o["filled"] = 0
 			o["qsum"] = 0.0        # Summe der Qualitätsfaktoren der eingesetzten Ziegel
@@ -445,7 +447,7 @@ func rebuild_caches() -> void:
 		if cell >= 0:
 			blocked[cell] = true
 		var oid: int = obj_tiles[k]
-		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type in ["lehmhaufen", "tonschoepfer"]) or objects[oid].type == "karren":
+		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type == "lehmhaufen") or objects[oid].type == "karren":
 			continue
 		for d in 4:
 			var nk := BeltSim.neighbor(k, d)

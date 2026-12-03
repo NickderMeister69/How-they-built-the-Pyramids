@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.11"
+const GAME_VERSION := "0.9.12"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 27
+const NET_PROTOCOL := 28
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -64,8 +64,20 @@ const FAN_DRY_BONUS := 1.0          # [V] "Standventilator +100 %"
 const FAN_RANGE := 5.0              # [A]
 const HOPPER_CAP_G := 20000         # [V] „Schluckt 20 kg Ton“, Tooltip „Ton 5.8 / 20 kg“
 const LEHMHAUFEN_CAP_G := 40000     # [V] „Lagert 40 kg Ton“
-const TONSCHOEPFER_G_PER_REV := 1500  # [A] Ton je Umdrehung (Schlammrad 600)
-const TONSCHOEPFER_BANK := 9.0       # [A] wie das Schlammrad
+## Tonschöpfer („Bagger“) [V v5 2:45–2:56, Upgrade-Menü 2:54:50]: gräbt Ton in seinen Trog und wirft ihn in nahe Formen und Tontrichter.
+const TONSCHOEPFER_G_PER_S := 1200.0  # [V „1.200 g/s bei Antrieb ×1 wie gekauft“]
+const TONSCHOEPFER_RPM_X1 := 16.0     # [V „16 U/min = ×1 Tempo · doppelte Drehzahl, doppeltes Tempo“]
+const TONSCHOEPFER_BANK := 9.0       # [A] wie das Schlammrad (im Video am Ufer neben einem Lehmvorkommen gebaut)
+const TONSCHOEPFER_THROW_G := 1000    # [A] Ton je Wurf (Menge pro Wurf im Video nicht ablesbar)
+const TONSCHOEPFER_DRIVE_S := 20.0    # [A] so lange treibt ein Spieler nach E an („Bagger anwerfen, treibt es an wie ein Shabti“ [V])
+const TONSCHOEPFER_DIG := [1.0, 1.5, 2.0, 2.6]        # [V ×1 → ×1,5; A Rest]
+const TONSCHOEPFER_DIG_COST := [3000, 6000, 10000]   # [V 3.000; A Rest]
+const TONSCHOEPFER_TROG_KG := [40, 80, 120]          # [V 40 → 80 kg; A 120]
+const TONSCHOEPFER_TROG_COST := [1500, 3500]         # [V 1.500; A Rest]
+const TONSCHOEPFER_RANGE := [3.5, 4.5, 6.0]          # [V 3,5 m frisch gebaut (v5 2:52:52), 4,5 → 6 m]
+const TONSCHOEPFER_RANGE_COST := [600, 1200]         # [A 600; V 1.200]
+const TONSCHOEPFER_INTERVAL := [0.4, 0.25, 0.15]     # [A 0,4; V 0,25 → 0,15 s]
+const TONSCHOEPFER_INTERVAL_COST := [1000, 3000]     # [A 1.000; V 3.000]
 const HOPPER_RANGE := 3.5           # [B]
 const HOPPER_FEED_G_PER_S := 300.0  # [A]
 const CRATE_CAP := 40               # [V] „Lagert 40 Ziegel“
@@ -330,9 +342,9 @@ const PLANS := {
 	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 977, "step": 200, "unlock": 2000, "grid": true, "power": true,
 		"short": "Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen.",
 		"desc": "Am Flussufer bauen und per Welle antreiben: schleudert Lehm in Formen im Umkreis von 3,5 m. Braucht 6 Belastung je U/min – schnellere Welle, schnelleres Rad."},
-	"tonschoepfer": {"name": "Tonschöpfer", "cat": "ton", "cost": 2400, "step": 400, "unlock": 6000, "grid": true, "power": true,
-		"short": "Wie das Schlammschöpfrad, nur größer: liefert Ton für ganze Bandstraßen.",
-		"desc": "Am Flussufer bauen und per Welle antreiben: schöpft Ton und legt ihn als Klumpen (1 kg) auf Bänder, die von ihm wegführen. Braucht 12 Belastung je U/min. Werte [A]."},
+	"tonschoepfer": {"name": "Lehmbagger", "cat": "ton", "cost": 3000, "step": 400, "unlock": 6000, "grid": true, "power": true,
+		"short": "Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße.",
+		"desc": "Am Flussufer bauen, per Welle antreiben und einen Shabti hineinsetzen (oder selbst mit E antreiben). Gräbt bei 16 U/min 1,2 kg Ton pro Sekunde in seinen Kasten (40 kg) und wirft ihn in Formen und Lehmtrichter im Umkreis von 3,5 m. F: Grabkraft, Kasten, Wurfweite und Wurftakt verbessern. Braucht 10 Belastung je U/min."},
 	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 2500, "grid": true, "power": true,
 		"short": "Bläst per Wellenkraft Luft auf die Formen davor.",
 		"desc": "Per Welle antreiben. Formen in seinem Kegel (5 m) trocknen schneller – bei 8 U/min doppelt so schnell. 4 Belastung je U/min."},
@@ -511,7 +523,7 @@ const POWER_SOURCES := {
 	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
 }
 ## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
-const POWER_USE := {"tonschoepfer": 12.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]
+const POWER_USE := {"tonschoepfer": 10.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]; Tonschöpfer [A aus V „braucht 210 Belastung“ bei 21 U/min]
 const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
 	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
 const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]

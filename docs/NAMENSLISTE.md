@@ -23,6 +23,7 @@ Zum Entscheiden: in der Spalte „Nick“ ✓ (Vorschlag nehmen), ✗ (Name blei
 | Formenregal ×4 | V | Formgestell ×4 | |
 | Standventilator | V | Wedelständer | |
 | Tontrichter | V | Lehmtrichter | |
+| Tonschöpfer | V (v5 2:45:58) | Lehmbagger (0.9.12, Nicks Wort) | |
 | Königlicher Karren | V | Ziegelschubkarre | |
 | Königlicher Rollsteig | ? | Schiebeweg | |
 | Lagerhaus | V (Storehouse) | Ziegelspeicher | |

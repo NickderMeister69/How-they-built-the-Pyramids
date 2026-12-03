@@ -677,6 +677,7 @@ func _interact(w: World) -> void:
 		"schattenhuette": w.req_station.rpc_id(1, target_oid)
 		"nilkai": w.ui_request.emit("trader", target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)
+		"tonschoepfer": w.req_crank.rpc_id(1, target_oid)
 		"herd":
 			match str(w.views[target_oid].data.get("stage", "")):
 				"": w.ui_request.emit("herd", target_oid)

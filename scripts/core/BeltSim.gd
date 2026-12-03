@@ -271,15 +271,14 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 			var o: Dictionary = ws.objects.get(oid, {})
 			if o.is_empty():
 				continue
-			if o.type in ["lehmhaufen", "tonschoepfer"]:
-				# Ton als Klumpen auf wegführende Bänder legen
-				var key := "clay" if o.type == "lehmhaufen" else "acc"
+			if o.type == "lehmhaufen":
+				# Ton als Klumpen auf wegführende Bänder legen (der Tonschöpfer wirft seit 0.9.12 in Formen und Trichter [V])
 				for ok in ws.obj_out[oid]:
-					if float(o[key]) < Cfg.CLAY_LUMP_G:
+					if int(o.clay) < Cfg.CLAY_LUMP_G:
 						break
 					if ws.belts.has(ok) and has_room(ws, ok):
 						_push(ws, ok, Cfg.MAT_CLAY)
-						o[key] = (int(o[key]) - Cfg.CLAY_LUMP_G) if o.type == "lehmhaufen" else float(o[key]) - Cfg.CLAY_LUMP_G
+						o.clay = int(o.clay) - Cfg.CLAY_LUMP_G
 						if not changed.has(oid):
 							changed.append(oid)
 				continue

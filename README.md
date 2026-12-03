@@ -8,7 +8,7 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 2. **Neue Welt erstellen** → du bist Host.
 3. Freunde einladen: **Esc → Freunde einladen** → Code weitergeben. Freund: **Spiel beitreten** → Code eingeben.
 
-### Steuerung (wie im Original)
+### Steuerung
 
 Alle Tasten lassen sich unter **Einstellungen → Steuerung** ändern. Unter **Einstellungen → Hilfe** steht alles zum Nachlesen.
 
@@ -31,18 +31,24 @@ Alle Tasten lassen sich unter **Einstellungen → Steuerung** ändern. Unter **E
 | F auf Tempo-Zahnräder | Drehzahlräder: Übersetzung wählen und verbessern |
 | Förderbänder (Hände) | LMB Ziegel drauflegen · E Ziegel nehmen · E am Sortierer: Ausgang umstellen |
 | R / G | Bauplan drehen / Ziegel fallen lassen |
+| T halten | Gebäude aufheben und samt Inhalt versetzen (LMB absetzen, R drehen) |
+| F | Upgrades an Maschinen / Shabti-Profil |
 | Enter / Esc | Chat / Pausemenü |
+| Strg+K | Konsole für den Notfall (Host immer, Gäste nur mit Freigabe; Befehle in [docs/KONSOLE.md](docs/KONSOLE.md)) |
 
 ### Spielablauf
 
 1. Lehmschale [2] → am Nil (Tongrube) LMB halten.
 2. Lehm ins Formgestell gießen, mit RMB pusten, bis die Ziegel trocken sind.
-3. Ziegel nehmen [1] → zur Pyramide → setzen. Jeder Ziegel zahlt den Wert seiner Schicht.
+3. Ziegel nehmen [1] → zur Pyramide → setzen. Jeder Ziegel zahlt den Wert seiner Schicht. Gesetzt wird frei, auch schon auf höheren Ebenen.
 4. Münzen an der **Werkbude** (E) und für **Baupläne** (B, RMB) ausgeben; im **Fitnessstudio** Stärke und Tempo trainieren.
 5. Bleib im Schatten oder trink aus dem Wasserkrug – sonst kippst du in der Hitze um.
 6. Ab 400 Ziegeln öffnet der **Shabti-Markt**: Shabti kaufen, zu einem **Arbeitsposten** tragen und sie schleppen, schlammen oder bauen lassen. Sie kosten ein wenig Lohn pro Minute aus der Teamkasse – ist sie leer, streiken sie.
 7. **Förderbänder** bringen Ziegel aus Kisten und Lagern automatisch dorthin, wo sie gebraucht werden, mit Rampen auch die Pyramidenstufen hinauf.
 8. **Antrieb:** Handkurbel, Tretrad oder Nil-Wasserrad per Welle mit Maschinen verbinden (Schlammrad, Blasebalg, Zahnradhand). Jede Maschine braucht Belastung je Umdrehung – zu viel, und alles steht.
+9. Fünf **Monumente** mit Ziegeln füllen (Segen für immer), ab 2.000 Ziegeln **Händlerboote** am Nil-Kai bedienen, am Ende die Spitze gemeinsam **krönen**.
+
+Alle Baupläne, Maschinen, Monumente, Shabti und Upgrades zum Nachschlagen: [docs/BAUPLAENE.md](docs/BAUPLAENE.md), [docs/MASCHINEN.md](docs/MASCHINEN.md), [docs/MONUMENTE.md](docs/MONUMENTE.md), [docs/SHABTI.md](docs/SHABTI.md), [docs/UPGRADES.md](docs/UPGRADES.md), [docs/STEUERUNG.md](docs/STEUERUNG.md) (aus den Spieldaten erzeugt).
 
 ## Online spielen ohne Kosten
 
@@ -64,6 +70,10 @@ Mit Claude Code: Regeln und Abläufe stehen in `CLAUDE.md`, der Übergabestand i
 
 - Godot **4.7.2** (Standard-Version, kein .NET) öffnen → `project.godot` importieren → F5.
 - Tests: siehe [TESTING.md](TESTING.md). Architektur: [ARCHITECTURE.md](ARCHITECTURE.md). Stand: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md). Referenzanalyse: [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md).
-- Windows-Build: `godot --headless --export-release "Windows Desktop" PyramidCoop.exe` (landet im Hauptordner, per `.gitignore` vom Commit ausgenommen) (Exportvorlagen 4.7.2 nötig).
+- Befehle (PowerShell im Projektordner):
+  - Logik-Tests: `powershell -ExecutionPolicy Bypass -File tools\test.ps1`
+  - Netzwerktest (2 Instanzen): `powershell -ExecutionPolicy Bypass -File tools\nettest.ps1`
+  - Spielerdoku neu erzeugen: `powershell -ExecutionPolicy Bypass -File tools\docs.ps1`
+  - Windows-EXE: `powershell -ExecutionPolicy Bypass -File tools\build.ps1` → `PyramidCoop.exe` im Hauptordner (per `.gitignore` ausgenommen, Exportvorlagen 4.7.2 nötig)
 
 Spielstände: `%APPDATA%\Godot\app_userdata\PyramidCoop\saves\` (mit automatischem `.bak`).

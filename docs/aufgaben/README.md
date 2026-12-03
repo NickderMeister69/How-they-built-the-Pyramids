@@ -1,6 +1,6 @@
 # Aufgaben für OpenCode
 
-> **Seit 03.12.2026 (0.9.10) eingestellt.** Nick: „mach du die aufgabe, nutze opencode nicht mehr“. Claude erledigt Doku-Aufgaben selbst; die Spielerdoku wird aus den Spieldaten erzeugt (`tools\docs.ps1`). Die Dateien hier bleiben als Verlauf.
+> Von 0.9.10 bis 0.9.12 eingestellt. **Seit 03.12.2026 nachmittags wieder aktiv** (Nick: „gib opencode aufgaben“). Die Spielerdoku wird weiter aus den Spieldaten erzeugt (`tools\docs.ps1`) und nicht von Hand geändert.
 
 Jede Datei `A-xxx-….md` ist eine abgeschlossene Aufgabe. Ablauf:
 
@@ -31,3 +31,5 @@ steht in der Aufgabe unter „Erlaubte Dateien“ – Claude fasst diese Dateien
 | A-013 | Bauplan-Liste: Wurfmaschinen, Maurermeißel, Reiter „Pyramide“ (`docs/BAUPLAENE.md`) | OpenCode (gpt-oss:20b) | ABGENOMMEN (desc statt short, Zahlenformat korrigiert) |
 | A-014 | Eigene Kartentexte in Bauplan- und Upgrade-Liste (`docs/BAUPLAENE.md`, `docs/UPGRADES.md`) | Claude (statt OpenCode) | ABGENOMMEN |
 | A-015 | Bauplan-Liste: Gerüste und Schrägaufzug; Steuerung: Taste T (`docs/BAUPLAENE.md`, `docs/STEUERUNG.md`) | OpenCode → Claude | ERLEDIGT (0.9.10, von Claude; OpenCode wird nicht mehr genutzt) |
+| A-016 | Eigene Bilder für die Bauplan-Karten im Reiter „Ton“ (`scripts/ui/PlanIcon.gd`, neu) | OpenCode | OFFEN |
+| A-017 | Spielerdoku prüfen: steht alles drin? (nur Bericht) | OpenCode | OFFEN |

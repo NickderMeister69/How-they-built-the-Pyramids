@@ -49,4 +49,12 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 120 Goldsplitter → 250 Goldsplitter → 500 Goldsplitter | 400 / 1.200 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 3.000 / 6.000 |
 
-Erzeugt aus den Spieldaten, Version 0.9.11 (`tools\docs.ps1`). Nicht von Hand ändern.
+## Lehmbagger
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Grabkraft | Wie viel Ton er bei gleicher Drehzahl holt (×1 = 1,2 kg/s bei 16 U/min). | ×1 → ×1,5 → ×2 → ×2,6 | 3.000 / 6.000 / 10.000 |
+| Tonkasten | So viel gegrabener Ton wartet darin auf den nächsten Wurf. | 40 kg → 80 kg → 120 kg | 1.500 / 3.500 |
+| Wurfweite | Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter. | 3,5 m → 4,5 m → 6 m | 600 / 1.200 |
+| Wurftakt | Pause zwischen zwei Würfen aus dem Kasten. | 0,4 s → 0,3 s → 0,1 s | 1.000 / 3.000 |
+
+Erzeugt aus den Spieldaten, Version 0.9.12 (`tools\docs.ps1`). Nicht von Hand ändern.
