@@ -5,8 +5,8 @@
 ## Ton und Formen
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Formgestell ×4 | 65 | +5 | sofort | Ein Gestell mit vier Ziegelformen. |
-| Wedelständer | 150 | +50 | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
+| Formgestell ×4 | 65 | +8 % | sofort | Ein Gestell mit vier Ziegelformen. |
+| Wedelständer | 40 | +10 % | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
 | Lehmtrichter | 400 | +150 | 300 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
 | Lehmhaufen | 150 | +50 | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
 | Schlammschöpfrad | 977 | +200 | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
@@ -20,8 +20,8 @@
 |---|---|---|---|---|
 | Ziegelschubkarre | 250 | +100 | sofort | Ein Schiebewagen für bis zu 90 Ziegel. |
 | Arbeitsposten | 260 | +40 | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
-| Ziegelkiste | 40 | +4 | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
-| Ziegelspeicher | 400 | +20 | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
+| Ziegelkiste | 40 | +10 % | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
+| Ziegelspeicher | 400 | +5 % | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
 | Schiebeweg | 20 | +0 | 200 | Ein rollender Weg, der dich in Pfeilrichtung trägt. |
 | Greifarm | 1.800 | +200 | 3.000 | Greift per Wellenkraft fertige Ziegel aus den Formen vor sich. |
 
@@ -48,7 +48,7 @@
 ## Veredeln
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Polierstein | 80 | +40 | 300 | Reib Lehmziegel von Hand blank: doppelter Wert. |
+| Polierstein | 80 | +20 % | 300 | Reib Lehmziegel von Hand blank: doppelter Wert. |
 | Schleifrad | 1.640 | +200 | 1.500 | Poliert automatisch, solange Shabti die Speichen drehen. |
 | Ritzbank | 900 | +100 | 1.000 | Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert. |
 | Fayenceofen | 2.800 | +400 | 2.601 | Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert. |
@@ -57,16 +57,16 @@
 ## Gold
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Waschpfanne | 250 | +62 | 5.002 | Schwenk Ton im Wasser, bis Gold aufblitzt. |
-| Goldschmelze | 1.500 | +600 | 5.002 | Überzieht Ziegel mit geschmolzenem Gold: ×30 auf der Pyramide. |
-| Schatzkiste | 150 | +30 | 5.002 | Ein sicherer Aufbewahrungsort für Goldplättchen. |
+| Waschpfanne | 250 | +25 % | 5.002 | Schwenk Ton im Wasser, bis Gold aufblitzt. |
+| Goldschmelze | 1.500 | +40 % | 5.002 | Überzieht Ziegel mit geschmolzenem Gold: ×30 auf der Pyramide. |
+| Schatzkiste | 150 | +20 % | 5.002 | Ein sicherer Aufbewahrungsort für Goldplättchen. |
 | Schüttelsieb | 2.500 | +300 | 9.236 | Wäscht Gold aus dem Ton, angetrieben über eine Welle. |
 
 ## Pyramide
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
 | Ziegelblide | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
-| Stufenrampe | 25 | +5 | sofort | Ein schräger Steinweg eine Stufe hinauf – auch mit Karren. |
+| Stufenrampe | 25 | +2 % | sofort | Ein schräger Steinweg eine Stufe hinauf – auch mit Karren. |
 | Baugerüst | 40 | +8 % | sofort | Ein Holzdeck an der Stufenkante – Platz zum Bauen auf der Pyramide. |
 | Breites Baugerüst | 70 | +8 % | sofort | Doppelt so lang wie das Baugerüst – genug Platz für große Gebäude. |
 | Schrägaufzug | 200 | +8 % | 800 | Ein Käfig auf Kufen zieht dich samt getragenem Gebäude die Pyramide hinauf. |
@@ -107,4 +107,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.13 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.14 (`tools\docs.ps1`). Nicht von Hand ändern.

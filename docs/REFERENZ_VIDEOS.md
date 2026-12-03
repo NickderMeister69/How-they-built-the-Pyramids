@@ -388,3 +388,21 @@ Zwei Auswertungen (vG, dann v2/v5). Bilder in `build\video_frames\lehmbagger\`. 
 - **Aussehen** [B v5 2:53:34, 2:54:14]: großes hölzernes Schöpfrad mit Eimern im Holzgestell, unten ein Kasten mit Goldrand und blauer Kante (Antrieb); am Ufer neben einem Lehmvorkommen gebaut. Größe in Feldern nicht ablesbar.
 - **Zum Vergleich Nil-Schlammrad** [V vG 1:47:22]: 500 bzw. 977 (v5), „Stell es in die Tongrube: Es schöpft 15 kg Lehm pro Minute und schleudert ihn in Formen im Umkreis von 3,5 m. Lauf selbst drin oder setz zwei Shabti ein, für 4x so viel Lehm.“ Upgrades [V v5 2:38:11, LEVEL 2/11]: Lehmleistung 2/5 ×1.6 → ×2.6 (2.000), Trog 1/3 12 → 24 kg (400), Gussweite 1/3 3.5 → 4.5 m (300), Wurfintervall 1/3 0.6 → 0.4 s (600); „250 g/s wie gekauft“. Tooltip „Braucht 72 Belastung · Leitung nutzt 216 von 256“, „12 U/min ×2.12“ [V v5 2:52:35].
 - **Nebenbei vG:** Zahnradhand 1.800 („Eine angetriebene Klaue, die Ziegel aus den Formen vor ihr pflückt.“, Kartenbild ein Bagger) [V vG 1:58:00]; Wellenaufsatz frei bei 3.000 [V vG 1:40:48].
+
+## Folgepreise (ausgewertet für 0.9.14)
+Die Karten im Baumenü zeigen Preis und „Im Besitz“. Ergebnis: Jeder Bauplan hat einen eigenen Faktor je Exemplar, gerundet wie C# `Math.Round` (halbe Werte auf die gerade Zahl).
+
+| Bauplan (Original) | im Besitz | Preis | Fundstelle | daraus |
+|---|---|---|---|---|
+| Standventilator | 2 / 7 | 48 / 78 | v5 0:13:28 / 2:45:58 [V] | 40 × 1,1ⁿ |
+| Polierstein | 0 / 2 | 80 / 115 | v5 0:23:56 / 1:42:32 [V] | 80 × 1,2ⁿ (additiv unmöglich) |
+| Steinrampe | 0 / 4 | 25 / 27 | v5 0:25:00 / 1:42:52 [V] | 25 × 1,02ⁿ |
+| Formenregal ×4 | ? / 8 | 82 / 111 | v5 0:13:28 / 2:45:58 [V] | 65 × 1,08ⁿ⁻¹ (Startregal mitgezählt) [A] |
+| Königlicher Wagen | 1 / 2 | 78 / 101 | v5 0:23:36 [V] | ×1,3 ab 60 [A], nicht übernommen |
+| Tontrichter | 1 | 188 | v5 2:45:58 [V] | Faktor offen |
+| Nil-Schlammrad | 3 | 977 | v5 2:45:58 [V] | Faktor offen |
+| Siebschale, Goldtiegel, Goldtruhe, Ziegelkiste, Lagerhaus | 1 | 312, 2.100, 180, 44, 420 | frühere Auswertung [V] | ×1,25, ×1,4, ×1,2, ×1,1, ×1,05 |
+
+Ohne „Im Besitz“-Zeile (vermutlich 0): Ziegelform 12, Gerüstplattform 40, Breite 70, Maurermeißel 150, Schlittenaufzug 200, Ziegeltribok 1.960, Polierrad 1.640, Schreiberbank 900, Glasurofen 2.800, Lehmhaufen 100, Topfblasebalg 900, Brennofen 1.200, Tonschöpfer 3.000 (v5 1:42:32, 1:42:52, 2:45:58). v5 0:23:36: Rollsteig 20, Ziegelkiste 40, Arbeitsposten 250, Lehmhaufen 120 (Besitzzahl nicht lesbar).
+Bilder: `build\video_frames\folgepreise\`. Nicht durchsucht: übriges v5 (vor allem 2:00–2:50), v2, v3, vG, vS.
+

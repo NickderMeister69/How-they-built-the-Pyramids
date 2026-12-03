@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.14)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 501/501, Ladeprüfung 0 Fehler. Neu: `_folgepreis_tests` (Formgestell 70/82/111, Wedelständer 48/78, Polierstein 115, Kiste 44, Speicher 420, Rampe 27 bei 4, Rundung halber Werte auf gerade Zahl). Doku-Test prüft jetzt auch `docs/UPGRADES.md` |
+| 2-Instanzen-Netzwerktest | ✅ 178/178 Client, Prüfsummen identisch (792583248), `fails=0`. Ein erster Lauf mit dem kaputten A-018-Entwurf in `PlanIcon.gd` zeigte Parser-Fehler im Hauptmenü (177/178), nach dem Zurücksetzen sauber |
+| Screenshot | – keine neue Anzeige, nur andere Preise |
+| Nicht automatisch getestet | Preise im Baumenü von Hand |
+
 ## Testbericht – 03.12.2026 (Version 0.9.13)
 
 | Test | Ergebnis |

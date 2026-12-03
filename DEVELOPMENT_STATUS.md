@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.13 · 03.12.2026 · Eigene Bilder im Baumenü (Reiter Ton und Formen), Straßenband geprüft**
+**Version 0.9.14 · 03.12.2026 · Folgepreise je Bauplan nach Video, Upgrade-Doku aus den Spieldaten**
+
+## Neu in 0.9.14 (getestet)
+
+Punkt 3 und 4 aus Nicks Liste vom 03.12.
+- **Folgepreise mit eigenem Faktor je Bauplan [V].** Die Karten im Original zeigen „Im Besitz“ und den Preis. Die Auswertung (v5, vI) zeigt: Der Preis steigt je Exemplar um einen eigenen Faktor, nicht um einen festen Betrag. Beim Polierstein (80 → 115 bei zwei Stück) geht additiv gar nicht auf. Umgestellt auf `mult`: Formgestell ×1,08 (65 → 70 / 82 / 111; das Original zählt das Startgestell mit), Wedelständer ×1,1 und **Grundpreis 40 statt 150** (48 bei 2, 78 bei 7), Polierstein ×1,2, Waschpfanne ×1,25, Goldschmelze ×1,4, Schatzkiste ×1,2, Ziegelkiste ×1,1, Ziegelspeicher ×1,05, Stufenrampe ×1,02 (27 bei 4). Gerundet wird wie im Original, halbe Werte auf die gerade Zahl (250 · 1,25 = 312,5 → 312). Alle anderen Baupläne behalten ihren festen Aufschlag [A], siehe offene Aufgabe 12.
+- **Upgrade-Doku aus den Spieldaten:** `docs/UPGRADES.md` war noch von Hand (Stand 0.9.2) und hatte die alten Namen (Bronzehanteln, Sonnentrocknung …). Jetzt erzeugt `tools\docs.ps1` sie mit, der Doku-Test prüft sie. Grundlage war A-017. OpenCode hat dafür keinen Bericht geliefert, Claude hat die Prüfung selbst gemacht (Ergebnis in A-017).
+- **Werkzeuge:** `tools\frames.ps1` nimmt Zeiten auch mit + getrennt. Die Befehle in CLAUDE.md und im Agenten `video-auswertung` sind so umgestellt, dass Claude Code nicht mehr nachfragt.
+- Protokoll 30, Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.13 (getestet)
 
@@ -613,7 +621,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 10. ~~Eigene Namen~~: umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.
 11. ~~EXE-Dateieigenschaften~~: erledigt in 0.9.11 (`application/modify_resources=true`, die EXE zeigt 0.9.11.0).
 
-12. **Folgepreise der anderen Baupläne:** Bei den Gerüsten steigt der Preis im Original um ×1,08 pro Stück [V]. Ob das für alle Baupläne gilt, ist offen – unsere festen Aufschläge (`step`) sind meist [A]. In den Videos nach Folgepreisen anderer Baupläne suchen.
+12. **Folgepreise – Rest** (Teil erledigt in 0.9.14): Für 10 Baupläne ist der Faktor belegt. Offen [A]: Lehmtrichter (Original 188 bei 1 Stück, bei uns 400 + 150), Ziegelschubkarre (Original „Wagen“ 78 bei 1, 101 bei 2 → ×1,3 ab 60, aber andere Spielversion), Schlammschöpfrad (977 bei 3), Lehmhaufen (100 bzw. 120), Arbeitsposten und alle Baupläne ohne Fund. Durchsucht: v5 0:13–0:51, 1:33–1:43, 2:45, 3:17–3:22 sowie vI 0:12, 0:19, 1:00. Nicht durchsucht: übriges v5 (vor allem 2:00–2:50), v2, v3, vG, vS.
 
 13. ~~Lehmbagger~~: erledigt in 0.9.12 – ist der Tonschöpfer des Originals, nach Video umgebaut. Offen [A]: Ton pro Wurf, Dauer des Antreibens per E, Wurftakt Stufe 1, höhere Upgrade-Stufen, Wirkung eines zweiten Shabti, Größe in Feldern.
 14. ~~Spielerdoku veraltet~~: erledigt in 0.9.10, die Doku wird jetzt aus den Spieldaten erzeugt (`tools\docs.ps1`).
@@ -654,8 +662,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.13):
-- 495/495 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.14):
+- 501/501 Logik-Tests
 - 178/178 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

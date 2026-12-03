@@ -140,6 +140,7 @@ func _initialize() -> void:
 	_power_tests()
 	_machine_tests()
 	_gold_tests()
+	_folgepreis_tests()
 	_monument_tests()
 	_whip_tests()
 	_key_tests()
@@ -584,6 +585,15 @@ func _gsim(ws: WorldState, seconds: float, crank := -1) -> void:
 		GoldSim.tick(ws, 0.1)
 		BeltSim.tick(ws, 0.1, true)
 		t += 0.1
+
+func _folgepreis_tests() -> void:
+	# Werte aus v5 mit „Im Besitz“-Zahl [V]; beim Formgestell zählt das Original das Startgestell mit.
+	check(Cfg.plan_price("rack", 1) == 70 and Cfg.plan_price("rack", 3) == 82 and Cfg.plan_price("rack", 7) == 111, "Formgestell 65 → 70 / 82 / 111 (×1,08)")
+	check(Cfg.plan_price("fan", 2) == 48 and Cfg.plan_price("fan", 7) == 78, "Wedelständer 48 bei 2, 78 bei 7 (×1,1)")
+	check(Cfg.plan_price("polierstein", 2) == 115, "Polierstein 115 bei 2 (×1,2)")
+	check(Cfg.plan_price("crate", 1) == 44 and Cfg.plan_price("lager", 1) == 420, "Ziegelkiste 44, Ziegelspeicher 420")
+	check(Cfg.plan_price("steinrampe", 4) == 27, "Stufenrampe 27 bei 4 (×1,02)")
+	check(Cfg.round_half_even(312.5) == 312 and Cfg.round_half_even(313.5) == 314 and Cfg.round_half_even(77.9) == 78, "Halbe Werte runden auf die gerade Zahl")
 
 func _gold_tests() -> void:
 	check(Cfg.plan_price("siebschale", 1) == 312 and Cfg.plan_price("goldtiegel", 1) == 2100 and Cfg.plan_price("goldtruhe", 1) == 180,
@@ -1600,7 +1610,7 @@ func _deck_tests() -> void:
 	check(Cfg.plan_price("geruest", 0) == 40 and Cfg.plan_price("geruest", 1) == 43, "Baugerüst: 40, das zweite 43 [V]")
 	check(Cfg.plan_price("geruest_breit", 0) == 70 and Cfg.plan_price("geruest_breit", 9) == 140 and Cfg.plan_price("geruest_breit", 10) == 151, "Breites Baugerüst: 70 … 140 → 151 [V]")
 	check(Cfg.plan_price("geruest_breit", 44) / 2 == 1034 and Cfg.plan_price("geruest_breit", 45) / 2 == 1117 and Cfg.plan_price("geruest_breit", 1) / 2 == 38, "Halbe Erstattung passt zu den Video-Werten +1.034, +1.117, +38 [V]")
-	check(Cfg.plan_price("steinrampe", 2) == 35, "Andere Baupläne behalten den festen Aufschlag")
+	check(Cfg.plan_price("arbeitsposten", 2) == 340, "Baupläne ohne Beleg behalten den festen Aufschlag")
 	# Welt mit drei fertigen Schichten
 	var ws := WorldState.new()
 	ws.setup_new_world("Gerüst")

@@ -2,9 +2,9 @@
 # Ein einfacher Aufruf statt cd/Variablen/Schleifen, damit keine Rückfragen kommen.
 #
 # Einzelbilder (Zeiten als h:mm:ss, m:ss oder Sekunden):
-#   powershell -ExecutionPolicy Bypass -File tools\frames.ps1 -Video vI -Out preise -Times 0:02:02,0:11:20,1932
+#   .\tools\frames.ps1 -Video vI -Out preise -Times 0:02:02+0:11:20+1932
 # Kontaktbogen (5x4 Bilder ab Start im Abstand Step Sekunden):
-#   powershell -ExecutionPolicy Bypass -File tools\frames.ps1 -Video v5 -Out preise -Sheet 1:19:30 -Step 2
+#   .\tools\frames.ps1 -Video v5 -Out preise -Sheet 1:19:30 -Step 2
 # Kürzel: v5, v2, v3, vG, vS, vI. Bilder landen in build\video_frames\<Out>\.
 param(
 	[Parameter(Mandatory = $true)][string]$Video,
@@ -37,6 +37,9 @@ function Get-Label([double]$s) {
 	return "{0}_{1:00}_{2:00}" -f $h, $m, $r
 }
 
+# Zeiten dürfen auch mit + getrennt sein (1:35:14+1:42:32): Kommas machen in PowerShell
+# eine Liste daraus, und solche Aufrufe fragt Claude Code beim Agenten trotz Freigabe nach.
+$Times = @($Times | ForEach-Object { $_.Split("+") } | Where-Object { $_ -ne "" })
 foreach ($t in $Times) {
 	$s = Get-Seconds $t
 	$target = Join-Path $dir ("{0}_{1}.png" -f $Video, (Get-Label $s))

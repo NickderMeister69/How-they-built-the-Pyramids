@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.13"
+const GAME_VERSION := "0.9.14"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 29
+const NET_PROTOCOL := 30
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -268,16 +268,16 @@ const CATEGORIES := [
 	["pyramide", "Pyramide"], ["monumente", "Monumente"], ["ausruhen", "Ausruhen & Trainieren"], ["spass", "Spaß und Chaos"]]
 
 const PLANS := {
-	"rack":   {"name": "Formgestell ×4", "cat": "ton", "cost": 65, "step": 5, "unlock": 0,
+	"rack":   {"name": "Formgestell ×4", "cat": "ton", "cost": 65, "step": 0, "mult": 1.08, "unlock": 0,
 		"short": "Ein Gestell mit vier Ziegelformen.", "desc": "Jede Form fasst 600 g Lehm. Mit Rechtsklick pustest du drauf und beschleunigst das Trocknen."},
-	"fan":    {"name": "Wedelständer", "cat": "ton", "cost": 150, "step": 50, "unlock": 50,
+	"fan":    {"name": "Wedelständer", "cat": "ton", "cost": 40, "step": 0, "mult": 1.1, "unlock": 50,
 		"short": "Verdoppelt das Trocknungstempo der Formen davor.", "desc": "Papyrusflügel auf einem Ständer wedeln Luft nach vorn: Formen davor trocknen doppelt so schnell."},
 	"hopper": {"name": "Lehmtrichter", "cat": "ton", "cost": 400, "step": 150, "unlock": 300,
 		"short": "Fasst 20 kg Ton und füllt damit leere Formen in der Nähe.", "desc": "Nimmt bis zu 20 kg Ton auf und verteilt ihn von selbst auf leere Formen im Umkreis von 3,5 m. Befüllen mit der Lehmschale oder über ein Band mit Tonklumpen."},
 	"lehmhaufen": {"name": "Lehmhaufen", "cat": "ton", "cost": 150, "step": 50, "unlock": 400,
 		"short": "Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg.",
 		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter. Preis [A]."},
-	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 40, "unlock": 300,
+	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 0, "mult": 1.2, "unlock": 300,
 		"short": "Reib Lehmziegel von Hand blank: doppelter Wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
 	"polierrad": {"name": "Schleifrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
 		"short": "Poliert automatisch, solange Shabti die Speichen drehen.",
@@ -292,13 +292,13 @@ const PLANS := {
 		"short": "Prägt Ziegeln per Wellenkraft im Takt ein Muster ein.",
 		"desc": "Drückt jedem Lehmziegel eine Hieroglyphenreihe ein – bei 16 U/min einen alle 10 s. Läuft nur mit Welle und gibt geschnitzte Ziegel (×3) aus."},
 	# --- Gold [V v5 1:47:20 / 1:52:50]: Preise [V], Texte eigen; 2. Exemplar 312 / 2.100 / 180 [V] ---
-	"siebschale": {"name": "Waschpfanne", "cat": "gold", "cost": 250, "step": 62, "unlock": 5002, "grid": true,
+	"siebschale": {"name": "Waschpfanne", "cat": "gold", "cost": 250, "step": 0, "mult": 1.25, "unlock": 5002, "grid": true,
 		"short": "Schwenk Ton im Wasser, bis Gold aufblitzt.",
 		"desc": "Ton hineinkippen und die Schale mit A / D passend zur Strömung hin- und herschwenken – dabei kommen Goldsplitter zum Vorschein. Bänder können Ton bringen und Splitter abholen; ein Shabti kann das auch, nur gemächlicher."},
-	"goldtiegel": {"name": "Goldschmelze", "cat": "gold", "cost": 1500, "step": 600, "unlock": 5002, "grid": true,
+	"goldtiegel": {"name": "Goldschmelze", "cat": "gold", "cost": 1500, "step": 0, "mult": 1.4, "unlock": 5002, "grid": true,
 		"short": "Überzieht Ziegel mit geschmolzenem Gold: ×30 auf der Pyramide.",
 		"desc": "Goldsplitter in die Schale, Ziegel in den Korb. Ist die Glut heiß genug (Rechtsklick facht an, Shabti schaffen bis 75 %), schmilzt das Gold und überzieht die Ziegel einen nach dem anderen. Ab 85 % Weißglut brauchst du 25 % weniger Gold. F öffnet die Upgrades."},
-	"goldtruhe": {"name": "Schatzkiste", "cat": "gold", "cost": 150, "step": 30, "unlock": 5002, "grid": true,
+	"goldtruhe": {"name": "Schatzkiste", "cat": "gold", "cost": 150, "step": 0, "mult": 1.2, "unlock": 5002, "grid": true,
 		"short": "Ein sicherer Aufbewahrungsort für Goldplättchen.",
 		"desc": "Linksklick mit Gold in den Händen legt alles hinein, mit leeren Händen nimmst du dir bis zu 100 Goldplättchen heraus."},
 	"wiegesieb": {"name": "Schüttelsieb", "cat": "gold", "cost": 2500, "step": 300, "unlock": 9236, "grid": true, "power": true,
@@ -309,9 +309,9 @@ const PLANS := {
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 260, "step": 40, "unlock": 400,
 		"short": "Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide.",
 		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
-	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 4, "unlock": 0, "grid": true,
+	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 0, "mult": 1.1, "unlock": 0, "grid": true,
 		"short": "Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein.", "desc": "Linksklick legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
-	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 400, "step": 20, "unlock": 1000, "grid": true,
+	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 400, "step": 0, "mult": 1.05, "unlock": 1000, "grid": true,
 		"short": "Großlager für 400 Ziegel, an Förderbänder anschließbar.",
 		"desc": "Bänder, die hineinzeigen, füllen es; Bänder, die von ihm wegführen, leeren es. Linksklick legt Ziegel ab, E nimmt sie. Darf auf der Pyramide stehen – blockiert dort aber die Ziegel darunter."},
 	"rollsteig": {"name": "Schiebeweg", "cat": "transport", "cost": 20, "step": 0, "unlock": 200, "line": true,
@@ -433,7 +433,7 @@ const PLANS := {
 		"short": "Wirft ganze Ziegelladungen auf die Pyramide.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 5 s schleudert sie eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
 	# Steinrampe [V v5 0:25:00: Preis 25, „eine Stufe hoch, drei Blöcke lang“, Karren fahren hinauf, Zickzack]; Preisaufschlag [A]
-	"steinrampe": {"name": "Stufenrampe", "cat": "pyramide", "cost": 25, "step": 5, "unlock": 0, "grid": true,
+	"steinrampe": {"name": "Stufenrampe", "cat": "pyramide", "cost": 25, "step": 0, "mult": 1.02, "unlock": 0, "grid": true,
 		"short": "Ein schräger Steinweg eine Stufe hinauf – auch mit Karren.",
 		"desc": "Drei Felder lang, steigt um eine Pyramidenstufe. R dreht sie in die Richtung, in die es hinaufgeht. Oben rollst du seitlich auf die nächste Stufe; mehrere Rampen im Zickzack bringen dich samt Karren nach oben."},
 	# Baugerüste [V Preise 40/70, Folgepreis ×1,08, beide ohne Freischaltgrenze (vS 1:04:49)]; Namen eigen
@@ -461,12 +461,25 @@ const PLANS := {
 }
 const SELL_FULL_REFUND_S := 60.0    # [B]
 
+## Folgepreise [V, 0.9.14]: Im Original steigt der Preis je Exemplar um einen eigenen Faktor pro Bauplan
+## ("mult"), belegt aus der „Im Besitz“-Zahl auf den Karten (docs/REFERENZ_VIDEOS.md, „Folgepreise“):
+## Formgestell 65→70/82/111 ×1,08 · Wedelständer 48 (2) / 78 (7) ×1,1 · Polierstein 115 (2) ×1,2 ·
+## Waschpfanne 250→312 ×1,25 · Goldschmelze 1.500→2.100 ×1,4 · Schatzkiste 150→180 ×1,2 ·
+## Ziegelkiste 40→44 ×1,1 · Ziegelspeicher 400→420 ×1,05 · Stufenrampe 27 (4) ×1,02 · Gerüste ×1,08.
+## Baupläne ohne Beleg behalten den festen Aufschlag "step" [A].
 static func plan_price(plan_id: String, owned: int) -> int:
 	var p: Dictionary = PLANS[plan_id]
 	if p.has("mult"):
-		# Gerüste: jedes weitere kostet ×mult [V], gerundet wie im Original (round(70·1,08⁹) = 140)
-		return int(round(float(p.cost) * pow(float(p.mult), owned)))
+		return round_half_even(float(p.cost) * pow(float(p.mult), owned))
 	return int(p.cost) + int(p.step) * owned
+
+## Rundet halbe Werte auf die gerade Zahl wie das Original (250·1,25 = 312,5 → 312 [V]).
+static func round_half_even(x: float) -> int:
+	var f := floorf(x)
+	var d := x - f
+	if absf(d - 0.5) < 0.000001:
+		return int(f) if int(f) % 2 == 0 else int(f) + 1
+	return int(round(x))
 
 # --- Ziegelbasar ------------------------------------------------------------
 ## [V] Namen und erste Preise aus dem Original, Texte eigen; spätere Stufenpreise [A].

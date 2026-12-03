@@ -9,6 +9,7 @@ const FILES := {
 	"docs/MONUMENTE.md": "monuments_md",
 	"docs/SHABTI.md": "shabti_md",
 	"docs/STEUERUNG.md": "controls_md",
+	"docs/UPGRADES.md": "upgrades_md",
 }
 const SETTINGS_PATH := "res://scripts/autoload/Settings.gd"
 
@@ -91,6 +92,32 @@ static func monuments_md() -> String:
 	t += "\n## Bessere Ziegel, stärkerer Segen\n\nDer Segen wird mit dem Durchschnitt der eingesetzten Ziegel multipliziert:\n\n| Ziegelsorte | Faktor |\n|---|---|\n"
 	for m in Cfg.MONUMENT_QUALITY:
 		t += "| %s | ×%s |\n" % [Cfg.MAT_NAMES[m], str(Cfg.MONUMENT_QUALITY[m]).replace(".", ",")]
+	return t + _footer()
+
+# --- Upgrades in der Werkbude (seit 0.9.14, vorher von Hand und veraltet) ---------
+
+static func _upg_val(v) -> String:
+	if typeof(v) == TYPE_FLOAT and absf(v - round(v)) > 0.01:
+		return str(v).replace(".", ",")
+	return str(int(v))
+
+static func _upg_section(title: String, intro: String, table: Dictionary) -> String:
+	var t := "\n## %s\n\n%s\n" % [title, intro]
+	for id in table:
+		var u: Dictionary = table[id]
+		t += "\n### %s\n" % u.name
+		var v0 = u.vals[0]
+		if float(v0) != 0.0:
+			t += "Ohne Upgrade: %s\n\n" % (str(u.text) % [_upg_val(v0)])
+		t += "| Stufe | Preis | Wirkung |\n|---|---|---|\n"
+		for i in int(u.max):
+			t += "| %s | %s | %s |\n" % [Cfg.ROMAN[i + 1], _fmt(int(u.costs[i])), str(u.text) % [_upg_val(u.vals[i + 1])]]
+	return t
+
+static func upgrades_md() -> String:
+	var t := "# Upgrades in der Werkbude\n\nDie Werkbude hat zwei Reihen: Team-Verbesserungen gelten für alle, eigene Upgrades nur für dich.\n"
+	t += _upg_section("Team-Verbesserungen", "Bezahlt aus der Teamkasse.", Cfg.TEAM_UPGRADES)
+	t += _upg_section("Eigene Upgrades", "Jeder kauft sie für sich selbst; sie bleiben an deiner Spieler-Kennung.", Cfg.PERSONAL_UPGRADES)
 	return t + _footer()
 
 # --- Shabti ----------------------------------------------------------------------

@@ -17,14 +17,15 @@ Besitzer: Nick. Sprache für Antworten, Doku, Code-Kommentare und Spieltexte: **
 - **Spiel nicht mit Fenster starten**, außer Nick bittet darum oder für einen Screenshot (`tools\shot.ps1`). Tests laufen immer `--headless` (`tools\test.ps1`, `tools\nettest.ps1`).
 
 ## Befehle (PowerShell im Projektordner)
+Skripte **direkt** aufrufen (`.\tools\test.ps1`), nie über `powershell -ExecutionPolicy Bypass -File …` und ohne `$Variablen`, `;`, Skriptblöcke oder `2>&1 |` – sonst fragt Claude Code trotz Freigabe jedes Mal nach (Nick will keine Rückfragen). Das gilt auch für Aufträge an Hilfsagenten.
 Godot 4.7.2 liegt schon unter `build\godot\` (`Godot_v4.7.2-stable_win64_console.exe`, Kurzform `build\godot\godot.cmd`); die Skripte finden es automatisch (`tools/godot.ps1`). Für Builds müssen die Exportvorlagen 4.7.2 installiert sein (Godot-Editor → Editor → Exportvorlagen verwalten).
 
 | Zweck | Befehl |
 |---|---|
-| Logik-Tests + Ladeprüfung | `powershell -ExecutionPolicy Bypass -File tools\test.ps1` (Ziel: `ERGEBNIS: 0 Fehler`) |
-| Netzwerktest (2 Instanzen, ~4 Min.) | `powershell -ExecutionPolicy Bypass -File tools\nettest.ps1` (HOST_HASH = CLIENT_HASH, `fails=0`) |
-| Windows-EXE bauen | `powershell -ExecutionPolicy Bypass -File tools\build.ps1` → `PyramidCoop.exe` im Hauptordner |
-| Screenshot | `powershell -ExecutionPolicy Bypass -File tools\shot.ps1 name --host shot_x --fly 1 --cam x,y,z,yaw,pitch` |
+| Logik-Tests + Ladeprüfung | `.\tools\test.ps1` (Ziel: `ERGEBNIS: 0 Fehler`) |
+| Netzwerktest (2 Instanzen, ~4 Min.) | `.\tools\nettest.ps1` (HOST_HASH = CLIENT_HASH, `fails=0`) |
+| Windows-EXE bauen | `.\tools\build.ps1` → `PyramidCoop.exe` im Hauptordner |
+| Screenshot | `.\tools\shot.ps1 name --host shot_x --fly 1 --cam x,y,z,yaw,pitch` |
 
 Nach einer **neuen `class_name`** immer zuerst `godot --headless --path . --editor --quit` (Klassen-Cache), sonst „Identifier not found“.
 Unter `-s` (Logik-Tests) gibt es **keine Autoloads** (`Settings`, `Sfx`, `Net`): Kernlogik in `scripts/core/` darf sie nicht benutzen; Tests greifen über `root.get_node("Settings")` zu.
@@ -59,7 +60,7 @@ Kleine Aufgaben mit wenigen Werkzeugaufrufen erledigt die Hauptsitzung selbst, o
 
 ## OpenCode – wieder aktiv seit 03.12.2026 nachmittags
 - Von 0.9.10 bis 0.9.12 ausgesetzt („nutze opencode nicht mehr“), seit 03.12.2026 nachmittags wieder: „gib opencode aufgaben“. Claude schreibt klar abgegrenzte Aufgaben als `docs/aufgaben/A-xxx.md` (Ablauf in `docs/aufgaben/README.md`, Regeln in `AGENTS.md`) und prüft das Ergebnis.
-- Die Spielerdoku wird aus den Spieldaten erzeugt: `powershell -ExecutionPolicy Bypass -File tools\docs.ps1` (Code in `scripts/core/DocsGen.gd`). Ein Logik-Test schlägt fehl, wenn sie nicht zu den Daten passt – nach Änderungen an Bauplänen, Upgrades, Monumenten, Shabti oder Tasten und nach jedem Versionswechsel neu erzeugen.
+- Die Spielerdoku wird aus den Spieldaten erzeugt: `.\tools\docs.ps1` (Code in `scripts/core/DocsGen.gd`). Ein Logik-Test schlägt fehl, wenn sie nicht zu den Daten passt – nach Änderungen an Bauplänen, Upgrades, Monumenten, Shabti oder Tasten und nach jedem Versionswechsel neu erzeugen.
 
 ## Wo steht was
 - `DEVELOPMENT_STATUS.md` – Stand, Versionsgeschichte, **offene Aufgaben**, bekannte Probleme.

@@ -2,6 +2,12 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (03.12.2026 nachts – 0.9.14 fertig, wartet auf Nicks Commit)
+- 0.9.14 = Folgepreise mit Faktor je Bauplan [V] (10 Baupläne, Wedelständer 40 statt 150, Rundung auf gerade Zahl), `docs/UPGRADES.md` wird erzeugt (A-017 von Claude erledigt), A-018 von OpenCode kaputt → zurückgesetzt (Entwurf in `build/PlanIcon_A018_opencode.gd`). Logik 501/501, Netzwerk 178/178, EXE 0.9.14.0, Bericht `docs/BERICHT_0.9.14.md`.
+- **Rückfragen:** Befehle nur als `.\tools\x.ps1`, keine Kommas in Argumenten (frames.ps1: Zeiten mit `+`), kein `;`/`|`. Agent `video-auswertung` hat kein Bash mehr.
+- **Als Nächstes:** Bilder Gold/Veredeln selbst zeichnen (A-018 nicht abgenommen), dann Folgepreise-Rest (v5 2:00–2:50 durchsuchen), dann Händler/Shabti, Friesmeister (Aufgabe 5).
+- OpenCode hat A-017 und A-018 beide nicht brauchbar geliefert → Nick vorgeschlagen, nur noch reine Such-/Listenaufgaben zu geben.
+
 ## Stand (03.12.2026 spätabends – 0.9.13 fertig, wartet auf Nicks Commit)
 - 0.9.13 = Bilder im Reiter „Ton und Formen“ + Straßenband-Doku + Werkzeuge. Version, Protokoll 29, Spielerdoku, DEVELOPMENT_STATUS (Aufgabe 17 neu), TESTING, FEATURE_MATRIX, `docs/BERICHT_0.9.13.md`, EXE 0.9.13.0 gebaut. Logik 495/495, Netzwerk 178/178.
 - **Befehle:** Skripte direkt starten (`.\tools\test.ps1`), nicht über `powershell -ExecutionPolicy Bypass` – das fragt trotz Freigabe jedes Mal.
