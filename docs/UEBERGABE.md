@@ -1,6 +1,11 @@
-# Übergabe (Stand 03.12.2026 abends – 0.9.18 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 03.12.2026 abends – 0.9.19 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (03.12.2026 – 0.9.19 fertig, wartet auf Nicks Commit; 0.9.18 ist committet `c46478c`)
+- 0.9.19 = Shabti-Eigenschaften nach Video (Aufgabe 2 erledigt): 16 Eigenschaften (9 neu, 5 angeglichen), Nickerchen, Innehalten, Stolpern mit vollem Korb. Logik 580/580, Netzwerk 184/184, EXE 0.9.19.0, Bericht `docs/BERICHT_0.9.19.md`, Screenshot `build\shots\eigenschaften019.png`.
+- Screenshot-Option neu: `--traits a+b+c` (Eigenschaften des ersten Shabti, mit `--shabti N --menu shabti_profile`).
+- **Als Nächstes:** Friesmeister (Aufgabe 5). Offen klein: Kiste aus der Hand an Freunde ausschenken; Schlaf-/Stolper-Haltung der Shabti-Figur (nur Status-Text bisher).
 
 ## Stand (03.12.2026 – 0.9.18 fertig, wartet auf Nicks Commit; 0.9.17 ist committet `9435313`)
 - 0.9.18 = Proviant-Kiste (Karte `proviant_brause`, Objekt `tablett` mit `drink = "brause"`, 6 Flaschen am Kai, mit Ziegeln +25 % laufen, Schöpfen +25 %, Rülpser). Logik 554/554, Netzwerk 182/182, EXE 0.9.18.0, Bericht `docs/BERICHT_0.9.18.md`, Screenshot `build\shots\brause018.png`.

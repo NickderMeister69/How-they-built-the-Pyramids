@@ -93,7 +93,7 @@ static func _shabti_at(ws: WorldState, oid: int) -> Array:
 	var out := []
 	for sid in ws.shabti:
 		var sh: Dictionary = ws.shabti[sid]
-		if int(sh.job) == oid and not bool(sh.get("strike", false)) and str(sh.carried_by) == "" \
+		if int(sh.job) == oid and not bool(sh.get("strike", false)) and str(sh.carried_by) == "" and not ShabtiSim.paused(ws, sh) \
 				and Vector2(sh.pos.x - ws.objects[oid].pos.x, sh.pos.z - ws.objects[oid].pos.z).length() < 3.5:
 			out.append(sh)
 	return out
@@ -113,7 +113,11 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 				rpm = maxf(rpm, shabti_rpm(sh))
 			return [rpm, rpm * float(Cfg.POWER_SOURCES.tretrad.cap_per_rpm)]
 		"wasserrad":
-			var bonus := 1.0 + Cfg.WASSERRAD_PFLEGER_BONUS * mini(2, _shabti_at(ws, oid).size())
+			# Pfleger: je +20 % [V], Leichtfuß 15 % mehr [V]
+			var bonus := 1.0
+			var crew := _shabti_at(ws, oid)
+			for i in mini(2, crew.size()):
+				bonus += Cfg.WASSERRAD_PFLEGER_BONUS * (Cfg.TRAIT_SWIFT_WHEEL if ShabtiSim.has_trait(crew[i], "flinke_fuesse") else 1.0)
 			return [8.0 * bonus, 256.0 * bonus]
 	return [0.0, 0.0]
 
@@ -121,9 +125,11 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 static func tretrad_rpm(speed_lvl: int) -> float:
 	return clampf(6.0 + 2.0 * speed_lvl, 6.0, float(Cfg.POWER_SOURCES.tretrad.rpm_max))
 
-## Tretrad mit Shabti: Tretradläufer drehen 50 % schneller (auch über die Höchstdrehzahl hinaus)
+## Tretrad mit Shabti: Tretradläufer drehen 50 % schneller, Leichtfuß 15 % [V] (auch über die Höchstdrehzahl hinaus)
 static func shabti_rpm(sh: Dictionary) -> float:
 	var r := tretrad_rpm(int(sh.spd))
+	if ShabtiSim.has_trait(sh, "flinke_fuesse"):
+		r *= Cfg.TRAIT_SWIFT_WHEEL
 	return r * 1.5 if ShabtiSim.has_trait(sh, "tretradlaeufer") else r
 
 static func is_source(type: String) -> bool:

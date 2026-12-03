@@ -77,8 +77,9 @@ func _refresh() -> void:
 		line += " · mit Upgrade bis %d Plätze" % int(seat_lv[-1])
 	_center(Ui.label(line, 16))
 	var names := []
-	for i in mini(crew.size(), seats):
-		names.append("%s +%d %%" % [crew[i].name, int(round(MachineSim.shabti_factor(crew[i], str(o.type)) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
+	var seated := crew.slice(0, mini(crew.size(), seats))
+	for i in seated.size():
+		names.append("%s +%d %%" % [seated[i].name, int(round(MachineSim.shabti_factor(seated[i], str(o.type), seated) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
 	_center(Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine", 14, Color(0.35, 0.25, 0.15)))
 	_center(Ui.label(FOOT, 12, Color(0.45, 0.35, 0.25)))
 

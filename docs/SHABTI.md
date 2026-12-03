@@ -12,13 +12,22 @@ Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle
 ## Eigenschaften
 | Eigenschaft | Art | Wirkung |
 |---|---|---|
-| Zartgefühl | gut | Poliert 30 % schneller. |
+| Zartgefühl | gut | Poliert, mahlt, schürt und pustet 25 % besser. |
 | Taktgeber | gut | Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser. |
-| Schnelllerner | gut | Fähigkeit wächst doppelt so schnell. |
-| Breite Schultern | gut | Trägt 2 Ziegel mehr. |
-| Leichtfuß | gut | Läuft 20 % schneller. |
-| Vielfraß | schlecht | Will 30 % mehr Lohn. |
-| Schlafmütze | schlecht | Arbeitet 15 % langsamer. |
+| Schnitzhand | gut | Ritzt an der Ritzbank doppelt so schnell. |
+| Breite Schultern | gut | Trägt 2 Ziegel oder 300 g Lehm mehr; mahlt, schaukelt und siebt 10 % besser. |
+| Leichtfuß | gut | Läuft 30 % schneller, treibt Treträder und Strömungsrad 15 % stärker an. |
+| Glückskäfer | gut | Bringt an Waschpfanne und Schüttelsieb 20 % mehr Goldsplitter. |
+| Standfest | gut | Stolpert nie und steigt 30 % schneller über die Pyramidenstufen. |
+| Hellwach | gut | Nickt viel seltener ein, schürt und pustet 10 % besser. |
+| Wissbegierig | gut | Lernt bei jeder Arbeit und im Training 50 % schneller. |
+| Genügsam | gut | Kommt mit halbem Lohn aus. |
+| Vielfraß | schlecht | Will doppelten Lohn. |
+| Schlafmütze | schlecht | Nickt oft ein, schürt und pustet 10 % schwächer. |
+| Stolperfuß | schlecht | Stolpert dreimal so oft und verschüttet dabei seine Ladung. |
+| Begriffsstutzig | schlecht | Lernt nur halb so schnell. |
+| Miesepeter | schlecht | Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % schlechter. |
+| Schusselig | schlecht | Hält alle paar Minuten inne und arbeitet an Maschinen 8 % schlechter. |
 
 ## Spezialgebiete
 | Spezialgebiet | Wirkung |
@@ -32,4 +41,4 @@ Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle
 | Kraftsportler | Trainiert an Hantelbank und Laufband 100 % schneller. |
 | Tretradläufer | Dreht das Tretrad 50 % schneller. |
 
-Erzeugt aus den Spieldaten, Version 0.9.18 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.19 (`tools\docs.ps1`). Nicht von Hand ändern.

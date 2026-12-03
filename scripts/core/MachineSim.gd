@@ -62,11 +62,10 @@ static func seats(o: Dictionary) -> int:
 		return 0
 	return int(level_value(o, "crew"))
 
-## Beitrag eines Shabti: Fähigkeit macht ihn geschickter [A], Feine Hände +30 % [V-Eigenschaft].
-static func shabti_factor(sh: Dictionary, type := "polierrad") -> float:
+## Beitrag eines Shabti: Fähigkeit macht ihn geschickter [A], dazu seine Eigenschaften [V] und die Stimmung am Platz.
+static func shabti_factor(sh: Dictionary, type := "polierrad", crew: Array = []) -> float:
 	var f := clampf(0.55 + 0.09 * int(sh.skl), 0.4, 1.4)
-	if type == "polierrad" and ShabtiSim.has_trait(sh, "feine_haende"):
-		f *= 1.3
+	f *= ShabtiSim.trait_mult(sh, type) * ShabtiSim.crew_mood(sh, crew)
 	if type == "polierrad" and ShabtiSim.has_trait(sh, "meisterpolierer"):
 		f *= 2.0
 	if type in GoldSim.SIEVES and ShabtiSim.has_trait(sh, "goldwaescher"):
@@ -77,8 +76,9 @@ static func shabti_factor(sh: Dictionary, type := "polierrad") -> float:
 static func crew_bonus(ws: WorldState, oid: int) -> float:
 	var fs := []
 	var crew := PowerSim._shabti_at(ws, oid)
-	for i in mini(crew.size(), seats(ws.objects[oid])):   # nur wer einen Platz hat
-		fs.append(shabti_factor(crew[i], str(ws.objects[oid].type)))
+	crew = crew.slice(0, mini(crew.size(), seats(ws.objects[oid])))   # nur wer einen Platz hat
+	for sh in crew:
+		fs.append(shabti_factor(sh, str(ws.objects[oid].type), crew))
 	fs.sort()
 	fs.reverse()
 	var b := 0.0

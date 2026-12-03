@@ -171,6 +171,7 @@ func _initialize() -> void:
 	_plan_icon_tests()
 	_trader0917_tests()
 	_provision0918_tests()
+	_traits0919_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 ## 0.9.17: weitere Händlerkarten aus der zweiten Videoauswertung
@@ -220,7 +221,7 @@ func _trader0917_tests() -> void:
 	check(ShabtiSim.learn_mult(ws) == 1 and ws.trader_grant("segen_thoth") and ShabtiSim.learn_mult(ws) == 2, "Gunst des Schreibers: Shabti lernen doppelt so schnell [V]")
 	var sh := {"name": "T", "skl": 3, "sta": 3, "traits": [], "wxp": 0}
 	ShabtiSim.work_done(ws, sh, [], 0)
-	check(int(sh.wxp) == 2, "Mit dem Segen bringt jede Arbeit doppelte Erfahrung")
+	check(int(sh.wxp) == 4, "Mit dem Segen bringt jede Arbeit doppelte Erfahrung (2 halbe Punkte ×2)")
 	# Mittagsglut: Fayenceofen schneller, Schmelze heißer
 	var kiln := ws.add_object("glasurofen", Vector3(20, 0, -60), 0.0)
 	var t0 := MachineSim.seconds_per_brick(ws, kiln)
@@ -240,6 +241,140 @@ func _trader0917_tests() -> void:
 	check(not ws.trader_grant("gibtsnicht"), "Unbekannte Karte wird abgelehnt")
 
 ## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
+func _traits0919_tests() -> void:
+	print("\n== Shabti-Eigenschaften nach Video (0.9.19) ==")
+	var ws := WorldState.new()
+	ws.setup_new_world("Eig")
+	var base := {"name": "T", "tier": 1, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "job": -1,
+		"pos": Vector3.ZERO, "carried_by": "", "strike": false, "wxp": 0}
+	var with := func(ts: Array) -> Dictionary:
+		var d := base.duplicate(true)
+		d.traits = ts
+		return d
+	# Gegensätze und Marktangebote
+	var opp_ok := true
+	for k in Cfg.SHABTI_TRAITS:
+		var o := str(Cfg.SHABTI_TRAITS[k].get("opp", ""))
+		if o != "":
+			opp_ok = opp_ok and Cfg.SHABTI_TRAITS.has(o) and str(Cfg.SHABTI_TRAITS[o].get("opp", "")) == k
+	check(opp_ok, "Gegensätzliche Eigenschaften verweisen gegenseitig aufeinander")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 19
+	ws.placed_count = 30000   # viele Lapis-Angebote mit mehreren Eigenschaften
+	var clash := false
+	var seen := {}
+	for i in 400:
+		var of := ShabtiSim.gen_offer(ws, rng)
+		for t in of.traits:
+			seen[t] = true
+			if str(Cfg.SHABTI_TRAITS[t].get("opp", "")) in of.traits:
+				clash = true
+	check(not clash, "Kein Marktangebot hat zwei gegensätzliche Eigenschaften")
+	check(seen.has("skarabaeus") and seen.has("noergler") and seen.has("vergesslich"), "Neue Eigenschaften kommen im Markt vor")
+	ws.placed_count = 0
+	var names := {}
+	for k in Cfg.SHABTI_TRAITS:
+		names[Cfg.SHABTI_TRAITS[k].name] = true
+	check(names.size() == Cfg.SHABTI_TRAITS.size(), "Alle Eigenschaften haben verschiedene Namen")
+	# Zartgefühl: polieren, mahlen, schüren, pusten +25 % [V]
+	var fine: Dictionary = with.call(["feine_haende"])
+	var fine_ok := true
+	for k in ["polierrad", "glasurofen", "goldtiegel"]:
+		fine_ok = fine_ok and is_equal_approx(MachineSim.shabti_factor(fine, k), MachineSim.shabti_factor(base, k) * 1.25)
+	check(fine_ok and is_equal_approx(ShabtiSim.trait_mult(fine, "polierstein"), 1.25) and is_equal_approx(ShabtiSim.trait_mult(fine, "wiegesieb"), 1.0),
+		"Zartgefühl: Schleifrad, Ofen, Schmelze und Polierstein +25 %, Schüttelsieb nicht")
+	# Schnitzhand [V Schnitzen ×2], kein doppeltes Lernen mehr
+	var carve: Dictionary = with.call(["thoths_hand"])
+	check(is_equal_approx(ShabtiSim.trait_mult(carve, "schreiberbank"), 2.0) and is_equal_approx(ShabtiSim.trait_mult(carve, "polierstein"), 1.0),
+		"Schnitzhand: Schreiberbank doppelt so schnell, Polierstein normal")
+	ShabtiSim.work_done(ws, carve, [], 0)
+	check(int(carve.wxp) == 2, "Schnitzhand lernt normal schnell (2 halbe Punkte)")
+	# Breite Schultern [V +2 Ziegel / +300 g, +10 % beim Mahlen/Schaukeln/Sieben]
+	var ox: Dictionary = with.call(["lastentraeger"])
+	check(ShabtiSim.carry_cap(ws, ox) == ShabtiSim.carry_cap(ws, base) + 2 and ShabtiSim.clay_cap(ws, ox) == ShabtiSim.clay_cap(ws, base) + 300,
+		"Breite Schultern: 2 Ziegel und 300 g Lehm mehr")
+	check(is_equal_approx(ShabtiSim.trait_mult(ox, "polierrad"), 1.1) and is_equal_approx(ShabtiSim.trait_mult(ox, "wiegesieb"), 1.1)
+		and is_equal_approx(ShabtiSim.trait_mult(ox, "siebschale"), 1.1) and is_equal_approx(ShabtiSim.trait_mult(ox, "glasurofen"), 1.0),
+		"Breite Schultern: mahlt, schaukelt, siebt +10 %")
+	# Leichtfuß [V Laufen +30 %, Räder +15 %]
+	var swift: Dictionary = with.call(["flinke_fuesse"])
+	check(is_equal_approx(ShabtiSim.speed(ws, swift), ShabtiSim.speed(ws, base) * 1.3), "Leichtfuß läuft 30 % schneller")
+	check(is_equal_approx(PowerSim.shabti_rpm(swift), PowerSim.shabti_rpm(base) * 1.15), "Leichtfuß dreht das Tretrad 15 % schneller")
+	# Standfest [V Rampen +30 %, A: Pyramidenstufen]
+	var sure: Dictionary = with.call(["trittsicher"])
+	var flat := ShabtiSim.speed(ws, sure)
+	sure.pos = Vector3(0, 2.0, 0)
+	check(is_equal_approx(flat, ShabtiSim.speed(ws, base)) and is_equal_approx(ShabtiSim.speed(ws, sure), flat * 1.3), "Standfest: auf der Pyramide 30 % schneller, unten normal")
+	# Hellwach / Schlafmütze [V ±10 % Schüren/Pusten, nicken seltener/öfter ein]
+	check(is_equal_approx(ShabtiSim.trait_mult(with.call(["unermuedlich"]), "goldtiegel"), 1.1) and is_equal_approx(ShabtiSim.trait_mult(with.call(["traege"]), "glasurofen"), 0.9),
+		"Hellwach pustet +10 %, Schlafmütze schürt −10 %")
+	var ne := ShabtiSim.nap_every(base, 3)
+	check(is_equal_approx(ShabtiSim.nap_every(with.call(["unermuedlich"]), 3), ne * 4.0) and is_equal_approx(ShabtiSim.nap_every(with.call(["traege"]), 3), ne / 3.0),
+		"Hellwach nickt viermal seltener ein, Schlafmütze dreimal so oft")
+	# Lernen [V Wissbegierig +50 %, Begriffsstutzig halb]
+	var smart: Dictionary = with.call(["gelehrig"])
+	var slow: Dictionary = with.call(["dickkopf"])
+	ShabtiSim.work_done(ws, smart, [], 0)
+	ShabtiSim.work_done(ws, slow, [], 0)
+	check(int(smart.wxp) == 3 and int(slow.wxp) == 1, "Wissbegierig lernt 50 % schneller, Begriffsstutzig halb so schnell")
+	# Lohn [V halbe / doppelte Ration]
+	check(ShabtiSim.wage(with.call(["spatz"])) == 2 and ShabtiSim.wage(with.call(["brotbauch"])) == 6 and ShabtiSim.wage(base) == 3,
+		"Genügsam: halber Lohn (3 → 2 aufgerundet), Vielfraß: doppelt (3 → 6)")
+	# Taktgeber / Miesepeter [V ±10 % für jeden anderen am Platz]
+	var song: Dictionary = with.call(["vorsaenger"])
+	var grump: Dictionary = with.call(["noergler"])
+	check(is_equal_approx(ShabtiSim.crew_mood(base, [base, song]), 1.1) and is_equal_approx(ShabtiSim.crew_mood(song, [song, base]), 1.0)
+		and is_equal_approx(ShabtiSim.crew_mood(base, [base, grump]), 0.9), "Taktgeber hebt die anderen, Miesepeter drückt sie, sich selbst nicht")
+	check(is_equal_approx(MachineSim.shabti_factor(base, "polierrad", [base, song]), MachineSim.shabti_factor(base, "polierrad") * 1.1),
+		"Taktgeber wirkt auch in der Maschinen-Mannschaft")
+	# Glückskäfer [V +20 % Splitter]
+	check(is_equal_approx(ShabtiSim.scarab_mult([base, with.call(["skarabaeus"])]), 1.2) and is_equal_approx(ShabtiSim.scarab_mult([base]), 1.0), "Glückskäfer: 20 % mehr Goldsplitter")
+	# Schusselig [V an Maschinen −8 %]
+	var fz: Dictionary = with.call(["vergesslich"])
+	check(is_equal_approx(ShabtiSim.trait_mult(fz, "polierrad"), 0.92) and is_equal_approx(ShabtiSim.trait_mult(fz, "wiegesieb"), 0.92)
+		and is_equal_approx(ShabtiSim.trait_mult(fz, "polierstein"), 1.0), "Schusselig: an Maschinen −8 %")
+	# Stolpern [V Stolperfuß ×3, Standfest nie; A jeder 40. Gang]
+	var counts := []
+	for ts in [[], ["tollpatsch"], ["trittsicher"]]:
+		var s: Dictionary = with.call(ts)
+		var n := 0
+		for i in 120:
+			if ShabtiSim._stumble(ws, s):
+				n += 1
+		counts.append(n)
+	check(counts == [3, 9, 0], "Stolpern: normal 3, Stolperfuß 9, Standfest 0 von 120 Gängen (%s)" % str(counts))
+	# Nickerchen in der Simulation: an der Hantelbank, zählt dann nicht mehr mit
+	var bench := -1
+	for oid in ws.objects:
+		if ws.objects[oid].type == "hantelbank":
+			bench = oid
+	var nap: Dictionary = with.call(["traege"])
+	nap.job = bench
+	nap.pos = ws.objects[bench].pos
+	ws.shabti[77] = nap
+	var t := 0.0
+	while t < 400.0 and not ShabtiSim._idle_check(ws, 77, nap, 0.5):
+		t += 0.5
+	check(absf(t + 0.5 - ShabtiSim.nap_every(nap, 77)) <= 0.5 and str(nap.status).contains("eingenickt"), "Schlafmütze nickt nach %.0f s ein" % (t + 0.5))
+	check(ShabtiSim.paused(ws, nap) and PowerSim._shabti_at(ws, bench).is_empty(), "Eingenickt zählt der Shabti nicht zur Mannschaft")
+	ws.play_time += Cfg.SHABTI_NAP_TIME + 0.1
+	check(not ShabtiSim.paused(ws, nap) and PowerSim._shabti_at(ws, bench).size() == 1, "Nach dem Nickerchen arbeitet er weiter")
+	# Schusselig hält öfter inne
+	var fz2: Dictionary = with.call(["vergesslich", "unermuedlich"])
+	fz2.job = bench
+	t = 0.0
+	while t < 400.0 and not ShabtiSim._idle_check(ws, 78, fz2, 0.5):
+		t += 0.5
+	check(absf(t + 0.5 - Cfg.SHABTI_FORGET_EVERY) <= 0.5 and str(fz2.status).contains("was wollte"), "Schusselig hält nach 2,5 Minuten inne")
+	# Strömungsrad: Leichtfuß-Pfleger bringt mehr
+	var wr := ws.add_object("wasserrad", Vector3(0, 0, -100), 0.0)
+	ws.shabti.erase(77)
+	var p1: Dictionary = with.call(["flinke_fuesse"])
+	p1.job = wr
+	p1.pos = ws.objects[wr].pos
+	ws.shabti[80] = p1
+	check(is_equal_approx(float(PowerSim.source_output(ws, wr)[0]), 8.0 * (1.0 + Cfg.WASSERRAD_PFLEGER_BONUS * 1.15)), "Leichtfuß pflegt das Strömungsrad 15 % besser")
+
 func _provision0918_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Proviant 0.9.18")
@@ -934,7 +1069,7 @@ func _shabti_tests() -> void:
 	check(not bool(ws2.shabti[s2].strike) and ws2.coins == 1000 - ShabtiSim.wage(ws2.shabti[s2]), "Lohn bezahlt → Streik endet (Lohn %d)" % ShabtiSim.wage(ws2.shabti[s2]))
 	# Eigenschaften
 	var a := {"tier": 2, "traits": ["brotbauch"]}
-	check(ShabtiSim.wage(a) == 8, "Vielfraß: +30 % Lohn (Lapis 6 → 8)")
+	check(ShabtiSim.wage(a) == 12, "Vielfraß: doppelter Lohn (Lapis 6 → 12)")
 	var sp0 := ShabtiSim.speed(ws2, ws2.shabti[s2])
 	ws2.team["shabti_zauber"] = 1
 	check(absf(ShabtiSim.speed(ws2, ws2.shabti[s2]) / sp0 - 1.25) < 0.01, "Belebungsformel I: +25 % Tempo")

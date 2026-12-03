@@ -1,6 +1,24 @@
 # Entwicklungsstand
 
-**Version 0.9.18 · 03.12.2026 · Proviant-Kiste vom Händler: sechs Flaschen Perlbrause am Kai**
+**Version 0.9.19 · 03.12.2026 · Shabti-Eigenschaften nach Video: 9 neue, 5 angeglichen, Nickerchen und Stolpern**
+
+## Neu in 0.9.19 (getestet)
+
+Offene Aufgabe 2 (Shabti-Feinheiten), Liste aus `docs/REFERENZ_VIDEOS.md` „Shabti-Eigenschaften“. Wirkung [V] laut Profiltexten, Namen und Texte eigen (`docs/NAMENSLISTE.md`).
+- **Angeglichen:**
+  - Zartgefühl: +25 % beim Polieren (Polierstein), Mahlen (Schleifrad), Schüren (Fayenceofen) und Pusten (Goldschmelze). Bisher +30 % nur beim Polieren.
+  - Schnitzhand (bisher „Schnelllerner“): ritzt an der Ritzbank doppelt so schnell. Bisher doppeltes Lernen.
+  - Leichtfuß: Laufen +30 % statt +20 %, dazu Tretrad und Strömungsrad +15 %.
+  - Breite Schultern: zusätzlich +300 g Lehm, und +10 % beim Mahlen, Schaukeln (Schüttelsieb) und Sieben (Waschpfanne).
+  - Vielfraß: doppelter Lohn statt +30 % („doppelte Ration“, bei uns ist der Lohn die Ration [A]).
+  - Schlafmütze: nickt oft ein, schürt und pustet 10 % schwächer. Bisher „arbeitet 15 % langsamer“, das kommt im Video so nicht vor.
+  - Taktgeber wirkt jetzt auch in Maschinen-Mannschaften (Schleifrad, Ofen, Goldschmelze, Schüttelsieb), nicht nur an Arbeitsposten.
+- **Neu:** Glückskäfer (+20 % Goldsplitter an Waschpfanne und Schüttelsieb), Standfest (stolpert nie, auf den Pyramidenstufen +30 % [A: „Rampen“]), Hellwach (nickt viermal seltener ein [A], schürt und pustet +10 %), Wissbegierig (lernt 50 % schneller), Genügsam (halber Lohn), Stolperfuß (stolpert dreimal so oft), Begriffsstutzig (lernt halb so schnell), Miesepeter (alle anderen am Platz −10 %), Schusselig (hält alle 2,5 Minuten 4 s inne [A], an Maschinen −8 %).
+- **Nickerchen und Stolpern [V als Verhalten, Zeiten A]:** Jeder Shabti bei der Arbeit nickt etwa alle 5 Minuten (±20 %) für 6 s ein. Wer einen vollen Korb trägt (Ziegel zur Kiste oder Lehm zur Form), stolpert jeden 40. Gang und verschüttet die Ladung (2 s am Boden). Eingenickte oder gestolperte Shabti zählen in dieser Zeit nicht zur Mannschaft. Sänftenträger nicken nicht ein.
+- Gegensätze (Taktgeber/Miesepeter, Wissbegierig/Begriffsstutzig, Genügsam/Vielfraß, Hellwach/Schlafmütze, Standfest/Stolperfuß) kommen nie zusammen in einem Marktangebot vor.
+- **Nicht übernommen**, weil das Spiel die Mechanik nicht hat: Wurfmaschinen +25 % (bei uns bedient kein Shabti Ziegelblide oder Lehmschleuder), Gewicht in den Armen (Tragen bremst bei uns nicht), Scheu vor Wurfmaschinen. Short Legs, Afraid of Heights, Hates Getting Wet: nur die Namen gesehen.
+- Erfahrung zählt intern in halben Punkten (2 je Arbeitsschritt), damit +50 % ganzzahlig bleibt. Alte Spielstände laden ohne Umbau; angefangene Erfahrung zählt dann nur halb.
+- Protokoll 35, Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.18 (getestet)
 
@@ -664,7 +682,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
 1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. Offen: Freunde aus der Kiste in der Hand bedienen und mit [R] selbst trinken (bei uns erst abstellen), Wirkdauer der Brause [A 2 Min.]. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
-2. **Shabti-Feinheiten (geplant für 0.9.11):** Eigenschaften laut zweiter Videoauswertung angleichen (Feine Hände, Thoths Hand, Flinke Füße, Brotbauch weichen ab; acht positive und mehrere negative fehlen, Liste in `docs/REFERENZ_VIDEOS.md`). „Gun-Shy“: Wirkung weiter unbekannt. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
+2. ~~Shabti-Feinheiten~~: Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), Short Legs / Afraid of Heights / Hates Getting Wet (nur Namen gesehen), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
 5. **Spielende:** Alles aus dem Video ist umgesetzt bis auf den „Friesmeister“. ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). **Friesmeister offen:** Laut Prestige-Tafel (v2 ~72:30) gibt es +7.500 für „20 frieze bricks in a row on layer 6“ [V]. Plan: eine Auszeichnung für mindestens 20 geschnitzte Ziegel in einer Reihe auf einer Schicht. Dass „Friesziegel“ geschnitzte Ziegel sind und welche Schicht oder Reihe zählt, ist [A]. Vorher in den Videos nach weiteren Belegen suchen.

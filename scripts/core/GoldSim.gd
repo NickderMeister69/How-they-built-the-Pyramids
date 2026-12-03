@@ -139,7 +139,8 @@ static func tick(ws: WorldState, dt: float) -> Array:
 					changed.append(oid)
 			"wiegesieb":
 				var drive := wiege_drive(ws, oid)
-				if drive > 0.0 and wash(o, Cfg.WIEGE_G_PER_S * drive * wash_mult(o) * dt, flakes_per_kg(o), 1.0) > 0:
+				var fpk := flakes_per_kg(o) * ShabtiSim.scarab_mult(PowerSim._shabti_at(ws, oid))
+				if drive > 0.0 and wash(o, Cfg.WIEGE_G_PER_S * drive * wash_mult(o) * dt, fpk, 1.0) > 0:
 					changed.append(oid)
 	return changed
 

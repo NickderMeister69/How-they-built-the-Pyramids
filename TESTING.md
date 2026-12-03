@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.19)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 580/580, Ladeprüfung 0 Fehler. Neu `_traits0919_tests` (26 Prüfungen): Gegensätze nie zusammen im Markt, neue Eigenschaften kommen vor, Zartgefühl +25 % an Schleifrad/Ofen/Schmelze/Polierstein, Schnitzhand ×2 an der Ritzbank, Breite Schultern +2 Ziegel/+300 g/+10 %, Leichtfuß +30 % Laufen und +15 % Tretrad/Strömungsrad, Standfest auf der Pyramide, Hellwach/Schlafmütze ±10 % und Nickerchen-Abstand, Lernen ×1,5/×0,5, Lohn ×0,5/×2, Taktgeber/Miesepeter auch in Mannschaften, Glückskäfer, Schusselig, Stolpern 3/9/0 von 120 Gängen, Nickerchen in der Simulation (zählt nicht zur Mannschaft). Angepasst: Vielfraß ×2, Erfahrung in halben Punkten |
+| 2-Instanzen-Netzwerktest | ✅ 184/184 Client, Prüfsummen identisch (3901857906), `fails=0`. Neu: `TEST_NAP` – Gast sieht den Shabti einnicken und danach weiterarbeiten |
+| Screenshot | ✅ `build\shots\eigenschaften019.png` (`--demo 1200 --shabti 2 --traits skarabaeus+gelehrig+noergler+vergesslich --menu shabti_profile`): Profil mit zwei grünen und zwei roten Eigenschaften |
+| EXE | ✅ 0.9.19.0 gebaut |
+| Nicht automatisch getestet | Nickerchen und Stolpern von Hand im Spiel angesehen (nur Status-Text, keine eigene Haltung der Figur) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.18)
 
 | Test | Ergebnis |

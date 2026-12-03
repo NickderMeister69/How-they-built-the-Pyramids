@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.18"
+const GAME_VERSION := "0.9.19"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 34
+const NET_PROTOCOL := 35
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -572,6 +572,29 @@ const SHABTI_POST_RANGE := 12.0                     # [A]
 const SHABTI_POST_SLOTS := 4                        # [A]
 const SHABTI_PLACE_INTERVAL := 0.8                  # [A] Sekunden pro Ziegel
 const SHABTI_SCOOP_TIME := 1.2                      # [A]
+# Shabti-Eigenschaften [V Wirkung laut Profiltext, REFERENZ_VIDEOS „Shabti-Eigenschaften“]
+const TRAIT_FINE := 1.25            # [V] Zartgefühl: polieren, mahlen, schüren, pusten +25 %
+const TRAIT_CARVE := 2.0            # [V] Schnitzhand: Schreiberbank ×2
+const TRAIT_MOOD := 0.10            # [V] Taktgeber +10 % / Miesepeter −10 % für jeden anderen am Platz
+const TRAIT_SCARAB := 1.2           # [V] Glückskäfer +20 % Goldsplitter
+const TRAIT_SWIFT_RUN := 1.3        # [V] Leichtfuß: Laufen +30 %
+const TRAIT_SWIFT_WHEEL := 1.15     # [V] Leichtfuß: Räder und Strömungsrad +15 %
+const TRAIT_STEPS := 1.3            # [V „Rampen +30 %“, A: bei uns die Pyramidenstufen]
+const TRAIT_OX_BRICKS := 2          # [V] Breite Schultern: +2 Ziegel
+const TRAIT_OX_CLAY_G := 300        # [V] … oder +300 g Lehm
+const TRAIT_OX_WORK := 1.10         # [V] mahlt, schaukelt, siebt +10 %
+const TRAIT_STOKE := 0.10           # [V] Hellwach +10 % / Schlafmütze −10 % beim Schüren und Pusten
+const TRAIT_FORGET_WORK := 0.92     # [V] Schusselig: an Maschinen −8 %
+const TRAIT_LEARN := [0.5, 1.0, 1.5]   # [V] Begriffsstutzig / normal / Wissbegierig
+const TRAIT_WAGE := [0.5, 1.0, 2.0]    # [V „halbe / doppelte Ration“, A: Ration = Lohn]
+const SHABTI_NAP_EVERY := 300.0     # [A] Sekunden zwischen zwei Nickerchen (±20 % je Shabti)
+const SHABTI_NAP_MULT := {"unermuedlich": 4.0, "traege": 1.0 / 3.0}   # [A „viel seltener“ / „oft“]
+const SHABTI_NAP_TIME := 6.0        # [A] Sekunden
+const SHABTI_FORGET_EVERY := 150.0  # [V „alle paar Minuten“, A: 2,5 Min.]
+const SHABTI_FORGET_TIME := 4.0     # [A]
+const SHABTI_STUMBLE_TRIPS := 40    # [A] jeder 40. Gang mit Korb endet im Stolpern
+const SHABTI_STUMBLE_CLUMSY := 3    # [V] Tollpatsch stolpert dreimal so oft
+const SHABTI_STUMBLE_TIME := 2.0    # [A] Sekunden am Boden
 # --- Förderbänder -------------------------------------------------------------
 const BELT_SPEED := 0.6        # [A] Felder (2,5 m) pro Sekunde
 const BELT_GAP := 0.5          # [A] Abstand zwischen Ziegeln (Feldanteile) → 2 Ziegel pro Feld
@@ -686,15 +709,26 @@ const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "
 const SHABTI_WORK_XP := 12                          # [A] Arbeitsschritte je Ausdauer/Fähigkeit-Punkt (×Stufe)
 const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Meritaten", "Sennefer", "Hapu", "Ipi",
 	"Bener", "Djehuti", "Khui", "Nakht", "Merit", "Paser", "Teti", "Sitre", "Henut", "Rumathra", "Kawab", "Hesy", "Neferu", "Satamun"]
-## [V] Namen aus dem Original, Wirkung [A] wo nicht ablesbar
+## Eigenschaften nach Video [V REFERENZ_VIDEOS „Shabti-Eigenschaften“], eigene Namen und Texte (NAMENSLISTE).
+## "opp": schließt sich mit dieser Eigenschaft aus. Nicht übernommen, weil das Spiel die Mechanik nicht hat:
+## Wurfmaschinen-Tempo, Gewicht in den Armen, Scheu vor Wurfmaschinen (siehe DEVELOPMENT_STATUS).
 const SHABTI_TRAITS := {
-	"feine_haende": {"name": "Zartgefühl", "good": true, "desc": "Poliert 30 % schneller"},
-	"vorsaenger": {"name": "Taktgeber", "good": true, "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
-	"thoths_hand": {"name": "Schnelllerner", "good": true, "desc": "Fähigkeit wächst doppelt so schnell"},
-	"lastentraeger": {"name": "Breite Schultern", "good": true, "desc": "Trägt 2 Ziegel mehr"},
-	"flinke_fuesse": {"name": "Leichtfuß", "good": true, "desc": "Läuft 20 % schneller"},
-	"brotbauch": {"name": "Vielfraß", "good": false, "desc": "Will 30 % mehr Lohn"},
-	"traege": {"name": "Schlafmütze", "good": false, "desc": "Arbeitet 15 % langsamer"},
+	"feine_haende": {"name": "Zartgefühl", "good": true, "desc": "Poliert, mahlt, schürt und pustet 25 % besser"},
+	"vorsaenger": {"name": "Taktgeber", "good": true, "opp": "noergler", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
+	"thoths_hand": {"name": "Schnitzhand", "good": true, "desc": "Ritzt an der Ritzbank doppelt so schnell"},
+	"lastentraeger": {"name": "Breite Schultern", "good": true, "desc": "Trägt 2 Ziegel oder 300 g Lehm mehr; mahlt, schaukelt und siebt 10 % besser"},
+	"flinke_fuesse": {"name": "Leichtfuß", "good": true, "desc": "Läuft 30 % schneller, treibt Treträder und Strömungsrad 15 % stärker an"},
+	"skarabaeus": {"name": "Glückskäfer", "good": true, "desc": "Bringt an Waschpfanne und Schüttelsieb 20 % mehr Goldsplitter"},
+	"trittsicher": {"name": "Standfest", "good": true, "opp": "tollpatsch", "desc": "Stolpert nie und steigt 30 % schneller über die Pyramidenstufen"},
+	"unermuedlich": {"name": "Hellwach", "good": true, "opp": "traege", "desc": "Nickt viel seltener ein, schürt und pustet 10 % besser"},
+	"gelehrig": {"name": "Wissbegierig", "good": true, "opp": "dickkopf", "desc": "Lernt bei jeder Arbeit und im Training 50 % schneller"},
+	"spatz": {"name": "Genügsam", "good": true, "opp": "brotbauch", "desc": "Kommt mit halbem Lohn aus"},
+	"brotbauch": {"name": "Vielfraß", "good": false, "opp": "spatz", "desc": "Will doppelten Lohn"},
+	"traege": {"name": "Schlafmütze", "good": false, "opp": "unermuedlich", "desc": "Nickt oft ein, schürt und pustet 10 % schwächer"},
+	"tollpatsch": {"name": "Stolperfuß", "good": false, "opp": "trittsicher", "desc": "Stolpert dreimal so oft und verschüttet dabei seine Ladung"},
+	"dickkopf": {"name": "Begriffsstutzig", "good": false, "opp": "gelehrig", "desc": "Lernt nur halb so schnell"},
+	"noergler": {"name": "Miesepeter", "good": false, "opp": "vorsaenger", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % schlechter"},
+	"vergesslich": {"name": "Schusselig", "good": false, "desc": "Hält alle paar Minuten inne und arbeitet an Maschinen 8 % schlechter"},
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
 	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},
 	"krugtraeger": {"name": "Krugträger", "good": true, "spec": true, "desc": "Trägt 50 % mehr Lehm pro Gang"},

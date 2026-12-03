@@ -145,6 +145,8 @@ func _run() -> void:
 		for k in int(args.shabti):
 			var sid := ShabtiSim.buy(world.state, 0 if k == 0 else 1, Vector3(-6 + k * 2.2, 0, -70))
 			world.state.shabti[sid].job = -1 if k % 2 == 0 else 0
+		if args.has("traits") and not world.state.shabti.is_empty():   # 0.9.19: Eigenschaften im Profil zeigen (mit „+“ getrennt)
+			world.state.shabti[world.state.shabti.keys()[0]].traits = Array(str(args.traits).split("+"))
 		world.ev_offers.rpc(world.state.offers)
 		world._apply_full_state()
 	if args.has("belts") and world.is_server():

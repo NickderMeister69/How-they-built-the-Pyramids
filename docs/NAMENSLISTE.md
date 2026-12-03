@@ -84,11 +84,20 @@ Zum Entscheiden: in der Spalte „Nick“ ✓ (Vorschlag nehmen), ✗ (Name blei
 |---|---|---|---|
 | Feine Hände | V | Zartgefühl | |
 | Arbeitslied-Vorsänger | V | Taktgeber | |
-| Thoths Hand | V | Schnelllerner | |
+| Thoths Hand | V | Schnitzhand (bis 0.9.18 „Schnelllerner“) | |
 | Lastenträger | V | Breite Schultern | |
 | Flinke Füße | V | Leichtfuß | |
 | Brotbauch | V | Vielfraß | |
-| Träge | V | Schlafmütze | |
+| Träge (im Original „Sun-Dozer“) | V | Schlafmütze | |
+| Scarab-Kissed | V | Glückskäfer (neu in 0.9.19) | |
+| Sure-Footed / Trittsicher | V | Standfest (neu in 0.9.19) | |
+| Tireless / Unermüdlich | V | Hellwach (neu in 0.9.19) | |
+| Scribe-Taught | V | Wissbegierig (neu in 0.9.19) | |
+| Eats Like a Sparrow | V | Genügsam (neu in 0.9.19) | |
+| Butterfinger | V | Stolperfuß (neu in 0.9.19) | |
+| Thick-Headed | V | Begriffsstutzig (neu in 0.9.19) | |
+| Grumbler | V | Miesepeter (neu in 0.9.19) | |
+| Vergesslich | V | Schusselig (neu in 0.9.19) | |
 
 ## Nilhändler
 | Jetzt | Beleg | Vorschlag | Nick |

@@ -319,6 +319,11 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			if world.roster[id].name == sender:
 				world.state.ensure_player(sender).stack = [1, 1, 1, 1]
 				world._send_inv(sender)
+	elif text == "TEST_NAP":
+		# 0.9.19: alle arbeitenden Shabti nicken beim nächsten Schritt ein
+		for s in world.state.shabti:
+			if int(world.state.shabti[s].job) >= 0:
+				world.state.shabti[s].awake = 1e6
 	elif text == "TEST_SHABTI":
 		world.state.coins += 5000
 		var lay := world.state.layout
@@ -478,6 +483,13 @@ func _shabti_run() -> void:
 	var built := world.state.placed_count - placed0
 	check(built >= 3, "Shabti baut selbstständig %d Ziegel aus der Kiste, auf dem Client sichtbar" % built)
 	check(world.shabti_views[sid].position.distance_to(post_pos) < 14.0 and str(world.state.shabti[sid].status) != "", "Shabti-Position und Status synchronisiert (%s)" % world.state.shabti[sid].status)
+	# 0.9.19: Nickerchen kommt beim Gast an und endet wieder
+	world.req_chat.rpc_id(1, "TEST_NAP")
+	await wait(0.6)
+	check(str(world.state.shabti[sid].status).contains("eingenickt") and ShabtiSim.paused(world.state, world.state.shabti[sid]),
+		"Shabti nickt ein, der Gast sieht es (%s)" % world.state.shabti[sid].status)
+	await wait(Cfg.SHABTI_NAP_TIME + 1.0)
+	check(not str(world.state.shabti[sid].status).contains("eingenickt"), "Nach dem Nickerchen arbeitet er weiter (%s)" % world.state.shabti[sid].status)
 	# wieder aufheben und absetzen
 	await goto((world.state.shabti[sid].pos as Vector3) + Vector3(0, 0.6, 1.2))
 	world.req_shabti_pick.rpc_id(1, sid)
