@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.20)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 591/591, Ladeprüfung 0 Fehler. Neu `_frieze_tests` (11 Prüfungen): Ring von Schicht 6 = 160 Ziegel, 30 um die Ecke ergeben +7.500, Lücke trennt die Reihe, 19 sind zu wenig, Reihe über den Ringanfang, ganzer Ring, tiefere Schicht bei Gleichstand, Inneres zählt nicht |
+| 2-Instanzen-Netzwerktest | ✅ 185/185 Client, Prüfsummen identisch (1059423233), `fails=0`. Neu: Nach `TEST_FINISH` (mit 30 geschnitzten Ziegeln auf Schicht 6) zeigt die Tafel des Gasts das Zierband |
+| Screenshot | ✅ `build\shots\zierband020.png` (`--host shot_fries --ending 1 --fries 1`): Posten „Zierband +7.500“ groß auf der Tafel, die Reihe leuchtet auf der sechsten Stufe |
+| EXE | ✅ 0.9.20.0 gebaut |
+| Nicht automatisch getestet | Leuchten während der laufenden Tafel von Hand angesehen (nur der Screenshot mit übersprungener Tafel) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.19)
 
 | Test | Ergebnis |

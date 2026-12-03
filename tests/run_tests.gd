@@ -1586,6 +1586,71 @@ func _ending_tests() -> void:
 	var back2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pk.to_dict())))
 	check(back2.packup_active() and int(back2.crowned.things0) == n0, "Lagerabbau-Stand wird gespeichert")
 	check(Prestige.roll_name(RandomNumberGenerator.new(), "Nick") != "", "Namensvorschlag für die Pyramide")
+	_frieze_tests()
+
+## Zierband (Original „Frieze Master“, v2 1:14:04: „30 frieze bricks in a row on layer 6“, +7.500)
+func _frieze_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Fries")
+	var lay := ws.layout
+	var r5 := Prestige.ring_ids(lay, 5)
+	var uniq := {}
+	for id in r5:
+		uniq[id] = true
+	check(lay.side(5) == 41 and r5.size() == 160 and uniq.size() == 160, "Außenring Schicht 6: 41 Ziegel Kante [V], 160 Ziegel rundherum, keiner doppelt")
+	check(int(Prestige.frieze(ws).len) == 0, "Ohne geschnitzte Ziegel kein Zierband")
+	# 30 Ziegel über die Ecke (Ringplätze 25–54, Ecke bei 40) wie das L-förmige Band im Video
+	for k in range(25, 55):
+		ws.placed[r5[k]] = Cfg.MAT_CARVED
+	var fr := Prestige.frieze(ws)
+	check(int(fr.len) == 30 and int(fr.layer) == 5 and (fr.ids as PackedInt32Array).size() == 30, "30 geschnitzte Ziegel um die Ecke auf Schicht 6: Reihe von 30")
+	var it := _item_by(Prestige.compute(ws), "zierband")
+	check(not it.is_empty() and int(it.value) == 7500 and "30" in str(it.desc) and "Schicht 6" in str(it.desc) and str(it.who) == "",
+		"Zierband +7.500 für das Team, Text nennt 30 Ziegel und Schicht 6 [V]")
+	# Lücke aus poliertem Ziegel trennt die Reihe
+	ws.placed[r5[45]] = Cfg.MAT_POLISHED
+	fr = Prestige.frieze(ws)
+	check(int(fr.len) == 20 and _item_by(Prestige.compute(ws), "zierband").size() > 0, "Polierter Ziegel unterbricht: längste Reihe 20, zählt noch [A Mindestlänge 20]")
+	ws.placed[r5[25]] = Cfg.MAT_PLAIN
+	check(int(Prestige.frieze(ws).len) == 19 and _item_by(Prestige.compute(ws), "zierband").is_empty(), "19 am Stück: kein Zierband")
+	# Über den Anfang des Rings hinweg
+	var w := WorldState.new()
+	w.setup_new_world("Fries2")
+	var r3 := Prestige.ring_ids(w.layout, 3)
+	for k in 12:
+		w.placed[r3[k]] = Cfg.MAT_CARVED
+		w.placed[r3[r3.size() - 1 - k]] = Cfg.MAT_CARVED
+	check(int(Prestige.frieze(w).len) == 24 and int(Prestige.frieze(w).layer) == 3, "Reihe über den Ringanfang hinweg zählt durchgehend (24)")
+	# Ganzer Ring: Länge = Ring, keine Endlosschleife; Gleichstand → tiefere Schicht
+	var top := w.layout.layers - 2
+	for id in Prestige.ring_ids(w.layout, top):
+		w.placed[id] = Cfg.MAT_CARVED
+	check(int(Prestige.frieze(w).len) == 24, "Ganzer kleiner Ring (8) schlägt die längere Reihe nicht")
+	var g := WorldState.new()
+	g.setup_new_world("Fries3")
+	for l in [8, 2]:
+		var r := Prestige.ring_ids(g.layout, l)
+		for k in 30:
+			g.placed[r[k]] = Cfg.MAT_CARVED
+	check(int(Prestige.frieze(g).layer) == 2, "Gleich lange Reihen: die tiefere Schicht zählt")
+	var h := WorldState.new()
+	h.setup_new_world("Fries4")
+	var full_r := Prestige.ring_ids(h.layout, top)
+	for id in full_r:
+		h.placed[id] = Cfg.MAT_CARVED
+	check(int(Prestige.frieze(h).len) == full_r.size(), "Ganz geschnitzter Ring: Länge = Ringgröße (%d)" % full_r.size())
+	# Geschnitzte Ziegel im Inneren zählen nicht
+	var inn := WorldState.new()
+	inn.setup_new_world("Fries5")
+	for x in range(2, 30):
+		inn.placed[inn.layout.cell_id(0, x, 5)] = Cfg.MAT_CARVED
+	check(int(Prestige.frieze(inn).len) == 0, "28 geschnitzte Ziegel im Inneren der Schicht: kein Zierband (nur Außenring)")
+
+func _item_by(pr: Dictionary, key: String) -> Dictionary:
+	for it in pr.items:
+		if str(it.key) == key:
+			return it
+	return {}
 
 # ============================================================== Spaß und Chaos: Peitschen-Protest, Horn, Bastet
 func _fun_tests() -> void:

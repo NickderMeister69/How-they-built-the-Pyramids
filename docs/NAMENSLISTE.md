@@ -107,6 +107,11 @@ Zum Entscheiden: in der Spalte „Nick“ ✓ (Vorschlag nehmen), ✗ (Name blei
 | Ras Almanach | V | Sonnenkalender | |
 | Sonnenobelisk | V | Glutnadel | |
 
+## Prestige-Tafel
+| Jetzt | Beleg | Vorschlag | Nick |
+|---|---|---|---|
+| (Frieze Master, neu) | V (v2 1:14:04) | Zierband (0.9.20) | |
+
 ## Hinweise zur Umsetzung
 - Geändert werden nur die angezeigten Namen. Die internen IDs (`rack`, `horn` …) bleiben, deshalb passen alte Spielstände weiter.
 - Mitzuziehen: Hilfe-Text, Tooltips, Tutorial, Spielerdoku in `docs/` (OpenCode-Aufgabe), Tests, die Namen prüfen.

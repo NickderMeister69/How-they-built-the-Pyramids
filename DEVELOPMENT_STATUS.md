@@ -1,6 +1,15 @@
 # Entwicklungsstand
 
-**Version 0.9.19 · 03.12.2026 · Shabti-Eigenschaften nach Video: 9 neue, 5 angeglichen, Nickerchen und Stolpern**
+**Version 0.9.20 · 03.12.2026 · Zierband auf der Prestige-Tafel (Original „Frieze Master“)**
+
+## Neu in 0.9.20 (getestet)
+
+Offene Aufgabe 5 (Spielende). Damit ist alles aus der Prestige-Tafel des Videos umgesetzt.
+- **Neue Videoauswertung:** Auf der Tafel steht „30 frieze bricks in a row on layer 6“ [V v2 1:14:04]. In `docs/REFERENZ_VIDEOS.md` stand bisher „20“, das war verlesen und ist jetzt korrigiert. Ein Symbol, ein Feed-Text oder ein Tooltip zum Fries kommt im Video nicht vor. Während der Posten gezeigt wird, leuchtet auf der Pyramide ein weißes Band, das um eine Ecke biegt [B].
+- **Zierband (eigener Name):** ein Teamposten nach der Hieroglyphen-Galerie, +7.500 [V]. Gezählt wird die längste lückenlose Reihe geschnitzter Ziegel am Außenring einer Schicht. Sie darf um Ecken laufen [A, aus dem L-förmigen Band geschlossen]. Der Posten erscheint ab 20 Ziegeln [A]. Der Text nennt Länge und Schicht, etwa „30 geschnitzte Ziegel am Stück rund um Schicht 6“. Bei gleich langen Reihen gilt die tiefere Schicht. Die Spitze zählt nicht, Ziegel im Inneren einer Schicht auch nicht.
+- Solange der Posten groß zu sehen ist, leuchtet die gezählte Reihe hell auf der Pyramide (Kamerafahrt am Spielende).
+- Annahmen: Ein „Friesziegel“ ist ein geschnitzter Ziegel [A]. Schicht 6 im Video ist der Fundort und keine Bedingung, deshalb zählt bei uns jede Schicht [A]. Der Wert ist fest und hängt nicht von der Länge ab [A].
+- Protokoll 36, Spielstand-Version bleibt 8. Die Tafel wird beim Krönen berechnet, schon gekrönte Spielstände ändern sich nicht.
 
 ## Neu in 0.9.19 (getestet)
 
@@ -685,7 +694,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 2. ~~Shabti-Feinheiten~~: Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), Short Legs / Afraid of Heights / Hates Getting Wet (nur Namen gesehen), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
-5. **Spielende:** Alles aus dem Video ist umgesetzt bis auf den „Friesmeister“. ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). **Friesmeister offen:** Laut Prestige-Tafel (v2 ~72:30) gibt es +7.500 für „20 frieze bricks in a row on layer 6“ [V]. Plan: eine Auszeichnung für mindestens 20 geschnitzte Ziegel in einer Reihe auf einer Schicht. Dass „Friesziegel“ geschnitzte Ziegel sind und welche Schicht oder Reihe zählt, ist [A]. Vorher in den Videos nach weiteren Belegen suchen.
+5. ~~Spielende~~: vollständig seit 0.9.20 (Zierband, Original „Frieze Master“: „30 frieze bricks in a row on layer 6“ [V v2 1:14:04]). ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). Offen [A]: Mindestlänge (bei uns 20), ob nur Schicht 6 zählt, ob die Reihe um Ecken laufen darf. **Neu gesehen:** Im Original lassen sich an der Schreiberbank auch goldene Ziegel schnitzen, die Schnitzqualität wirkt als Faktor auf den Wert („carved x0.7 = x22“, „Scribe's hand 24 %“) [V v2 0:57:27]. Bei uns schnitzt man nur Lehmziegel, und geschnitzte Ziegel zahlen immer ×3. Erst angleichen, wenn mehr Szenen ausgewertet sind.
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
@@ -735,8 +744,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.16):
-- 507/507 Logik-Tests
-- 178/178 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.20):
+- 591/591 Logik-Tests
+- 185/185 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

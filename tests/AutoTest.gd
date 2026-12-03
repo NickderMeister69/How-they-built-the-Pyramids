@@ -407,6 +407,11 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	elif text == "TEST_FINISH":
 		# Alles außer der Spitze setzen (auch unter Gebäuden), Host-Spieler auf den Gipfel stellen
 		var ws := world.state
+		# 0.9.20: 30 geschnitzte Ziegel um eine Ecke auf Schicht 6 → Zierband auf der Tafel
+		var r5 := Prestige.ring_ids(ws.layout, 5)
+		for k in range(25, 55):
+			if int(ws.placed[r5[k]]) == 0:
+				ws.apply_place(r5[k], Cfg.MAT_CARVED)
 		for id in ws.layout.total:
 			if int(ws.placed[id]) == 0 and id != ws.capstone_id():
 				ws.apply_place(id, Cfg.MAT_GLAZED)
@@ -1158,6 +1163,12 @@ func _crown_run() -> void:
 	var c: Dictionary = world.state.crowned
 	check(not c.is_empty() and str(c.name) == "Testberg" and world.state.is_finished() and int(world.state.placed[cap]) == Cfg.MAT_GOLD
 		and int(c.prestige.prestige) > 0, "Pyramide gekrönt: „Testberg“, goldene Spitze, Prestige %s" % Prestige.fmt(int(c.get("prestige", {}).get("prestige", 0))))
+	var zb := {}
+	for it in c.get("prestige", {}).get("items", []):
+		if str(it.key) == "zierband":
+			zb = it
+	check(not zb.is_empty() and int(zb.value) == Prestige.FRIEZE_BONUS and "Schicht 6" in str(zb.desc) and int(Prestige.frieze(world.state).len) >= Prestige.FRIEZE_MIN,
+		"Zierband auf der Tafel des Clients: %s" % str(zb.get("desc", "fehlt")))
 
 func _pack_run() -> void:
 	check(world.state.packup_active() and world.mothership != null, "Lager abbauen läuft, Mutterschiff auf dem Client")

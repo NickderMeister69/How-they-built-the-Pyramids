@@ -1,6 +1,12 @@
-# Übergabe (Stand 03.12.2026 abends – 0.9.19 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 03.12.2026 abends – 0.9.20 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (03.12.2026 – 0.9.20 fertig, wartet auf Nicks Commit; 0.9.19 ist committet `058bb3b`)
+- 0.9.20 = Zierband (Original „Frieze Master“), Aufgabe 5 erledigt. Neue Videoauswertung: „30 frieze bricks in a row on layer 6“ [V v2 1:14:04] (vorher als 20 verlesen). Logik 591/591, Netzwerk 185/185, EXE 0.9.20.0, Bericht `docs/BERICHT_0.9.20.md`, Screenshot `build\shots\zierband020.png`.
+- Screenshot-Option neu: `--ending 1 --fries 1`.
+- Vorsicht: `Set-Content -Encoding utf8` (PowerShell 5.1) schreibt ein BOM an den Dateianfang. Lieber das Edit-Werkzeug nehmen oder das BOM danach mit `sed -i '1s/^\xEF\xBB\xBF//'` entfernen.
+- **Als Nächstes (offen, klein):** Proviant-Kiste aus der Hand an Freunde ausschenken (Aufgabe 1/9); Schlaf- und Stolper-Haltung der Shabti-Figur; goldene Ziegel schnitzen mit Qualitätsfaktor (Nebenfund v2 0:57:27, erst weitere Szenen auswerten). Größere offene Punkte: Schlammschöpfrad nach Original (Aufgabe 16), Formen auf Bändern (Aufgabe 1, Szene fehlt).
 
 ## Stand (03.12.2026 – 0.9.19 fertig, wartet auf Nicks Commit; 0.9.18 ist committet `c46478c`)
 - 0.9.19 = Shabti-Eigenschaften nach Video (Aufgabe 2 erledigt): 16 Eigenschaften (9 neu, 5 angeglichen), Nickerchen, Innehalten, Stolpern mit vollem Korb. Logik 580/580, Netzwerk 184/184, EXE 0.9.19.0, Bericht `docs/BERICHT_0.9.19.md`, Screenshot `build\shots\eigenschaften019.png`.

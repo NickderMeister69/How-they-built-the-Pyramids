@@ -28,6 +28,7 @@ var _wait := 1.2
 var _final := false
 var _hint: Label
 var _m_acc := 1.0
+var _glow: MultiMeshInstance3D   # leuchtendes Zierband während des Postens
 
 const PAPER := Color(0.93, 0.85, 0.7)
 const INK := Color(0.29, 0.2, 0.12)
@@ -175,6 +176,7 @@ func _reveal(it: Dictionary) -> void:
 	_hl_who.visible = str(it.who) != ""
 	_hl_desc.text = str(it.desc)
 	_hl.modulate.a = 1.0
+	_set_glow(Prestige.frieze(world.state).ids if str(it.key) == "zierband" else PackedInt32Array())
 	if is_mult:
 		_target *= mult
 		_m_acc *= mult
@@ -182,6 +184,30 @@ func _reveal(it: Dictionary) -> void:
 	else:
 		_target += int(it.value)
 	Sfx.play("buy")
+
+## Zierband: Die gezählte Reihe leuchtet hell auf der Pyramide, solange der Posten groß zu sehen ist [B v2 1:14:04].
+func _set_glow(ids: PackedInt32Array) -> void:
+	if _glow != null:
+		_glow.queue_free()
+		_glow = null
+	if ids.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * Cfg.BRICK * 1.04
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(1, 1, 1, 0.75)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	box.material = mat
+	mm.mesh = box
+	mm.instance_count = ids.size()
+	for i in ids.size():
+		mm.set_instance_transform(i, Transform3D(Basis(), world.state.layout.id_center(ids[i])))
+	_glow = MultiMeshInstance3D.new()
+	_glow.multimesh = mm
+	world.add_child(_glow)
 
 static func _m(x: float) -> String:
 	return ("%.2f" % x).rstrip("0").rstrip(".").replace(".", ",")
@@ -191,6 +217,7 @@ func _show_final() -> void:
 	if not is_inside_tree():
 		return
 	_final = true
+	_set_glow(PackedInt32Array())
 	for c in _card.get_children():
 		c.queue_free()
 	var v := VBoxContainer.new()
@@ -288,6 +315,7 @@ func close() -> void:
 	if world.local_player and world.local_player.camera:
 		world.local_player.camera.make_current()
 	_cam.queue_free()
+	_set_glow(PackedInt32Array())
 	hud._root.visible = true
 	hud.set_menu(false)
 	queue_free()

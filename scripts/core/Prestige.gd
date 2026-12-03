@@ -9,6 +9,12 @@ const GOLD_EACH := 300            # [V] 1.616 goldene Ziegel → +484.800
 const RING_EACH := 48             # [A ≈ Video] je Ziegel eines lückenlos veredelten Außenrings
 ## Hieroglyphen-Galerie [V „2,010 carvings · average quality 93“]: je Schnitzerei 3 × Durchschnittsqualität (ws.carve_avg).
 const GILDED_CAP := 7500          # [V] goldener Schlussstein
+## Zierband (Original „Frieze Master“): „30 frieze bricks in a row on layer 6“ +7.500 [V v2 1:14:04].
+## Friesziegel = geschnitzter Ziegel [B: orange Glyphenziegel bilden Bänder, v2 1:03:59]. Die Reihe läuft am
+## Außenring einer Schicht und darf um Ecken biegen [B: leuchtendes L-förmiges Band auf der Pyramide].
+## Fester Wert und Mindestlänge sind [A] (im Video nur ein Fall mit 30 Ziegeln).
+const FRIEZE_BONUS := 7500        # [V]
+const FRIEZE_MIN := 20            # [A]
 const HANDMADE_SHARE := 0.9       # [V] „90 % von Hand gesetzt“
 const HANDMADE_MULT := 1.15       # [V]
 const BRISK_HOURS := 12.0         # [A] Video: 9 h 11 min ergab ×1,25
@@ -62,6 +68,10 @@ static func compute(ws: WorldState) -> Dictionary:
 		var avg := int(round(ws.carve_avg() * 100.0))
 		items.append(_item("galerie", "Hieroglyphen-Galerie", "", int(count[Cfg.MAT_CARVED]) * 3 * avg, 1.0,
 			"%s Schnitzereien in den Mauern · Qualität im Schnitt %d" % [fmt(int(count[Cfg.MAT_CARVED])), avg]))
+	var fr := frieze(ws)
+	if int(fr.len) >= FRIEZE_MIN:
+		items.append(_item("zierband", "Zierband", "", FRIEZE_BONUS, 1.0,
+			"%d geschnitzte Ziegel am Stück rund um Schicht %d" % [int(fr.len), int(fr.layer) + 1]))
 	for a in AWARDS:
 		var best := _best(ws, str(a[3]))
 		if best[0] != "":
@@ -129,6 +139,50 @@ static func dressed_rings(ws: WorldState) -> Array:
 			n += 1
 			bricks += ring
 	return [n, bricks]
+
+## Zell-IDs des Außenrings einer Schicht, der Reihe nach rundherum (Ecken je einmal).
+static func ring_ids(layout: PyramidLayout, l: int) -> PackedInt32Array:
+	var s := layout.side(l)
+	var ids := PackedInt32Array()
+	if s == 1:
+		ids.append(layout.cell_id(l, 0, 0))
+		return ids
+	for x in s:
+		ids.append(layout.cell_id(l, x, 0))
+	for z in range(1, s):
+		ids.append(layout.cell_id(l, s - 1, z))
+	for x in range(s - 2, -1, -1):
+		ids.append(layout.cell_id(l, x, s - 1))
+	for z in range(s - 2, 0, -1):
+		ids.append(layout.cell_id(l, 0, z))
+	return ids
+
+## Längste lückenlose Reihe geschnitzter Ziegel am Außenring einer Schicht (ohne Spitze), auch über Ecken
+## und über den Anfang des Rings hinweg. Ergebnis: {len, layer, ids}; bei Gleichstand gilt die tiefere Schicht.
+static func frieze(ws: WorldState) -> Dictionary:
+	var best := {"len": 0, "layer": -1, "ids": PackedInt32Array()}
+	for l in ws.layout.layers - 1:
+		var ring := ring_ids(ws.layout, l)
+		var n := ring.size()
+		var run := 0
+		var start := 0
+		for k in 2 * n:
+			if int(ws.placed[ring[k % n]]) == Cfg.MAT_CARVED:
+				if run == 0:
+					start = k
+				run += 1
+				if run >= n:
+					run = n
+				if run > int(best.len):
+					var ids := PackedInt32Array()
+					for j in run:
+						ids.append(ring[(start + j) % n])
+					best = {"len": run, "layer": l, "ids": ids}
+				if run == n:
+					break
+			else:
+				run = 0
+	return best
 
 static func duration(sec: float) -> String:
 	var m := int(sec / 60.0)

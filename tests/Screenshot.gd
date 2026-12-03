@@ -288,6 +288,12 @@ func _run() -> void:
 	if (args.has("finish") or args.has("ending")) and world.is_server():
 		# Pyramide bis auf die Spitze füllen (glasiert, Außenringe golden), Statistik für die Tafel
 		var ws := world.state
+		if args.has("fries"):
+			# 0.9.20: 30 geschnitzte Ziegel um eine Ecke auf Schicht 6 (wie das Band im Video)
+			var r5 := Prestige.ring_ids(ws.layout, 5)
+			for k in range(98, 128):   # Vorderseite (zur Kamera) und um die Ecke bei Ringplatz 120
+				if int(ws.placed[r5[k]]) == 0:
+					ws.apply_place(r5[k], Cfg.MAT_CARVED)
 		for id in ws.layout.total:
 			if int(ws.placed[id]) == 0 and id != ws.capstone_id():
 				var c := ws.layout.decode(id)
@@ -325,6 +331,16 @@ func _run() -> void:
 							break
 				world.mothership.global_position = Vector3(8, 40, WorldState.CAMP_Z - 2)
 				world.mothership.beam_to(Vector3(-12, 0, -78))
+			if args.has("fries"):
+				await get_tree().process_frame
+				for c in get_parent().hud.get_children():
+					if c is EndingView:
+						for it in ws.crowned.prestige.items:
+							c._reveal(it)
+							c._idx += 1
+							if str(it.key) == "zierband":
+								break
+						c._wait = 999.0
 			if args.has("instant"):
 				await get_tree().process_frame
 				for c in get_parent().hud.get_children():
