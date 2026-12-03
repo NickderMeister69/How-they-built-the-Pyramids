@@ -174,19 +174,29 @@ func _initialize() -> void:
 ## A-016: eigene Bilder im Baumenü
 func _plan_icon_tests() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/ui/PlanIcon.gd")
-	var ton_ok := true
+	var all_ok := true   # 0.9.16: alle Reiter
+	var visible := 0
 	for id: String in Cfg.PLANS:
 		var p: Dictionary = Cfg.PLANS[id]
-		if str(p.cat) in ["ton", "gold", "veredeln"] and not p.get("hidden", false) and not PlanIcon.has_icon(id):
-			ton_ok = false
-	check(ton_ok, "Bilder: jeder Bauplan in Ton, Gold und Veredeln hat ein eigenes Bild")
-	check(PlanIcon.PLANS.size() == 18, "Bilder: 18 Baupläne mit eigenem Bild")
+		if p.get("hidden", false):
+			continue
+		visible += 1
+		if not PlanIcon.has_icon(id):
+			all_ok = false
+			print("  ohne Bild: ", id)
+	check(all_ok, "Bilder: jeder sichtbare Bauplan hat ein eigenes Bild")
+	check(PlanIcon.PLANS.size() == visible and visible == 62, "Bilder: 62 Baupläne mit eigenem Bild, keiner doppelt")
 	var branch_ok := true
 	for id: String in PlanIcon.PLANS:
 		if not Cfg.PLANS.has(id) or src.find("\t\t\"%s\":" % id) < 0:
 			branch_ok = false
 	check(branch_ok, "Bilder: jeder Eintrag in PlanIcon.PLANS ist ein Bauplan und hat einen Zeichenzweig")
-	check(not PlanIcon.has_icon("geruest"), "Bilder: Pläne ohne eigenes Bild zeigen keins")
+	check(not PlanIcon.has_icon("tablett") and not PlanIcon.has_icon("nilkai"), "Bilder: versteckte Pläne haben kein Bild")
+	var f := ThemeDB.fallback_font   # 0.9.16: lange Einzelwörter im Kartentitel werden kleiner statt im Wort umzubrechen
+	var fs_long := PlanIcon.title_size("Ziegelschubkarre", f, 134.0)
+	check(fs_long < 17 and fs_long >= 12, "Bilder: langer Kartentitel bekommt kleinere Schrift (%d)" % fs_long)
+	check(f.get_string_size("Ziegelschubkarre", HORIZONTAL_ALIGNMENT_LEFT, -1, fs_long).x <= 134.0 or fs_long == 12, "Bilder: langer Kartentitel passt in eine Zeile")
+	check(PlanIcon.title_size("Welle", f, 134.0) == 17, "Bilder: kurzer Kartentitel behält die volle Schrift")
 	var cat_ok := true   # 0.9.15: jeder Reiter hat ein Symbol mit Zeichenzweig
 	for c: Array in Cfg.CATEGORIES:
 		if not PlanIcon.has_cat_icon(str(c[0])) or src.find("\t\t\"cat_%s\":" % c[0]) < 0:

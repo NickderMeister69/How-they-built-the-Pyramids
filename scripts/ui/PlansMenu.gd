@@ -238,6 +238,7 @@ func _card(i: int, id: String) -> PanelContainer:
 	var name := Ui.label(str(p.name), 17, Color(0.98, 0.88, 0.62))
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.add_theme_font_size_override("font_size", PlanIcon.title_size(str(p.name), name.get_theme_font("font"), CARD_W - 26))   # Rand 2×12 px
 	v.add_child(name)
 	if PlanIcon.has_icon(id):   # A-016: eigenes, gezeichnetes Bild
 		var ic := PlanIcon.new()

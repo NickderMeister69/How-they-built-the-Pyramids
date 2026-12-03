@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.16)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests | ✅ 507/507, Ladeprüfung 0 Fehler. `_plan_icon_tests` prüft jetzt: jeder sichtbare Bauplan hat ein Bild (genau 62), versteckte Pläne haben keins, ein langer Kartentitel bekommt eine kleinere Schrift und passt in eine Zeile, ein kurzer behält 17 pt |
+| 2-Instanzen-Netzwerktest | ✅ 178/178 Client, Prüfsummen identisch (4266267364), `fails=0`. Kein neuer Ablauf, die Bilder sind reine Anzeige |
+| Screenshot | ✅ `build\shots\bilder_transport.png`, `bilder_foerder.png`, `bilder_antrieb.png`, `bilder_pyramide.png`, `bilder_monumente.png`, `bilder_ausruhen.png`, `bilder_spass.png` (`--demo 12000 --menu plans --tab <reiter>`). Alle 44 neuen Bilder sind zu erkennen. Der Schakal war im ersten Bild auf der dunklen Karte unsichtbar, das ist behoben. „Ziegelschubkarre“ bricht nicht mehr im Wort um. In „Spaß“ ist die zweite Kartenreihe unten angeschnitten, dort muss man scrollen |
+| EXE | ✅ 0.9.16.0 gebaut |
+| Nicht automatisch getestet | Andere Fenstergrößen |
+
 ## Testbericht – 03.12.2026 (Version 0.9.15)
 
 | Test | Ergebnis |

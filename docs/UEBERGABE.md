@@ -1,6 +1,11 @@
-# Übergabe (Stand 03.12.2026 mittags – 0.9.11 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 03.12.2026 abends – 0.9.16 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (03.12.2026 abends – 0.9.16 fertig, wartet auf Nicks Commit; 0.9.15 ist committet `2f6f13c`)
+- 0.9.16 = 44 Bilder für die übrigen Reiter (jetzt alle 62 sichtbaren Baupläne, Aufgabe 17 erledigt) + Kartentitel ohne Umbruch im Wort (`PlanIcon.title_size`). Logik 507/507, Netzwerk 178/178, EXE 0.9.16.0, Bericht `docs/BERICHT_0.9.16.md`.
+- Screenshots nie gleichzeitig starten (gleicher Port).
+- **Als Nächstes:** Folgepreise-Rest (v5 2:00–2:50 durchsuchen, Aufgabe 12), dann Händler/Shabti aus der zweiten Videoauswertung, dann Friesmeister (Aufgabe 5).
 
 ## Stand (03.12.2026 – 0.9.15 fertig, wartet auf Nicks Commit; 0.9.14 ist committet `ce2adfe`)
 - 0.9.15 = 9 eigene Bilder für Gold/Veredeln (`PlanIcon.gd`, jetzt 18) + Symbole für alle 11 Reiter (`cat_<id>`, im Knopf und vor der Überschrift) + Baumenü bündig (Wunsch von Nick: Überschrift/Linie = Suchfeldhöhe, Karten auf Höhe des ersten Reiters, `_fit_grid` füllt die Breite, Bildlauf `SHOW_NEVER`, damit das Fenster nicht wächst). Logik 502/502, Netzwerk 178/178, EXE 0.9.15.0, Bericht `docs/BERICHT_0.9.15.md`.

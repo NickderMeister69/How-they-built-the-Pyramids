@@ -1,6 +1,22 @@
 # Entwicklungsstand
 
-**Version 0.9.15 · 03.12.2026 · Eigene Bilder für die Reiter „Gold“ und „Veredeln“, Reiter-Symbole, Baumenü bündig**
+**Version 0.9.16 · 03.12.2026 · Eigene Bilder für alle übrigen Reiter im Baumenü (44 neue), Kartentitel ohne Umbruch im Wort**
+
+## Neu in 0.9.16 (getestet)
+
+Rest von Punkt 6 aus Nicks Liste vom 03.12. (offene Aufgabe 17 damit erledigt).
+- **Bilder für alle Reiter:** Jeder sichtbare Bauplan (62) hat jetzt ein selbst gezeichnetes Bild aus Grundformen (`scripts/ui/PlanIcon.gd`). Neu sind 44 Bilder für:
+  - Transport: Schubkarre, Arbeitsposten mit Schild, Kiste mit Ziegeln, Speicher mit Dach, Schiebeweg aus Rollen, Greifarm mit Zahnrad.
+  - Förderbänder: Binsenband, Bandrampe, Splitter mit einem Eingang und drei Ausgängen, Merger mit drei Eingängen und einem Ausgang, Sortierer mit zwei Ziegelsorten.
+  - Antrieb: Welle auf Lagern, Getriebe mit drei Abgängen, Handkurbel, Tretrad mit Läufer, Wellenaufsatz über eine Stufe, Übersetzungsrad mit zwei Zahnrädern, Strömungsrad im Wasser.
+  - Pyramide: Wurfmaschine, Rampe vor einer Stufe, Baugerüst, breites Baugerüst, Schrägaufzug mit Schlitten und Seilrolle, Meißel am Ziegel.
+  - Monumente: Säule mit Sonnenscheibe, liegender Schakal, Torbau, Löwe mit Kopftuch, sitzender König.
+  - Ausruhen: Hantelbank, Laufband, Tuch auf vier Pfosten, Krug, Matte mit Kissen, Topf über Feuer, Bronzespiegel, Hütte mit Palmdach.
+  - Spaß: Horn, Sänfte, Katze, gebogene Palme, Trommel, Lehmschleuder, Taubenturm.
+
+  Die Bilder richten sich nach den Kartentexten, z. B. hat der Splitter drei Ausgänge. Dunkle Figuren (Schakal, Katze) sind heller und haben einen Goldrand, weil die Karten selbst dunkel sind. Neue Hilfen sind Zahnrad, Pfeil, Ellipse und Umriss.
+- **Kartentitel:** Lange Einzelwörter wie „Ziegelschubkarre“ brachen mitten im Wort um („…karr / e“). Jetzt wird die Schrift kleiner (17 bis 12 pt), bis das längste Wort in eine Zeile passt (`PlanIcon.title_size`).
+- Protokoll 32, Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.15 (getestet)
 
@@ -637,7 +653,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 16. **Schlammschöpfrad weicht vom Original ab** (gefunden in 0.9.12): Im Original läuft es ohne Welle in der Tongrube, schöpft 250 g/s bzw. „15 kg Lehm pro Minute“, man läuft selbst darin oder setzt zwei Shabti ein „für 4x so viel“ [V vG 1:47:22, v5 2:38:11]; Upgrades Lehmleistung, Trog, Gussweite, Wurfintervall [V v5 2:38:11]. Bei uns braucht es eine Welle (600 g je Umdrehung [A]) und hat keine Upgrades.
 
-17. **Bilder im Baumenü – Rest** (begonnen in 0.9.13): Die Reiter „Ton und Formen“, „Gold“ und „Veredeln“ sind fertig (0.9.15). Es fehlen noch Transport, Förderbänder, Antrieb, Pyramide, Monumente, Ausruhen und Spaß.
+17. ~~**Bilder im Baumenü**~~ – erledigt in 0.9.16 (alle 62 sichtbaren Baupläne haben ein eigenes Bild).
 
 ## Bekannte Probleme / Einschränkungen
 
@@ -670,8 +686,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.14):
-- 501/501 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.16):
+- 507/507 Logik-Tests
 - 178/178 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung
