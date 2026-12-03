@@ -103,6 +103,14 @@ func _run() -> void:
 		me2.drinks = {HerdSim.BRAUSE: ws.play_time + 95.0}
 		me2.belly = [ws.play_time + 95.0]
 		world._apply_full_state()
+	# 0.9.21: Kiste mit 4 Flaschen in der Hand (--serve 1), dazu ein Freund vor der Kamera (--serve 2)
+	if args.has("serve") and world.is_server():
+		var ws := world.state
+		var c3 := ws.add_object("tablett", Vector3(0, 0, -88), 0.0)
+		ws.objects[c3].merge(HerdSim.provision_crate(), true)
+		ws.objects[c3].left = 4
+		ws.pick_up(c3, world.my_name())
+		world._apply_full_state()
 	# 0.9.7: Sänfte mit vier Trägern an den Stangen
 	if args.has("litter") and world.is_server():
 		var ws := world.state
@@ -387,6 +395,17 @@ func _run() -> void:
 			p.set_physics_process(false)
 			p.rotation.y = p._yaw
 			p.head.rotation.x = p._pitch
+	if args.has("serve") and int(args.serve) >= 2 and world.local_player:
+		# Freund „Bodo“ als Attrappe (kein echter Gast) 2,2 m vor der Kamera, zu uns gedreht
+		var lp: Player = world.local_player
+		world.roster[99] = {"name": "Bodo", "color": 2}
+		world._sync_player_nodes()
+		await get_tree().process_frame
+		var f := world.player_node(99)
+		if f:
+			f.set_physics_process(false)
+			f.global_position = lp.global_position + Vector3(0, 0, -2.2).rotated(Vector3.UP, lp._yaw)
+			f.rotation.y = lp._yaw + PI
 	if args.has("tp") and world.local_player:
 		world.local_player.set_view_mode(int(args.tp))
 		await get_tree().create_timer(0.3).timeout

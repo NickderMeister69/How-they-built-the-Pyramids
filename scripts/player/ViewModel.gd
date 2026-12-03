@@ -147,7 +147,7 @@ var _blow := 0.0
 
 ## Getragenes Gebäude als kleines Modell zwischen den Händen (leer = keins) [V v2 1:06:30]
 func set_carry(d: Dictionary, world: World) -> void:
-	var key := "" if d.is_empty() else "%s:%s" % [d.type, str(d.get("rot", 0.0))]
+	var key := "" if d.is_empty() else "%s:%s:%s" % [d.type, str(d.get("rot", 0.0)), str(d.get("left", ""))]   # left: Flaschen/Gläser
 	if key == _carry_key:
 		return
 	_carry_key = key

@@ -79,6 +79,12 @@ static func provision_crate() -> Dictionary:
 static func is_crate(tray: Dictionary) -> bool:
 	return str(tray.get("drink", "")) == BRAUSE
 
+## Was man einem Freund reicht: „eine Flasche Perlbrause“ oder „ein Glas Dattelkühle“
+static func serve_noun(tray: Dictionary) -> String:
+	if is_crate(tray):
+		return "eine Flasche %s" % Cfg.BRAUSE.name
+	return "ein Glas %s" % drink_name(str(tray.get("drink", "")))
+
 ## Zutat im Teamvorrat? Händlerware erst, wenn das Team sie beim Nilhändler gekauft hat [V „Trader“ ausgegraut].
 static func in_pantry(ws: WorldState, id: String) -> bool:
 	if not Cfg.HERD_INGREDIENTS.has(id):
@@ -161,10 +167,13 @@ static func active(ws: WorldState, pname: String, fx: String) -> bool:
 	return float(ws.ensure_player(pname).get("drinks", {}).get(fx, 0.0)) > ws.play_time
 
 ## Ein Glas vom Tablett trinken. Gibt "" oder den Grund zurück, warum nicht.
-static func drink(ws: WorldState, pname: String, tray: Dictionary) -> String:
+## friend = true: jemand anderes reicht es pname (die Meldung geht an den, der reicht).
+static func drink(ws: WorldState, pname: String, tray: Dictionary, friend := false) -> String:
 	if int(tray.get("left", 0)) <= 0:
 		return "Die Kiste ist leer." if is_crate(tray) else "Das Tablett ist leer."
 	if belly(ws, pname) >= Cfg.BELLY_MAX:
+		if friend:
+			return "%s hat den Bauch schon voll." % pname
 		return "Dein Bauch ist voll – warte, bis ein Getränk verdaut ist."
 	var p := ws.ensure_player(pname)
 	var drinks: Dictionary = p.get("drinks", {}).duplicate()

@@ -435,6 +435,11 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	elif text == "TEST_BELLY":
 		world.state.ensure_player(sender).belly = []   # 0.9.18: Bauch leeren, damit der Gast noch trinken kann
 		world._send_inv(sender)
+	elif text == "TEST_CRATE1":
+		var hid := world.state.held_of(sender)   # 0.9.21: Kiste in der Hand auf eine Flasche setzen
+		if hid >= 0:
+			world.state.held[hid].o.left = 1
+			world.ev_held_obj.rpc(hid, world.state.held[hid].o)
 	elif text == "TEST_MONUMENT":
 		for oid in world.state.objects:
 			if world.state.objects[oid].type == "obelisk":
@@ -1327,6 +1332,36 @@ func _console_run() -> void:
 		await wait(0.6)
 		check(world.state.objects.has(crate) and int(world.state.objects[crate].left) == Cfg.PROVISION_BOTTLES - 1
 			and is_equal_approx(HerdSim.scoop_mult(world.state, world.my_name()), Cfg.BRAUSE_SCOOP), "Gast trinkt Perlbrause: noch 5 Flaschen, Schöpfen +25 %")
+		# 0.9.21: Kiste in die Hand, selbst trinken (R) und den Host bedienen [V vI 0:47:40]
+		world.req_carry.rpc_id(1, crate)
+		await wait(0.6)
+		check(world.state.held_of(world.my_name()) == crate, "Gast trägt die Kiste")
+		world.req_serve.rpc_id(1, 0)
+		await wait(0.6)
+		var held_left := func() -> int:
+			return int(world.state.held[crate].o.left) if world.state.held.has(crate) else -1
+		check(held_left.call() == Cfg.PROVISION_BOTTLES - 2 and HerdSim.belly(world.state, world.my_name()) == 2, "Selbst trinken aus der Hand: noch 4, Bauch 2")
+		var host_name := world.name_of(1)
+		var hp := world.player_node(1)
+		if hp:
+			me().global_position = hp.global_position + Vector3(1.5, 0.5, 0)
+			await wait(0.6)
+			world.req_serve.rpc_id(1, 1)
+			await wait(0.5)
+			world.req_serve.rpc_id(1, 1)
+			await wait(0.6)
+			check(held_left.call() == Cfg.PROVISION_BOTTLES - 4 and HerdSim.belly(world.state, host_name) == 2
+				and HerdSim.active(world.state, host_name, HerdSim.BRAUSE), "Gast reicht dem Host zwei Flaschen: Host hat die Wirkung, noch 2")
+			world.req_serve.rpc_id(1, 1)
+			await wait(0.6)
+			check(held_left.call() == Cfg.PROVISION_BOTTLES - 4, "Host ist satt: keine Flasche weg")
+		world.req_chat.rpc_id(1, "TEST_BELLY")
+		world.req_chat.rpc_id(1, "TEST_CRATE1")
+		await wait(0.6)
+		check(held_left.call() == 1, "Kiste in der Hand: Flaschenzahl kommt beim Gast an")
+		world.req_serve.rpc_id(1, 0)
+		await wait(0.6)
+		check(world.state.held_of(world.my_name()) < 0 and not world.state.held.has(crate) and not world.state.objects.has(crate), "Letzte Flasche getrunken: Kiste ist aus der Hand verschwunden")
 	me().global_position = Vector3(30, 1, 30)
 	world.req_console.rpc_id(1, "befreien")
 	await wait(0.5)

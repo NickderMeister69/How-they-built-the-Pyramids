@@ -34,6 +34,7 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 - Mit Ziegeln in der Hand zeigt eine Vorschau, wo der Ziegel auf der Pyramide landet.
 - „Ansicht wechseln“ schaltet durch: Ego, Third-Person von hinten, Third-Person von vorne.
 - Gebäude versetzen: T auf einem Gebäude gedrückt halten (mit jedem Werkzeug), dann trägst du es samt Inhalt. Eine Vorschau zeigt den neuen Platz (grün frei, rot blockiert). Linksklick setzt es ab, R dreht, Q gedrückt halten packt es ein. Monumente, Händlerstände, Karren und Trommel bleiben stehen.
+- Kiste oder Tablett in den Händen: Schau einen Freund an (bis 3 m) und reich ihm mit Linksklick eine Flasche oder ein Glas. Mit R trinkst du selbst, mit T oder Linksklick ins Leere stellst du sie ab.
 - Die Konsole (Strg+K) darf der Host immer öffnen, Gäste nur, wenn er sie unter Einstellungen → Spiel freigibt. Befehle stehen in `docs/KONSOLE.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.20 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.21 (`tools\docs.ps1`). Nicht von Hand ändern.

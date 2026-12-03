@@ -1,6 +1,11 @@
-# Übergabe (Stand 03.12.2026 abends – 0.9.20 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 03.12.2026 abends – 0.9.21 fertig, wartet auf Nicks Commit; siehe „Stand“)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (03.12.2026 – 0.9.21 fertig, wartet auf Nicks Commit; 0.9.20 ist committet `f1bce55`)
+- 0.9.21 = Kiste/Tablett aus der Hand ausschenken: Freund anschauen + Linksklick reicht ([A] Taste), R trinkt selbst [V], Tragen-Taste setzt ab [V]. `World.req_serve`, `ev_held_obj`, `ev_held_gone`, `PlayerInteraction.friend_in_sight`. Logik 602/602, Netzwerk 191/191, EXE 0.9.21.0, Bericht `docs/BERICHT_0.9.21.md`, Screenshots `build\shots\bedienen021.png` / `bedienen021b.png`.
+- Screenshot-Option neu: `--serve 1` (Kiste in der Hand), `--serve 2` (dazu Freund-Attrappe „Bodo“ vor der Kamera).
+- **Als Nächstes (offen, klein):** Schlaf- und Stolper-Haltung der Shabti-Figur; goldene Ziegel schnitzen mit Qualitätsfaktor (erst weitere Szenen auswerten, v2 0:57:27). Größer: Schlammschöpfrad nach Original (Aufgabe 16), Formen auf Bändern (Aufgabe 1, Szene fehlt).
 
 ## Stand (03.12.2026 – 0.9.20 fertig, wartet auf Nicks Commit; 0.9.19 ist committet `058bb3b`)
 - 0.9.20 = Zierband (Original „Frieze Master“), Aufgabe 5 erledigt. Neue Videoauswertung: „30 frieze bricks in a row on layer 6“ [V v2 1:14:04] (vorher als 20 verlesen). Logik 591/591, Netzwerk 185/185, EXE 0.9.20.0, Bericht `docs/BERICHT_0.9.20.md`, Screenshot `build\shots\zierband020.png`.

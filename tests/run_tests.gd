@@ -172,7 +172,37 @@ func _initialize() -> void:
 	_trader0917_tests()
 	_provision0918_tests()
 	_traits0919_tests()
+	_serve0921_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.21: Kiste oder Tablett in den Händen – Freund bedienen, selbst trinken [V vI 0:47:40]
+func _serve0921_tests() -> void:
+	print("\n== Bedienen aus Kiste und Tablett (0.9.21) ==")
+	var ws := WorldState.new()
+	ws.setup_new_world("Bedienen 0.9.21")
+	ws.ensure_player("Anna")
+	ws.ensure_player("Bodo")
+	var cid := ws.add_object("tablett", Vector3(5, 0, -80), 0.0)
+	ws.objects[cid].merge(HerdSim.provision_crate(), true)
+	ws.pick_up(cid, "Anna")
+	check(ws.held_of("Anna") == cid and not ws.objects.has(cid), "Anna trägt die Kiste")
+	var crate: Dictionary = ws.held[cid].o
+	check(HerdSim.drink(ws, "Bodo", crate, true) == "" and int(crate.left) == 5 and HerdSim.active(ws, "Bodo", HerdSim.BRAUSE),
+		"Anna reicht Bodo eine Flasche: Bodo hat die Wirkung, noch 5")
+	check(not HerdSim.active(ws, "Anna", HerdSim.BRAUSE), "Wer reicht, trinkt nicht mit")
+	check(HerdSim.drink(ws, "Anna", crate) == "" and int(crate.left) == 4, "Selbst trinken aus der Kiste in der Hand")
+	HerdSim.drink(ws, "Bodo", crate, true)
+	var why := HerdSim.drink(ws, "Bodo", crate, true)
+	check(why.contains("Bodo") and why.contains("voll") and int(crate.left) == 3, "Bodo ist satt: Meldung nennt ihn, keine Flasche weg")
+	check(HerdSim.serve_noun(crate) == "eine Flasche Perlbrause", "Kiste: eine Flasche")
+	var tray := {"drink": "dattelkuehle", "q": 1.0, "fx": "dattelkuehle", "left": 4}
+	check(HerdSim.serve_noun(tray) == "ein Glas %s" % HerdSim.drink_name("dattelkuehle"), "Tablett: ein Glas")
+	check(Cfg.SERVE_REACH > 1.0 and Cfg.SERVE_REACH <= Cfg.INTERACT_REACH and Cfg.SERVE_CONE > 0.8 and Cfg.SERVE_CONE < 1.0, "Reichweite und Blickkegel sinnvoll")
+	var src := FileAccess.get_file_as_string("res://scripts/player/PlayerInteraction.gd")
+	check(src.contains("req_serve.rpc_id(1, serve_peer)") and src.contains("req_serve.rpc_id(1, 0)"), "Linksklick bedient, R trinkt selbst")
+	check(src.contains("Freund anschauen zum Bedienen"), "Hinweis im Tooltip (eigener Text)")
+	var vm := FileAccess.get_file_as_string("res://scripts/player/ViewModel.gd")
+	check(vm.contains("d.get(\"left\""), "Kiste in der Hand zeigt die übrigen Flaschen")
 
 ## 0.9.17: weitere Händlerkarten aus der zweiten Videoauswertung
 func _trader0917_tests() -> void:

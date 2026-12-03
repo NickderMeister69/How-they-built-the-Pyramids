@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.20"
+const GAME_VERSION := "0.9.21"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 36
+const NET_PROTOCOL := 37
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -174,6 +174,9 @@ const PROVISION_BOTTLES := 6          # [V] „6 Flaschen“
 const BRAUSE := {"name": "Perlbrause", "time": 120.0, "fx": "Mit Ziegeln laufen +25 % · Schöpfen +25 %"}   # Dauer [A], Wirkung [V]
 const BRAUSE_CARRY_WALK := 1.25       # [V] „+25 % Tempo mit Ziegeln“
 const BRAUSE_SCOOP := 1.25            # [V] „Schöpfen +25 %“ – bei uns 25 % mehr Lehm je Schöpfer [A]
+## 0.9.21: Kiste oder Tablett in den Händen – Freund anschauen und bedienen, R selbst trinken [V vI 0:47:40]
+const SERVE_REACH := 3.0              # [A] so nah muss der Freund stehen (Abstand der Füße, m)
+const SERVE_CONE := 0.94              # [A] Blickkegel: cos ≈ 20° zwischen Blick und Brust des Freundes
 const PROVISION_OFFSET := Vector3(-1.5, 0.0, 3.2)   # Kiste steht an Land neben dem Kai-Deck (Kai-Ortsraum, Steg zeigt nach −z)
 const TRADER_OFFERS := 3              # [V] drei Karten je Besuch
 const BOON_TIME := 600.0              # [V] Segen wirken 10 Minuten

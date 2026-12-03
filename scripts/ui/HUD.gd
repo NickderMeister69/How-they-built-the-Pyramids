@@ -528,8 +528,11 @@ func _update_item(lp: Player) -> void:
 				# [V „Trägt · Standventilator  [LMB] setzen · [R] drehen · [Q] gedrückt halten einpacken“] – eigene Formulierung
 				icon.kind = "brick"
 				_item_tag.text = "TRAGEN"
-				_item_title.text = "Trägt · %s" % WorldState._plan_name(str(world.state.held[held].o.type))
+				var ho: Dictionary = world.state.held[held].o
+				_item_title.text = "Trägt · %s" % ("Proviant-Kiste" if HerdSim.is_crate(ho) else WorldState._plan_name(str(ho.type)))
 				_item_hint.text = "[Linksklick] absetzen · [R] drehen · [Q] gedrückt halten: einpacken"
+				if str(ho.type) == "tablett":   # 0.9.21: Kiste/Tablett – R trinkt, Freund anschauen bedient [V vI 0:47:40]
+					_item_hint.text = "Freund anschauen: [Linksklick] reichen · [%s] selbst trinken · [%s] absetzen" % [Settings.key_name("rotate"), Settings.key_name("carry")]
 				_item_count.text = ""
 			elif carried.size() > 0 and world.state.shabti.has(int(carried[0])):
 				icon.kind = "shabti"

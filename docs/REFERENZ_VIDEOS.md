@@ -248,6 +248,7 @@ Ausgewertet von einem Hilfsagenten. Einzelbilder liegen in `build/video_frames/t
   - Rubrik „Provisions“, wird am Kai abgestellt, 250.
   - 6 Flaschen, „+25 % Tempo mit Ziegeln, Schöpfen +25 %“, Nebenwirkung Rülpsen.
   - Einen Freund anschauen und bedienen, [R] selbst trinken.
+  - Tooltip beim Tragen [V vI 0:47:40, Bild `treffer3\vI_0_47_40-08_kolakiste.jpg`]: Name, „6 bottles of …“, Wirkung, „Look at a friend to serve“, „E Put the tray down“, „R Drink one yourself“. Am Boden: „Drink a … (6 left)“ mit Maustaste, „E HOLD Pick up tea tray“. Die Kiste heißt in den Tasten also auch „tray“. Mit welcher Taste man den Freund bedient, ist nicht zu sehen (bei uns Linksklick [A]).
 - Nicht belegt: die übrigen fünf Rezepte, Preise der Händler-Zutaten, ob Shabti aus dem Tablett trinken (laut Kartentext „serve the crew“ wohl ja [A]).
 
 ## Veredeln- und Gold-Upgrades, goldener Ziegel in der Form (ausgewertet nach 0.9.7)

@@ -2745,6 +2745,57 @@ func req_tray_drink(oid: int) -> void:
 	else:
 		_send_obj(oid)
 
+## 0.9.21: Kiste oder Tablett in den Händen [V vI 0:47:40 „Freund anschauen zum Bedienen“, R „selbst trinken“].
+## peer = Freund, dem man reicht; 0 = selbst trinken. Der Server prüft Abstand und Bauch.
+@rpc("any_peer", "call_local", "reliable")
+func req_serve(peer: int) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	var oid := state.held_of(pname)
+	if pname == "" or oid < 0 or str(state.held[oid].o.type) != "tablett":
+		return
+	var o: Dictionary = state.held[oid].o
+	var tpeer := s if peer == 0 else peer
+	var tname := name_of(tpeer)
+	var me := player_node(s)
+	var them := player_node(tpeer)
+	if tname == "" or me == null or them == null:
+		return
+	if tpeer != s and me.global_position.distance_to(them.global_position) > Cfg.SERVE_REACH + Cfg.SERVER_REACH_TOLERANCE:
+		return
+	var why := HerdSim.drink(state, tname, o, tpeer != s)
+	if why != "":
+		ev_toast.rpc_id(s, why)
+		return
+	_send_inv(tname)
+	ev_drank.rpc_id(tpeer, str(o.drink), str(o.fx), float(o.q))
+	if tpeer != s:
+		ev_toast.rpc_id(tpeer, "%s reicht dir %s." % [pname, HerdSim.serve_noun(o)])
+		ev_toast.rpc_id(s, "Du reichst %s %s." % [tname, HerdSim.serve_noun(o)])
+	ev_sfx.rpc("burp" if HerdSim.is_crate(o) else "pour", them.global_position)
+	if int(o.left) <= 0:
+		state.held.erase(oid)   # leer: verschwindet aus den Händen wie am Boden
+		ev_held_gone.rpc(oid)
+	else:
+		ev_held_obj.rpc(oid, o)
+
+## Inhalt eines getragenen Gebäudes hat sich geändert (Flaschen in der Kiste)
+@rpc("authority", "call_local", "reliable")
+func ev_held_obj(oid: int, d: Dictionary) -> void:
+	if not synced or is_server():
+		return
+	if state.held.has(oid):
+		state.held[oid].o = d
+
+## Getragenes Gebäude ist weg (leere Kiste)
+@rpc("authority", "call_local", "reliable")
+func ev_held_gone(oid: int) -> void:
+	if not synced or is_server():
+		return
+	state.held.erase(oid)
+
 ## Nur beim Trinkenden: sofortige Wirkung (Hitze ist lokal) und Meldung
 @rpc("authority", "call_local", "reliable")
 func ev_drank(drink: String, fx: String, q: float) -> void:

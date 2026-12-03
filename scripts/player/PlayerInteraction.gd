@@ -39,6 +39,7 @@ var move_progress := 0.0
 var _e_oid := -1          # Gebäude, auf dem die Tragen-Taste gerade gehalten wird
 var carry_oid := -1       # Gebäude, das der Spieler trägt (aus state.held)
 var _carry_spot := {}     # letzte Vorschau-Lage {pos, rot} oder {err}
+var serve_peer := -1      # 0.9.21: Freund im Blick, dem man aus Kiste/Tablett etwas reicht (-1 = keiner)
 
 func hold_progress() -> float:
 	return maxf(demolish_progress, move_progress)
@@ -238,8 +239,10 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	w.pyramid.show_ghost(-1, false)
 	if not (player.tool == Player.TOOL_HAMMER and is_belt_plan()):
 		w.belts.show_ghosts([], false)
+	serve_peer = -1
 	if carry_oid >= 0 and w.state.held.has(carry_oid):
 		_update_carry_ghost(w, hit)
+		_update_serve(w)
 		return
 	# Nicht-Pyramiden-Objekte nur in Griffweite
 	if target_kind in ["clay", "object", "loose", "shabti", "belt", "shaft"] and hit_dist > Cfg.INTERACT_REACH + 0.6:
@@ -506,6 +509,49 @@ func _update_deck_ghost(w: World, hit: Dictionary) -> void:
 	tip = {"title": "%s · %s" % [str(plan.name), Ui.fmt(price)], "sub": "Hängt an der Stufenkante und ragt nach außen" if ok else "Nicht genug Münzen",
 		"lines": [["Linksklick", "Bauen"], ["R", "An einer Ecke: Seite wählen"]]}
 
+## 0.9.21: Kiste oder Tablett in den Händen [V vI 0:47:40]: Freund anschauen = bedienen (Linksklick [A]),
+## R = selbst trinken [V], Tragen-Taste = absetzen [V, im Original E]. Linksklick ins Leere setzt wie sonst ab.
+func _update_serve(w: World) -> void:
+	var o: Dictionary = w.state.held[carry_oid].o
+	if str(o.type) != "tablett":
+		return
+	serve_peer = friend_in_sight(w)
+	var lines := []
+	var sub := "Freund anschauen zum Bedienen"
+	if serve_peer >= 0:
+		_build_ghost.visible = false
+		sub = ""
+		lines.append(["Linksklick", "%s %s reichen" % [w.name_of(serve_peer), HerdSim.serve_noun(o)]])
+	elif not _carry_spot.has("err"):   # blockiert: der rote Vorschaukasten zeigt es, der Hinweis bleibt [V]
+		lines.append(["Linksklick", "Absetzen"])
+	lines.append([Settings.key_name("rotate"), "Selbst trinken"])
+	if not _carry_spot.has("err"):
+		lines.append([Settings.key_name("carry"), "Absetzen"])
+	var info := HerdSim.tray_lines(o)
+	tip = {"title": str(info[0]), "sub": sub, "lines": lines}
+
+## Mitspieler, den man gerade anschaut und der nah genug steht (Peer-ID, -1 = keiner)
+func friend_in_sight(w: World) -> int:
+	var from := player.camera.global_position
+	var fwd := -player.camera.global_transform.basis.z
+	if player.view_mode == 2:
+		from = player.head.global_position
+		fwd = player.aim_dir()
+	var best := -1
+	var best_d := INF
+	for c in w.players_root.get_children():
+		var p := c as Player
+		if p == null or p == player:
+			continue
+		var d := player.global_position.distance_to(p.global_position)
+		var to := p.global_position + Vector3(0, 1.2, 0) - from
+		if d > Cfg.SERVE_REACH or to.length() < 0.05 or fwd.dot(to.normalized()) < Cfg.SERVE_CONE:
+			continue
+		if d < best_d:
+			best = p.peer_id
+			best_d = d
+	return best
+
 ## Getragenes Gebäude: Vorschau in voller Größe am Ziel, grün = frei, rot = blockiert [V]
 func _update_carry_ghost(w: World, hit: Dictionary) -> void:
 	var o: Dictionary = w.state.held[carry_oid].o
@@ -558,8 +604,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	var stack_n := (inv.get("stack", []) as Array).size()
 	# Beim Tragen: LMB absetzen, R drehen – sonst nichts [V]
 	if carry_oid >= 0:
-		if event.is_action_pressed("primary") and not _carry_spot.has("err") and _carry_spot.has("pos"):
+		var tray := w.state.held.has(carry_oid) and str(w.state.held[carry_oid].o.type) == "tablett"
+		var can_put := not _carry_spot.has("err") and _carry_spot.has("pos")
+		if tray and event.is_action_pressed("primary") and serve_peer >= 0:
+			w.req_serve.rpc_id(1, serve_peer)   # Freund bedienen [V]
+		elif event.is_action_pressed("primary") and can_put:
 			w.req_put.rpc_id(1, _carry_spot.pos, float(_carry_spot.rot))
+		elif tray and event.is_action_pressed("carry") and can_put:
+			w.req_put.rpc_id(1, _carry_spot.pos, float(_carry_spot.rot))   # Tablett absetzen [V „E: absetzen“]
+		elif tray and event.is_action_pressed("rotate"):
+			w.req_serve.rpc_id(1, 0)            # selbst trinken [V „R“]
 		elif event.is_action_pressed("rotate"):
 			build_rot = fmod(build_rot + PI * 0.5, TAU)
 		return

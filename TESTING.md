@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 03.12.2026 (Version 0.9.21)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 602/602, Ladeprüfung 0 Fehler. Neu `_serve0921_tests` (11 Prüfungen): Kiste tragen, Freund bedienen (Wirkung beim Freund, nicht beim Reichenden), selbst trinken aus der Hand, satter Freund (Meldung mit Namen, keine Flasche weg), „eine Flasche“/„ein Glas“, Reichweite/Kegel, Tasten und Hinweis im Quelltext, Flaschenzahl in der Hand |
+| 2-Instanzen-Netzwerktest | ✅ 191/191 Client, Prüfsummen identisch (3580383784, zweiter Lauf nach den Leisten-Änderungen), `fails=0`. Neu: Gast hebt die Kiste auf, trinkt mit R selbst, reicht dem Host zwei Flaschen (Host hat die Wirkung), dritte abgelehnt (satt), `TEST_CRATE1` (1 Flasche) kommt an, letzte Flasche → Kiste aus der Hand verschwunden |
+| Screenshot | ✅ `build\shots\bedienen021.png` (`--serve 2`, Freund-Attrappe) und `bedienen021b.png` (`--serve 1`): Tooltip mit Restflaschen, „Bodo eine Flasche Perlbrause reichen“, R selbst trinken, T absetzen; Leiste „Trägt · Proviant-Kiste“ |
+| EXE | ✅ 0.9.21.0 gebaut |
+| Nicht automatisch getestet | Zielen auf einen echten Mitspieler von Hand (Kegel ±20° [A]) |
+
 ## Testbericht – 03.12.2026 (Version 0.9.20)
 
 | Test | Ergebnis |

@@ -1,6 +1,17 @@
 # Entwicklungsstand
 
-**Version 0.9.20 · 03.12.2026 · Zierband auf der Prestige-Tafel (Original „Frieze Master“)**
+**Version 0.9.21 · 03.12.2026 · Kiste und Tablett aus der Hand ausschenken**
+
+## Neu in 0.9.21 (getestet)
+
+Rest von 0.9.18 (Proviant-Kiste) und von offener Aufgabe 9 (Teeküche).
+- **Neue Auswertung der vorhandenen Standbilder** (`build\video_frames\treffer3\vI_0_47_40-08_kolakiste.jpg`): Wer die Kiste trägt, sieht im Original die Zeilen „Freund anschauen zum Bedienen“, „E: absetzen“ und „R: selbst trinken“ [V vI 0:47:40]. Mit welcher Taste man einem Freund etwas reicht, ist in keinem Bild zu sehen.
+- **Bedienen:** Wer Kiste oder Tablett trägt und einen Mitspieler anschaut, reicht ihm mit Linksklick eine Flasche oder ein Glas [A Linksklick]. Der Freund muss bis 3 m entfernt stehen [A] und ungefähr in der Blickmitte (Kegel ±20° [A]). Er bekommt die Wirkung, seinen Bauch, die Meldung zum Getränk und den Hinweis „Anna reicht dir eine Flasche Perlbrause.“. Wer reicht, bekommt „Du reichst Bodo …“. Ist der Freund satt, bleibt die Flasche in der Kiste („Bodo hat den Bauch schon voll.“).
+- **Selbst trinken:** R trinkt aus der Kiste oder vom Tablett in der Hand [V]. Beim Tragen von Kiste oder Tablett dreht R deshalb nicht mehr. Beide sind klein, die Lage beim Abstellen spielt kaum eine Rolle.
+- **Absetzen:** mit der Tragen-Taste (Standard T, im Original E [V]) oder wie bisher per Linksklick ins Leere.
+- Der Tooltip beim Tragen zeigt Getränk und Restmenge (z. B. „Perlbrause · noch 4 Flaschen“) und die Tasten. Die Kiste in der Hand zeigt die übrigen Flaschen. Leer verschwindet sie aus der Hand.
+- Das Tablett aus der Teeküche geht genauso [A]. Belegt ist der Ablauf nur für die Kiste, beides ist bei uns dasselbe Objekt.
+- Protokoll 37, Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.20 (getestet)
 
@@ -37,7 +48,7 @@ Letzte fehlende Händlerkarte aus der zweiten Videoauswertung (offene Aufgabe 1)
   - Nebenwirkung: ein Rülpser (leiser, selbst erzeugter Ton, alle in der Nähe hören ihn) und eine Meldung.
   - Der Händler bietet die Kiste nur an, wenn ein Kai steht, und das immer wieder. Konsole: `karte proviant_brause`.
   - Neues Kartenbild (Kiste mit Flaschen), eigenes Modell.
-  - Noch offen: Im Original kann man mit der Kiste in der Hand einen Freund anschauen und ihn bedienen, und mit [R] selbst trinken. Bei uns muss man die Kiste dafür abstellen, weil R beim Tragen schon zum Drehen dient.
+  - ~~Noch offen: mit der Kiste in der Hand einen Freund bedienen und mit [R] selbst trinken.~~ Erledigt in 0.9.21.
 - Netzwerktest: Beim Lager-Abbauen beamte das Mutterschiff alle 2 s von selbst. Je nach Takt holte es das letzte Ding, bevor der Gast nachsehen konnte (Zeitrennen im Test, nicht im Spiel). `TEST_PACK` hält den Selbst-Beam jetzt 30 s an.
 - Protokoll 34, Spielstand-Version bleibt 8 (die Kiste ist ein Tablett-Objekt mit eigenem Getränk).
 
@@ -690,7 +701,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. Offen: Freunde aus der Kiste in der Hand bedienen und mit [R] selbst trinken (bei uns erst abstellen), Wirkdauer der Brause [A 2 Min.]. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
+1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. ~~Freunde aus der Kiste in der Hand bedienen, [R] selbst trinken~~ (seit 0.9.21; Taste fürs Bedienen [A] Linksklick). Offen: Wirkdauer der Brause [A 2 Min.]. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
 2. ~~Shabti-Feinheiten~~: Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), Short Legs / Afraid of Heights / Hates Getting Wet (nur Namen gesehen), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
@@ -698,7 +709,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
-9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). Ebenfalls offen: Freunde direkt aus der Hand bedienen, ohne das Tablett abzustellen (so geht es bei der Brause-Kiste, vI 0:47:31).
+9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). ~~Freunde direkt aus der Hand bedienen~~: seit 0.9.21 wie bei der Kiste [A, belegt nur für die Kiste].
 
 10. ~~Eigene Namen~~: umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.
 11. ~~EXE-Dateieigenschaften~~: erledigt in 0.9.11 (`application/modify_resources=true`, die EXE zeigt 0.9.11.0).
@@ -744,8 +755,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.20):
-- 591/591 Logik-Tests
-- 185/185 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.21):
+- 602/602 Logik-Tests
+- 191/191 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung
