@@ -1,5 +1,16 @@
 # Entwicklungsstand
 
+**Version 0.9.27 · 04.12.2026 · Netzwerktest mit der fertigen EXE, strengerer Build**
+
+## Neu in 0.9.27 (getestet)
+- **`tools\exetest.ps1`:** Der Netzwerktest läuft jetzt mit der ausgelieferten `PyramidCoop.exe` als Host und als Gast (headless). Damit ist geprüft, dass das fertige Spiel unter Windows hosten, beitreten und gemeinsam spielen kann, nicht nur das Projekt im Editor.
+- **`tools\build.ps1` bricht ab** und meldet „FEHLER“, wenn
+  - der Export scheitert,
+  - die EXE nicht neu geschrieben wurde,
+  - oder ihre Version nicht zu `Cfg.GAME_VERSION` passt.
+  Den Zeitstempel muss man nicht mehr selbst prüfen.
+- Am Spiel selbst ändert sich nichts. Protokoll 39 und Spielstand-Version 8 bleiben gleich.
+
 **Version 0.9.26 · 04.12.2026 · Sitzhaltung in der Prunksänfte**
 
 ## Neu in 0.9.26 (getestet)
@@ -778,10 +789,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
-- `tools\build.ps1` bricht bei Exportfehlern nicht ab. Nach dem Bauen den Zeitstempel der EXE prüfen.
-
-- Die Windows-EXE ist noch nicht auf Windows getestet (nur ihr Spielpaket unter Linux).
-- Online über zwei reale Netzwerke noch nicht erprobt.
+- Die Windows-EXE ist seit 0.9.27 unter Windows im Netzwerktest geprüft (`tools\exetest.ps1`, headless, beide Instanzen auf einem PC). Mit Fenster von Hand gespielt hat sie bisher nur Nick.
+- Online über zwei reale Netzwerke noch nicht erprobt (Router, UPnP, Firewall). Alle automatischen Tests laufen über 127.0.0.1.
 - Werte mit [A] in `scripts/core/Cfg.gd` sind geschätzt (u. a. Trocknungszeit, spätere Stufenpreise, Hitze-Raten).
 - Hitze und die Trink-Pause werden lokal je Spieler berechnet (nicht serverseitig) und nicht gespeichert: Nach dem Laden startet man mit 0 % Hitze.
 - Baukosten von Sphinx (2.500) und Koloss (4.000) sind geschätzt [A]; Tempel 1.500 ist belegt.
@@ -800,7 +809,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.26):
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.27):
 - 631/631 Logik-Tests
 - 194/194 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test

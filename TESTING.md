@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.27)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 631/631, Ladeprüfung 0 Fehler |
+| Build (`tools\build.ps1`, jetzt mit Abbruch bei Fehlern) | ✅ EXE 0.9.27.0 neu geschrieben, Version passt zu `Cfg.GAME_VERSION` |
+| Netzwerktest mit der EXE (neu: `tools\exetest.ps1`) | ✅ 194/194 Client, Prüfsummen identisch (1600874269), `fails=0`. Host und Gast sind beide `PyramidCoop.exe --headless`. Erster Lauf 193/194: Das neue Skript übergab eine falsche Test-Kennung (`--pid`), das ist korrigiert. Es war kein Spielfehler |
+| Nicht geprüft | EXE mit Fenster, Beitritt über zwei echte Netzwerke |
+
 ## Testbericht – 04.12.2026 (Version 0.9.26)
 
 | Test | Ergebnis |

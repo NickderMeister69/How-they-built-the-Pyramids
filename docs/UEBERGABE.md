@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 – 0.9.27 fertig und von Claude committet)
+- 0.9.27 = `tools\exetest.ps1` (Netzwerktest mit der fertigen EXE, 194/194) und `tools\build.ps1` bricht bei Fehlern ab. Kein Unterschied im Spiel.
+- **Als Nächstes:** wie unter 0.9.26.
+
 ## Stand (04.12.2026 – 0.9.26 fertig und von Claude committet)
 - 0.9.26 = Sitzhaltung in der Prunksänfte (Figur auf dem Kissen, Baldachin höher, Ego-Augenhöhe 2,5; `Cfg.LITTER_*`). Neu: `tools\nettest8.ps1` (Host + 7 Gäste, headless, ~1 Min.). `CLAUDE.md` ist auf Nicks Wunsch in der `.gitignore` und nicht mehr im Git, liegt aber weiter lokal.
 - **Als Nächstes:** Videoauswertung ab 07.12.2026 nach `docs/PLAN_VIDEOAUSWERTUNG.md`. Ein Beitritt über das Internet von einem zweiten PC aus ist nicht automatisch prüfbar; das muss Nick mit einem Freund testen.
