@@ -65,4 +65,21 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Wurfweite | Bis zu dieser Entfernung erreicht sein Lehm die Formen. | 3,5 m → 4,5 m → 5,5 m | 300 / 700 |
 | Wurftakt | Pause zwischen zwei Würfen aus dem Trog. | 0,6 s → 0,4 s → 0,3 s | 600 / 1.400 |
 
-Erzeugt aus den Spieldaten, Version 0.9.30 (`tools\docs.ps1`). Nicht von Hand ändern.
+## Lehmtrichter
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Fassung | So viel Ton passt in den Trichter. | 20 kg → 40 kg → 60 kg | 200 / 600 |
+| Wurftakt | Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen. | 0,6 s → 0,5 s → 0,3 s → 0,3 s | 250 / 700 / 1.500 |
+| Wurfweite | Bis zu dieser Entfernung erreicht der Ton leere Formen. | 3,5 m → 4,5 m → 5,5 m → 6,5 m | 300 / 800 / 1.600 |
+
+## Lehmhaufen
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Fassung | So viel Ton der Haufen hält. | 40 kg → 80 kg → 120 kg | 300 / 900 |
+
+## Ziegelspeicher
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
+
+Erzeugt aus den Spieldaten, Version 0.9.31 (`tools\docs.ps1`). Nicht von Hand ändern.

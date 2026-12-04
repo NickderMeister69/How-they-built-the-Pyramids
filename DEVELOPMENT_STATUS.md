@@ -1,5 +1,20 @@
 # Entwicklungsstand
 
+**Version 0.9.31 · 04.12.2026 · Upgrade-Reihen für Lehmtrichter, Lehmhaufen und Ziegelspeicher**
+
+## Neu in 0.9.31 (getestet)
+- **Drei Gebäude lassen sich aufrüsten** (F öffnet das Upgrade-Menü wie bei den Maschinen; die Teamkasse zahlt). Belegt ist jeweils der erste Schritt [V], die höheren Stufen sind [A]:
+  - **Lehmtrichter** (Original: Tontrichter), zusammen Stufe x/9 wie im Video:
+    - Fassung 20 → 40 kg für 200 (→ 60)
+    - Wurftakt 0,6 → 0,45 s für 250 (→ 0,35 → 0,25)
+    - Wurfweite 3,5 → 4,5 m für 300 (→ 5,5 → 6,5)
+    - Unser Trichter füllt gleichmäßig statt in Würfen; ein kürzerer Takt macht ihn darum entsprechend schneller (300 → 400 g/s) [A].
+  - **Lehmhaufen:** Fassung 40 → 80 kg für 300 (→ 120).
+  - **Ziegelspeicher:** Fassung 400 → 1.000 Ziegel für 800 (→ 2.000).
+- Tooltips zeigen die aktuelle Fassung und Reichweite und „F Upgrades“. Alte Spielstände starten auf Stufe 1 (keine neue Spielstand-Version).
+- Protokoll 42 → 43.
+- Der Polierstein bekommt seine Upgrade-Reihe noch nicht. Im Original hat er Ein- und Ausgangsbehälter und eine Mannschaft, unserer fasst nur einen Ziegel; dafür müsste er umgebaut werden.
+
 **Version 0.9.30 · 04.12.2026 · Fayenceofen mit Welle**
 
 ## Neu in 0.9.30 (getestet)
@@ -802,7 +817,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Videoauswertung 0.9.29: Die Sänfte wird in keinem Abschnitt benutzt, Ablauf bleibt [A].
 18. **Aus der Videoauswertung 0.9.29, noch zu entscheiden (Nick):**
     - Wagen/Karren: Im Original kostet der Wagen 60 × 1,3, fasst 30 Ziegel, Upgrades 60 Ziegel (150) und Räder ×1,08 (300). Unser Karren ist anders gebaut.
-    - Upgrades Lagerhaus (400 → 1.000 für 800), Polierstein (Behälter ×2, Schrubbzeit 0,35 → 0,28 s, Mannschaft 2), Tontrichter (40 kg, 0,45 s, 4,5 m), Lehmhaufen (80 kg).
+    - Polierstein nach Original umbauen (Behälter „Lehm 9 / 20 → poliert 0 / 40“, Mannschaft mit 2 Plätzen, Upgrades Behälter ×2, Schrubbzeit 0,35 → 0,28 s). Lagerhaus, Tontrichter und Lehmhaufen sind seit 0.9.31 aufrüstbar.
     - Eigenschaften rund um Wurfmaschinen („Eye of Horus“, „Gun-Shy“) bleiben draußen, solange Shabti keine Wurfmaschinen bedienen.
 9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). ~~Freunde direkt aus der Hand bedienen~~: seit 0.9.21 wie bei der Kiste [A, belegt nur für die Kiste].
 
@@ -847,7 +862,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.30):
-- 672/672 Logik-Tests
-- 196/196 Netzwerk-Checks (Client), Prüfsummen identisch, ebenso mit der fertigen EXE
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.31):
+- 688/688 Logik-Tests
+- 197/197 Netzwerk-Checks (Client), Prüfsummen identisch, ebenso mit der fertigen EXE
 - 8-Spieler-Test (Stand 0.9.26)

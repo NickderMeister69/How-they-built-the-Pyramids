@@ -293,6 +293,12 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 						changed.append(oid)
 	return changed
 
+## Fassung eines bestimmten Speichers: der Ziegelspeicher hängt an seiner Upgrade-Stufe (0.9.31).
+static func cap_of(type: String, o: Dictionary) -> int:
+	if type == "lager":
+		return int(MachineSim.level_value_of(type, o, "cap"))
+	return capacity(type)
+
 static func capacity(type: String) -> int:
 	match type:
 		"crate": return Cfg.CRATE_CAP
@@ -314,7 +320,7 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		return true
 	if mat == Cfg.MAT_CLAY:
 		# Tonklumpen gehen nur in Lehmhaufen und Tontrichter
-		var cap := Cfg.LEHMHAUFEN_CAP_G if o.type == "lehmhaufen" else (Cfg.HOPPER_CAP_G if o.type == "hopper" else (Cfg.TONKATAPULT_CAP_G if o.type == "tonkatapult" else 0))
+		var cap := MachineSim.clay_cap_g(str(o.type), o)
 		if cap == 0 or int(o.clay) + Cfg.CLAY_LUMP_G > cap:
 			return false
 		o.clay = int(o.clay) + Cfg.CLAY_LUMP_G
@@ -323,7 +329,7 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		return false
 	if MachineSim.MACHINES.has(o.type):
 		return MachineSim.put(o, mat)
-	var cap := capacity(o.type)
+	var cap := cap_of(str(o.type), o)
 	if cap == 0 or (o.bricks as Array).size() >= cap:
 		return false
 	(o.bricks as Array).append(mat)

@@ -311,7 +311,7 @@ static func dredger_targets(ws: WorldState, oid: int) -> Array:
 		var d := Vector2(r.pos.x - o.pos.x, r.pos.z - o.pos.z).length()
 		if d > reach:
 			continue
-		if r.type == "hopper" and int(r.clay) >= Cfg.HOPPER_CAP_G:
+		if r.type == "hopper" and int(r.clay) >= MachineSim.clay_cap_g("hopper", r):
 			continue
 		if r.type == "rack":
 			var free := false
@@ -352,7 +352,7 @@ static func _dredge(ws: WorldState, oid: int, dt: float, changed: Array) -> void
 				if r.type == "rack":
 					used = ws.pour_into_rack(rid, amount)
 				else:
-					used = mini(amount, Cfg.HOPPER_CAP_G - int(r.clay))
+					used = mini(amount, MachineSim.clay_cap_g("hopper", r) - int(r.clay))
 					r.clay = int(r.clay) + used
 				if used > 0:
 					acc -= used
@@ -438,7 +438,7 @@ static func _claw(ws: WorldState, oid: int, changed: Array) -> bool:
 	elif ws.obj_tiles.has(back):
 		var cid: int = ws.obj_tiles[back]
 		var c: Dictionary = ws.objects[cid]
-		if c.has("bricks") and (c.bricks as Array).size() < BeltSim.capacity(c.type):
+		if c.has("bricks") and (c.bricks as Array).size() < BeltSim.cap_of(str(c.type), c):
 			(c.bricks as Array).append(mat)
 			placed = true
 			if not changed.has(cid):

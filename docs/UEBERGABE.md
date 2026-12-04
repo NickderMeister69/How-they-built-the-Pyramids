@@ -2,6 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 nachts – 0.9.31 fertig, committet und gepusht)
+- EXE-Test 0.9.31.0: 197/197, Hash 1808364067, fails=0 (zwei saubere Läufe). Vor jedem EXE-Test prüfen, dass kein PyramidCoop/Godot mehr läuft.
+- 0.9.31 = Upgrade-Reihen für Tontrichter (x/9), Lehmhaufen und Ziegelspeicher, über `MachineSim.UPGRADES`. Hilfen: `MachineSim.clay_cap_g`, `hopper_reach`, `hopper_rate`, `level_value_of`, `BeltSim.cap_of`. Protokoll 43. Logik 688/688, Netzwerk 197/197.
+- **Als Nächstes:** Polierstein nach Original umbauen (Behälter, Mannschaft, Upgrades, Shabti sitzen auf Ziegelstufen) und dann den Wagen – nur nach Nicks Ja.
+
 ## Stand (04.12.2026 nachts – 0.9.30 fertig und committet)
 - 0.9.30 = Fayenceofen mit Welle (`MachineSim.kiln_shaft_mult`, `Cfg.GLASUROFEN_RPM_FULL`), Protokoll 42. Logik 672/672, Netzwerk 196/196, EXE-Test 196/196.
 - **Als Nächstes:** Die übrigen offenen Punkte aus `docs/BERICHT_VIDEOAUSWERTUNG.md`: Wagen, Upgrade-Reihen, Sitzen am Polierstein. Zuerst Nick fragen, ob der Wagen angeglichen werden soll.

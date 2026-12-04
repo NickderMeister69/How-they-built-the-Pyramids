@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.31)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 688/688, Ladeprüfung 0 Fehler. Neu: `_storage0931_tests` (16 Prüfungen: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher) |
+| 2-Instanzen-Netzwerktest | ✅ 197/197 Client, Prüfsummen identisch (935868066), `fails=0` |
+| Build | ✅ EXE 0.9.31.0 |
+| Netzwerktest mit der EXE | ✅ 197/197, Prüfsummen identisch (1808364067), `fails=0` (zwei saubere Läufe; ein früherer Lauf war durch eine parallel laufende Instanz gestört) |
+| Screenshot | – keine neuen Modelle |
+
 ## Testbericht – 04.12.2026 (Version 0.9.30)
 
 | Test | Ergebnis |

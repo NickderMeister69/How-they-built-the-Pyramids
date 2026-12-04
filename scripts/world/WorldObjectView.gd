@@ -1279,7 +1279,7 @@ func apply(d: Dictionary) -> void:
 			if type == "tonkatapult" and world and world.state and float(d.get("fired", 0.0)) > world.state.play_time - 0.2:
 				fire()
 		"lehmhaufen":
-			var lf := clampf(float(data.clay) / Cfg.LEHMHAUFEN_CAP_G, 0.0, 1.0)
+			var lf := clampf(float(data.clay) / maxf(1.0, MachineSim.clay_cap_g("lehmhaufen", data)), 0.0, 1.0)
 			_heap_body.visible = lf > 0.0
 			_heap_body.scale = Vector3(0.35 + 0.65 * lf, 0.1 + 1.6 * lf, 0.35 + 0.65 * lf)
 		"tonschoepfer":
@@ -1288,7 +1288,7 @@ func apply(d: Dictionary) -> void:
 			_trog_fill.scale.y = 1.0 + 3.0 * tf
 			_trog_fill.position.y = 0.4 + 0.15 * tf
 		"hopper":
-			var hf := clampf(float(data.clay) / Cfg.HOPPER_CAP_G, 0.0, 1.0)
+			var hf := clampf(float(data.clay) / maxf(1.0, MachineSim.clay_cap_g("hopper", data)), 0.0, 1.0)
 			_hopper_fill.visible = hf > 0.0
 			_hopper_fill.position.y = 2.0 + 0.9 * hf
 		"crate":
@@ -1450,7 +1450,10 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					t.lines.append(["Rechtsklick", "Fächeln" if ws.fan_hand_mult(pname) > 0 else "Pusten"])
 		"lehmhaufen":
 			# [V „Lehmhaufen · Ton 3.9 / 40 kg · 3.9 kg nehmen“]
-			t.sub = "Ton %.1f / %d kg" % [float(data.clay) / 1000.0, Cfg.LEHMHAUFEN_CAP_G / 1000]
+			var hcap := MachineSim.clay_cap_g("lehmhaufen", data)
+			t.sub = "Ton %.1f / %d kg" % [float(data.clay) / 1000.0, hcap / 1000]
+			t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+			MachineModels._upgrade_tip(self, ws, t)
 			var outs: Array = ws.obj_out.get(oid, [])
 			if outs.size() > 0:
 				t.sub += " · gibt Klumpen auf %d Band%s" % [outs.size(), "" if outs.size() == 1 else "er"]
@@ -1461,13 +1464,18 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					if tk > 0:
 						t.lines.append(["Linksklick", "%.1f kg nehmen" % (tk / 1000.0)])
 				else:
-					t.lines.append(["Linksklick", "%.1f kg hineinkippen" % (mini(bowl, Cfg.LEHMHAUFEN_CAP_G - int(data.clay)) / 1000.0)])
+					t.lines.append(["Linksklick", "%.1f kg hineinkippen" % (mini(bowl, hcap - int(data.clay)) / 1000.0)])
 		"hopper":
-			t.sub = "Ton %.1f / %d kg · füllt Formen in 3,5 m" % [float(data.clay) / 1000.0, Cfg.HOPPER_CAP_G / 1000]
+			t.sub = "Ton %.1f / %d kg · füllt Formen in %s m" % [float(data.clay) / 1000.0, MachineSim.clay_cap_g("hopper", data) / 1000, PowerSim._n(MachineSim.hopper_reach(data))]
 			if tool == Player.TOOL_BOWL:
 				t.lines.append(["Linksklick", "Ton einfüllen"])
+			t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+			MachineModels._upgrade_tip(self, ws, t)
 		"crate", "lager":
-			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), BeltSim.capacity(type)]
+			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), BeltSim.cap_of(type, data)]
+			if type == "lager":
+				t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+				MachineModels._upgrade_tip(self, ws, t)
 			var outs: Array = ws.obj_out.get(oid, [])
 			if outs.size() > 0:
 				t.sub += " · leert sich auf %d Band%s" % [outs.size(), "" if outs.size() == 1 else "er"]

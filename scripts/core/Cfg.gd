@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.30"
+const GAME_VERSION := "0.9.31"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 42   # 0.9.30: Fayenceofen hängt an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 43   # 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -80,6 +80,18 @@ const TONSCHOEPFER_INTERVAL := [0.4, 0.25, 0.15]     # [A 0,4; V 0,25 → 0,15 s
 const TONSCHOEPFER_INTERVAL_COST := [1000, 3000]     # [A 1.000; V 3.000]
 const HOPPER_RANGE := 3.5           # [B]
 const HOPPER_FEED_G_PER_S := 300.0  # [A]
+## Upgrade-Reihen (0.9.31) [V vG 1:51:12, v5 0:59:02 Tontrichter „LEVEL 1/9“; v5 1:18:00 Lagerhaus; vI 0:15:36 / vG 1:30:24 Lehmhaufen].
+## Nur der erste Schritt je Wert ist belegt, die weiteren Stufen sind [A].
+const HOPPER_CAP_KG := [20, 40, 60]                # [V 20 → 40 kg für 200; A 60]
+const HOPPER_CAP_COST := [200, 600]                # [V 200; A]
+const HOPPER_INTERVAL := [0.6, 0.45, 0.35, 0.25]   # Wurfintervall s [V 0,6 → 0,45 für 250; A Rest]; bei uns: Füllrate × 0,6 / Intervall
+const HOPPER_INTERVAL_COST := [250, 700, 1500]     # [V 250; A]
+const HOPPER_REACH := [3.5, 4.5, 5.5, 6.5]         # Wurfweite m [V 3,5 → 4,5 für 300; A Rest]
+const HOPPER_REACH_COST := [300, 800, 1600]        # [V 300; A]  → zusammen LEVEL 1/9 wie im Video
+const LEHMHAUFEN_CAP_KG := [40, 80, 120]           # [V „Ton 36 / 80 kg“ vG 1:30:24, B 40 → 80 für 300; A 120]
+const LEHMHAUFEN_CAP_COST := [300, 900]            # [B 300; A]
+const LAGER_CAP_LV := [400, 1000, 2000]            # [V 400 → 1.000 für 800; A 2.000]
+const LAGER_CAP_COST := [800, 2500]                # [V 800; A]
 const CRATE_CAP := 40               # [V] „Lagert 40 Ziegel“
 const LAGER_CAP := 400              # [V] „Ein Speicher für 400 Ziegel“
 const CRATE_RACK_RANGE := 3.8       # [A] „fertige Formen daneben werfen ihre rein“

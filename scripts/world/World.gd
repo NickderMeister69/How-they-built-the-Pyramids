@@ -333,7 +333,7 @@ func req_pour(oid: int) -> void:
 	if o.type == "rack":
 		used = state.pour_into_rack(oid, int(p.bowl))
 	elif o.type in ["hopper", "tonkatapult"]:
-		used = mini(int(p.bowl), (Cfg.HOPPER_CAP_G if o.type == "hopper" else Cfg.TONKATAPULT_CAP_G) - int(o.clay))
+		used = mini(int(p.bowl), MachineSim.clay_cap_g(str(o.type), o) - int(o.clay))
 		o.clay = int(o.clay) + used
 	elif o.type in GoldSim.SIEVES:
 		used = GoldSim.pour(o, int(p.bowl))
@@ -367,9 +367,10 @@ func req_heap(oid: int) -> void:
 		_tut(pname, WorldState.TUT_SCOOP)
 		ev_sfx.rpc("scoop", o.pos)
 	else:
-		var put := mini(int(p.bowl), Cfg.LEHMHAUFEN_CAP_G - int(o.clay))
+		var hcap := MachineSim.clay_cap_g("lehmhaufen", o)
+		var put := mini(int(p.bowl), hcap - int(o.clay))
 		if put <= 0:
-			ev_toast.rpc_id(s, "Der Lehmhaufen ist voll (40 kg).")
+			ev_toast.rpc_id(s, "Der Lehmhaufen ist voll (%d kg)." % (hcap / 1000))
 			return
 		o.clay = int(o.clay) + put
 		p.bowl = int(p.bowl) - put
@@ -458,7 +459,7 @@ func req_store(oid: int) -> void:
 	if pname == "" or not o.type in ["crate", "lager", "ziegeltribok", "taubenschlag"] or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
-	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < BeltSim.capacity(o.type):
+	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < BeltSim.cap_of(str(o.type), o):
 		(o.bricks as Array).append((p.stack as Array).pop_back())
 	_send_inv(pname)
 	_send_obj(oid)

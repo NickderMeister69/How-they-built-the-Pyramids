@@ -179,7 +179,58 @@ func _initialize() -> void:
 	_act0928_tests()
 	_video0929_tests()
 	_kiln0930_tests()
+	_storage0931_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher
+func _storage0931_tests() -> void:
+	print("\n== Upgrade-Reihen Lager/Ton (0.9.31) ==")
+	var ws := WorldState.new()
+	ws.setup_new_world("Lager 0.9.31")
+	var hop := ws.add_object("hopper", Vector3(20, 0, -70), 0.0)
+	var heap := ws.add_object("lehmhaufen", Vector3(26, 0, -70), 0.0)
+	var lag := ws.add_object("lager", Vector3(34, 0, -70), 0.0)
+	for oid in [hop, heap, lag]:
+		check(ws.objects[oid].has("up"), "%s hat Upgrade-Stufen" % ws.objects[oid].type)
+	check(MachineSim.max_level("hopper") == 9, "Tontrichter: Stufe x/9 wie im Video")
+	check(MachineSim.clay_cap_g("hopper", ws.objects[hop]) == 20000 and MachineSim.clay_cap_g("lehmhaufen", ws.objects[heap]) == 40000 and BeltSim.cap_of("lager", ws.objects[lag]) == 400, "Stufe 1: 20 kg / 40 kg / 400 Ziegel")
+	check(MachineSim.upgrade_cost("hopper", "cap", 0) == 200 and MachineSim.upgrade_cost("hopper", "takt", 0) == 250 and MachineSim.upgrade_cost("hopper", "weite", 0) == 300, "Tontrichter-Preise 200 / 250 / 300 [V]")
+	check(MachineSim.upgrade_cost("lager", "cap", 0) == 800 and MachineSim.upgrade_cost("lehmhaufen", "cap", 0) == 300, "Ziegelspeicher 800, Lehmhaufen 300")
+	ws.objects[hop].up.cap = 1
+	ws.objects[hop].up.takt = 1
+	ws.objects[hop].up.weite = 1
+	ws.objects[heap].up.cap = 1
+	ws.objects[lag].up.cap = 1
+	check(MachineSim.clay_cap_g("hopper", ws.objects[hop]) == 40000, "Tontrichter fasst 40 kg")
+	check(is_equal_approx(MachineSim.hopper_reach(ws.objects[hop]), 4.5), "Tontrichter wirft 4,5 m weit")
+	check(is_equal_approx(MachineSim.hopper_rate(ws.objects[hop]), 400.0), "Wurftakt 0,45 s: füllt 400 statt 300 g/s")
+	check(MachineSim.clay_cap_g("lehmhaufen", ws.objects[heap]) == 80000, "Lehmhaufen fasst 80 kg")
+	check(BeltSim.cap_of("lager", ws.objects[lag]) == 1000, "Ziegelspeicher fasst 1.000")
+	# Klumpen vom Band: jetzt passt mehr hinein
+	ws.objects[hop].clay = 20000
+	check(BeltSim._deposit(ws, hop, Cfg.MAT_CLAY), "Voller Trichter (20 kg) nimmt nach dem Upgrade weiter Ton")
+	ws.objects[lag].bricks = []
+	for i in 400:
+		ws.objects[lag].bricks.append(1)
+	check(BeltSim._deposit(ws, lag, 1), "Speicher mit 400 Ziegeln nimmt nach dem Upgrade weitere")
+	# Reichweite: Formenregal in 4 m wird nur mit Upgrade gefüllt
+	var rack := ws.add_object("rack", ws.objects[hop].pos + Vector3(4.0, 0, 0), 0.0)
+	ws.objects[hop].clay = 5000
+	ws.tick(0.5)
+	var filled := 0
+	for m in ws.objects[rack].molds:
+		filled += int(m.clay)
+	check(filled > 0, "Formen in 4 m bekommen Ton (Reichweite 4,5 m)")
+	# alte Spielstände: Objekte ohne „up“ bekommen Stufe 1
+	var d := ws.to_dict()
+	for k in d.objects:
+		d.objects[k].erase("up")
+	var ws2 := WorldState.from_dict(d)
+	var ok := true
+	for oid in ws2.objects:
+		if ws2.objects[oid].type in ["hopper", "lehmhaufen", "lager"] and not ws2.objects[oid].has("up"):
+			ok = false
+	check(ok, "Alte Spielstände: Trichter, Haufen und Speicher starten auf Stufe 1")
 
 ## 0.9.30: Fayenceofen mit Welle [V vI 0:49:54–0:53:54]
 func _kiln0930_tests() -> void:
@@ -981,6 +1032,7 @@ func _power_tests() -> void:
 	for i in 2:
 		var s2 := ShabtiSim.buy(ws2, 0, ws2.objects[wr].pos)
 		ws2.shabti[s2].job = wr
+		ws2.shabti[s2].traits = []   # nachgerückte Angebote sind zufällig (z. B. Wasserscheu, Leichtfuß)
 	PowerSim.solve(ws2)
 	check(absf(float(ws2.power.o[wr][2]) - 256.0 * 1.4) < 0.01, "Zwei Shabti-Pfleger: +40 % [V]")
 	# Topfblasebalg trocknet

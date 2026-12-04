@@ -1225,12 +1225,13 @@ func tick(dt: float) -> Array:
 					o.fired = play_time
 					changed.append(oid)
 		elif o.type == "hopper" and int(o.clay) > 0:
-			var budget := int(Cfg.HOPPER_FEED_G_PER_S * dt + 0.5)
+			var budget := int(MachineSim.hopper_rate(o) * dt + 0.5)
+			var reach := MachineSim.hopper_reach(o)
 			for rid in objects:
 				if budget <= 0 or int(o.clay) <= 0:
 					break
 				var r: Dictionary = objects[rid]
-				if r.type != "rack" or (r.pos as Vector3).distance_to(o.pos) > Cfg.HOPPER_RANGE:
+				if r.type != "rack" or (r.pos as Vector3).distance_to(o.pos) > reach:
 					continue
 				var used := pour_into_rack(rid, mini(budget, int(o.clay)))
 				if used > 0:

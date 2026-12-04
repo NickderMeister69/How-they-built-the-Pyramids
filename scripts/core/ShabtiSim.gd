@@ -341,7 +341,7 @@ static func _move(ws: WorldState, sh: Dictionary, target: Vector3, dt: float) ->
 const STORES := ["crate", "lager"]
 
 static func _store_free(o: Dictionary) -> bool:
-	return (o.bricks as Array).size() < BeltSim.capacity(o.type)
+	return (o.bricks as Array).size() < BeltSim.cap_of(str(o.type), o)
 
 static func _store_has(o: Dictionary) -> bool:
 	return (o.bricks as Array).size() > 0

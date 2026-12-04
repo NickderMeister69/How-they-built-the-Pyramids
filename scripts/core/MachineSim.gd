@@ -195,6 +195,20 @@ const UPGRADES := {
 		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht sein Lehm die Formen.", "levels": Cfg.SCHLAMMRAD_REACH, "costs": Cfg.SCHLAMMRAD_REACH_COST, "fmt": "m"},
 		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Würfen aus dem Trog.", "levels": Cfg.SCHLAMMRAD_INTERVAL, "costs": Cfg.SCHLAMMRAD_INTERVAL_COST, "fmt": "s"},
 	},
+	# 0.9.31 [V vG 1:51:12 „LEVEL 1/9“] – Texte eigen
+	"hopper": {
+		"cap": {"name": "Fassung", "text": "So viel Ton passt in den Trichter.", "levels": Cfg.HOPPER_CAP_KG, "costs": Cfg.HOPPER_CAP_COST, "fmt": "kg"},
+		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen.", "levels": Cfg.HOPPER_INTERVAL, "costs": Cfg.HOPPER_INTERVAL_COST, "fmt": "s"},
+		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht der Ton leere Formen.", "levels": Cfg.HOPPER_REACH, "costs": Cfg.HOPPER_REACH_COST, "fmt": "m"},
+	},
+	# 0.9.31 [V vG 1:30:24 „80 kg“, B vI 0:15:36]
+	"lehmhaufen": {
+		"cap": {"name": "Fassung", "text": "So viel Ton der Haufen hält.", "levels": Cfg.LEHMHAUFEN_CAP_KG, "costs": Cfg.LEHMHAUFEN_CAP_COST, "fmt": "kg"},
+	},
+	# 0.9.31 [V v5 1:18:00]
+	"lager": {
+		"cap": {"name": "Fassung", "text": "So viele Ziegel passen in den Speicher.", "levels": Cfg.LAGER_CAP_LV, "costs": Cfg.LAGER_CAP_COST, "fmt": "bricks"},
+	},
 }
 const CREW_TEXT := "Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …)."
 
@@ -216,8 +230,26 @@ static func upgrade_levels(type: String, key: String) -> Array:
 	return upgrade_def(type, key).get("levels", [])
 
 static func level_value(o: Dictionary, key: String):
-	var lv := upgrade_levels(str(o.type), key)
+	return level_value_of(str(o.type), o, key)
+
+## Wie level_value, aber mit ausdrücklichem Typ (Ansichtsdaten tragen nicht immer „type“).
+static func level_value_of(type: String, o: Dictionary, key: String):
+	var lv := upgrade_levels(type, key)
 	return lv[clampi(int(o.get("up", {}).get(key, 0)), 0, lv.size() - 1)]
+
+## Ton, der in Lehmhaufen, Tontrichter oder Tonkatapult passt (g); 0 = nimmt keinen Ton.
+static func clay_cap_g(type: String, o: Dictionary) -> int:
+	match type:
+		"lehmhaufen", "hopper": return int(level_value_of(type, o, "cap")) * 1000
+		"tonkatapult": return Cfg.TONKATAPULT_CAP_G
+	return 0
+
+## Tontrichter: Reichweite (m) und Füllrate (g/s) nach Stufe [V Intervall 0,6 → 0,45 s, A: Rate ∝ 1 / Intervall].
+static func hopper_reach(o: Dictionary) -> float:
+	return float(level_value_of("hopper", o, "weite"))
+
+static func hopper_rate(o: Dictionary) -> float:
+	return Cfg.HOPPER_FEED_G_PER_S * float(Cfg.HOPPER_INTERVAL[0]) / float(level_value_of("hopper", o, "takt"))
 
 static func upgrade_cost(type: String, key: String, lvl: int) -> int:
 	var costs: Array = upgrade_def(type, key).get("costs", [])

@@ -585,6 +585,13 @@ func _belt_run() -> void:
 	world.req_build.rpc_id(1, "lager", lpos, 0.0)
 	await wait(0.5)
 	check(_first("lager") >= 0, "Ziegelspeicher gebaut")
+	# 0.9.31: Upgrade-Reihe am Ziegelspeicher [V 400 → 1.000 für 800]
+	var lg := _first("lager")
+	var c2 := world.state.coins
+	world.req_machine_upgrade.rpc_id(1, lg, "cap")
+	await wait(0.6)
+	check(lg >= 0 and BeltSim.cap_of("lager", world.state.objects[lg]) == 1000 and world.state.coins == c2 - 800,
+		"Ziegelspeicher aufgerüstet: Gast sieht 1.000 Plätze, Teamkasse −800 (%d)" % (c2 - world.state.coins))
 
 func _power_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_POWER")
@@ -1330,7 +1337,9 @@ func _console_run() -> void:
 	check(world.console_on, "Host schaltet die Konsole ein, Gast sieht es")
 	world.req_console.rpc_id(1, "geld 1234")
 	await wait(0.5)
-	check(_console_ok and world.state.coins == c0 + 1234, "geld 1234 kommt in der Teamkasse an (%d)" % (world.state.coins - c0))
+	# Der Minutenlohn der Shabti kann genau in dieses Fenster fallen
+	var dgeld := world.state.coins - c0
+	check(_console_ok and (dgeld == 1234 or dgeld == 1234 - ShabtiSim.wage_total(world.state)), "geld 1234 kommt in der Teamkasse an (%d)" % (world.state.coins - c0))
 	world.req_console.rpc_id(1, "karte sonnenobelisk")
 	await wait(0.5)
 	check(world.state.blueprints.has("sonnenobelisk"), "Händlerkarte gratis, Gast hat den Bauplan")
