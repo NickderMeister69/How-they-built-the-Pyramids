@@ -175,7 +175,19 @@ func _initialize() -> void:
 	_serve0921_tests()
 	_mudwheel0922_tests()
 	_ghost0924_tests()
+	_litter0926_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.26: Sitzhaltung in der Sänfte – Figur sitzt auf dem Kissen, nichts hängt unter dem Sitz durch
+func _litter0926_tests() -> void:
+	print("\n== Sitzhaltung in der Sänfte (0.9.26) ==")
+	# Figur (Avatar.gd, unter -s nicht ladbar): Unterseite 0,035, Kopfmitte 1,5, Kopftuch bis +0,37
+	var bottom := Cfg.LITTER_SEAT_LIFT + 0.035
+	check(absf(bottom - Cfg.LITTER_CUSHION_TOP) < 0.06, "Sänfte: Figur sitzt auf dem Kissen (Unterseite %.2f, Kissen %.2f)" % [bottom, Cfg.LITTER_CUSHION_TOP])
+	var head_top := Cfg.LITTER_SEAT_LIFT + 1.5 + 0.37
+	check(head_top < Cfg.LITTER_CANOPY_Y - 0.03, "Sänfte: Kopf passt unter den Baldachin (%.2f)" % head_top)
+	check(absf(Cfg.LITTER_EYE - (Cfg.LITTER_SEAT_LIFT + 1.5)) < 0.1, "Sänfte: Ego-Augenhöhe passt zum Kopf der sitzenden Figur")
+	check(Cfg.LITTER_EYE > Cfg.LITTER_CUSHION_TOP + 1.0, "Sänfte: Augen deutlich über dem Sitz")
 
 ## 0.9.21: Kiste oder Tablett in den Händen – Freund bedienen, selbst trinken [V vI 0:47:40]
 ## 0.9.24: Durchscheinende Modellvorschau beim Tragen

@@ -125,6 +125,13 @@ func _run() -> void:
 		for i in Cfg.LITTER_BEARERS:
 			var sid := ShabtiSim.buy(ws, 0, ShabtiSim.litter_spot(ws.objects[lit], i))
 			ws.shabti[sid].job = lit
+		# 0.9.26: --ride 1 setzt die eigene Figur hinein (Sitzhaltung prüfen, mit --tp 1/2)
+		if args.has("ride"):
+			ws.objects[lit].rider = world.my_name()
+			if world.local_player:
+				world.local_player.global_position = ws.objects[lit].pos
+				world.local_player._yaw = 0.4
+				world.local_player.rotation.y = 0.4
 		world._apply_full_state()
 	# 0.9.6: Blockade-Hinweis – Lagerhaus und Band auf der aktuellen Schicht (mit --demo 7300: Schicht 4)
 	if args.has("block") and world.is_server():

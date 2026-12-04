@@ -658,14 +658,15 @@ func _build_litter() -> void:
 	_part(Vector3(1.0, 0.75, 0.08), Vector3(0, 1.35, 0.42), red)                    # Lehne
 	for x in [-0.48, 0.48]:
 		_part(Vector3(0.06, 0.3, 0.8), Vector3(x, 1.12, 0.02), red)                 # Armlehnen
+	# Baldachin hoch genug, dass der Kopf der sitzenden Figur darunter passt (0.9.26: 2,66 → 3,2)
 	for x in [-0.48, 0.48]:
 		for z in [-0.42, 0.42]:
-			_part(Vector3(0.05, 1.7, 0.05), Vector3(x, 1.8, z), GOLD)               # Baldachinpfosten
-	_part(Vector3(1.2, 0.06, 1.1), Vector3(0, 2.66, 0), Color(0.95, 0.93, 0.86))    # Baldachin
+			_part(Vector3(0.05, 2.24, 0.05), Vector3(x, 2.07, z), GOLD)              # Baldachinpfosten
+	_part(Vector3(1.2, 0.06, 1.1), Vector3(0, Cfg.LITTER_CANOPY_Y, 0), Color(0.95, 0.93, 0.86))     # Baldachin
 	for i in 4:
-		_part(Vector3(1.22, 0.04, 0.16), Vector3(0, 2.7, -0.42 + i * 0.28), BLUE if i % 2 == 0 else GOLD)
+		_part(Vector3(1.22, 0.04, 0.16), Vector3(0, 3.24, -0.42 + i * 0.28), BLUE if i % 2 == 0 else GOLD)
 	for x in [-0.6, 0.6]:
-		_part(Vector3(0.02, 0.22, 1.1), Vector3(x, 2.55, 0), Color(0.18, 0.28, 0.72))  # Behang
+		_part(Vector3(0.02, 0.22, 1.1), Vector3(x, 3.09, 0), Color(0.18, 0.28, 0.72))  # Behang
 	_collider(Vector3(1.2, 1.4, 3.6), Vector3(0, 0.7, 0))
 
 ## Sitzt jemand drin, folgt die Sänfte seiner Figur, und die Träger gehen an den Stangen mit (nur Anzeige).

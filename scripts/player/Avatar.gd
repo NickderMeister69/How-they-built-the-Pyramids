@@ -7,6 +7,8 @@ extends Node3D
 
 const SKIN := Color(0.55, 0.36, 0.24)
 const GOLD := Color(0.95, 0.76, 0.25)
+const LITTER_LIFT := Cfg.LITTER_SEAT_LIFT
+const LITTER_EYE := Cfg.LITTER_EYE
 
 var _body_root: Node3D
 var _stack_root: Node3D
@@ -184,14 +186,15 @@ func set_station(kind: String) -> void:
 		_body_root.position = Vector3(0, -0.42, 0.05)
 		_body_root.basis = Basis(Vector3.RIGHT, -0.12)
 	elif kind == "litter":
-		# in der Sänfte: auf dem Sitz in Höhe der Tragstangen, leicht zurückgelehnt
-		_body_root.position = Vector3(0, 0.12, 0.1)
-		_body_root.basis = Basis(Vector3.RIGHT, -0.12)
+		# in der Sänfte: Unterseite der Figur auf dem Kissen (0.9.26 – vorher hing sie unter dem Sitz durch),
+		# leicht zurückgelehnt, Kopf unter dem Baldachin
+		_body_root.position = Vector3(0, LITTER_LIFT, 0.04)
+		_body_root.basis = Basis(Vector3.RIGHT, -0.1)
 	_stack_root.visible = kind == ""
 	_tool_node.visible = kind == ""
 	for h in _hands:
 		h.visible = kind != "bench"
-	_label.position.y = 1.6 if kind == "bench" else 2.25
+	_label.position.y = 1.6 if kind == "bench" else (2.25 + LITTER_LIFT + 0.3 if kind == "litter" else 2.25)
 
 func show_label(on: bool) -> void:
 	if _label:
@@ -260,7 +263,11 @@ func _process(delta: float) -> void:
 	_rep = maxf(0.0, _rep - delta * 2.5)
 	if _station == "bench":
 		return   # die Hände sitzen dann an der Hantelstange (WorldObjectView)
-	if _station in ["sit", "litter"]:
+	if _station == "litter":
+		for i in _hands.size():   # Hände auf den Armlehnen
+			_hands[i].position = Vector3((i * 2 - 1) * 0.44, 0.4, -0.12)
+		return
+	if _station == "sit":
 		for i in _hands.size():
 			_hands[i].position = Vector3((i * 2 - 1) * 0.34, 0.62, -0.32)
 		return

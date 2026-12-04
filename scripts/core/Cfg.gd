@@ -3,7 +3,7 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.25"
+const GAME_VERSION := "0.9.26"
 const SAVE_VERSION := 8
 const NET_PROTOCOL := 39
 
@@ -243,6 +243,12 @@ const LITTER_BEARERS := 4             # [V] vier Träger
 ## Plätze der Träger an den Tragstangen (lokal, vorn ist −z) [A]
 const LITTER_POLES := [Vector3(-0.55, 0, -1.6), Vector3(0.55, 0, -1.6), Vector3(-0.55, 0, 1.6), Vector3(0.55, 0, 1.6)]
 const LITTER_READY_DIST := 1.5        # [A] so nah müssen die Träger an ihren Plätzen stehen, bevor es losgeht
+## Sitzhaltung (nur Anzeige, eigenes Modell): Kissen-Oberkante 1,02, Baldachin-Unterkante 3,17;
+## die Figur (Unterseite 0,035, Kopfmitte 1,5, Kopftuch bis +0,37) wird so weit angehoben.
+const LITTER_CUSHION_TOP := 1.02
+const LITTER_CANOPY_Y := 3.2          # Mitte der Baldachinplatte (0,06 dick)
+const LITTER_SEAT_LIFT := 0.98
+const LITTER_EYE := 2.5               # Augenhöhe in der Sänfte (Ego-Kamera und Zielen)
 const CONGA_RANGE := 10.0             # [A] m: so weit hören die Shabti die Trommel
 const CONGA_GAP := 1.5                # [A] m Abstand in der Polonaise
 const CONGA_SPEED := 5.0              # [A] m/s

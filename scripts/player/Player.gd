@@ -447,6 +447,8 @@ func _update_litter_pose() -> void:
 	_riding = r
 	if avatar and _station_kind == "":
 		avatar.set_station("litter" if r else "")
+	if _station_kind == "":
+		head.position = Vector3(0, Avatar.LITTER_EYE if r else 1.62, 0)   # Augen dort, wo der Kopf auf dem Sitz ist
 	if not r and is_multiplayer_authority():
 		global_position += global_transform.basis.x * 1.4
 		velocity = Vector3.ZERO

@@ -1,6 +1,16 @@
 # Entwicklungsstand
 
-**Version 0.9.25 · 04.12.2026 · Modellvorschau beim Bauen mit dem Hammer**
+**Version 0.9.26 · 04.12.2026 · Sitzhaltung in der Prunksänfte**
+
+## Neu in 0.9.26 (getestet)
+- **Prunksänfte:** Die Figur sitzt jetzt auf dem Kissen. Vorher hing ihr Unterkörper unter der Sitzfläche durch (in der Third-Person-Sicht zu sehen).
+  - Der Baldachin sitzt höher (2,66 → 3,2), damit der Kopf darunter passt. Die Hände liegen auf den Armlehnen, und das Namensschild steht über dem Kopf.
+  - Die Ego-Kamera und das Zielen beginnen in der Sänfte auf Augenhöhe der sitzenden Figur (2,5 statt 1,62).
+  - Die Werte stehen in `Cfg.LITTER_*` [A, eigenes Modell].
+- Screenshot-Hilfe `--litter 1 --ride 1 --tp 1|2`.
+- Neuer Test `tools\nettest8.ps1`: Host und 7 Gäste treten unter Windows bei, alle sehen 8 Spieler.
+- `CLAUDE.md` steht jetzt in der `.gitignore` und ist nicht mehr im Git (die Datei bleibt lokal erhalten).
+- Es ändert sich nur die Anzeige: Protokoll 39 und Spielstand-Version 8 bleiben gleich.
 
 ## Neu in 0.9.25 (getestet)
 - **Bauen mit dem Hammer:** Nach der Wahl eines Bauplans zeigt die Vorschau das echte Modell durchscheinend am Bauort, statt eines Kastens. Blau heißt „hier baubar“, rot heißt blockiert oder zu wenig Münzen.
@@ -766,7 +776,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Es gibt keine Taste zum Stummschalten, nur den Regler im Menü (Bericht 0.9.3).
 - Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
-- Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. In der Third-Person-Sicht stecken die geraden Beine der Figur unter der Sitzfläche.
+- Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
 - `tools\build.ps1` bricht bei Exportfehlern nicht ab. Nach dem Bauen den Zeitstempel der EXE prüfen.
 
@@ -790,8 +800,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.25):
-- 627/627 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.26):
+- 631/631 Logik-Tests
 - 194/194 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

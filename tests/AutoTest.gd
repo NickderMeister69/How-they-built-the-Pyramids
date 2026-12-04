@@ -1242,7 +1242,7 @@ func _host_on_client_left(_id: int) -> void:
 var _max_roster := 0
 func _join_only() -> void:
 	if world.is_server():
-		for i in 40:
+		for i in 80:   # 40 s: sieben Gäste laden gleichzeitig
 			await wait(0.5)
 			_max_roster = maxi(_max_roster, world.roster.size())
 		print("HOST_MAX_ROSTER %d placed=%d" % [_max_roster, world.state.placed_count])

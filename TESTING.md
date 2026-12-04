@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.26)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 631/631, Ladeprüfung 0 Fehler. Neu `_litter0926_tests`: Figur sitzt auf dem Kissen, Kopf unter dem Baldachin, Ego-Augenhöhe passt |
+| 2-Instanzen-Netzwerktest | ✅ 194/194 Client, Prüfsummen identisch (72965797), `fails=0` (vor der Änderung ebenfalls 194/194, 3599204388) |
+| 8-Spieler-Test (neu: `tools\nettest8.ps1`) | ✅ Host + 7 headless Gäste unter Windows: `HOST_MAX_ROSTER 8`, jeder Gast `roster=8 players=8`, keine Fehlermeldungen |
+| Screenshot | ✅ `build\shots\saenfte026a.png` (vorher: Schurz hängt unter dem Sitz), `saenfte026b.png` (von hinten) und `saenfte026c.png` (von vorne): Figur sitzt auf dem Kissen, Kopf unter dem Baldachin (`--litter 1 --ride 1 --tp 1/2`) |
+| Nicht geprüft | Beitritt über das Internet von einem zweiten PC (Router, UPnP, Firewall). Alle Tests laufen auf einem PC über 127.0.0.1 |
+
 ## Testbericht – 04.12.2026 (Version 0.9.25)
 
 | Test | Ergebnis |

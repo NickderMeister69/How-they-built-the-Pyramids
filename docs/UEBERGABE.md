@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 – 0.9.26 fertig und von Claude committet)
+- 0.9.26 = Sitzhaltung in der Prunksänfte (Figur auf dem Kissen, Baldachin höher, Ego-Augenhöhe 2,5; `Cfg.LITTER_*`). Neu: `tools\nettest8.ps1` (Host + 7 Gäste, headless, ~1 Min.). `CLAUDE.md` ist auf Nicks Wunsch in der `.gitignore` und nicht mehr im Git, liegt aber weiter lokal.
+- **Als Nächstes:** Videoauswertung ab 07.12.2026 nach `docs/PLAN_VIDEOAUSWERTUNG.md`. Ein Beitritt über das Internet von einem zweiten PC aus ist nicht automatisch prüfbar; das muss Nick mit einem Freund testen.
+
 ## Stand (04.12.2026 – 0.9.25 fertig und von Claude committet)
 - 0.9.25 = Modellvorschau auch beim Bauen mit dem Hammer (blau/rot, `WorldState.new_object_data`, `PlayerInteraction.ghost_shown`). Logik 627/627, Netzwerk 194/194, EXE 0.9.25.0, Bericht `docs/BERICHT_0.9.25.md`, Screenshots `build\shots\hammer025.png` / `hammer025b.png` (`--tool 3 --plan polierrad [--coins 5000]`).
 - **Als Nächstes (ohne Videobelege möglich):** Beine der Figur in der Prunksänfte (Third Person). Videoauswertung nächste Woche nach `docs/PLAN_VIDEOAUSWERTUNG.md`.
