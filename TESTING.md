@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.30)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 672/672, Ladeprüfung 0 Fehler. Neu: `_kiln0930_tests` (13 Prüfungen: Videowerte 6/7/17/52 U/min, Kurbel → Ofen 8 U/min, 2,4 s je Ziegel, 32 Belastung, Tooltip, in 12,5 s fünf statt vier Ziegel) |
+| 2-Instanzen-Netzwerktest | ✅ 196/196 Client, Prüfsummen identisch (3892909148), `fails=0` |
+| Build | ✅ EXE 0.9.30.0 |
+| Netzwerktest mit der EXE | ✅ 196/196, Prüfsummen identisch (3313552516), `fails=0` |
+| Screenshot | – nur Tooltip-Text geändert, kein neues Modell |
+
 ## Testbericht – 04.12.2026 (Version 0.9.29)
 
 | Test | Ergebnis |

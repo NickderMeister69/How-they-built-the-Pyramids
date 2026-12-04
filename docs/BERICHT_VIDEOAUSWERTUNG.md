@@ -40,7 +40,7 @@ Die Rohberichte und Standbilder liegen nur lokal unter `build\video_frames\rest\
 ## Offen – Entscheidung von Nick nötig
 1. **Wagen/Karren:** Das Original hat einen Wagen für 60 × 1,3 mit 30 Ziegeln und Upgrades (60 Ziegel für 150, Räder ×1,08 für 300). Unser Karren funktioniert anders. Angleichen oder so lassen?
 2. **Upgrade-Stufen** für Lagerhaus (400 → 1.000 für 800), Polierstein (Behälter ×2, Schrubbzeit 0,35 → 0,28 s, Mannschaft 2), Tontrichter (40 kg, 0,45 s, 4,5 m) und Lehmhaufen (80 kg). Das sind neue Upgrade-Reihen, aber die Werte sind belegt.
-3. **Fayenceofen mit Welle:** Im Original läuft er mit Wellenkraft schneller, bis ×2 bei 32 U/min, bei 4 Belastung je U/min.
+3. ~~**Fayenceofen mit Welle**~~ – umgesetzt in 0.9.30 (1 + U/min ÷ 32, höchstens ×2, 4 Belastung je U/min).
 4. **Shabti am Polierstein** sitzen im Original auf Ziegelstufen [B]. Bei uns stehen sie (Arbeitsbewegung seit 0.9.28).
 
 ## Nicht gefunden (bleibt [A])

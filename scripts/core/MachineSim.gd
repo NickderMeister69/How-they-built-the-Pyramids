@@ -90,6 +90,10 @@ static func crew_bonus(ws: WorldState, oid: int) -> float:
 static func polierrad_tempo(ws: WorldState, oid: int) -> float:
 	return crew_bonus(ws, oid) + PowerSim.rpm_of(ws, oid) * Cfg.POLIERRAD_RPM_TEMPO
 
+## Fayenceofen mit Welle [V vI]: 1 + U/min / 32, ab 32 U/min doppelt so schnell; ohne Welle ×1.
+static func kiln_shaft_mult(rpm: float) -> float:
+	return 1.0 + clampf(rpm, 0.0, Cfg.GLASUROFEN_RPM_FULL) / Cfg.GLASUROFEN_RPM_FULL
+
 static func seconds_per_brick(ws: WorldState, oid: int) -> float:
 	return _raw_spb(ws, oid) / ws.refine_mult()
 
@@ -102,7 +106,7 @@ static func _raw_spb(ws: WorldState, oid: int) -> float:
 		"glasurofen":
 			# Mannschaft beschleunigt [A], der Ofen brennt aber auch allein
 			var boon := Cfg.BOON_KILN_MULT if ws.boon_on("segen_ra") else 1.0
-			return float(level_value(o, "zeit")) / (1.0 + crew_bonus(ws, oid)) / boon
+			return float(level_value(o, "zeit")) / (1.0 + crew_bonus(ws, oid)) / boon / kiln_shaft_mult(PowerSim.rpm_of(ws, oid))
 		"druckpresse":
 			var rpm := PowerSim.rpm_of(ws, oid)
 			return INF if rpm <= 0.0 else Cfg.PRESSE_TIME_16 * 16.0 / rpm / float(level_value(o, "speed"))
@@ -275,6 +279,13 @@ static func status_lines(ws: WorldState, oid: int) -> Array:
 				lines.append("Wellenkraft %s U/min" % PowerSim._n(PowerSim.rpm_of(ws, oid)))
 		"glasurofen":
 			lines.append("Brennt alle %s s einen Ziegel" % PowerSim._n(spb))
+			var krpm := PowerSim.rpm_of(ws, oid)
+			if krpm > 0.0:
+				lines.append("Welle %s U/min → Tempo ×%s · braucht %s Belastung" % [PowerSim._n(krpm), PowerSim._n(kiln_shaft_mult(krpm)), PowerSim._n(krpm * float(Cfg.POWER_USE.glasurofen))])
+			elif bool(ws.power.get("o", {}).get(oid, [0, 0, 0, 0])[3]):
+				lines.append("Welle überlastet – brennt ohne Antrieb weiter")
+			else:
+				lines.append("Ohne Welle · mit Antrieb brennt er schneller")
 			var n := mini(PowerSim._shabti_at(ws, oid).size(), seats(o))
 			if n > 0:
 				lines.append("Mannschaft %d / %d · +%d %%" % [n, seats(o), int(round(crew_bonus(ws, oid) * 100.0))])

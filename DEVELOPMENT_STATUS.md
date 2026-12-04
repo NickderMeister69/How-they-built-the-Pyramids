@@ -1,5 +1,14 @@
 # Entwicklungsstand
 
+**Version 0.9.30 · 04.12.2026 · Fayenceofen mit Welle**
+
+## Neu in 0.9.30 (getestet)
+- **Der Fayenceofen lässt sich per Welle beschleunigen** [V vI 0:49:54–0:53:54]. Ohne Antrieb brennt er wie bisher alle 3,0 s einen Ziegel. Mit Welle wird er um den Faktor 1 + U/min ÷ 32 schneller; ab 32 U/min ist er doppelt so schnell. Er braucht 4 Belastung je U/min.
+  - Die Formel trifft alle Videowerte: 6 U/min → 2,53 s, 7 U/min → 2,46 s, 17 U/min → ×1,53.
+  - Bei Überlast brennt er ohne Antrieb weiter.
+- Der Tooltip zeigt jetzt „ohne Welle“, „Welle … → Tempo ×…“ oder „überlastet“.
+- Protokoll 41 → 42.
+
 **Version 0.9.29 · 04.12.2026 · Werte aus der großen Videoauswertung**
 
 ## Neu in 0.9.29 (getestet)
@@ -794,7 +803,6 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 18. **Aus der Videoauswertung 0.9.29, noch zu entscheiden (Nick):**
     - Wagen/Karren: Im Original kostet der Wagen 60 × 1,3, fasst 30 Ziegel, Upgrades 60 Ziegel (150) und Räder ×1,08 (300). Unser Karren ist anders gebaut.
     - Upgrades Lagerhaus (400 → 1.000 für 800), Polierstein (Behälter ×2, Schrubbzeit 0,35 → 0,28 s, Mannschaft 2), Tontrichter (40 kg, 0,45 s, 4,5 m), Lehmhaufen (80 kg).
-    - Glasurofen mit Welle (bis ×2 bei 32 U/min, 4 Belastung je U/min).
     - Eigenschaften rund um Wurfmaschinen („Eye of Horus“, „Gun-Shy“) bleiben draußen, solange Shabti keine Wurfmaschinen bedienen.
 9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). ~~Freunde direkt aus der Hand bedienen~~: seit 0.9.21 wie bei der Kiste [A, belegt nur für die Kiste].
 
@@ -839,7 +847,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.29):
-- 659/659 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.30):
+- 672/672 Logik-Tests
 - 196/196 Netzwerk-Checks (Client), Prüfsummen identisch, ebenso mit der fertigen EXE
 - 8-Spieler-Test (Stand 0.9.26)

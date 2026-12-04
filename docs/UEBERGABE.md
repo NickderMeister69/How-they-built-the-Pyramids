@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 nachts – 0.9.30 fertig und committet)
+- 0.9.30 = Fayenceofen mit Welle (`MachineSim.kiln_shaft_mult`, `Cfg.GLASUROFEN_RPM_FULL`), Protokoll 42. Logik 672/672, Netzwerk 196/196, EXE-Test 196/196.
+- **Als Nächstes:** Die übrigen offenen Punkte aus `docs/BERICHT_VIDEOAUSWERTUNG.md`: Wagen, Upgrade-Reihen, Sitzen am Polierstein. Zuerst Nick fragen, ob der Wagen angeglichen werden soll.
+
 ## Stand (04.12.2026 spätabends – 0.9.29 fertig, Videoauswertung abgeschlossen)
 - 0.9.29 = Werte aus der großen Videoauswertung:
   - Preise mit Faktor (Schleifrad, Ritzbank, Fayenceofen, Ziegelspeicher, Handkurbel, Ziegelblide)

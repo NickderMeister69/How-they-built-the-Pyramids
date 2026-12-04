@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.29"
+const GAME_VERSION := "0.9.30"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 41   # 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 42   # 0.9.30: Fayenceofen hängt an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -340,9 +340,9 @@ const PLANS := {
 	"schreiberbank": {"name": "Ritzbank", "cat": "veredeln", "cost": 900, "step": 0, "mult": 1.35, "unlock": 1500,   # [V vI 0:49:06 1.215 bei 1] → ×1,35 [B]; frei ab 1.500 [V v3 0:16:36]
 		"short": "Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert.",
 		"desc": "Leg einen Lehmziegel auf (Linksklick) und schnitz ihn: E gedrückt halten und die Maus bewegen. Geschnitzte Ziegel zahlen auf der Pyramide dreifach. Ein Shabti an der Bank schnitzt von selbst."},
-	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 2601, "grid": true,   # [V v5 0:54:38 2.000 bei 0, v5 1:42 2.800 (bei 1)] → ×1,4 [B]
+	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 2601, "grid": true, "power": true,   # [V v5 0:54:38 2.000 bei 0, v5 1:42 2.800 (bei 1)] → ×1,4 [B]; Welle optional seit 0.9.30
 		"short": "Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert.",
-		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen."},
+		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen. Er brennt auch ohne Antrieb; eine Welle macht ihn schneller, bei 32 U/min doppelt so schnell (4 Belastung je U/min)."},
 	"druckpresse": {"name": "Musterpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
 		"short": "Prägt Ziegeln per Wellenkraft im Takt ein Muster ein.",
 		"desc": "Drückt jedem Lehmziegel eine Hieroglyphenreihe ein – bei 16 U/min einen alle 10 s. Läuft nur mit Welle und gibt geschnitzte Ziegel (×3) aus."},
@@ -620,7 +620,7 @@ const POWER_SOURCES := {
 	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
 }
 ## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
-const POWER_USE := {"tonschoepfer": 10.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]; Schlammrad [V „Braucht 72 Belastung“ bei 12 U/min]; Tonschöpfer [A aus V „braucht 210 Belastung“ bei 21 U/min]
+const POWER_USE := {"tonschoepfer": 10.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0, "glasurofen": 4.0}  # Fayenceofen [V „Takes 24 stress“ bei 6 U/min, 28 bei 7]; Wiegesieb [V 48 bei 8 U/min]; Schlammrad [V „Braucht 72 Belastung“ bei 12 U/min]; Tonschöpfer [A aus V „braucht 210 Belastung“ bei 21 U/min]
 const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
 	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
 const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]
@@ -664,7 +664,8 @@ const GLASUROFEN_TIME := [3.0, 2.0, 1.5, 1.0]         # s pro Ziegel [V 3 → 2 
 const GLASUROFEN_TIME_COST := [2000, 5000, 10000]     # [V 2.000, A]
 const GLASUROFEN_CHARGE := [20, 30, 45, 60]           # Eingang [V 20 → 30 für 1.500; A Rest]
 const GLASUROFEN_CHARGE_COST := [1500, 3500, 7000]    # [V 1.500, A]
-const GLASUROFEN_OUT_MULT := 3                        # [V 20 → 60 auf Stufe 1, A gleiches Verhältnis]
+const GLASUROFEN_RPM_FULL := 32.0                     # [V vI 0:51:36–0:53:54: 6 U/min ×1,19, 7 ×1,22, 17 ×1,53, „max at 32 rpm“ ×2] → Tempo 1 + U/min / 32
+const GLASUROFEN_OUT_MULT := 3                       # [V 20 → 60 auf Stufe 1, A gleiches Verhältnis]
 const GLASUROFEN_SEATS := [2, 3]                      # [V „2 seats → 3 Plätze“]
 const GLASUROFEN_SEAT_COST := [4000]                  # [V]
 # Druckerpresse [V v2 0:58:22–0:58:30: Fächer 12/12, Menü LEVEL 1/5]

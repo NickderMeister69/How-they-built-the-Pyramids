@@ -178,7 +178,44 @@ func _initialize() -> void:
 	_litter0926_tests()
 	_act0928_tests()
 	_video0929_tests()
+	_kiln0930_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.30: Fayenceofen mit Welle [V vI 0:49:54–0:53:54]
+func _kiln0930_tests() -> void:
+	print("\n== Fayenceofen mit Welle (0.9.30) ==")
+	check(is_equal_approx(MachineSim.kiln_shaft_mult(0.0), 1.0), "Ohne Welle ×1")
+	check(absf(3.0 / MachineSim.kiln_shaft_mult(6.0) - 2.53) < 0.01, "6 U/min: 2,53 s je Ziegel [V]")
+	check(absf(3.0 / MachineSim.kiln_shaft_mult(7.0) - 2.46) < 0.01, "7 U/min: 2,46 s je Ziegel [V]")
+	check(absf(MachineSim.kiln_shaft_mult(17.0) - 1.53) < 0.01, "17 U/min: ×1,53 [B]")
+	check(is_equal_approx(MachineSim.kiln_shaft_mult(52.0), 2.0), "52 U/min: höchstens ×2 (voll bei 32) [V]")
+	check(bool(Cfg.PLANS.glasurofen.get("power", false)) and is_equal_approx(float(Cfg.POWER_USE.glasurofen), 4.0), "Ofen hängt an der Welle, 4 Belastung je U/min [V 24 bei 6]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Ofen 0.9.30")
+	var j := int(round((PowerSim.WorldBuilder_BANK_Z + 3.0 - ws.layout.center.z) / Cfg.BRICK)) + 6
+	var kurbel := ws.add_object("handkurbel", BeltSim.tile_center(ws, BeltSim.key(-20, j, 0)), 0.0)
+	for i in range(-19, -15):
+		PowerSim.add_piece(ws, BeltSim.key(i, j, 0), "welle", 1)
+	var ofen := ws.add_object("glasurofen", BeltSim.tile_center(ws, BeltSim.key(-15, j, 0)), 0.0)
+	PowerSim.solve(ws)
+	var t0 := MachineSim.seconds_per_brick(ws, ofen)
+	check(PowerSim.rpm_of(ws, ofen) == 0.0 and absf(t0 - 3.0) < 0.01, "Ofen ohne Kurbeln: 3,0 s je Ziegel (%s)" % t0)
+	check(MachineSim.status_lines(ws, ofen)[2].begins_with("Ohne Welle"), "Tooltip: ohne Welle")
+	_psim(ws, 0.5, kurbel)
+	var rpm := PowerSim.rpm_of(ws, ofen)
+	check(absf(rpm - 8.0) < 0.01, "Kurbel treibt den Ofen mit 8 U/min (%s)" % rpm)
+	check(absf(MachineSim.seconds_per_brick(ws, ofen) - 2.4) < 0.01, "8 U/min: 3,0 / 1,25 = 2,4 s je Ziegel")
+	check(absf(float(ws.power.o[ofen][1]) - 32.0) < 0.01, "braucht 32 Belastung (4 × 8)")
+	check(MachineSim.status_lines(ws, ofen)[2].begins_with("Welle 8 U/min"), "Tooltip zeigt Welle und Tempo")
+	# brennt tatsächlich schneller: 10 polierte Ziegel, 12 s
+	for i in 10:
+		(ws.objects[ofen].inp as Array).append(Cfg.MAT_POLISHED)
+	for i in 125:
+		ws.objects[kurbel].crank_until = ws.play_time + 1.0
+		ws.tick(0.1)
+		PowerSim.solve(ws)
+		MachineSim.tick(ws, 0.1)
+	check((ws.objects[ofen].out as Array).size() == 5, "Mit Welle in 12,5 s fünf Ziegel statt vier (%d)" % (ws.objects[ofen].out as Array).size())
 
 ## 0.9.29: Werte aus der Videoauswertung (Preise, Perlbrause, Eigenschaft Wasserscheu)
 func _video0929_tests() -> void:
