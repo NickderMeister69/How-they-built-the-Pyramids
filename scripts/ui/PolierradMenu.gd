@@ -68,6 +68,11 @@ func _refresh() -> void:
 			var n := mini(PowerSim._shabti_at(world.state, oid).size(), 2)
 			_center(Ui.label("Mannschaft %d/2 · %d frei" % [n, 2 - n], 16))
 			_center(Ui.label("Shabti in der Mannschaft treiben ihn dauerhaft an – trag einen her und Linksklick auf den Lehmbagger. Ohne Mannschaft: E treibt ihn %d s lang an." % int(Cfg.TONSCHOEPFER_DRIVE_S), 14, Color(0.35, 0.25, 0.15)))
+		elif o.type == "schlammrad":
+			# feste 2 Läufer [V „setz zwei Shabti ein, für 4x so viel Lehm“]
+			var n := mini(PowerSim._shabti_at(world.state, oid).size(), Cfg.SCHLAMMRAD_RUNNERS)
+			_center(Ui.label("Läufer %d/%d · %d frei" % [n, Cfg.SCHLAMMRAD_RUNNERS, Cfg.SCHLAMMRAD_RUNNERS - n], 16))
+			_center(Ui.label("Es schöpft auch allein. Zwei Shabti als Läufer holen viermal so viel – trag einen her und Linksklick aufs Rad. E: selbst %d s lang darin laufen." % int(Cfg.TONSCHOEPFER_DRIVE_S), 14, Color(0.35, 0.25, 0.15)))
 		_center(Ui.label(FOOT, 12, Color(0.45, 0.35, 0.25)))
 		return
 	var crew := PowerSim._shabti_at(world.state, oid)

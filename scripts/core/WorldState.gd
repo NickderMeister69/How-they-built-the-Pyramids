@@ -104,7 +104,7 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 		"ziegeltribok", "taubenschlag":
 			o["bricks"] = []
 			o["fired"] = 0.0
-		"tonschoepfer":
+		"tonschoepfer", "schlammrad":
 			o["acc"] = 0.0        # Ton im Trog (g)
 			o["wt"] = 0.0         # Zeit seit dem letzten Wurf
 			o["dv"] = 0.0         # Fahrer-Faktor (Shabti/Spieler), vom Server gepflegt

@@ -609,6 +609,12 @@ func _power_run() -> void:
 		if int(m.state) != WorldState.MOLD_EMPTY or int(m.clay) > 0:
 			poured += 1
 	check(poured >= 1, "Schlammschöpfrad hat Lehm in die Formen geschleudert (%d)" % poured)
+	# 0.9.22: selbst im Schlammrad laufen (E) und Upgrade kaufen (F)
+	world.req_crank.rpc_id(1, wheel)
+	await wait(0.6)
+	check(float(world.state.objects[wheel].get("crank_until", 0.0)) > world.state.play_time - 1.0 and absf(float(world.state.objects[wheel].get("dv", 0.0)) - 2.5) < 0.01,
+		"Gast läuft im Schlammrad: Läufer-Faktor ×2,5 kommt an (%s)" % str(world.state.objects[wheel].get("dv", 0.0)))
+	check(world.state.objects[wheel].has("up") and "Läufer" in str(PowerSim.dredger_lines(world.state, wheel)), "Schlammrad hat Upgrades und Läufer-Zeile beim Gast")
 	var mid := BeltSim.key(-28, j, 0)
 	world.req_shaft_remove.rpc_id(1, mid)
 	await wait(0.3)

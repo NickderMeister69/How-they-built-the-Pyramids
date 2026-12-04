@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.22)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 615/615, Ladeprüfung 0 Fehler. Neu `_mudwheel0922_tests` (13 Prüfungen): Stufe bis 11 und 2 Läufer, Startwerte, 250 g/s ohne Welle, 5 kg in 20 s, Welle 12 U/min ×2,12, langsame Welle bremst nicht, ein/zwei/drei Läufer, E zählt als Läufer, Schöpfleistung ×2,6, nur Formen statt Lehmtrichter, im Landesinneren nichts, alter Spielstand auf Stufe 1 |
+| 2-Instanzen-Netzwerktest | ✅ 193/193 Client, Prüfsummen identisch (2206224993), `fails=0`. Neu: Gast läuft im Schlammrad (Läufer-Faktor ×2,5 kommt an), Upgrades und Läufer-Zeile beim Gast. Der erste Lauf scheiterte, weil das Regal außerhalb der Wurfweite stand. Behoben, indem die Wurfweite wieder ab dem Radrand zählt (+1,5 m wie vor 0.9.22). |
+| Screenshot | ✅ `build\shots\schlammrad022.png` (`--mudwheel 1`): Tooltip „Stufe 1/11“, Trog, „Schöpft 15 kg Lehm pro Minute“, Läufer 0/2, E selbst laufen, F Upgrades. Die falsche rote Zeile „Noch kein Antrieb“ war zu sehen und ist entfernt. Danach liefen die Logiktests erneut mit 615/615. |
+| EXE | ✅ 0.9.22.0 gebaut |
+| Nicht automatisch getestet | Upgrade-Menü (F) des Schlammrads von Hand, Shabti als Läufer im echten Spiel |
+
 ## Testbericht – 03.12.2026 (Version 0.9.21)
 
 | Test | Ergebnis |

@@ -57,4 +57,12 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Wurfweite | Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter. | 3,5 m → 4,5 m → 6 m | 600 / 1.200 |
 | Wurftakt | Pause zwischen zwei Würfen aus dem Kasten. | 0,4 s → 0,3 s → 0,1 s | 1.000 / 3.000 |
 
-Erzeugt aus den Spieldaten, Version 0.9.21 (`tools\docs.ps1`). Nicht von Hand ändern.
+## Schlammschöpfrad
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Schöpfleistung | Wie viel Lehm es schöpft (×1 = 250 g/s wie gekauft). | ×1 → ×1,6 → ×2,6 → ×3,6 → ×4,6 | 800 / 2.000 / 3.500 / 5.500 |
+| Trog | So viel geschöpfter Lehm wartet darin auf den nächsten Wurf. | 12 kg → 24 kg → 36 kg | 400 / 900 |
+| Wurfweite | Bis zu dieser Entfernung erreicht sein Lehm die Formen. | 3,5 m → 4,5 m → 5,5 m | 300 / 700 |
+| Wurftakt | Pause zwischen zwei Würfen aus dem Trog. | 0,6 s → 0,4 s → 0,3 s | 600 / 1.400 |
+
+Erzeugt aus den Spieldaten, Version 0.9.22 (`tools\docs.ps1`). Nicht von Hand ändern.

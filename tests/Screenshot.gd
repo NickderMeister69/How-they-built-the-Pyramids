@@ -272,6 +272,15 @@ func _run() -> void:
 		ws.add_object("rack", Vector3(-24, 0, -96.5), 0.0)
 		ws.rebuild_caches()
 		world._apply_full_state()
+	if args.has("mudwheel") and world.is_server():
+		# 0.9.22: Schlammschöpfrad am Ufer mit halbvollem Trog und Formenregal daneben
+		var ws2: WorldState = world.state
+		var mw := ws2.add_object("schlammrad", Vector3(-10, 0, -100), 0.0)
+		ws2.objects[mw].acc = 6000.0
+		ws2.objects[mw].dv = 1.0
+		ws2.add_object("rack", Vector3(-7, 0, -100), 0.0)
+		ws2.rebuild_caches()
+		world._apply_full_state()
 	if args.has("hut") and world.is_server():
 		# Schattenhütte mit zwei sitzenden Figuren (Öffnung zur Kamera)
 		var hp := Vector3(-4.0, 0, -96.0)

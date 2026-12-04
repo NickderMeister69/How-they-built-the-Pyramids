@@ -173,9 +173,61 @@ func _initialize() -> void:
 	_provision0918_tests()
 	_traits0919_tests()
 	_serve0921_tests()
+	_mudwheel0922_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 ## 0.9.21: Kiste oder Tablett in den Händen – Freund bedienen, selbst trinken [V vI 0:47:40]
+## 0.9.22: Schlammschöpfrad nach Video (schöpft allein, Läufer ×4, Welle optional, vier Upgrades)
+func _mudwheel0922_tests() -> void:
+	print("\n== Schlammschöpfrad nach Video (0.9.22) ==")
+	check(MachineSim.max_level("schlammrad") == 11 and MachineSim.slots({"type": "schlammrad"}) == 2, "Schlammrad: Stufe bis 11, 2 Läuferplätze [V „LEVEL 2/11“, „zwei Shabti“]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Rad")
+	var rid := ws.add_object("schlammrad", Vector3(-30, 0, WorldBuilder.BANK_Z + 3.0), 0.0)
+	var o: Dictionary = ws.objects[rid]
+	check(int(MachineSim.level_value(o, "trog")) == 12 and float(MachineSim.level_value(o, "weite")) == 3.5 and float(MachineSim.level_value(o, "takt")) == 0.6,
+		"Frisch gebaut: Trog 12 kg, 3,5 m, Wurf alle 0,6 s [V]")
+	check(is_equal_approx(PowerSim.dredger_rate(ws, rid), 250.0), "Ohne Welle und ohne Läufer: 250 g/s = 15 kg/min [V]")
+	_dsim(ws, 20.0)
+	check(absf(float(o.acc) - 5000.0) < 100.0, "In 20 s kommen rund 5 kg in den Trog (%d g)" % int(o.acc))
+	ws.power = {"o": {rid: [12.0, 72.0, 256.0, 0]}}
+	check(absf(PowerSim.dredger_rate(ws, rid) - 250.0 * 12.0 / Cfg.SCHLAMMRAD_RPM_X1) < 0.5 and "×2,1" in str(PowerSim.dredger_lines(ws, rid)),
+		"Welle 12 U/min → ×2,12 [V „12 U/min ×2.12“]")
+	ws.power = {"o": {rid: [2.0, 12.0, 64.0, 0]}}
+	check(is_equal_approx(PowerSim.dredger_rate(ws, rid), 250.0), "Eine langsame Welle bremst es nicht [A]")
+	ws.power = {}
+	var base := {"name": "L", "tier": 1, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "job": rid,
+		"pos": (o.pos as Vector3) + Vector3(1, 0, 0), "carried_by": "", "strike": false, "wxp": 0}
+	ws.shabti[9001] = base.duplicate(true)
+	var f1 := MachineSim.shabti_factor(ws.shabti[9001], "schlammrad")
+	check(is_equal_approx(PowerSim.dredger_drive(ws, rid), 1.0 + 1.5 * f1), "Ein Läufer: ×(1 + 1,5) [A]")
+	ws.shabti[9002] = base.duplicate(true)
+	ws.shabti[9003] = base.duplicate(true)
+	check(is_equal_approx(PowerSim.dredger_drive(ws, rid), 1.0 + 3.0 * f1), "Zwei Läufer: ×4 bei gewöhnlichen Shabti, ein dritter zählt nicht [V „4x so viel“]")
+	ws.shabti.erase(9001)
+	ws.shabti.erase(9002)
+	ws.shabti.erase(9003)
+	o.crank_until = ws.play_time + Cfg.TONSCHOEPFER_DRIVE_S
+	check(is_equal_approx(PowerSim.dredger_drive(ws, rid), 2.5), "Selbst darin laufen (E) zählt wie ein Läufer")
+	o.crank_until = 0.0
+	o.up.dig = 2
+	check(is_equal_approx(PowerSim.dredger_rate(ws, rid), 650.0), "Schöpfleistung Stufe 3: ×2,6 [V]")
+	o.up.dig = 0
+	# wirft nur in Formen, nicht in Lehmtrichter
+	var rack := ws.add_object("rack", (o.pos as Vector3) + Vector3(3.0, 0, 0), 0.0)
+	var hop := ws.add_object("hopper", (o.pos as Vector3) + Vector3(0, 0, -3.0), 0.0)
+	ws.rebuild_caches()
+	_dsim(ws, 30.0)
+	var clay := 0
+	for m in ws.objects[rack].molds:
+		clay += int(m.clay) if int(m.state) == WorldState.MOLD_EMPTY else Cfg.MOLD_CLAY_G
+	check(clay > 0 and int(ws.objects[hop].clay) == 0, "Lehm landet in den Formen, nicht im Lehmtrichter [V „in Formen“] (%d g)" % clay)
+	var inland := ws.add_object("schlammrad", Vector3(-30, 0, WorldBuilder.BANK_Z + 30.0), 0.0)
+	check(PowerSim.dredger_rate(ws, inland) == 0.0, "Weit weg vom Ufer schöpft es nichts")
+	# Alter Spielstand ohne Upgrade-Werte: Stufe 1
+	var old := {"type": "schlammrad", "acc": 2400.0}
+	check(float(MachineSim.level_value(old, "dig")) == 1.0 and int(MachineSim.level_value(old, "trog")) == 12, "Altes Schlammrad ohne Upgrades startet auf Stufe 1")
+
 func _serve0921_tests() -> void:
 	print("\n== Bedienen aus Kiste und Tablett (0.9.21) ==")
 	var ws := WorldState.new()

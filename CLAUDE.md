@@ -51,7 +51,7 @@ Für Teilaufgaben, die ein Hilfsagent übernimmt, immer selbst das günstigste M
 - **haiku:** Suchen und Auflisten (Dateien, Stellen im Code, Texte finden), einfache Zusammenfassungen.
 - **sonnet:** Videoauswertung (Agent `video-auswertung`), Doku-Entwürfe, Prüfen gegen Listen, mittlere Recherchen.
 - **Hauptmodell (ohne `model`):** nur für schwierige Fehlersuche, Architektur oder Reviews, bei denen ein Fehler teuer wäre.
-Kleine Aufgaben mit wenigen Werkzeugaufrufen erledigt die Hauptsitzung selbst, ohne Hilfsagent. Das Modell der Hauptsitzung stellt Nick selbst ein (`/model`), Claude kann es nicht umschalten.
+Kleine Aufgaben mit wenigen Werkzeugaufrufen erledigt die Hauptsitzung selbst, ohne Hilfsagent. Ohne `model` laufen Hilfsagenten auf Sonnet (`CLAUDE_CODE_SUBAGENT_MODEL` in `.claude/settings.json`); für Explore und Plan und für Haiku-Aufgaben `model` trotzdem immer ausdrücklich setzen. Antworten knapp halten, nur relevante Dateien lesen, nichts doppelt einlesen – Tests aber immer vollständig. Das Modell der Hauptsitzung stellt Nick selbst ein (`/model`), Claude kann es nicht umschalten.
 
 **Lange Chats (Wunsch von Nick):** Wird der Chat lang, an der nächsten ruhigen Stelle (Version fertig oder Zwischenstand getestet) von selbst alles sichern: `docs/UEBERGABE.md` (Abschnitt „Stand“ mit den nächsten Schritten) und das Gedächtnis aktualisieren. Dann Nick in einer Zeile sagen: „Gesichert – du kannst jetzt /clear eingeben.“ `/clear` kann nur Nick eintippen, Claude kann es nicht selbst auslösen. Nach einem /clear zuerst `docs/UEBERGABE.md` lesen und dort weitermachen.
 

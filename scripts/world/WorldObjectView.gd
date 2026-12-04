@@ -1508,9 +1508,11 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				"wasserrad":
 					t.sub = "Gratis-Strom am Flussufer · Shabti-Pfleger %d / 2" % PowerSim._shabti_at(ws, oid).size()
 				"schlammrad":
-					t.sub = "Schleudert Ton · %s m" % PowerSim._n(Cfg.SCHLAMMRAD_RANGE)
-					if not PowerSim.near_bank(data.pos, Cfg.SCHLAMMRAD_BANK):
-						t.sub += " · zu weit vom Flussufer"
+					t.sub = "Schöpft Lehm am Ufer und wirft ihn in Formen"
+					t.notes = PowerSim.dredger_lines(ws, oid) + t.notes
+					t.lines.append(["E", "Selbst darin laufen (%d s, zählt wie ein Shabti)" % int(Cfg.TONSCHOEPFER_DRIVE_S)])
+					t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+					MachineModels._upgrade_tip(self, ws, t)
 				"tonschoepfer":
 					t.sub = "Gräbt Ton am Ufer und wirft ihn in Formen und Lehmtrichter"
 					t.notes = PowerSim.dredger_lines(ws, oid) + t.notes

@@ -184,6 +184,13 @@ const UPGRADES := {
 		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter.", "levels": Cfg.TONSCHOEPFER_RANGE, "costs": Cfg.TONSCHOEPFER_RANGE_COST, "fmt": "m"},
 		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Würfen aus dem Kasten.", "levels": Cfg.TONSCHOEPFER_INTERVAL, "costs": Cfg.TONSCHOEPFER_INTERVAL_COST, "fmt": "s"},
 	},
+	# [V v5 2:38:11, LEVEL 2/11] Schlammschöpfrad: vier Werte, Läufer fest 2 Plätze (ShabtiSim.job_slots)
+	"schlammrad": {
+		"dig": {"name": "Schöpfleistung", "text": "Wie viel Lehm es schöpft (×1 = 250 g/s wie gekauft).", "levels": Cfg.SCHLAMMRAD_DIG, "costs": Cfg.SCHLAMMRAD_DIG_COST, "fmt": "mult"},
+		"trog": {"name": "Trog", "text": "So viel geschöpfter Lehm wartet darin auf den nächsten Wurf.", "levels": Cfg.SCHLAMMRAD_TROG_KG, "costs": Cfg.SCHLAMMRAD_TROG_COST, "fmt": "kg"},
+		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht sein Lehm die Formen.", "levels": Cfg.SCHLAMMRAD_REACH, "costs": Cfg.SCHLAMMRAD_REACH_COST, "fmt": "m"},
+		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Würfen aus dem Trog.", "levels": Cfg.SCHLAMMRAD_INTERVAL, "costs": Cfg.SCHLAMMRAD_INTERVAL_COST, "fmt": "s"},
+	},
 }
 const CREW_TEXT := "Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …)."
 

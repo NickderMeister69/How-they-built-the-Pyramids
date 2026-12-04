@@ -1,6 +1,20 @@
 # Entwicklungsstand
 
-**Version 0.9.21 · 03.12.2026 · Kiste und Tablett aus der Hand ausschenken**
+**Version 0.9.22 · 04.12.2026 · Schlammschöpfrad nach Video**
+
+## Neu in 0.9.22 (getestet)
+- **Schlammschöpfrad wie im Original** (Aufgabe 16): Es schöpft am Ufer von selbst 250 g/s, also 15 kg Lehm pro Minute [V], und braucht keine Welle mehr.
+  - Zwei Shabti als Läufer holen viermal so viel [V]. Ein einzelner Läufer gibt ×2,5 [A]. Mit E läuft man selbst darin und zählt wie ein Läufer [A].
+  - Eine Welle macht es schneller: ×U/min / 5,66, also „12 U/min ×2,12“ [V-abgeleitet]. Eine langsamere Welle bremst nicht [A]. Es braucht weiter 6 Belastung je U/min [V 72 bei 12].
+  - Neu sind vier Upgrades mit F (LEVEL bis 11 [V]):
+    - Schöpfleistung ×1 → ×1,6 → ×2,6 [V], Stufen 4–5 [A]
+    - Trog 12 → 24 kg [V]
+    - Wurfweite 3,5 → 4,5 m [V]
+    - Wurftakt 0,6 → 0,4 s [V]
+    - Stufe 3 jeweils [A]. Bekannt sind die Kosten 2.000 / 400 / 300 / 600 [V], der Rest ist [A].
+  - Es wirft nur in Formen, nicht in Lehmtrichter [V „in Formen“].
+  - Der Tooltip zeigt Trog, kg pro Minute, Welle, Läufer und Ziele. Technisch nutzt es den Ablauf des Lehmbaggers (`PowerSim.DIGGERS`).
+- Alte Spielstände: Schlammräder starten auf Upgrade-Stufe 1. Die Wurfweite zählt wie bisher ab dem Radrand (+1,5 m [A]), deshalb laufen bestehende Anlagen weiter.
 
 ## Neu in 0.9.21 (getestet)
 
@@ -720,7 +734,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 14. ~~Spielerdoku veraltet~~: erledigt in 0.9.10, die Doku wird jetzt aus den Spieldaten erzeugt (`tools\docs.ps1`).
 15. ~~Beitreten per Spielcode~~ – **verworfen** (Nick, 03.12.2026: „wenns nicht kostenlos geht dann lass es lieber so“). Ein Code, der das VPN ersetzt, braucht einen Vermittlungsdienst. Der kostenlose Weg wäre Steam-Lobbys, die setzen aber einen kostenpflichtigen Steam-Eintrag voraus. Ein Code ohne Dienst würde nur IP und Port verpacken und das VPN-Problem nicht lösen. Es bleibt bei IP-Adresse, UPnP und notfalls VPN (Tailscale, ZeroTier, Radmin). Wieder aufgreifen, falls das Spiel auf Steam kommt.
 
-16. **Schlammschöpfrad weicht vom Original ab** (gefunden in 0.9.12): Im Original läuft es ohne Welle in der Tongrube, schöpft 250 g/s bzw. „15 kg Lehm pro Minute“, man läuft selbst darin oder setzt zwei Shabti ein „für 4x so viel“ [V vG 1:47:22, v5 2:38:11]; Upgrades Lehmleistung, Trog, Gussweite, Wurfintervall [V v5 2:38:11]. Bei uns braucht es eine Welle (600 g je Umdrehung [A]) und hat keine Upgrades.
+16. ~~**Schlammschöpfrad weicht vom Original ab**~~ – erledigt in 0.9.22. Offen [A]: Wirkung eines einzelnen Läufers, Stufen 4–5 der Schöpfleistung, Stufe 3 der übrigen Werte, ob eine langsame Welle bremst. Alter Text (gefunden in 0.9.12): Im Original läuft es ohne Welle in der Tongrube, schöpft 250 g/s bzw. „15 kg Lehm pro Minute“, man läuft selbst darin oder setzt zwei Shabti ein „für 4x so viel“ [V vG 1:47:22, v5 2:38:11]; Upgrades Lehmleistung, Trog, Gussweite, Wurfintervall [V v5 2:38:11]. Bei uns braucht es eine Welle (600 g je Umdrehung [A]) und hat keine Upgrades.
 
 17. ~~**Bilder im Baumenü**~~ – erledigt in 0.9.16 (alle 62 sichtbaren Baupläne haben ein eigenes Bild).
 
@@ -755,8 +769,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.21):
-- 602/602 Logik-Tests
-- 191/191 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.22):
+- 615/615 Logik-Tests
+- 193/193 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

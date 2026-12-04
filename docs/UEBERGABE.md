@@ -2,7 +2,12 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
-## Stand (03.12.2026 – 0.9.21 fertig, wartet auf Nicks Commit; 0.9.20 ist committet `f1bce55`)
+## Stand (04.12.2026 – 0.9.22 fertig und von Claude committet)
+- 0.9.22 = Schlammschöpfrad nach Video (Aufgabe 16): schöpft ohne Welle 250 g/s, zwei Läufer ×4, Welle ×U/min/5,66, vier Upgrades (F), E selbst laufen. Gleicher Ablauf wie der Lehmbagger (`PowerSim.DIGGERS`). Logik 615/615, Netzwerk 193/193, EXE 0.9.22.0, Bericht `docs/BERICHT_0.9.22.md`, Screenshot `build\shots\schlammrad022.png` (`--mudwheel 1`).
+- **Seit 04.12.2026 darf Claude selbst committen** (ohne Co-Author-Zeile, kein Push).
+- **Als Nächstes:** Schlaf- und Stolper-Haltung der Shabti-Figur. Danach nächste Woche die Videoauswertung nach `docs/PLAN_VIDEOAUSWERTUNG.md`.
+
+## Stand (03.12.2026 – 0.9.21 fertig, committet `7024c73`)
 - 0.9.21 = Kiste/Tablett aus der Hand ausschenken: Freund anschauen + Linksklick reicht ([A] Taste), R trinkt selbst [V], Tragen-Taste setzt ab [V]. `World.req_serve`, `ev_held_obj`, `ev_held_gone`, `PlayerInteraction.friend_in_sight`. Logik 602/602, Netzwerk 191/191, EXE 0.9.21.0, Bericht `docs/BERICHT_0.9.21.md`, Screenshots `build\shots\bedienen021.png` / `bedienen021b.png`.
 - Screenshot-Option neu: `--serve 1` (Kiste in der Hand), `--serve 2` (dazu Freund-Attrappe „Bodo“ vor der Kamera).
 - **Nächste Woche (Nick, 03.12.2026):** restliche Videoauswertung nach `docs/PLAN_VIDEOAUSWERTUNG.md` (etwa 5 Stunden Video, 10 Läufe mit dem Agenten `video-auswertung`/Sonnet, eine gemeinsame Suchliste für alle offenen Punkte).

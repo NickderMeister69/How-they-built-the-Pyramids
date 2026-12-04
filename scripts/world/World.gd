@@ -1580,14 +1580,17 @@ func req_crank(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or not o.type in ["handkurbel", "tretrad", "tonschoepfer"] or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
+	if pname == "" or not o.type in ["handkurbel", "tretrad", "tonschoepfer", "schlammrad"] or not _near(s, o.pos, Cfg.INTERACT_REACH + 2.0):
 		return
 	var was_on := float(o.get("crank_until", 0.0)) > state.play_time
-	if o.type == "tonschoepfer":
-		# [V „treibt es an wie ein Shabti“]: ein Druck auf E treibt ihn eine Weile an
+	if o.type in PowerSim.DIGGERS:
+		# [V „treibt es an wie ein Shabti“ / „Lauf selbst drin“]: ein Druck auf E treibt es eine Weile an
 		o.crank_until = state.play_time + Cfg.TONSCHOEPFER_DRIVE_S
 		_send_obj(oid)   # Gäste brauchen crank_until für den Tooltip
-		ev_toast.rpc_id(s, "Du treibst den Lehmbagger an (%d s) – Shabti in der Mannschaft machen das dauerhaft." % int(Cfg.TONSCHOEPFER_DRIVE_S))
+		if o.type == "schlammrad":
+			ev_toast.rpc_id(s, "Du läufst im Schlammrad (%d s) – zwei Shabti als Läufer machen das dauerhaft." % int(Cfg.TONSCHOEPFER_DRIVE_S))
+		else:
+			ev_toast.rpc_id(s, "Du treibst den Lehmbagger an (%d s) – Shabti in der Mannschaft machen das dauerhaft." % int(Cfg.TONSCHOEPFER_DRIVE_S))
 		ev_sfx.rpc("crank", o.pos)
 		return
 	o.crank_until = state.play_time + Cfg.CRANK_HOLD

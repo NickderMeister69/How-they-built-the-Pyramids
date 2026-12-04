@@ -229,34 +229,20 @@ static func rpm_of(ws: WorldState, oid: int) -> float:
 	return float(p[0])
 
 # --- Maschinen ----------------------------------------------------------------------
+const DIGGERS := ["tonschoepfer", "schlammrad"]
+
 ## Server: Maschinen arbeiten. Gibt geänderte Objekt-IDs zurück.
 static func tick(ws: WorldState, dt: float) -> Array:
 	var changed := []
 	for oid in ws.objects:
 		var o: Dictionary = ws.objects[oid]
-		if o.type == "tonschoepfer":
+		if o.type in DIGGERS:
 			_dredge(ws, oid, dt, changed)
 			continue
 		var rpm := rpm_of(ws, oid)
 		if rpm <= 0.0:
 			continue
 		match str(o.type):
-			"schlammrad":
-				if not near_bank(o.pos, Cfg.SCHLAMMRAD_BANK):
-					continue
-				o.acc = minf(float(o.get("acc", 0.0)) + Cfg.SCHLAMMRAD_G_PER_REV * rpm / 60.0 * dt, 2400.0)
-				if float(o.acc) >= 100.0:
-					for rid in ws.objects:
-						var r: Dictionary = ws.objects[rid]
-						if r.type != "rack" or Vector2(r.pos.x - o.pos.x, r.pos.z - o.pos.z).length() > Cfg.SCHLAMMRAD_RANGE + 1.5:
-							continue
-						var used := ws.pour_into_rack(rid, int(o.acc))
-						if used > 0:
-							o.acc = float(o.acc) - used
-							if not changed.has(rid):
-								changed.append(rid)
-						if float(o.acc) < 100.0:
-							break
 			"zahnradhand":
 				o.acc = minf(float(o.get("acc", 0.0)) + rpm / 60.0 * dt / Cfg.ZAHNRADHAND_REVS_PER_BRICK, 2.0)
 				if float(o.acc) >= 1.0 and _claw(ws, oid, changed):
@@ -266,28 +252,46 @@ static func tick(ws: WorldState, dt: float) -> Array:
 # --- Lehmbagger, intern „tonschoepfer“ (0.9.12) ----------------------------------------------------------------
 ## Fahrer-Faktor: Shabti der Mannschaft und ein Spieler, der ihn mit E angeworfen hat, zählen wie bei
 ## anderen Mannschaften (×1, +0,6) [V „treibt es an wie ein Shabti“, „MANNSCHAFT 0/2“; Gewichte A]. 0 = Leerlauf.
+## Schlammschöpfrad (0.9.22) nutzt denselben Ablauf: schöpft ohne Fahrer, Läufer vervielfachen, Welle optional.
 static func dredger_drive(ws: WorldState, oid: int) -> float:
 	var o: Dictionary = ws.objects[oid]
 	var fs := []
 	var crew := _shabti_at(ws, oid)
-	for i in mini(crew.size(), ShabtiSim.job_slots("tonschoepfer")):
-		fs.append(MachineSim.shabti_factor(crew[i], "tonschoepfer"))
+	for i in mini(crew.size(), ShabtiSim.job_slots(str(o.type))):
+		fs.append(MachineSim.shabti_factor(crew[i], str(o.type)))
 	if float(o.get("crank_until", 0.0)) > ws.play_time:
 		fs.append(1.0)
 	fs.sort()
 	fs.reverse()
+	if o.type == "schlammrad":
+		# [V „zwei Shabti … für 4x so viel“]: je Läufer +1,5 (zwei gewöhnliche = ×4), höchstens zwei zählen
+		var m := 1.0
+		for i in mini(fs.size(), Cfg.SCHLAMMRAD_RUNNERS):
+			m += Cfg.SCHLAMMRAD_RUNNER * float(fs[i])
+		return m
 	var b := 0.0
 	for i in mini(fs.size(), Cfg.POLIERRAD_SEAT_WEIGHT.size()):
 		b += float(fs[i]) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i])
 	return b
 
-## Grabtempo in g/s: 1,2 kg/s bei 16 U/min, linear mit der Drehzahl [V], mal Grabkraft und Fahrer.
+## Tempo durch die Welle: Lehmbagger linear ab 0 [V „16 U/min = ×1“]; Schlammrad ×rpm/5,66 [V „12 U/min ×2.12“],
+## ohne oder mit langsamer Welle ×1, weil es auch ohne Antrieb schöpft [V Kartentext; Untergrenze A].
+static func dig_tempo(ws: WorldState, oid: int) -> float:
+	var rpm := rpm_of(ws, oid)
+	if ws.objects[oid].type == "schlammrad":
+		return maxf(1.0, rpm / Cfg.SCHLAMMRAD_RPM_X1)
+	return rpm / Cfg.TONSCHOEPFER_RPM_X1
+
+static func dig_bank(type: String) -> float:
+	return Cfg.SCHLAMMRAD_BANK if type == "schlammrad" else Cfg.TONSCHOEPFER_BANK
+
+## Grabtempo in g/s: Grundwert × Tempo der Welle × Grabkraft × Fahrer/Läufer.
 static func dredger_rate(ws: WorldState, oid: int) -> float:
 	var o: Dictionary = ws.objects[oid]
-	if not near_bank(o.pos, Cfg.TONSCHOEPFER_BANK):
+	if not near_bank(o.pos, dig_bank(str(o.type))):
 		return 0.0
-	return Cfg.TONSCHOEPFER_G_PER_S * rpm_of(ws, oid) / Cfg.TONSCHOEPFER_RPM_X1 \
-		* float(MachineSim.level_value(o, "dig")) * dredger_drive(ws, oid)
+	var base := Cfg.SCHLAMMRAD_G_PER_S if o.type == "schlammrad" else Cfg.TONSCHOEPFER_G_PER_S
+	return base * dig_tempo(ws, oid) * float(MachineSim.level_value(o, "dig")) * dredger_drive(ws, oid)
 
 static func dredger_cap(o: Dictionary) -> float:
 	return float(MachineSim.level_value(o, "trog")) * 1000.0
@@ -296,10 +300,13 @@ static func dredger_cap(o: Dictionary) -> float:
 static func dredger_targets(ws: WorldState, oid: int) -> Array:
 	var o: Dictionary = ws.objects[oid]
 	var reach := float(MachineSim.level_value(o, "weite"))
+	if o.type == "schlammrad":
+		reach += Cfg.SCHLAMMRAD_EDGE   # gemessen ab dem Radrand, wie vor 0.9.22 – alte Anlagen laufen weiter
 	var found := []
 	for rid in ws.objects:
 		var r: Dictionary = ws.objects[rid]
-		if not r.type in ["rack", "hopper"]:
+		# Schlammrad nur in Formen [V „schleudert ihn in Formen“], Lehmbagger auch in Lehmtrichter
+		if not (r.type == "rack" or (r.type == "hopper" and o.type == "tonschoepfer")):
 			continue
 		var d := Vector2(r.pos.x - o.pos.x, r.pos.z - o.pos.z).length()
 		if d > reach:
@@ -340,7 +347,7 @@ static func _dredge(ws: WorldState, oid: int, dt: float, changed: Array) -> void
 			if not tg.is_empty():
 				var rid: int = tg[0]
 				var r: Dictionary = ws.objects[rid]
-				var amount := mini(int(acc), Cfg.TONSCHOEPFER_THROW_G)
+				var amount := mini(int(acc), Cfg.SCHLAMMRAD_THROW_G if o.type == "schlammrad" else Cfg.TONSCHOEPFER_THROW_G)
 				var used := 0
 				if r.type == "rack":
 					used = ws.pour_into_rack(rid, amount)
@@ -359,9 +366,11 @@ static func _dredge(ws: WorldState, oid: int, dt: float, changed: Array) -> void
 ## Tooltip-Zeilen [V „Ton 0 / 40 kg“, „Leerlauf“, „Schleudert Ton · 4.5 m · nichts in Reichweite“], Texte eigen.
 static func dredger_lines(ws: WorldState, oid: int) -> Array:
 	var o: Dictionary = ws.objects[oid]
-	var lines := ["Im Kasten %s / %d kg Ton" % [_n(float(o.get("acc", 0.0)) / 1000.0), int(MachineSim.level_value(o, "trog"))]]
+	var lines := [("Im Trog %s / %d kg Lehm" if o.type == "schlammrad" else "Im Kasten %s / %d kg Ton") % [_n(float(o.get("acc", 0.0)) / 1000.0), int(MachineSim.level_value(o, "trog"))]]
 	var rpm := rpm_of(ws, oid)
 	var drive := float(o.get("dv", 0.0))   # vom Server gesetzt (siehe _dredge)
+	if o.type == "schlammrad":
+		return _mudwheel_lines(ws, oid, lines, rpm, maxf(1.0, drive))
 	var rate := Cfg.TONSCHOEPFER_G_PER_S * rpm / Cfg.TONSCHOEPFER_RPM_X1 * float(MachineSim.level_value(o, "dig")) * drive
 	if not near_bank(o.pos, Cfg.TONSCHOEPFER_BANK):
 		lines.append("Zu weit vom Flussufer – hier gibt es nichts zu graben")
@@ -374,6 +383,23 @@ static func dredger_lines(ws: WorldState, oid: int) -> Array:
 	lines.append("Mannschaft %d / 2 · ×%s" % [mini(_shabti_at(ws, oid).size(), 2), _n(drive)])
 	var n := dredger_targets(ws, oid).size()
 	var reach_txt := ("%d Ziel%s erreichbar" % [n, "" if n == 1 else "e"]) if n > 0 else "keine Form und kein Lehmtrichter erreichbar"
+	lines.append("Wirft bis %s m · %s" % [_n(MachineSim.level_value(o, "weite")), reach_txt])
+	return lines
+
+## Schlammrad-Tooltip [V „15 kg Lehm pro Minute“, „12 U/min ×2.12“], Texte eigen.
+static func _mudwheel_lines(ws: WorldState, oid: int, lines: Array, rpm: float, drive: float) -> Array:
+	var o: Dictionary = ws.objects[oid]
+	var tempo := maxf(1.0, rpm / Cfg.SCHLAMMRAD_RPM_X1)
+	var rate := Cfg.SCHLAMMRAD_G_PER_S * tempo * float(MachineSim.level_value(o, "dig")) * drive
+	if not near_bank(o.pos, Cfg.SCHLAMMRAD_BANK):
+		lines.append("Zu weit vom Flussufer – hier gibt es keinen Lehm")
+	else:
+		lines.append("Schöpft %s kg Lehm pro Minute" % _n(rate * 60.0 / 1000.0))
+		if rpm > 0.0:
+			lines.append("Welle %s U/min → ×%s" % [_n(rpm), _n(tempo)])
+	lines.append("Läufer %d / %d · ×%s" % [mini(_shabti_at(ws, oid).size(), Cfg.SCHLAMMRAD_RUNNERS), Cfg.SCHLAMMRAD_RUNNERS, _n(drive)])
+	var n := dredger_targets(ws, oid).size()
+	var reach_txt := ("%d Form%s erreichbar" % [n, "" if n == 1 else "en"]) if n > 0 else "keine leere Form erreichbar"
 	lines.append("Wirft bis %s m · %s" % [_n(MachineSim.level_value(o, "weite")), reach_txt])
 	return lines
 
@@ -438,7 +464,7 @@ static func status_lines(ws: WorldState, oid: int) -> Array:
 			lines.append({"handkurbel": "Steht still – kurble, oder setz einen Shabti dran", "tretrad": "Steht still – lauf drin, oder setz einen Shabti hinein"}.get(o.type, "Steht still"))
 	elif float(p[0]) > 0.0:
 		lines.append("Dreht mit %s U/min · braucht %s Belastung" % [_n(p[0]), _n(float(Cfg.POWER_USE.get(o.type, 0.0)) * float(p[0]))])
-	else:
+	elif o.type != "schlammrad":   # das Schlammrad schöpft auch ohne Welle (0.9.22)
 		lines.append("Noch kein Antrieb – leg eine Welle zu einer Kurbel oder einem Rad")
 	if int(p[3]) == 1:
 		lines.append("Überlastet: braucht %s Belastung, die Leitung liefert %s → gestoppt" % [_n(p[1]), _n(p[2])])

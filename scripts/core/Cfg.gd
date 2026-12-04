@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.21"
+const GAME_VERSION := "0.9.22"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 37
+const NET_PROTOCOL := 38
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -391,7 +391,7 @@ const PLANS := {
 	# Maschinen, die Antrieb brauchen
 	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 500, "step": 0, "mult": 1.25, "unlock": 2000, "grid": true, "power": true,   # [V v3 0:38:08 500, v5 2:45:58 977 bei 3]
 		"short": "Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen.",
-		"desc": "Am Flussufer bauen und per Welle antreiben: schleudert Lehm in Formen im Umkreis von 3,5 m. Braucht 6 Belastung je U/min – schnellere Welle, schnelleres Rad."},
+		"desc": "Am Flussufer bauen: schöpft von selbst 15 kg Lehm pro Minute und schleudert ihn in Formen im Umkreis von 3,5 m. Zwei Shabti als Läufer (oder du selbst mit E) holen bis zu viermal so viel, eine Welle macht es zusätzlich schneller (6 Belastung je U/min). F: Schöpfleistung, Trog, Wurfweite und Wurftakt verbessern."},
 	"tonschoepfer": {"name": "Lehmbagger", "cat": "ton", "cost": 3000, "step": 400, "unlock": 6000, "grid": true, "power": true,
 		"short": "Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße.",
 		"desc": "Am Flussufer bauen, per Welle antreiben und einen Shabti hineinsetzen (oder selbst mit E antreiben). Gräbt bei 16 U/min 1,2 kg Ton pro Sekunde in seinen Kasten (40 kg) und wirft ihn in Formen und Lehmtrichter im Umkreis von 3,5 m. F: Grabkraft, Kasten, Wurfweite und Wurftakt verbessern. Braucht 10 Belastung je U/min."},
@@ -612,13 +612,27 @@ const POWER_SOURCES := {
 	"tretrad": {"rpm": 6.0, "cap_per_rpm": 20.0, "rpm_max": 28.0},
 }
 ## Verbraucher: Belastung je U/min [V Schlammrad 48 bei 8 U/min, sonst A]
-const POWER_USE := {"tonschoepfer": 10.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]; Tonschöpfer [A aus V „braucht 210 Belastung“ bei 21 U/min]
+const POWER_USE := {"tonschoepfer": 10.0, "schlammrad": 6.0, "blasebalg": 4.0, "zahnradhand": 8.0, "polierrad": 4.0, "druckpresse": 6.0, "wiegesieb": 6.0}  # Wiegesieb [V 48 bei 8 U/min]; Schlammrad [V „Braucht 72 Belastung“ bei 12 U/min]; Tonschöpfer [A aus V „braucht 210 Belastung“ bei 21 U/min]
 const GEAR_RATIOS := [[0.5, 1.0, 2.0, 3.0], [0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0],
 	[0.125, 0.25, 1.0 / 3.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0]]   # Stufe 1/2/3 [V ÷2…×3, ×5, ×8]
 const GEAR_UPGRADE_COST := [250, 750]      # [V 250, A]
-const SCHLAMMRAD_G_PER_REV := 600           # [A] Lehm je Umdrehung
-const SCHLAMMRAD_RANGE := 3.5               # [V]
-const SCHLAMMRAD_BANK := 9.0                # [A] max. Abstand zum Flussufer
+# Schlammschöpfrad (0.9.22 nach Video, Original „Nil-Schlammrad“): schöpft von selbst, Läufer und Welle beschleunigen
+const SCHLAMMRAD_G_PER_S := 250.0           # [V „250 g/s wie gekauft“, Karte „15 kg Lehm pro Minute“]
+const SCHLAMMRAD_RPM_X1 := 5.66             # [V-abgeleitet: Tooltip „12 U/min ×2.12“ → 12 / 2,12]; langsamere Welle bremst nicht [A]
+const SCHLAMMRAD_RUNNER := 1.5              # [V „zwei Shabti … für 4x so viel“ → 1 + 1,5 je Läufer; einer = ×2,5 A]
+const SCHLAMMRAD_RUNNERS := 2               # [V „zwei Shabti“]
+const SCHLAMMRAD_THROW_G := 500             # [A] Lehm je Wurf
+const SCHLAMMRAD_RANGE := 3.5               # [V] (Gussweite Stufe 1)
+const SCHLAMMRAD_EDGE := 1.5                # [A] Wurfweite zählt ab dem Radrand (Mitte + 1,5 m), wie schon vor 0.9.22
+const SCHLAMMRAD_BANK := 9.0               # [A] max. Abstand zum Flussufer (Original: „in die Tongrube“)
+const SCHLAMMRAD_DIG := [1.0, 1.6, 2.6, 3.6, 4.6]        # [V 2/5 ×1,6 → ×2,6; ×1 „wie gekauft“; A Stufen 4–5]
+const SCHLAMMRAD_DIG_COST := [800, 2000, 3500, 5500]     # [V 2.000; A Rest]
+const SCHLAMMRAD_TROG_KG := [12, 24, 36]                 # [V 12 → 24 kg; A 36]
+const SCHLAMMRAD_TROG_COST := [400, 900]                 # [V 400; A]
+const SCHLAMMRAD_REACH := [3.5, 4.5, 5.5]                # [V 3,5 → 4,5 m; A 5,5]
+const SCHLAMMRAD_REACH_COST := [300, 700]                # [V 300; A]
+const SCHLAMMRAD_INTERVAL := [0.6, 0.4, 0.25]            # [V 0,6 → 0,4 s; A 0,25]
+const SCHLAMMRAD_INTERVAL_COST := [600, 1400]            # [V 600; A]
 const BLASEBALG_BONUS_PER_RPM := 0.125      # [A] +100 % bei 8 U/min
 const BRENNOFEN_RANGE := 2.4                # [V]
 const BRENNOFEN_BONUS := 3.0                # [V] ×4
