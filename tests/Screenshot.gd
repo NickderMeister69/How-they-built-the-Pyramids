@@ -155,6 +155,12 @@ func _run() -> void:
 			world.state.shabti[sid].job = -1 if k % 2 == 0 else 0
 		if args.has("traits") and not world.state.shabti.is_empty():   # 0.9.19: Eigenschaften im Profil zeigen (mit „+“ getrennt)
 			world.state.shabti[world.state.shabti.keys()[0]].traits = Array(str(args.traits).split("+"))
+		if args.has("poses"):   # 0.9.23: Nickerchen, Innehalten, Stolpern nebeneinander
+			var ks: Array = world.state.shabti.keys()
+			for k in mini(ks.size(), 3):
+				var sh: Dictionary = world.state.shabti[ks[k]]
+				sh.pose = ["nap", "think", "trip"][k]
+				sh.nap_until = 99999.0
 		world.ev_offers.rpc(world.state.offers)
 		world._apply_full_state()
 	if args.has("belts") and world.is_server():

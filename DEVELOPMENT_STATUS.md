@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.22 · 04.12.2026 · Schlammschöpfrad nach Video**
+**Version 0.9.23 · 04.12.2026 · Shabti-Haltungen bei Nickerchen, Innehalten und Stolpern**
+
+## Neu in 0.9.23 (getestet)
+- **Haltungen der Shabti-Figur** (eigenes Aussehen, Ablauf aus 0.9.19):
+  - Beim Nickerchen sackt der Kopf nach vorn, die Figur atmet ruhig, und neben dem Kopf steigt ein „z z z“ auf.
+  - Beim Innehalten (Schusselig) neigt sie den Kopf zur Seite.
+  - Nach dem Stolpern liegt sie flach auf dem Boden, davor ein Lehmfleck, die Ladung ist weg.
+  - Danach richtet sie sich wieder auf.
+- Technisch: neues Feld `pose` am Shabti (`nap`/`think`/`trip`). Es geht über den normalen Shabti-Abgleich an die Gäste (`ShabtiSim._sync_key`), die Figur kippt mit `ShabtiView.pose_tilt`. Die Spielstand-Version bleibt 8.
 
 ## Neu in 0.9.22 (getestet)
 - **Schlammschöpfrad wie im Original** (Aufgabe 16): Es schöpft am Ufer von selbst 250 g/s, also 15 kg Lehm pro Minute [V], und braucht keine Welle mehr.
@@ -769,8 +777,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.22):
-- 615/615 Logik-Tests
-- 193/193 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.23):
+- 621/621 Logik-Tests
+- 194/194 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

@@ -65,4 +65,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Wurfweite | Bis zu dieser Entfernung erreicht sein Lehm die Formen. | 3,5 m → 4,5 m → 5,5 m | 300 / 700 |
 | Wurftakt | Pause zwischen zwei Würfen aus dem Trog. | 0,6 s → 0,4 s → 0,3 s | 600 / 1.400 |
 
-Erzeugt aus den Spieldaten, Version 0.9.22 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.23 (`tools\docs.ps1`). Nicht von Hand ändern.

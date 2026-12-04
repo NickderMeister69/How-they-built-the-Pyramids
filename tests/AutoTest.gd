@@ -435,6 +435,14 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 	elif text == "TEST_BELLY":
 		world.state.ensure_player(sender).belly = []   # 0.9.18: Bauch leeren, damit der Gast noch trinken kann
 		world._send_inv(sender)
+	elif text == "TEST_TRIP":
+		for sid in world.state.shabti:   # 0.9.23: ersten Shabti stolpern lassen
+			var sh: Dictionary = world.state.shabti[sid]
+			sh.nap_until = world.state.play_time + Cfg.SHABTI_STUMBLE_TIME
+			sh.status = "Gestolpert – der Korb ist umgekippt"
+			sh.pose = "trip"
+			world.ev_shabti.rpc(sid, sh)
+			break
 	elif text == "TEST_CRATE1":
 		var hid := world.state.held_of(sender)   # 0.9.21: Kiste in der Hand auf eine Flasche setzen
 		if hid >= 0:
@@ -519,6 +527,11 @@ func _shabti_run() -> void:
 	check(got.size() == 1 and sid in (got[0][1] as Array) and float(world.state.shabti[sid].get("whip_until", 0.0)) > world.state.play_time,
 		"Peitsche knallt: Shabti angetrieben, auf dem Client sichtbar")
 	check(world.shabti_views[sid].has_node("Bubble"), "Shabti antwortet mit Sprechblase")
+	# 0.9.23: Haltung nach dem Stolpern kommt beim Gast an, die Figur kippt
+	world.req_chat.rpc_id(1, "TEST_TRIP")
+	await wait(0.8)
+	check(str(world.shabti_views[sid].data.get("pose", "")) == "trip" and world.shabti_views[sid]._fig.rotation.x > 0.8,
+		"Gestolperter Shabti liegt auch beim Gast (Haltung %s, Neigung %.2f)" % [str(world.shabti_views[sid].data.get("pose", "")), world.shabti_views[sid]._fig.rotation.x])
 	await wait(1.0)
 	world.req_shout.rpc_id(1, 2)
 	await wait(0.4)

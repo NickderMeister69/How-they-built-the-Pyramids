@@ -441,6 +441,7 @@ func _traits0919_tests() -> void:
 	check(ShabtiSim.paused(ws, nap) and PowerSim._shabti_at(ws, bench).is_empty(), "Eingenickt zählt der Shabti nicht zur Mannschaft")
 	ws.play_time += Cfg.SHABTI_NAP_TIME + 0.1
 	check(not ShabtiSim.paused(ws, nap) and PowerSim._shabti_at(ws, bench).size() == 1, "Nach dem Nickerchen arbeitet er weiter")
+	_poses0923_tests(ws, with, nap)
 	# Schusselig hält öfter inne
 	var fz2: Dictionary = with.call(["vergesslich", "unermuedlich"])
 	fz2.job = bench
@@ -456,6 +457,35 @@ func _traits0919_tests() -> void:
 	p1.pos = ws.objects[wr].pos
 	ws.shabti[80] = p1
 	check(is_equal_approx(float(PowerSim.source_output(ws, wr)[0]), 8.0 * (1.0 + Cfg.WASSERRAD_PFLEGER_BONUS * 1.15)), "Leichtfuß pflegt das Strömungsrad 15 % besser")
+
+## 0.9.23: Haltung der Figur bei Nickerchen, Innehalten und Stolpern (wird mit dem Shabti an Gäste geschickt)
+func _poses0923_tests(ws: WorldState, with: Callable, nap: Dictionary) -> void:
+	print("\n== Shabti-Haltungen (0.9.23) ==")
+	ws.play_time -= Cfg.SHABTI_NAP_TIME + 0.1   # zurück ins Nickerchen
+	check(str(nap.get("pose", "")) == "nap", "Eingenickt: Haltung „nap“")
+	ws.play_time += Cfg.SHABTI_NAP_TIME + 0.1
+	nap.awake = 0.0
+	ShabtiSim._idle_check(ws, 77, nap, 0.1)
+	check(str(nap.pose) == "", "Danach steht er wieder aufrecht")
+	var before := ShabtiSim._sync_key(nap)
+	nap.pose = "nap"
+	check(ShabtiSim._sync_key(nap) != before, "Eine neue Haltung löst ein Update an die Gäste aus")
+	nap.pose = ""
+	var fz: Dictionary = with.call(["vergesslich", "unermuedlich"])
+	fz.job = nap.job
+	var t := 0.0
+	while t < 400.0 and not ShabtiSim._idle_check(ws, 79, fz, 0.5):
+		t += 0.5
+	check(str(fz.get("pose", "")) == "think", "Schusselig: Haltung „think“")
+	var clumsy: Dictionary = with.call(["tollpatsch"])
+	var tripped := false
+	for i in 30:
+		if ShabtiSim._stumble(ws, clumsy):
+			tripped = true
+			break
+	check(tripped and str(clumsy.get("pose", "")) == "trip" and ShabtiSim.paused(ws, clumsy), "Gestolpert: Haltung „trip“, er bleibt kurz liegen")
+	check(ShabtiView.pose_tilt("trip").x > 1.2 and ShabtiView.pose_tilt("nap").x > 0.1 and absf(ShabtiView.pose_tilt("think").z) > 0.1 \
+		and ShabtiView.pose_tilt("") == Vector3.ZERO, "Figur: liegt nach dem Stolpern, Kopf vorn beim Nickerchen, schief beim Grübeln")
 
 func _provision0918_tests() -> void:
 	var ws := WorldState.new()

@@ -183,6 +183,10 @@ static func nap_every(sh: Dictionary, sid: int) -> float:
 			e *= float(Cfg.SHABTI_NAP_MULT[t])
 	return e
 
+## Was Gäste sehen müssen: ändert sich davon etwas, geht der Shabti neu an alle.
+static func _sync_key(sh: Dictionary) -> String:
+	return str(sh.get("status", "")) + str(sh.get("load", [])) + str(sh.get("clay", 0)) + str(sh.get("pose", ""))
+
 ## Ist der Shabti gerade eingenickt, gestolpert oder in Gedanken? Dann zählt er nirgends mit.
 static func paused(ws: WorldState, sh: Dictionary) -> bool:
 	return float(sh.get("nap_until", 0.0)) > ws.play_time
@@ -191,6 +195,8 @@ static func paused(ws: WorldState, sh: Dictionary) -> bool:
 static func _idle_check(ws: WorldState, sid: int, sh: Dictionary, dt: float) -> bool:
 	if paused(ws, sh):
 		return true
+	if str(sh.get("pose", "")) != "":
+		sh.pose = ""   # Haltung der Figur (0.9.23): wieder aufrecht
 	var j := int(sh.job)
 	if j < 0 or not ws.objects.has(j) or ws.objects[j].type == "saenfte":
 		return false   # Träger der Sänfte schlafen nicht ein
@@ -199,6 +205,7 @@ static func _idle_check(ws: WorldState, sid: int, sh: Dictionary, dt: float) -> 
 		sh.awake = 0.0
 		sh.nap_until = ws.play_time + Cfg.SHABTI_NAP_TIME
 		sh.status = "Ist im Stehen eingenickt"
+		sh.pose = "nap"
 		return true
 	if has_trait(sh, "vergesslich"):
 		sh.fgt = float(sh.get("fgt", 0.0)) + dt
@@ -206,6 +213,7 @@ static func _idle_check(ws: WorldState, sid: int, sh: Dictionary, dt: float) -> 
 			sh.fgt = 0.0
 			sh.nap_until = ws.play_time + Cfg.SHABTI_FORGET_TIME
 			sh.status = "Hält inne – was wollte er gleich noch?"
+			sh.pose = "think"
 			return true
 	return false
 
@@ -220,6 +228,7 @@ static func _stumble(ws: WorldState, sh: Dictionary) -> bool:
 	sh.trips = 0
 	sh.nap_until = ws.play_time + Cfg.SHABTI_STUMBLE_TIME
 	sh.status = "Gestolpert – der Korb ist umgekippt"
+	sh.pose = "trip"
 	return true
 
 ## "AM BESTEN IN" des Profils: Eignung je Tätigkeit 0..100 [V: Pflege/Schleppen/Lehm tragen …]
@@ -416,14 +425,14 @@ static func tick(ws: WorldState, dt: float) -> Array:
 				sh.status = "Protestiert gegen die Peitsche"
 				ev.append(["shabti", sid])
 			continue
-		var before := str(sh.status) + str(sh.load) + str(sh.clay)
+		var before := _sync_key(sh)
 		if _idle_check(ws, sid, sh, dt):
-			if str(sh.status) + str(sh.load) + str(sh.clay) != before:
+			if _sync_key(sh) != before:
 				ev.append(["shabti", sid])
 			continue
 		var whipped := float(sh.get("whip_until", 0.0)) > ws.play_time
 		_tick_one(ws, sid, sh, dt * (Cfg.WHIP_BOOST if whipped else 1.0), ev)
-		if str(sh.status) + str(sh.load) + str(sh.clay) != before:
+		if _sync_key(sh) != before:
 			ev.append(["shabti", sid])
 	return ev
 

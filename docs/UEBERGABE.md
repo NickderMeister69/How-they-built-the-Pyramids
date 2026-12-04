@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 – 0.9.23 fertig und von Claude committet)
+- 0.9.23 = Shabti-Haltungen: Nickerchen (Kopf vorn, „z z z“), Innehalten (schief), Stolpern (liegt, Lehmfleck). Feld `pose`, `ShabtiSim._sync_key`, `ShabtiView.pose_tilt`. Logik 621/621, Netzwerk 194/194, EXE 0.9.23.0, Bericht `docs/BERICHT_0.9.23.md`, Screenshot `build\shots\haltungen023.png` (`--shabti 3 --poses 1`).
+- **Als Nächstes:** Fast alle übrigen offenen Punkte warten auf Videobelege (Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`, nächste Woche). Ohne neue Belege möglich: Grafik und Animationen (Aufgabe 6), z. B. eine Arbeitsbewegung der Shabti an Maschinen.
+
 ## Stand (04.12.2026 – 0.9.22 fertig und von Claude committet)
 - 0.9.22 = Schlammschöpfrad nach Video (Aufgabe 16): schöpft ohne Welle 250 g/s, zwei Läufer ×4, Welle ×U/min/5,66, vier Upgrades (F), E selbst laufen. Gleicher Ablauf wie der Lehmbagger (`PowerSim.DIGGERS`). Logik 615/615, Netzwerk 193/193, EXE 0.9.22.0, Bericht `docs/BERICHT_0.9.22.md`, Screenshot `build\shots\schlammrad022.png` (`--mudwheel 1`).
 - **Seit 04.12.2026 darf Claude selbst committen** (ohne Co-Author-Zeile, kein Push).

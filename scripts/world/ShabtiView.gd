@@ -9,6 +9,15 @@ var _label: Label3D
 var _load_root: Node3D
 var _fig: Node3D
 var _bob := 0.0
+var _zzz: Label3D            # Schlaf-Anzeige über dem Kopf (0.9.23)
+var _spill: MeshInstance3D   # verschütteter Lehm nach dem Stolpern
+var _pose_t := 0.0
+
+## Haltungen (0.9.23, eigenes Aussehen): Neigung der Figur um die Füße [x = nach vorn, z = zur Seite].
+const POSES := {"nap": Vector3(0.28, 0, 0), "think": Vector3(0, 0, 0.22), "trip": Vector3(1.45, 0, 0.1)}
+
+static func pose_tilt(pose: String) -> Vector3:
+	return POSES.get(pose, Vector3.ZERO)
 
 ## Shabti-Figur aus Grundformen (eigenes Aussehen): Mumienform in der Materialfarbe, verschränkte Arme,
 ## Goldkragen, rundes Gesicht mit Augen, Kopftuch mit Laschen und Goldstreifen [V: blau-goldenes Kopftuch].
@@ -107,6 +116,25 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	_load_root = Node3D.new()
 	_load_root.position = Vector3(0, 1.0, 0.35)
 	add_child(_load_root)
+	_zzz = Label3D.new()
+	_zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_zzz.font_size = 40
+	_zzz.pixel_size = 0.006
+	_zzz.outline_size = 8
+	_zzz.modulate = Color(0.75, 0.85, 1.0)
+	_zzz.text = "z z z"
+	_zzz.visible = false
+	add_child(_zzz)
+	_spill = MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = 0.45
+	sm.bottom_radius = 0.5
+	sm.height = 0.04
+	_spill.mesh = sm
+	_spill.material_override = WorldBuilder.mat(Color(0.40, 0.28, 0.18))
+	_spill.position = Vector3(0.1, 0.02, 1.7)
+	_spill.visible = false
+	add_child(_spill)
 	position = d.pos
 	set_meta("target_pos", d.pos)
 	apply(d)
@@ -160,3 +188,14 @@ func _process(delta: float) -> void:
 		position = position.lerp(tgt, minf(1.0, delta * 6.0))
 	if _fig:
 		_fig.position.y = absf(sin(_bob)) * 0.08 if d.length() > 0.1 else 0.0
+		var pose := str(data.get("pose", ""))
+		_pose_t += delta
+		var want := pose_tilt(pose)
+		if pose == "nap":
+			want.x += sin(_pose_t * 1.6) * 0.05   # ruhiges Atmen
+		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" else 4.0)))
+		_zzz.visible = pose == "nap"
+		if _zzz.visible:
+			_zzz.position = Vector3(0.55, 1.35 + fmod(_pose_t * 0.25, 0.35), 0.25)   # seitlich neben dem Kopf, unter dem Namen
+		_spill.visible = pose == "trip"
+		_load_root.visible = pose != "trip"

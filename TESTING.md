@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.23)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 621/621, Ladeprüfung 0 Fehler. Neu `_poses0923_tests` (6 Prüfungen): Haltung beim Nickerchen, danach wieder aufrecht, eine neue Haltung löst den Abgleich aus, Haltung beim Innehalten (Schusselig), Stolperfuß stolpert und liegt, Neigung der Figur je Haltung |
+| 2-Instanzen-Netzwerktest | ✅ 194/194 Client, Prüfsummen identisch (1217949600), `fails=0`. Neu: `TEST_TRIP`, gestolperter Shabti liegt auch beim Gast (Haltung „trip“, Figur geneigt) |
+| Screenshot | ✅ `build\shots\haltungen023.png` (`--shabti 3 --poses 1`): eingenickt mit „z z z“, schief beim Grübeln, flach liegend mit Lehmfleck. Im ersten Bild überdeckte das „z z z“ den Namen. Es sitzt jetzt seitlich, danach liefen die Logiktests erneut mit 621/621. |
+| EXE | ✅ 0.9.23.0 gebaut |
+
 ## Testbericht – 04.12.2026 (Version 0.9.22)
 
 | Test | Ergebnis |
