@@ -111,6 +111,12 @@ func _run() -> void:
 		ws.objects[c3].left = 4
 		ws.pick_up(c3, world.my_name())
 		world._apply_full_state()
+	# 0.9.24: Gebäude in der Hand, durchscheinendes Modell als Vorschau (--carry <typ>)
+	if args.has("carry") and world.is_server():
+		var ws := world.state
+		var co := ws.add_object(str(args.carry), Vector3(6, 0, -88), 0.0)
+		ws.pick_up(co, world.my_name())
+		world._apply_full_state()
 	# 0.9.7: Sänfte mit vier Trägern an den Stangen
 	if args.has("litter") and world.is_server():
 		var ws := world.state

@@ -60,6 +60,29 @@ func _ready() -> void:
 	_build_ghost.material_override = m
 	_build_ghost.visible = false
 	player.world.add_child.call_deferred(_build_ghost)
+	_model_mat = m.duplicate()
+	(_model_mat as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+
+## Durchscheinendes Modell beim Tragen (0.9.24, wie im Original statt einer Box). key = was gerade gezeigt wird.
+var _model_ghost: Node3D
+var _model_key := ""
+var _model_mat: Material
+
+func _hide_model_ghost() -> void:
+	if _model_ghost:
+		_model_ghost.visible = false
+
+func _show_model_ghost(w: World, o: Dictionary, pos: Vector3, rot: float, ok: bool) -> void:
+	var key := "%s|%s" % [str(o.type), str(o.get("left", ""))]
+	if key != _model_key or not is_instance_valid(_model_ghost):
+		if is_instance_valid(_model_ghost):
+			_model_ghost.queue_free()
+		_model_ghost = WorldObjectView.ghost(w, o, w, _model_mat)
+		_model_key = key
+	_model_ghost.visible = true
+	_model_ghost.global_position = pos
+	_model_ghost.rotation = Vector3(0, rot, 0)
+	(_model_mat as StandardMaterial3D).albedo_color = Color(0.45, 1.0, 0.5, 0.4) if ok else Color(1, 0.35, 0.3, 0.4)
 
 func on_tool_changed() -> void:
 	if player.tool != Player.TOOL_HAMMER:
@@ -236,6 +259,7 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		target_skey = int(collider.get_meta("skey", -1))
 		target_pos = hit.position
 	_build_ghost.visible = false
+	_hide_model_ghost()
 	w.pyramid.show_ghost(-1, false)
 	if not (player.tool == Player.TOOL_HAMMER and is_belt_plan()):
 		w.belts.show_ghosts([], false)
@@ -520,6 +544,7 @@ func _update_serve(w: World) -> void:
 	var sub := "Freund anschauen zum Bedienen"
 	if serve_peer >= 0:
 		_build_ghost.visible = false
+		_hide_model_ghost()
 		sub = ""
 		lines.append(["Linksklick", "%s %s reichen" % [w.name_of(serve_peer), HerdSim.serve_noun(o)]])
 	elif not _carry_spot.has("err"):   # blockiert: der rote Vorschaukasten zeigt es, der Hinweis bleibt [V]
@@ -576,9 +601,12 @@ func _update_carry_ghost(w: World, hit: Dictionary) -> void:
 		bm.size = Vector3(sz.x * Cfg.BRICK, 0.3, sz.y * Cfg.BRICK)
 	elif type == "steinrampe":
 		bm.size = Vector3(Cfg.BRICK, Cfg.BRICK * 0.5, Cfg.BRICK * Cfg.RAMP_LEN)
-	_build_ghost.visible = true
+	var model := not WorldState.is_deck(type)   # Gerüstdecks behalten den flachen Kasten (Lage über der Stufe)
+	_build_ghost.visible = not model
 	var mat := _build_ghost.material_override as StandardMaterial3D
 	if _carry_spot.has("err"):
+		if model:
+			_show_model_ghost(w, o, aim, build_rot, false)
 		_build_ghost.global_position = aim + Vector3(0, bm.size.y * 0.5, 0)
 		_build_ghost.rotation.y = build_rot
 		mat.albedo_color = Color(1, 0.35, 0.3, 0.35)
@@ -586,6 +614,8 @@ func _update_carry_ghost(w: World, hit: Dictionary) -> void:
 		return
 	var rot := float(_carry_spot.rot)
 	var p: Vector3 = _carry_spot.pos
+	if model:
+		_show_model_ghost(w, o, p, rot, true)
 	_build_ghost.rotation.y = rot
 	if WorldState.is_deck(type):
 		_build_ghost.global_position = p + Basis(Vector3.UP, rot) * WorldState.deck_center_local(type) + Vector3(0, -0.15, 0)

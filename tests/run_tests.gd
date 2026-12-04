@@ -174,9 +174,37 @@ func _initialize() -> void:
 	_traits0919_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
+	_ghost0924_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
 
 ## 0.9.21: Kiste oder Tablett in den Händen – Freund bedienen, selbst trinken [V vI 0:47:40]
+## 0.9.24: Durchscheinende Modellvorschau beim Tragen
+func _ghost0924_tests() -> void:
+	print("\n== Modellvorschau beim Tragen (0.9.24) ==")
+	var root := StaticBody3D.new()
+	root.collision_layer = 5
+	var a := MeshInstance3D.new()
+	a.mesh = BoxMesh.new()
+	root.add_child(a)
+	var sub := Node3D.new()
+	root.add_child(sub)
+	var b := MeshInstance3D.new()
+	b.mesh = SphereMesh.new()
+	sub.add_child(b)
+	var lab := Label3D.new()
+	sub.add_child(lab)
+	var inner := StaticBody3D.new()
+	inner.collision_layer = 3
+	sub.add_child(inner)
+	var mat := StandardMaterial3D.new()
+	WorldBuilder.ghostify(root, mat)
+	check(a.material_override == mat and b.material_override == mat, "Vorschau: alle Teile bekommen das Glas-Material, auch verschachtelte")
+	check(root.collision_layer == 0 and inner.collision_layer == 0, "Vorschau ohne Kollision – der Zielstrahl trifft sie nicht")
+	check(not lab.visible and a.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "Vorschau: keine Schrift, kein Schatten")
+	var src := FileAccess.get_file_as_string("res://scripts/player/PlayerInteraction.gd")
+	check(src.contains("_show_model_ghost(w, o, p, rot, true)") and src.contains("not WorldState.is_deck(type)"), "Beim Tragen das echte Modell zeigen, bei Gerüstdecks den flachen Kasten")
+	root.free()
+
 ## 0.9.22: Schlammschöpfrad nach Video (schöpft allein, Läufer ×4, Welle optional, vier Upgrades)
 func _mudwheel0922_tests() -> void:
 	print("\n== Schlammschöpfrad nach Video (0.9.22) ==")

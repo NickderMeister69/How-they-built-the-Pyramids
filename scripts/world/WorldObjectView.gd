@@ -122,6 +122,20 @@ static func miniature(parent: Node3D, d: Dictionary, p_world: World, width: floa
 	pivot.scale = Vector3.ONE * (width / maxf(0.5, big))
 	return pivot
 
+## Durchscheinende Vorschau beim Tragen (0.9.24): echtes Modell in Originalgröße, alle Teile mit einem
+## gemeinsamen Glas-Material, ohne Kollision (sonst träfe der Zielstrahl die Vorschau selbst).
+static func ghost(parent: Node3D, d: Dictionary, p_world: World, mat: Material) -> WorldObjectView:
+	var d2 := d.duplicate(true)
+	d2.pos = Vector3.ZERO
+	d2.rot = 0.0
+	var v := WorldObjectView.new()
+	parent.add_child(v)
+	v.setup(-1, d2, p_world)
+	v.set_process(false)
+	v.remove_meta("kind")
+	WorldBuilder.ghostify(v, mat)
+	return v
+
 ## Umriss aller Meshes unter n, in Koordinaten von root (ohne Baum-Transformationen)
 static func _local_aabb(root: Node3D, n: Node, xf := Transform3D.IDENTITY) -> AABB:
 	var out := AABB()

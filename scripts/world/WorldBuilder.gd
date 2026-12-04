@@ -39,6 +39,19 @@ static func _detail() -> void:
 	_detail_nrm.as_normal_map = true
 	_detail_nrm.bump_strength = 6.0
 
+## Vorschau-Modell (0.9.24): alle Teile mit einem Material, ohne Kollision, Schatten und Schrift.
+static func ghostify(n: Node, m: Material) -> void:
+	if n is CollisionObject3D:
+		(n as CollisionObject3D).collision_layer = 0
+		(n as CollisionObject3D).collision_mask = 0
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).material_override = m
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if n is Label3D:
+		(n as Label3D).visible = false
+	for c in n.get_children():
+		ghostify(c, m)
+
 static func mat(c: Color, rough := 0.9, metallic := 0.0) -> StandardMaterial3D:
 	_detail()
 	var m := StandardMaterial3D.new()

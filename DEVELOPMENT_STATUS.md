@@ -1,6 +1,13 @@
 # Entwicklungsstand
 
-**Version 0.9.23 · 04.12.2026 · Shabti-Haltungen bei Nickerchen, Innehalten und Stolpern**
+**Version 0.9.24 · 04.12.2026 · Durchscheinendes Modell beim Tragen**
+
+## Neu in 0.9.24 (getestet)
+- **Gebäude tragen:** Die Vorschau zeigt das echte Modell in Originalgröße, grün oder rot durchscheinend, statt eines Kastens (bekanntes Problem aus Bericht 0.9.5, im Original ein durchscheinendes Modell).
+  - Gerüstdecks behalten den flachen Kasten.
+  - Die Vorschau hat keine Kollision, keinen Schatten und keine Schrift (`WorldObjectView.ghost`, `WorldBuilder.ghostify`).
+  - Schaut man beim Tragen einer Kiste einen Freund an, verschwindet sie wie bisher.
+- Nur Anzeige: Protokoll 39 und Spielstand-Version 8 bleiben.
 
 ## Neu in 0.9.23 (getestet)
 - **Haltungen der Shabti-Figur** (eigenes Aussehen, Ablauf aus 0.9.19):
@@ -753,7 +760,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. In der Third-Person-Sicht stecken die geraden Beine der Figur unter der Sitzfläche.
-- Gebäude tragen (Bericht 0.9.5): Die Vorschau ist eine Box, kein durchscheinendes Modell wie im Original.
+- Gebäude tragen: Seit 0.9.24 zeigt die Vorschau das durchscheinende Modell. Beim Bauen aus dem Baumenü (Hammer) ist sie weiter ein Kasten.
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
 - `tools\build.ps1` bricht bei Exportfehlern nicht ab. Nach dem Bauen den Zeitstempel der EXE prüfen.
 
@@ -767,7 +774,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
 - Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren Ziegel und Tonklumpen, keine Formen (im Original nur per Kartentext belegt, s. Aufgabe 1).
-- Antrieb: Werte für Schlammrad-Leistung, Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
+- Antrieb: Werte für Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.
 - Gold: Ausbeute pro kg Ton, Ton pro Schwenk, Nugget- und Goldfieber-Wahrscheinlichkeit, Hitzegewinn pro Pusten und die höheren Tiegel-Stufen sind geschätzt [A].
 - Veredeln: Schreiberbank-Tempo, die höheren Stufen von Polierrad, Glasurofen und Druckerpresse und der Wellenbonus sind geschätzt [A].
 - Bänder und Wellen lassen sich nicht tragen (im Original nicht gesehen), nur abreißen.
@@ -777,8 +784,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.23):
-- 621/621 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.24):
+- 625/625 Logik-Tests
 - 194/194 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

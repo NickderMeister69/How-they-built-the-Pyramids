@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.24)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 625/625, Ladeprüfung 0 Fehler. Neu `_ghost0924_tests` (4 Prüfungen): Glas-Material auf allen, auch verschachtelten Teilen, keine Kollision, keine Schrift und kein Schatten, Modell beim Tragen und Kasten bei Gerüstdecks |
+| 2-Instanzen-Netzwerktest | ✅ 194/194 Client, Prüfsummen identisch (1243375376), `fails=0`. Keine neue Prüfung, weil sich nur die Anzeige geändert hat |
+| Screenshot | ✅ `build\shots\tragen024.png` (`--carry polierrad`): Das Schleifrad steht grün und durchscheinend in Originalgröße am Zielort, Tooltip „Trägt · Schleifrad“ |
+| EXE | ✅ 0.9.24.0 gebaut |
+| Nicht automatisch getestet | Von Hand tragen und drehen, rote Vorschau an einem blockierten Platz |
+
 ## Testbericht – 04.12.2026 (Version 0.9.23)
 
 | Test | Ergebnis |

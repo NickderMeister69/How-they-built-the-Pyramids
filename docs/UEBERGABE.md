@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 – 0.9.24 fertig und von Claude committet)
+- 0.9.24 = Durchscheinendes Modell als Vorschau beim Tragen (`WorldObjectView.ghost`, `WorldBuilder.ghostify`). Logik 625/625, Netzwerk 194/194, EXE 0.9.24.0, Bericht `docs/BERICHT_0.9.24.md`, Screenshot `build\shots\tragen024.png` (`--carry polierrad`).
+- **Als Nächstes (ohne Videobelege möglich):** dieselbe Modellvorschau beim Bauen mit dem Hammer; Beine der Figur in der Prunksänfte (Third Person). Videoauswertung nächste Woche nach `docs/PLAN_VIDEOAUSWERTUNG.md`.
+
 ## Stand (04.12.2026 – 0.9.23 fertig und von Claude committet)
 - 0.9.23 = Shabti-Haltungen: Nickerchen (Kopf vorn, „z z z“), Innehalten (schief), Stolpern (liegt, Lehmfleck). Feld `pose`, `ShabtiSim._sync_key`, `ShabtiView.pose_tilt`. Logik 621/621, Netzwerk 194/194, EXE 0.9.23.0, Bericht `docs/BERICHT_0.9.23.md`, Screenshot `build\shots\haltungen023.png` (`--shabti 3 --poses 1`).
 - **Als Nächstes:** Fast alle übrigen offenen Punkte warten auf Videobelege (Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`, nächste Woche). Ohne neue Belege möglich: Grafik und Animationen (Aufgabe 6), z. B. eine Arbeitsbewegung der Shabti an Maschinen.
