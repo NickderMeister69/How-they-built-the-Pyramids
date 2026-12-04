@@ -2,6 +2,19 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 spätabends – 0.9.29 fertig, Videoauswertung abgeschlossen)
+- 0.9.29 = Werte aus der großen Videoauswertung:
+  - Preise mit Faktor (Schleifrad, Ritzbank, Fayenceofen, Ziegelspeicher, Handkurbel, Ziegelblide)
+  - Freischaltung Ritzbank 1.500, Greifarm 3.800, Splitter/Merger 600
+  - Perlbrause 3 Min.
+  - neue Eigenschaft `wasserscheu`; Protokoll 41
+- Ergebnisse: `docs/REFERENZ_VIDEOS.md` (Abschnitt „Große Videoauswertung“), `docs/BERICHT_VIDEOAUSWERTUNG.md`, `docs/BERICHT_0.9.29.md`.
+- **Als Nächstes:** Nick entscheidet die offenen Punkte aus `docs/BERICHT_VIDEOAUSWERTUNG.md` („Offen – Entscheidung von Nick nötig“: Wagen, Upgrade-Reihen, Fayenceofen mit Welle, Sitzen am Polierstein). Danach die gewählten Punkte als 0.9.30 ff. umsetzen.
+
+## Stand (04.12.2026 abends – Videoauswertung vorgezogen, läuft)
+- Nick hat am 04.12. entschieden, die Videoauswertung (`docs/PLAN_VIDEOAUSWERTUNG.md`) sofort zu machen. Stücke 1–3 (vG 0:00–1:30) laufen, Bilder unter `build\video_frames\rest\<Kürzel_Start>\`. Die Stücke 4–10 folgen in Dreiergruppen. Kürzel: v5 = `g4vUBZ2sdNc`, v2 = `HMlOe4Uk3bA`, v3 = `VYJcqSnMb9o`, vG = `GVfMKFmRMow`, vI = `_IeH21HMqcY`, vS = `s9tnORyvLQc`.
+- Danach die Funde in `docs/REFERENZ_VIDEOS.md` eintragen, `docs/BERICHT_VIDEOAUSWERTUNG.md` schreiben und je Thema entscheiden: umsetzen oder dauerhaft [A].
+
 ## Stand (04.12.2026 – 0.9.28 fertig und von Claude committet)
 - 0.9.28 = Arbeitsbewegung der Shabti (Feld `act`: bow/rock/push, `ShabtiView.work_act/work_motion`), Protokoll 40. Logik 640/640, Netzwerk 196/196, Bericht `docs/BERICHT_0.9.28.md`, Screenshot `build\shots\arbeit028.png`.
 - **Als Nächstes:** Videoauswertung ab 07.12.2026 (`docs/PLAN_VIDEOAUSWERTUNG.md`). Dabei auch auf die Shabti-Bewegungen im Original achten.

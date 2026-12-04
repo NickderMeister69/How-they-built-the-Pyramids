@@ -432,3 +432,42 @@ Agent `video-auswertung` (Sonnet), v3 0:00–0:56 und v5 1:54–2:50 über die Z
 
 Nicht durchsucht: v2, vG, vS komplett, v5 vor 1:54 (außer den früheren Stellen) und nach 2:50, vI außerhalb der früheren Stellen.
 
+## Große Videoauswertung (04.12.2026, für 0.9.29)
+Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswertung` (Sonnet): vG 0:00–2:00 (vier Teile), v5 0:30–1:21, vI 0:11–0:35 und 0:47–1:10, vS 0:00–0:41, v3 0:00–0:44. Rohberichte und Bilder liegen lokal in `build\video_frames\rest\` (`BERICHT_<Kürzel>_<Start>.md`, nicht im Git). Zusammenfassung und Entscheidungen: `docs/BERICHT_VIDEOAUSWERTUNG.md`.
+
+### Folgepreise (dritte Auswertung)
+| Bauplan (Original) | im Besitz | Preis [V] | Fundstelle | daraus |
+|---|---|---|---|---|
+| Polishing Wheel | 0 / 1 / 2 | 900 / 1.215 / 1.640 | vI 0:49:06, v5 | 900 × 1,35ⁿ (1.640 von früher war schon „2 im Besitz“) |
+| Scribe's Bench | 1 | 1.215 | vI 0:49:06 | 900 × 1,35 |
+| Glaze Kiln | 0 / 1 | 2.000 / 2.800 | vI 0:49:06, v5 | 2.000 × 1,4ⁿ |
+| Lagerhaus | 0 / 1 | 300 / 420 | v3 0:16:24, v5 | 300 × 1,4ⁿ (löst den Widerspruch 300 / 400 auf) |
+| Handkurbel | 0 / 1 | 120 / 126 | v5 | ×1,05 |
+| Brick Trebuchet | 0 / 1 | 1.400 / 1.960 | vI 0:49:54, v5 | ×1,4 (vI 0:11 zeigt einmal 1.000 [B], vermutlich früherer Spielstand) |
+| Mold Rack | 7 | 103 | vI 1:05:41 | 60 × 1,08⁷ = 102,8 ✓ |
+| Clay Hopper | 1 | 188 | vI, v3 | 150 × 1,25 ✓ |
+| Wagen (Trolley) | 0 / 2 | 60 / 101 | v3, vI | 60 × 1,3ⁿ, 30 Ziegel – bei uns nicht übernommen (anderer Karren) |
+
+### Shabti-Eigenschaften (neu belegt)
+- „Hates Getting Wet – 40 % worse at the water wheel, mud wheel, sifting tray and rocker cradle; carries less mud“ [V vG 0:34:36] → bei uns „Wasserscheu“ (0.9.29). Wie viel weniger Lehm, steht nicht da [A ¾].
+- „Ox Shoulders – Carries 2 more bricks (or 300 g more clay) at a Work Post; grinds, cranks, rocks, sifts and reloads 10 % harder“ [V vI 1:04:17]. Bestätigt unsere Breiten Schultern. „cranks“: unsere Handkurbel läuft fest mit 8 U/min ohne Kraftwert, darum dort keine Wirkung; „reloads“ betrifft Wurfmaschinen.
+- „Forgetful … 8 % worse“, „Scarab-Kissed 20 % more gold chips“, „Fine Hands 25 %“, „Tireless … 10 %“, „Eats Like a Sparrow“ bestätigen die Werte von 0.9.8.
+- „Eye of Horus – Fires siege engines 25 % faster“ und „Gun-Shy“ [V vI 0:27:06, v3 0:30:12]: Wurfmaschinen-Besatzung fehlt bei uns, nicht übernommen.
+- Nur Namen ohne Text: Short Legs, Afraid of Heights, Heavy-Boned, Butterfinger, Featherweight, Sun-Dozer.
+- Shabti am Polierstein sitzt auf Ziegelstufen und schrubbt [B vI 0:28:06]; am Schlammrad steht er aufrecht [B v3].
+
+### Upgrades (gelesen, noch nicht übernommen)
+- Tontrichter: 20 → 40 kg (200), 0,6 → 0,45 s (250), Reichweite 3,5 → 4,5 m (300) [V v5].
+- Polierstein Stufe 1/5: Behälter ×1 → ×2 (100), Schrubbzeit 0,35 → 0,28 s (150), Mannschaft 1 → 2 [V v5].
+- Wagen: 30 → 60 Ziegel (150), Räder ×1 → ×1,08 (300) [V v5]. Lagerhaus 400 → 1.000 (800) [V v5].
+- Polierrad-Mannschaft abnehmend „×1, +0,6, +0,4“ [V] – passt zu `POLIERRAD_SEAT_WEIGHT`.
+- Lehmhaufen Kapazität 40 → 80 kg (300) [B vI 0:15:36].
+
+### Sonstiges
+- Glasurofen mit Welle [V vI 0:49:54–0:53:54]: 3,0 s ohne Welle; 6 U/min ×1,19 (2,53 s, 24 Belastung), 7 U/min ×1,22 (28), 17 U/min ×1,53 [B], höchstens ×2 bei 32 U/min; 4 Belastung je U/min.
+- Perlbrause-Gegenstück: „6 bottles · +25 % speed with bricks · scoop +25 %“, HUD-Restzeit 2:48 [V vI 1:06:54] → Dauer ≥ 2:48, bei uns 3 Min. [A].
+- Horn: „ganzes Team trocknet und läuft 45 s schneller, dann 3 Minuten Pause“ [V vI 0:18:54].
+- Händler: „Prices change every visit“ [V vI 0:47:18]; Steigerung selbst nicht ablesbar.
+- Freischaltungen [V v3 0:16:36, 0:34:36]: Polierrad 1.500, Schreiberbank 1.500, Glasurofen 2.601, Druckerpresse 6.000; Siebschale/Goldtiegel/Goldtruhe 5.002, Wiegesieb 9.236; Nil-Kai 3.000, Zahnradhand 3.800, Sortierer 1.200, Teiler/Zusammenführer 600 [V vS].
+- Nichts gefunden zu: Formen auf Bändern, Preissteigerung beim Händler, Presse-/Ofen-Stufen, Fries, Schrägaufzug, Nutzung der Sänfte, Mittagsherd-Rezepte, Tonschöpfer-Werte.
+

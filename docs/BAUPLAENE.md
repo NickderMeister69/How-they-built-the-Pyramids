@@ -21,17 +21,17 @@
 | Ziegelschubkarre | 250 | +100 | sofort | Ein Schiebewagen für bis zu 90 Ziegel. |
 | Arbeitsposten | 250 | +20 % | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
 | Ziegelkiste | 40 | +10 % | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
-| Ziegelspeicher | 400 | +5 % | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
+| Ziegelspeicher | 300 | +40 % | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
 | Schiebeweg | 20 | +0 | 200 | Ein rollender Weg, der dich in Pfeilrichtung trägt. |
-| Greifarm | 1.800 | +200 | 3.000 | Greift per Wellenkraft fertige Ziegel aus den Formen vor sich. |
+| Greifarm | 1.800 | +200 | 3.800 | Greift per Wellenkraft fertige Ziegel aus den Formen vor sich. |
 
 ## Förderbänder
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
 | Binsenband | 3 | +0 | 400 | Ein geflochtenes Band aus Binsen, das Ziegel und Ton weiterträgt. |
 | Bandrampe | 15 | +0 | 600 | Führt ein Band eine Stufe hinauf oder hinab. |
-| Splitter | 40 | +0 | 800 | Teilt einen Bandstrom auf drei Ausgänge auf. |
-| Merger | 40 | +0 | 800 | Fasst bis zu drei Bänder zu einem zusammen. |
+| Splitter | 40 | +0 | 600 | Teilt einen Bandstrom auf drei Ausgänge auf. |
+| Merger | 40 | +0 | 600 | Fasst bis zu drei Bänder zu einem zusammen. |
 | Sortierer | 90 | +0 | 1.200 | Leitet jede Ziegelsorte an den gewünschten Ausgang. |
 
 ## Antrieb
@@ -39,7 +39,7 @@
 |---|---|---|---|---|
 | Welle | 4 | +0 | 1.500 | Verbindet Kurbel oder Rad mit dem Antriebskasten einer Maschine. |
 | Getriebe | 30 | +0 | 1.500 | Knick oder Abzweig für Wellenleitungen. |
-| Handkurbel | 120 | +12 | 1.500 | Muskelkraft für die Welle: 8 U/min, 64 Belastung. |
+| Handkurbel | 120 | +5 % | 1.500 | Muskelkraft für die Welle: 8 U/min, 64 Belastung. |
 | Tretrad | 700 | +10 % | 2.500 | Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung. |
 | Wellenaufsatz | 40 | +0 | 1.500 | Führt eine Welle eine Pyramidenstufe hinauf. |
 | Übersetzungsrad | 80 | +0 | 2.000 | Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades). |
@@ -49,9 +49,9 @@
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
 | Polierstein | 80 | +20 % | 300 | Reib Lehmziegel von Hand blank: doppelter Wert. |
-| Schleifrad | 1.640 | +200 | 1.500 | Poliert automatisch, solange Shabti die Speichen drehen. |
-| Ritzbank | 900 | +100 | 1.000 | Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert. |
-| Fayenceofen | 2.800 | +400 | 2.601 | Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert. |
+| Schleifrad | 900 | +35 % | 1.500 | Poliert automatisch, solange Shabti die Speichen drehen. |
+| Ritzbank | 900 | +35 % | 1.500 | Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert. |
+| Fayenceofen | 2.000 | +40 % | 2.601 | Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert. |
 | Musterpresse | 4.000 | +500 | 6.000 | Prägt Ziegeln per Wellenkraft im Takt ein Muster ein. |
 
 ## Gold
@@ -65,7 +65,7 @@
 ## Pyramide
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Ziegelblide | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
+| Ziegelblide | 1.400 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 | Stufenrampe | 25 | +2 % | sofort | Ein schräger Steinweg eine Stufe hinauf – auch mit Karren. |
 | Baugerüst | 40 | +8 % | sofort | Ein Holzdeck an der Stufenkante – Platz zum Bauen auf der Pyramide. |
 | Breites Baugerüst | 70 | +8 % | sofort | Doppelt so lang wie das Baugerüst – genug Platz für große Gebäude. |
@@ -103,8 +103,8 @@
 | Tanztrommel | 60 | +20 | sofort | Trommelst du, reihen sich die Shabti tanzend hinter dir ein. |
 | Lehmschleuder | 700 | +200 | sofort | Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb. |
 | Brieftaubenturm | 2.000 | +40 % | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
-| Ziegelblide | 1.400 | +400 | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
+| Ziegelblide | 1.400 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.28 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.29 (`tools\docs.ps1`). Nicht von Hand ändern.

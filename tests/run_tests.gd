@@ -177,7 +177,46 @@ func _initialize() -> void:
 	_ghost0924_tests()
 	_litter0926_tests()
 	_act0928_tests()
+	_video0929_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.29: Werte aus der Videoauswertung (Preise, Perlbrause, Eigenschaft Wasserscheu)
+func _video0929_tests() -> void:
+	print("\n== Videoauswertung (0.9.29) ==")
+	check(Cfg.plan_price("polierrad", 1) == 1215 and Cfg.plan_price("polierrad", 2) == 1640, "Schleifrad 900 ×1,35: 1.215 / 1.640 [V]")
+	check(Cfg.plan_price("schreiberbank", 1) == 1215, "Ritzbank 1.215 bei einer [V]")
+	check(Cfg.plan_price("glasurofen", 0) == 2000 and Cfg.plan_price("glasurofen", 1) == 2800, "Glasurofen 2.000 → 2.800 [V]")
+	check(Cfg.plan_price("lager", 1) == 420, "Lagerhaus 300 → 420 [V]")
+	check(Cfg.plan_price("handkurbel", 1) == 126, "Handkurbel 120 → 126 [V]")
+	check(Cfg.plan_price("ziegeltribok", 1) == 1960, "Ziegelblide 1.400 → 1.960 [V]")
+	check(is_equal_approx(float(Cfg.BRAUSE.time), 180.0), "Perlbrause wirkt 3 Minuten")
+	check(int(Cfg.PLANS.schreiberbank.unlock) == 1500 and int(Cfg.PLANS.zahnradhand.unlock) == 3800, "Freischaltung Ritzbank 1.500, Greifarm 3.800 [V]")
+	check(int(Cfg.PLANS.splitter.unlock) == 600 and int(Cfg.PLANS.merger.unlock) == 600, "Freischaltung Splitter und Merger 600 [V]")
+	check(Cfg.SHABTI_TRAITS.has("wasserscheu") and not bool(Cfg.SHABTI_TRAITS.wasserscheu.good), "Wasserscheu ist eine schlechte Eigenschaft")
+	var nass := {"traits": ["wasserscheu"], "str": 2, "spd": 2, "sta": 2, "skl": 2}
+	var trocken := {"traits": [], "str": 2, "spd": 2, "sta": 2, "skl": 2}
+	for k in ["wasserrad", "schlammrad", "siebschale", "wiegesieb"]:
+		check(is_equal_approx(ShabtiSim.trait_mult(nass, k), 0.6), "Wasserscheu an %s ×0,6" % k)
+	check(is_equal_approx(ShabtiSim.trait_mult(nass, "polierrad"), 1.0), "Wasserscheu am Schleifrad unverändert")
+	check(MachineSim.shabti_factor(nass, "schlammrad") < MachineSim.shabti_factor(trocken, "schlammrad"), "Schlammschöpfrad: Wasserscheu treibt schwächer an")
+	var ws := WorldState.new()
+	ws.setup_new_world("Video 0.9.29")
+	check(ShabtiSim.clay_cap(ws, nass) < ShabtiSim.clay_cap(ws, trocken), "Wasserscheu trägt weniger Lehm")
+	# Strömungsrad: zwei Pfleger, einer wasserscheu → weniger Bonus als zwei normale
+	var rad := ws.add_object("wasserrad", Vector3(30, 0, -80), 0.0)
+	ws.coins = 100000
+	ShabtiSim.refresh_offers(ws)
+	var a := ShabtiSim.buy(ws, 0, ws.objects[rad].pos)
+	var b := ShabtiSim.buy(ws, 0, ws.objects[rad].pos)
+	check(a >= 0 and b >= 0, "Zwei Pfleger gekauft")
+	for sid in [a, b]:
+		ws.shabti[sid].traits = []
+		ws.shabti[sid].job = rad
+		ws.shabti[sid].pos = ws.objects[rad].pos
+	var normal: float = PowerSim.source_output(ws, rad)[0]
+	ws.shabti[a].traits = ["wasserscheu"]
+	var weniger: float = PowerSim.source_output(ws, rad)[0]
+	check(weniger < normal, "Strömungsrad dreht mit wasserscheuem Pfleger langsamer (%s < %s)" % [weniger, normal])
 
 ## 0.9.28: Arbeitsbewegung der Shabti (Feld act, wird mit dem Shabti an Gäste geschickt)
 func _act0928_tests() -> void:

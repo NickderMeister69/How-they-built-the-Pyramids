@@ -117,7 +117,7 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 			var bonus := 1.0
 			var crew := _shabti_at(ws, oid)
 			for i in mini(2, crew.size()):
-				bonus += Cfg.WASSERRAD_PFLEGER_BONUS * (Cfg.TRAIT_SWIFT_WHEEL if ShabtiSim.has_trait(crew[i], "flinke_fuesse") else 1.0)
+				bonus += Cfg.WASSERRAD_PFLEGER_BONUS * (Cfg.TRAIT_SWIFT_WHEEL if ShabtiSim.has_trait(crew[i], "flinke_fuesse") else 1.0) * ShabtiSim.trait_mult(crew[i], "wasserrad")
 			return [8.0 * bonus, 256.0 * bonus]
 	return [0.0, 0.0]
 

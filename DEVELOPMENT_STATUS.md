@@ -1,5 +1,18 @@
 # Entwicklungsstand
 
+**Version 0.9.29 · 04.12.2026 · Werte aus der großen Videoauswertung**
+
+## Neu in 0.9.29 (getestet)
+- **Große Videoauswertung** (vorgezogen, Plan `docs/PLAN_VIDEOAUSWERTUNG.md`): 10 Abschnitte aus vG, v5, vI, vS und v3. Ergebnisse in `docs/REFERENZ_VIDEOS.md` (Abschnitt „Große Videoauswertung“), Zusammenfassung und offene Entscheidungen in `docs/BERICHT_VIDEOAUSWERTUNG.md`.
+- **Preise nach Video [V]**, jetzt mit Faktor je Exemplar statt fester Aufschläge:
+  - Schleifrad 900 × 1,35 (1.215 / 1.640). Vorher kostete schon das erste 1.640; das war der Preis beim zweiten.
+  - Ritzbank 900 × 1,35, Fayenceofen 2.000 × 1,4 (vorher 2.800 + 400).
+  - Ziegelspeicher 300 × 1,4 (420), Handkurbel 120 × 1,05, Ziegelblide 1.400 × 1,4.
+- **Freischaltwerte nach Video [V]:** Ritzbank ab 1.500 (vorher 1.000), Greifarm ab 3.800 (vorher 3.000), Splitter und Merger ab 600 (vorher 800). Schleifrad, Fayenceofen, Gold-Gebäude und Sortierer stimmten schon.
+- **Perlbrause wirkt 3 Minuten** statt 2 (im Video 2:48 Restzeit sichtbar, Gesamtdauer [A]).
+- **Neue schlechte Shabti-Eigenschaft „Wasserscheu“** [V vG 0:34:36]: 40 % schwächer am Strömungsrad, Schlammschöpfrad, an Waschpfanne und Schüttelsieb; trägt ein Viertel weniger Lehm [A]. Kommt wie die anderen zufällig in Marktangeboten vor.
+- Protokoll 40 → 41 (ein alter Gast kennt die neue Eigenschaft nicht). Spielstand-Version 8 bleibt.
+
 **Version 0.9.28 · 04.12.2026 · Arbeitsbewegung der Shabti**
 
 ## Neu in 0.9.28 (getestet)
@@ -771,13 +784,18 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
 1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (noch nicht durchgesehen: v5 0:00–3:00, v2, v3, große Teile von vG/vI/vS). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. ~~Freunde aus der Kiste in der Hand bedienen, [R] selbst trinken~~ (seit 0.9.21; Taste fürs Bedienen [A] Linksklick). Offen: Wirkdauer der Brause [A 2 Min.]. Offen [B/A]: Im Original steigen die Händlerpreise mit dem Fortschritt (Kiste 250 → 1.250), bei uns schwanken sie nur ±20 %. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
-2. ~~Shabti-Feinheiten~~: Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), Short Legs / Afraid of Heights / Hates Getting Wet (nur Namen gesehen), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
+2. ~~Shabti-Feinheiten~~: Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), Short Legs / Afraid of Heights (nur Namen gesehen; Hates Getting Wet ist seit 0.9.29 als „Wasserscheu“ drin), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
 5. ~~Spielende~~: vollständig seit 0.9.20 (Zierband, Original „Frieze Master“: „30 frieze bricks in a row on layer 6“ [V v2 1:14:04]). ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). Offen [A]: Mindestlänge (bei uns 20), ob nur Schicht 6 zählt, ob die Reihe um Ecken laufen darf. **Neu gesehen:** Im Original lassen sich an der Schreiberbank auch goldene Ziegel schnitzen, die Schnitzqualität wirkt als Faktor auf den Wert („carved x0.7 = x22“, „Scribe's hand 24 %“) [V v2 0:57:27]. Bei uns schnitzt man nur Lehmziegel, und geschnitzte Ziegel zahlen immer ×3. Erst angleichen, wenn mehr Szenen ausgewertet sind.
-6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik. Seit 0.9.28 haben die Shabti eine Arbeitsbewegung (eigenes Aussehen, ohne Videovorlage). Offen: Wie bewegen sich Shabti im Original? Danach suchen, wenn die Videos ausgewertet werden.
-7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
-8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
+6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik. Seit 0.9.28 haben die Shabti eine Arbeitsbewegung (eigenes Aussehen, ohne Videovorlage). Videoauswertung 0.9.29: Am Polierstein sitzt der Shabti im Original auf Ziegelstufen und schrubbt [B vI 0:28:06], am Schlammrad steht er aufrecht [B]. Sitzen am Polierstein ist noch nicht nachgebaut.
+7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Die große Videoauswertung (0.9.29) hat alle bisher offenen Abschnitte durchgesehen: Der Schrägaufzug kommt nicht vor, die Werte bleiben [A]. Der rote Blockade-Hinweis ist seit 0.9.6 drin.
+8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Videoauswertung 0.9.29: Die Sänfte wird in keinem Abschnitt benutzt, Ablauf bleibt [A].
+18. **Aus der Videoauswertung 0.9.29, noch zu entscheiden (Nick):**
+    - Wagen/Karren: Im Original kostet der Wagen 60 × 1,3, fasst 30 Ziegel, Upgrades 60 Ziegel (150) und Räder ×1,08 (300). Unser Karren ist anders gebaut.
+    - Upgrades Lagerhaus (400 → 1.000 für 800), Polierstein (Behälter ×2, Schrubbzeit 0,35 → 0,28 s, Mannschaft 2), Tontrichter (40 kg, 0,45 s, 4,5 m), Lehmhaufen (80 kg).
+    - Glasurofen mit Welle (bis ×2 bei 32 U/min, 4 Belastung je U/min).
+    - Eigenschaften rund um Wurfmaschinen („Eye of Horus“, „Gun-Shy“) bleiben draußen, solange Shabti keine Wurfmaschinen bedienen.
 9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). ~~Freunde direkt aus der Hand bedienen~~: seit 0.9.21 wie bei der Kiste [A, belegt nur für die Kiste].
 
 10. ~~Eigene Namen~~: umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.
@@ -821,8 +839,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.28):
-- 640/640 Logik-Tests
-- 196/196 Netzwerk-Checks (Client), Prüfsummen identisch
-- 8-Spieler-Test
-- Screenshot-Sichtprüfung
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.29):
+- 659/659 Logik-Tests
+- 196/196 Netzwerk-Checks (Client), Prüfsummen identisch, ebenso mit der fertigen EXE
+- 8-Spieler-Test (Stand 0.9.26)

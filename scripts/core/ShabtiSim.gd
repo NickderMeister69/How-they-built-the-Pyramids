@@ -112,6 +112,8 @@ static func clay_cap(ws: WorldState, sh: Dictionary) -> int:
 		c *= 1.5
 	if has_trait(sh, "lastentraeger"):
 		c += Cfg.TRAIT_OX_CLAY_G
+	if has_trait(sh, "wasserscheu"):
+		c *= Cfg.TRAIT_WET_CLAY
 	return int(c)
 
 ## Zeit zum Lehm-/Tonschöpfen an der Grube (Lehmgräber: doppelt so schnell)
@@ -154,6 +156,8 @@ static func trait_mult(sh: Dictionary, kind: String) -> float:
 			m *= 1.0 - Cfg.TRAIT_STOKE
 	if has_trait(sh, "vergesslich") and (kind in MachineSim.MACHINES or kind in GoldSim.SIEVES):
 		m *= Cfg.TRAIT_FORGET_WORK
+	if has_trait(sh, "wasserscheu") and kind in ["wasserrad", "schlammrad", "siebschale", "wiegesieb"]:
+		m *= Cfg.TRAIT_WET_WORK
 	return m
 
 ## Taktgeber und Miesepeter wirken auf alle anderen am selben Platz [V]. crew: Shabti-Datensätze am Platz.

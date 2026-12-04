@@ -32,6 +32,16 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.29)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 659/659, Ladeprüfung 0 Fehler. Neu: `_video0929_tests` (19 Prüfungen: Preise mit Faktor, Freischaltwerte, Perlbrause 3 Min., Wasserscheu an vier Plätzen, beim Lehm und am Strömungsrad) |
+| 2-Instanzen-Netzwerktest | ✅ 196/196 Client, Prüfsummen identisch (1200911119), `fails=0` |
+| Build | ✅ EXE 0.9.29.0 |
+| Netzwerktest mit der EXE (`tools\exetest.ps1`) | ✅ 196/196, Prüfsummen identisch (3998147967), `fails=0` |
+| Screenshot | – keine sichtbare Änderung (nur Werte und eine Eigenschaft) |
+
 ## Testbericht – 04.12.2026 (Version 0.9.28)
 
 | Test | Ergebnis |

@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.28"
+const GAME_VERSION := "0.9.29"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 40   # 0.9.28: Shabti tragen das Feld act (Arbeitsbewegung)
+const NET_PROTOCOL := 41   # 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -171,7 +171,7 @@ const TRADER_CARDS := {
 }
 ## Perlbrause aus der Proviant-Kiste (liegt als Objekt "tablett" mit drink = "brause" am Kai)
 const PROVISION_BOTTLES := 6          # [V] „6 Flaschen“
-const BRAUSE := {"name": "Perlbrause", "time": 120.0, "fx": "Mit Ziegeln laufen +25 % · Schöpfen +25 %"}   # Dauer [A], Wirkung [V]
+const BRAUSE := {"name": "Perlbrause", "time": 180.0, "fx": "Mit Ziegeln laufen +25 % · Schöpfen +25 %"}   # Dauer [A 3 Min.; B: Restzeit 2:48 sichtbar, vI 1:06:54], Wirkung [V]
 const BRAUSE_CARRY_WALK := 1.25       # [V] „+25 % Tempo mit Ziegeln“
 const BRAUSE_SCOOP := 1.25            # [V] „Schöpfen +25 %“ – bei uns 25 % mehr Lehm je Schöpfer [A]
 ## 0.9.21: Kiste oder Tablett in den Händen – Freund anschauen und bedienen, R selbst trinken [V vI 0:47:40]
@@ -334,13 +334,13 @@ const PLANS := {
 		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 0, "mult": 1.2, "unlock": 300,
 		"short": "Reib Lehmziegel von Hand blank: doppelter Wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
-	"polierrad": {"name": "Schleifrad", "cat": "veredeln", "cost": 1640, "step": 200, "unlock": 1500, "grid": true, "power": true,
+	"polierrad": {"name": "Schleifrad", "cat": "veredeln", "cost": 900, "step": 0, "mult": 1.35, "unlock": 1500, "grid": true, "power": true,   # [V vG 1:08:00 900 bei 0, vG 1:30:48 1.215 bei 1, v5 1:42 1.640 (bei 2)] → ×1,35 [B]
 		"short": "Poliert automatisch, solange Shabti die Speichen drehen.",
 		"desc": "Setz Shabti an die Speichen: Je mehr Mannschaft, desto schneller (jeder weitere bringt etwas weniger). Eine Welle am Eingangskasten treibt es zusätzlich an. Bänder füllen den Eingang mit Lehmziegeln und leeren den Ausgang. F öffnet die Upgrades."},
-	"schreiberbank": {"name": "Ritzbank", "cat": "veredeln", "cost": 900, "step": 100, "unlock": 1000,
+	"schreiberbank": {"name": "Ritzbank", "cat": "veredeln", "cost": 900, "step": 0, "mult": 1.35, "unlock": 1500,   # [V vI 0:49:06 1.215 bei 1] → ×1,35 [B]; frei ab 1.500 [V v3 0:16:36]
 		"short": "Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert.",
 		"desc": "Leg einen Lehmziegel auf (Linksklick) und schnitz ihn: E gedrückt halten und die Maus bewegen. Geschnitzte Ziegel zahlen auf der Pyramide dreifach. Ein Shabti an der Bank schnitzt von selbst."},
-	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2800, "step": 400, "unlock": 2601, "grid": true,
+	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 2601, "grid": true,   # [V v5 0:54:38 2.000 bei 0, v5 1:42 2.800 (bei 1)] → ×1,4 [B]
 		"short": "Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert.",
 		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen."},
 	"druckpresse": {"name": "Musterpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
@@ -367,7 +367,7 @@ const PLANS := {
 		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
 	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 0, "mult": 1.1, "unlock": 0, "grid": true,
 		"short": "Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein.", "desc": "Linksklick legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
-	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 400, "step": 0, "mult": 1.05, "unlock": 1000, "grid": true,
+	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 300, "step": 0, "mult": 1.4, "unlock": 1000, "grid": true,   # [V v3 0:16:08 und vG 0:43:00 300 bei 0, v5 420 bei 1] → ×1,4 [B]
 		"short": "Großlager für 400 Ziegel, an Förderbänder anschließbar.",
 		"desc": "Bänder, die hineinzeigen, füllen es; Bänder, die von ihm wegführen, leeren es. Linksklick legt Ziegel ab, E nimmt sie. Darf auf der Pyramide stehen – blockiert dort aber die Ziegel darunter."},
 	"rollsteig": {"name": "Schiebeweg", "cat": "transport", "cost": 20, "step": 0, "unlock": 200, "line": true,
@@ -379,7 +379,7 @@ const PLANS := {
 	"getriebe": {"name": "Getriebe", "cat": "antrieb", "cost": 30, "step": 0, "unlock": 1500, "shaft": true,
 		"short": "Knick oder Abzweig für Wellenleitungen.",
 		"desc": "Führt eine Wellenleitung um die Ecke oder teilt sie auf (alle vier Seiten). Über Wellen gelangt die Drehkraft zu den Maschinen."},
-	"handkurbel": {"name": "Handkurbel", "cat": "antrieb", "cost": 120, "step": 12, "unlock": 1500, "grid": true, "power": true,
+	"handkurbel": {"name": "Handkurbel", "cat": "antrieb", "cost": 120, "step": 0, "mult": 1.05, "unlock": 1500, "grid": true, "power": true,   # [V v5 1:05:00 120 bei 0, 1:16:30 126 bei 1] → ×1,05 [B]
 		"short": "Muskelkraft für die Welle: 8 U/min, 64 Belastung.",
 		"desc": "Linke Maustaste gedrückt halten zum Kurbeln (oder ein Shabti kurbelt). Erzeugt 8 U/min und 64 Belastung, solange jemand kurbelt."},
 	"tretrad": {"name": "Tretrad", "cat": "antrieb", "cost": 700, "step": 0, "mult": 1.1, "unlock": 2500, "grid": true, "power": true,   # [V 770 bei 1, v5 2:26:06] → ×1,1 [B]
@@ -407,16 +407,16 @@ const PLANS := {
 	"brennofen": {"name": "Brennofen", "cat": "ton", "cost": 1200, "step": 200, "unlock": 2000, "grid": true,
 		"short": "Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell.",
 		"desc": "Ein kleiner Lehmofen voller Glut. Formen in 2,4 m trocknen viermal so schnell; mit Ventilatoren zusammen etwas weniger als die Summe."},
-	"zahnradhand": {"name": "Greifarm", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3000, "grid": true, "power": true,
+	"zahnradhand": {"name": "Greifarm", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3800, "grid": true, "power": true,   # frei ab 3.800 [V v3 0:34:36]
 		"short": "Greift per Wellenkraft fertige Ziegel aus den Formen vor sich.",
 		"desc": "Per Welle antreiben. Pflückt fertige Ziegel aus dem Formgestell vor ihm und legt sie hinter sich ab: auf ein Band, in eine Kiste oder ein Lager. 8 Belastung je U/min."},
 	"schilfband": {"name": "Binsenband", "cat": "foerder", "cost": 3, "step": 0, "unlock": 400, "line": true,
 		"short": "Ein geflochtenes Band aus Binsen, das Ziegel und Ton weiterträgt.", "desc": "Linke Maustaste gedrückt ziehen: verlegen · R: Richtung · Strg: umkehren. Ein Band nimmt nur von hinten auf; zum Zusammenführen gibt es den Merger. Ziegel am Bandende warten, bis vorne Platz ist (Kiste, Lager oder nächstes Band)."},
 	"rampe": {"name": "Bandrampe", "cat": "foerder", "cost": 15, "step": 0, "unlock": 600,
 		"short": "Führt ein Band eine Stufe hinauf oder hinab.", "desc": "Vor eine Stufe setzen und mit R in Fahrtrichtung drehen: zeigt sie auf die Stufe, geht es hinauf; zeigt sie von der Stufe weg, geht es hinunter."},
-	"splitter": {"name": "Splitter", "cat": "foerder", "cost": 40, "step": 0, "unlock": 800,
+	"splitter": {"name": "Splitter", "cat": "foerder", "cost": 40, "step": 0, "unlock": 600,   # frei ab 600 [V vS 0:27:36]
 		"short": "Teilt einen Bandstrom auf drei Ausgänge auf.", "desc": "Nimmt von hinten auf und gibt reihum nach vorne, links und rechts ab – wo gerade Platz ist."},
-	"merger": {"name": "Merger", "cat": "foerder", "cost": 40, "step": 0, "unlock": 800,
+	"merger": {"name": "Merger", "cat": "foerder", "cost": 40, "step": 0, "unlock": 600,   # frei ab 600 [V vS 0:27:36]
 		"short": "Fasst bis zu drei Bänder zu einem zusammen.", "desc": "Nimmt von hinten, links und rechts auf – immer abwechselnd – und gibt nach vorne ab."},
 	"sortierer": {"name": "Sortierer", "cat": "foerder", "cost": 90, "step": 0, "unlock": 1200,
 		"short": "Leitet jede Ziegelsorte an den gewünschten Ausgang.", "desc": "E stellt für die Ziegelsorte in deiner Hand (sonst polierte Ziegel) den Ausgang um: vorne, links oder rechts."},
@@ -485,7 +485,7 @@ const PLANS := {
 		"short": "Brieftauben bringen Ziegel Stück für Stück nach oben.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
 	# --- Pyramide [V v5 0:25:00] --------------------------------------------------------------
-	"ziegeltribok": {"name": "Ziegelblide", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 400, "unlock": 1200,
+	"ziegeltribok": {"name": "Ziegelblide", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 0, "mult": 1.4, "unlock": 1200,   # [V v5 1:20:30 1.400 bei 0, v5 1:42 1.960 (bei 1)] → ×1,4 [B]; vI (englisch, älter) 1.000
 		"short": "Wirft ganze Ziegelladungen auf die Pyramide.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 5 s schleudert sie eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
 	# Steinrampe [V v5 0:25:00: Preis 25, „eine Stufe hoch, drei Blöcke lang“, Karren fahren hinauf, Zickzack]; Preisaufschlag [A]
@@ -594,6 +594,8 @@ const TRAIT_OX_CLAY_G := 300        # [V] … oder +300 g Lehm
 const TRAIT_OX_WORK := 1.10         # [V] mahlt, schaukelt, siebt +10 %
 const TRAIT_STOKE := 0.10           # [V] Hellwach +10 % / Schlafmütze −10 % beim Schüren und Pusten
 const TRAIT_FORGET_WORK := 0.92     # [V] Schusselig: an Maschinen −8 %
+const TRAIT_WET_WORK := 0.6         # [V vG 0:34:36 „40 % schlechter“] Wasserscheu an Strömungsrad, Schlammschöpfrad, Waschpfanne, Schüttelsieb
+const TRAIT_WET_CLAY := 0.75        # [A] Wasserscheu trägt weniger Lehm (Menge im Video nicht genannt)
 const TRAIT_LEARN := [0.5, 1.0, 1.5]   # [V] Begriffsstutzig / normal / Wissbegierig
 const TRAIT_WAGE := [0.5, 1.0, 2.0]    # [V „halbe / doppelte Ration“, A: Ration = Lohn]
 const SHABTI_NAP_EVERY := 300.0     # [A] Sekunden zwischen zwei Nickerchen (±20 % je Shabti)
@@ -752,6 +754,7 @@ const SHABTI_TRAITS := {
 	"dickkopf": {"name": "Begriffsstutzig", "good": false, "opp": "gelehrig", "desc": "Lernt nur halb so schnell"},
 	"noergler": {"name": "Miesepeter", "good": false, "opp": "vorsaenger", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % schlechter"},
 	"vergesslich": {"name": "Schusselig", "good": false, "desc": "Hält alle paar Minuten inne und arbeitet an Maschinen 8 % schlechter"},
+	"wasserscheu": {"name": "Wasserscheu", "good": false, "desc": "Arbeitet an Strömungsrad, Schlammschöpfrad, Waschpfanne und Schüttelsieb 40 % schlechter und trägt ein Viertel weniger Lehm"},   # [V vG 0:34:36, Lehm-Menge A] (0.9.29)
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
 	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},
 	"krugtraeger": {"name": "Krugträger", "good": true, "spec": true, "desc": "Trägt 50 % mehr Lehm pro Gang"},
