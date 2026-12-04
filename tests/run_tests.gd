@@ -204,6 +204,18 @@ func _ghost0924_tests() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/player/PlayerInteraction.gd")
 	check(src.contains("_show_model_ghost(w, o, p, rot, true)") and src.contains("not WorldState.is_deck(type)"), "Beim Tragen das echte Modell zeigen, bei Gerüstdecks den flachen Kasten")
 	root.free()
+	# 0.9.25: dieselbe Vorschau beim Bauen mit dem Hammer
+	var ws := WorldState.new()
+	ws.setup_new_world("Vorschau")
+	var same := true
+	for typ in ["rack", "polierrad", "schlammrad", "herd", "tablett", "obelisk", "siebschale"]:
+		var id := ws.add_object(typ, Vector3(1, 0, 2), 0.5)
+		var fresh := WorldState.new_object_data(typ, Vector3(1, 0, 2), 0.5, ws.play_time)
+		if str(fresh) != str(ws.objects[id]):
+			same = false
+	check(same, "Bau-Vorschau nutzt denselben Datensatz wie ein frisch gebautes Objekt (inkl. Upgrades und Formen)")
+	check(src.contains("WorldState.new_object_data(build_plan") and src.contains("build_plan != \"\" and ghost_shown()"),
+		"Hammer: Modell als Vorschau, ein Klick baut nur, wenn eine Vorschau steht")
 
 ## 0.9.22: Schlammschöpfrad nach Video (schöpft allein, Läufer ×4, Welle optional, vier Upgrades)
 func _mudwheel0922_tests() -> void:

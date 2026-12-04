@@ -83,7 +83,13 @@ const KAI_POS := Vector3(44.0, 0.0, -101.5)              # Nil-Kai am Ufer, rech
 
 func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int:
 	var id := new_id()
-	var o := {"type": type, "pos": pos, "rot": rot, "t": play_time, "starter": starter}
+	objects[id] = new_object_data(type, pos, rot, play_time, starter)
+	rebuild_caches()
+	return id
+
+## Frischer Datensatz eines Objekts ohne Spielzustand (0.9.25: auch für die Bau-Vorschau).
+static func new_object_data(type: String, pos: Vector3, rot: float, t := 0.0, starter := false) -> Dictionary:
+	var o := {"type": type, "pos": pos, "rot": rot, "t": t, "starter": starter}
 	match type:
 		"rack":
 			var molds := []
@@ -143,11 +149,9 @@ func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int
 			o.merge({"drink": "", "q": 0.0, "fx": "", "left": 0, "a": "", "b": "", "share": 0.5})
 		"saenfte":
 			o.merge({"rider": "", "speed": 0.0})   # wer drinsitzt, Tempo in m/s (vom Server)
-	objects[id] = o
-	rebuild_caches()
 	if MachineSim.UPGRADES.has(type):
 		o["up"] = MachineSim.default_up(type)   # Stufen-Indizes, alle starten auf LEVEL 1
-	return id
+	return o
 
 # --- Gebäude tragen (E halten) [V] --------------------------------------------
 ## Diese Gebäude bleiben stehen: Monumente, Händlerstände, Karren und Trommel (haben eigenes Tragen/Schieben)

@@ -32,6 +32,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.25)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 627/627, Ladeprüfung 0 Fehler. `_ghost0924_tests` erweitert: `WorldState.new_object_data` liefert für 7 Typen dasselbe wie `add_object`; Hammer-Bauen nutzt das Modell und setzt nur bei sichtbarer Vorschau |
+| 2-Instanzen-Netzwerktest | ✅ 194/194 Client, Prüfsummen identisch (2446115830), `fails=0`. Keine neue Prüfung, nur Anzeige |
+| Screenshot | ✅ `build\shots\hammer025.png` (`--tool 3 --plan polierrad`, 2 Münzen): Schleifrad rot (zu teuer). `build\shots\hammer025b.png` (`--coins 5000`, freier Platz): blau durchscheinend |
+
 ## Testbericht – 04.12.2026 (Version 0.9.24)
 
 | Test | Ergebnis |

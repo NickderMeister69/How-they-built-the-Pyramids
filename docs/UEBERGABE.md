@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 – 0.9.25 fertig und von Claude committet)
+- 0.9.25 = Modellvorschau auch beim Bauen mit dem Hammer (blau/rot, `WorldState.new_object_data`, `PlayerInteraction.ghost_shown`). Logik 627/627, Netzwerk 194/194, EXE 0.9.25.0, Bericht `docs/BERICHT_0.9.25.md`, Screenshots `build\shots\hammer025.png` / `hammer025b.png` (`--tool 3 --plan polierrad [--coins 5000]`).
+- **Als Nächstes (ohne Videobelege möglich):** Beine der Figur in der Prunksänfte (Third Person). Videoauswertung nächste Woche nach `docs/PLAN_VIDEOAUSWERTUNG.md`.
+
 ## Stand (04.12.2026 – 0.9.24 fertig und von Claude committet)
 - 0.9.24 = Durchscheinendes Modell als Vorschau beim Tragen (`WorldObjectView.ghost`, `WorldBuilder.ghostify`). Logik 625/625, Netzwerk 194/194, EXE 0.9.24.0, Bericht `docs/BERICHT_0.9.24.md`, Screenshot `build\shots\tragen024.png` (`--carry polierrad`).
 - **Als Nächstes (ohne Videobelege möglich):** dieselbe Modellvorschau beim Bauen mit dem Hammer; Beine der Figur in der Prunksänfte (Third Person). Videoauswertung nächste Woche nach `docs/PLAN_VIDEOAUSWERTUNG.md`.

@@ -1,6 +1,13 @@
 # Entwicklungsstand
 
-**Version 0.9.24 · 04.12.2026 · Durchscheinendes Modell beim Tragen**
+**Version 0.9.25 · 04.12.2026 · Modellvorschau beim Bauen mit dem Hammer**
+
+## Neu in 0.9.25 (getestet)
+- **Bauen mit dem Hammer:** Nach der Wahl eines Bauplans zeigt die Vorschau das echte Modell durchscheinend am Bauort, statt eines Kastens. Blau heißt „hier baubar“, rot heißt blockiert oder zu wenig Münzen.
+  - Gerüstdecks behalten den flachen Kasten.
+  - Die Vorschau baut das Modell aus denselben Startwerten wie ein echtes Gebäude (`WorldState.new_object_data`, das jetzt auch `add_object` benutzt).
+  - Gebaut wird nur, wenn eine Vorschau sichtbar ist (`PlayerInteraction.ghost_shown`).
+- Nur Anzeige: Protokoll 39 und Spielstand-Version 8 bleiben.
 
 ## Neu in 0.9.24 (getestet)
 - **Gebäude tragen:** Die Vorschau zeigt das echte Modell in Originalgröße, grün oder rot durchscheinend, statt eines Kastens (bekanntes Problem aus Bericht 0.9.5, im Original ein durchscheinendes Modell).
@@ -760,7 +767,6 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. In der Third-Person-Sicht stecken die geraden Beine der Figur unter der Sitzfläche.
-- Gebäude tragen: Seit 0.9.24 zeigt die Vorschau das durchscheinende Modell. Beim Bauen aus dem Baumenü (Hammer) ist sie weiter ein Kasten.
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
 - `tools\build.ps1` bricht bei Exportfehlern nicht ab. Nach dem Bauen den Zeitstempel der EXE prüfen.
 
@@ -784,8 +790,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.24):
-- 625/625 Logik-Tests
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.25):
+- 627/627 Logik-Tests
 - 194/194 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

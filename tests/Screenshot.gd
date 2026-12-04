@@ -432,6 +432,13 @@ func _run() -> void:
 		await get_tree().create_timer(0.3).timeout
 	if args.has("tool") and world.local_player:
 		world.local_player.set_tool(int(args.tool))
+	# 0.9.25: Hammer mit gewähltem Bauplan – Modell als Vorschau (--plan <id>, zusammen mit --tool 3)
+	if args.has("coins") and world.is_server():
+		world.state.coins = int(args.coins)
+		world._apply_full_state()
+	if args.has("plan") and world.local_player:
+		world.local_player.interaction.start_build(str(args.plan))
+		await get_tree().create_timer(0.5).timeout   # Vorschau entsteht erst im nächsten Zielstrahl
 	if args.has("menu"):
 		var oid := -1
 		for o in world.state.objects:

@@ -68,11 +68,15 @@ var _model_ghost: Node3D
 var _model_key := ""
 var _model_mat: Material
 
+## Steht gerade eine Bau-Vorschau (Kasten bei Gerüstdecks, sonst Modell)? Nur dann setzt ein Klick.
+func ghost_shown() -> bool:
+	return _build_ghost.visible or (is_instance_valid(_model_ghost) and _model_ghost.visible)
+
 func _hide_model_ghost() -> void:
 	if _model_ghost:
 		_model_ghost.visible = false
 
-func _show_model_ghost(w: World, o: Dictionary, pos: Vector3, rot: float, ok: bool) -> void:
+func _show_model_ghost(w: World, o: Dictionary, pos: Vector3, rot: float, ok: bool, ok_color := Color(0.45, 1.0, 0.5, 0.4)) -> void:
 	var key := "%s|%s" % [str(o.type), str(o.get("left", ""))]
 	if key != _model_key or not is_instance_valid(_model_ghost):
 		if is_instance_valid(_model_ghost):
@@ -82,7 +86,7 @@ func _show_model_ghost(w: World, o: Dictionary, pos: Vector3, rot: float, ok: bo
 	_model_ghost.visible = true
 	_model_ghost.global_position = pos
 	_model_ghost.rotation = Vector3(0, rot, 0)
-	(_model_mat as StandardMaterial3D).albedo_color = Color(0.45, 1.0, 0.5, 0.4) if ok else Color(1, 0.35, 0.3, 0.4)
+	(_model_mat as StandardMaterial3D).albedo_color = ok_color if ok else Color(1, 0.35, 0.3, 0.4)
 
 func on_tool_changed() -> void:
 	if player.tool != Player.TOOL_HAMMER:
@@ -504,12 +508,10 @@ func _update_build_ghost(w: World, hit: Dictionary) -> void:
 		# wie beim Server: aufs Raster und auf eine der vier Richtungen einrasten
 		_build_pos = w.snap_to_grid(_build_pos)
 		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(build_rot))
-	_build_ghost.visible = true
-	_build_ghost.global_position = _build_pos + Vector3(0, (_build_ghost.mesh as BoxMesh).size.y * 0.5, 0)
-	_build_ghost.rotation.y = rot
 	var price := Cfg.plan_price(build_plan, int(w.state.plans_bought.get(build_plan, 0)))
 	var ok := w.state.coins >= price and w.placement_free(_build_pos, build_plan, false, rot)
-	(_build_ghost.material_override as StandardMaterial3D).albedo_color = Color(0.4, 0.8, 1.0, 0.35) if ok else Color(1, 0.35, 0.3, 0.35)
+	# 0.9.25: das echte Modell als Vorschau (blau = geht, rot = blockiert oder zu teuer)
+	_show_model_ghost(w, WorldState.new_object_data(build_plan, Vector3.ZERO, 0.0), _build_pos, rot, ok, Color(0.4, 0.8, 1.0, 0.4))
 
 ## Baugerüst: Zielpunkt aus WorldState.deck_aim (Stufenoberseite → dieses Feld, Stufenwand → Oberkante dieser Stufe). Die Lage rechnet WorldState.deck_place aus – derselbe Weg wie beim Server.
 func _update_deck_ghost(w: World, hit: Dictionary) -> void:
@@ -800,7 +802,7 @@ func _primary(w: World, stack_n: int) -> void:
 					player.viewmodel.swing()
 					w.req_chisel.rpc_id(1, chisel_cell)
 				return
-			if build_plan != "" and _build_ghost.visible:
+			if build_plan != "" and ghost_shown():
 				player.viewmodel.swing()
 				w.req_build.rpc_id(1, build_plan, _build_pos, build_rot)
 				if Cfg.PLANS[build_plan].get("unique", false):
