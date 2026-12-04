@@ -19,6 +19,25 @@ const POSES := {"nap": Vector3(0.28, 0, 0), "think": Vector3(0, 0, 0.22), "trip"
 static func pose_tilt(pose: String) -> Vector3:
 	return POSES.get(pose, Vector3.ZERO)
 
+## Arbeitsbewegung (0.9.28, eigenes Aussehen): nur wer steht, aufrecht ist und nicht streikt oder tanzt.
+static func work_act(d: Dictionary, moving: bool) -> String:
+	if moving or str(d.get("pose", "")) != "" or bool(d.get("strike", false)) or str(d.get("conga", "")) != "" \
+			or str(d.get("carried_by", "")) != "":
+		return ""
+	return str(d.get("act", ""))
+
+## Neigung (x vor, z seitlich) und Hub (y) der Figur zur Zeit t für eine Arbeitsbewegung.
+static func work_motion(act: String, t: float) -> Vector3:
+	match act:
+		"bow":    # im Takt vorbeugen und wieder aufrichten, etwa 0,8 Takte je Sekunde
+			var k := 0.5 - 0.5 * cos(t * 5.0)
+			return Vector3(k * 0.38, -k * 0.04, 0)
+		"rock":   # gleichmäßig von Seite zu Seite schaukeln
+			return Vector3(0.05, 0, sin(t * 4.0) * 0.16)
+		"push":   # vorgebeugt stemmen und auf der Stelle treten
+			return Vector3(0.24, absf(sin(t * 7.0)) * 0.05, sin(t * 7.0) * 0.03)
+	return Vector3.ZERO
+
 ## Shabti-Figur aus Grundformen (eigenes Aussehen): Mumienform in der Materialfarbe, verschränkte Arme,
 ## Goldkragen, rundes Gesicht mit Augen, Kopftuch mit Laschen und Goldstreifen [V: blau-goldenes Kopftuch].
 ## Vorne ist +Z.
@@ -193,7 +212,12 @@ func _process(delta: float) -> void:
 		var want := pose_tilt(pose)
 		if pose == "nap":
 			want.x += sin(_pose_t * 1.6) * 0.05   # ruhiges Atmen
-		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" else 4.0)))
+		var act := work_act(data, d.length() > 0.1)
+		var w := work_motion(act, _pose_t)
+		want += Vector3(w.x, 0, w.z)
+		if act != "":
+			_fig.position.y = w.y
+		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" or act != "" else 4.0)))
 		_zzz.visible = pose == "nap"
 		if _zzz.visible:
 			_zzz.position = Vector3(0.55, 1.35 + fmod(_pose_t * 0.25, 0.35), 0.25)   # seitlich neben dem Kopf, unter dem Namen

@@ -497,7 +497,12 @@ func _shabti_run() -> void:
 	await wait(0.4)
 	check(int(world.state.shabti[sid].job) == post and (inv().carried as Array).is_empty(), "Shabti an den Arbeitsposten gesetzt")
 	var placed0 := world.state.placed_count
-	await wait(14.0)
+	var saw_bow := false   # 0.9.28: Arbeitsbewegung beim Setzen kommt beim Gast an
+	for i in 28:
+		await wait(0.5)
+		if world.shabti_views.has(sid) and str(world.shabti_views[sid].data.get("act", "")) == "bow":
+			saw_bow = true
+	check(saw_bow, "Shabti beugt sich beim Setzen auch beim Gast (Arbeitsbewegung bow)")
 	var built := world.state.placed_count - placed0
 	check(built >= 3, "Shabti baut selbstständig %d Ziegel aus der Kiste, auf dem Client sichtbar" % built)
 	check(world.shabti_views[sid].position.distance_to(post_pos) < 14.0 and str(world.state.shabti[sid].status) != "", "Shabti-Position und Status synchronisiert (%s)" % world.state.shabti[sid].status)
@@ -506,6 +511,8 @@ func _shabti_run() -> void:
 	await wait(0.6)
 	check(str(world.state.shabti[sid].status).contains("eingenickt") and ShabtiSim.paused(world.state, world.state.shabti[sid]),
 		"Shabti nickt ein, der Gast sieht es (%s)" % world.state.shabti[sid].status)
+	check(str(world.shabti_views[sid].data.get("act", "")) == "" and ShabtiView.work_act(world.shabti_views[sid].data, false) == "",
+		"Eingenickt: keine Arbeitsbewegung beim Gast")
 	await wait(Cfg.SHABTI_NAP_TIME + 1.0)
 	check(not str(world.state.shabti[sid].status).contains("eingenickt"), "Nach dem Nickerchen arbeitet er weiter (%s)" % world.state.shabti[sid].status)
 	# wieder aufheben und absetzen

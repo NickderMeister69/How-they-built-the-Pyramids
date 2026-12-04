@@ -176,7 +176,46 @@ func _initialize() -> void:
 	_mudwheel0922_tests()
 	_ghost0924_tests()
 	_litter0926_tests()
+	_act0928_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.28: Arbeitsbewegung der Shabti (Feld act, wird mit dem Shabti an Gäste geschickt)
+func _act0928_tests() -> void:
+	print("\n== Arbeitsbewegung der Shabti (0.9.28) ==")
+	var ws := WorldState.new()
+	ws.setup_new_world("Arbeit 0.9.28")
+	ws.coins = 100000
+	ShabtiSim.refresh_offers(ws)
+	var bench := ws.add_object("hantelbank", Vector3(12, 0, -70), 0.0)
+	var band := ws.add_object("laufband", Vector3(18, 0, -70), 0.0)
+	var rad := ws.add_object("polierrad", Vector3(24, 0, -70), 0.0)
+	var sid := ShabtiSim.buy(ws, 0, ws.objects[bench].pos)
+	check(sid >= 0, "Shabti gekauft")
+	var sh: Dictionary = ws.shabti[sid]
+	sh.job = bench
+	ShabtiSim._tick_one(ws, sid, sh, 0.1, [])
+	check(str(sh.act) == "bow", "Hantelbank: beugt sich im Takt (bow)")
+	sh.job = band
+	sh.pos = ws.objects[band].pos
+	ShabtiSim._tick_one(ws, sid, sh, 0.1, [])
+	check(str(sh.act) == "push", "Laufband: stemmt sich und tritt (push)")
+	sh.job = rad
+	sh.pos = ws.objects[rad].pos
+	ShabtiSim._tick_one(ws, sid, sh, 0.1, [])
+	check(str(sh.act) == "", "Schleifrad ohne Ziegel: keine Arbeitsbewegung")
+	sh.job = bench
+	sh.pos = ws.objects[bench].pos + Vector3(30, 0, 0)
+	ShabtiSim._tick_one(ws, sid, sh, 0.1, [])
+	check(str(sh.act) == "", "Unterwegs zum Posten: keine Arbeitsbewegung")
+	var before := ShabtiSim._sync_key(sh)
+	sh.act = "bow"
+	check(ShabtiSim._sync_key(sh) != before, "Neue Arbeitsbewegung löst ein Update an die Gäste aus")
+	# Anzeige
+	check(ShabtiView.work_act({"act": "bow"}, false) == "bow", "Figur: steht und arbeitet")
+	check(ShabtiView.work_act({"act": "bow"}, true) == "" and ShabtiView.work_act({"act": "bow", "pose": "nap"}, false) == "" \
+		and ShabtiView.work_act({"act": "bow", "strike": true}, false) == "", "Figur: beim Laufen, Dösen und Streiken keine Arbeitsbewegung")
+	check(ShabtiView.work_motion("bow", PI / 5.0).x > 0.35 and absf(ShabtiView.work_motion("rock", PI / 8.0).z) > 0.15 \
+		and ShabtiView.work_motion("push", 0.0).x > 0.2 and ShabtiView.work_motion("", 1.0) == Vector3.ZERO, "Figur: vorbeugen, schaukeln, stemmen")
 
 ## 0.9.26: Sitzhaltung in der Sänfte – Figur sitzt auf dem Kissen, nichts hängt unter dem Sitz durch
 func _litter0926_tests() -> void:

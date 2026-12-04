@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (04.12.2026 – 0.9.28 fertig und von Claude committet)
+- 0.9.28 = Arbeitsbewegung der Shabti (Feld `act`: bow/rock/push, `ShabtiView.work_act/work_motion`), Protokoll 40. Logik 640/640, Netzwerk 196/196, Bericht `docs/BERICHT_0.9.28.md`, Screenshot `build\shots\arbeit028.png`.
+- **Als Nächstes:** Videoauswertung ab 07.12.2026 (`docs/PLAN_VIDEOAUSWERTUNG.md`). Dabei auch auf die Shabti-Bewegungen im Original achten.
+
 ## Stand (04.12.2026 – 0.9.27 fertig und von Claude committet)
 - 0.9.27 = `tools\exetest.ps1` (Netzwerktest mit der fertigen EXE, 194/194) und `tools\build.ps1` bricht bei Fehlern ab. Kein Unterschied im Spiel.
 - **Als Nächstes:** wie unter 0.9.26.

@@ -66,7 +66,7 @@ static func buy(ws: WorldState, idx: int, pos: Vector3) -> int:
 	var sid := ws.new_id()
 	var sh: Dictionary = o.duplicate(true)
 	sh.merge({"job": -1, "carried_by": "", "pos": pos, "target": pos, "status": "Ohne Aufgabe – stell einen Arbeitsposten oder ein Gebäude mit Mannschaft auf",
-		"task": "", "load": [], "clay": 0, "timer": 0.0, "tgt": -1, "xp": 0, "wxp": 0, "strike": false})
+		"task": "", "load": [], "clay": 0, "timer": 0.0, "tgt": -1, "xp": 0, "wxp": 0, "strike": false, "act": ""})
 	ws.shabti[sid] = sh
 	ws.offers[idx] = gen_offer(ws, _rng())
 	return sid
@@ -185,7 +185,7 @@ static func nap_every(sh: Dictionary, sid: int) -> float:
 
 ## Was Gäste sehen müssen: ändert sich davon etwas, geht der Shabti neu an alle.
 static func _sync_key(sh: Dictionary) -> String:
-	return str(sh.get("status", "")) + str(sh.get("load", [])) + str(sh.get("clay", 0)) + str(sh.get("pose", ""))
+	return str(sh.get("status", "")) + str(sh.get("load", [])) + str(sh.get("clay", 0)) + str(sh.get("pose", "")) + str(sh.get("act", ""))
 
 ## Ist der Shabti gerade eingenickt, gestolpert oder in Gedanken? Dann zählt er nirgends mit.
 static func paused(ws: WorldState, sh: Dictionary) -> bool:
@@ -423,10 +423,12 @@ static func tick(ws: WorldState, dt: float) -> Array:
 		if float(sh.get("protest_until", 0.0)) > ws.play_time:
 			if str(sh.status) != "Protestiert gegen die Peitsche":
 				sh.status = "Protestiert gegen die Peitsche"
+				sh.act = ""
 				ev.append(["shabti", sid])
 			continue
 		var before := _sync_key(sh)
 		if _idle_check(ws, sid, sh, dt):
+			sh.act = ""   # wer döst oder gestolpert ist, arbeitet nicht
 			if _sync_key(sh) != before:
 				ev.append(["shabti", sid])
 			continue
@@ -519,7 +521,13 @@ static func whip_kind(ws: WorldState, sh: Dictionary) -> int:
 		return 1
 	return 2 if float(sh.get("protest_until", 0.0)) > ws.play_time else 0
 
+## Arbeitsbewegung der Figur (0.9.28, nur Anzeige, eigenes Aussehen): "" steht/läuft, "bow" beugt sich
+## im Takt vor (schöpfen, schüren, polieren, setzen, kurbeln), "rock" schaukelt (Sieb, Wiege), "push" stemmt sich
+## gegen etwas (Schleifrad, Tretrad, Laufband). Wird in jedem Schritt neu bestimmt.
+const ACTS := ["", "bow", "rock", "push"]
+
 static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
+	sh.act = ""
 	var job := int(sh.job)
 	if ws.held.has(job):
 		sh.status = "Wartet – der Posten wird gerade getragen"
@@ -546,6 +554,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Läuft zum Schleifrad"
 				return
 			sh.status = "Schiebt das Schleifrad" if not (o.inp as Array).is_empty() else "Wartet am Schleifrad auf Lehmziegel"
+			sh.act = "push" if not (o.inp as Array).is_empty() else ""
 		"goldtiegel":
 			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
 				sh.status = "Kein Platz mehr am Tiegel"
@@ -554,6 +563,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Läuft zur Goldschmelze"
 				return
 			sh.status = "Hält das Feuer heiß (%d %%)" % int(round(float(o.heat) * 100.0))
+			sh.act = "bow"
 		"siebschale":
 			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
 				sh.status = "Kein Platz mehr an der Waschpfanne"
@@ -568,8 +578,10 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				return
 			if o.type == "glasurofen":
 				sh.status = "Schürt das Feuer" if not (o.inp as Array).is_empty() else "Wartet am Ofen auf polierte Ziegel"
+				sh.act = "bow" if not (o.inp as Array).is_empty() else ""
 			else:
 				sh.status = "Schaukelt die Wiege" if int(o.ton) > 0 else "Wartet am Schüttelsieb auf Ton"
+				sh.act = "rock" if int(o.ton) > 0 else ""
 		"saenfte":
 			var i := _crew_index(ws, sid, job)
 			if i >= Cfg.LITTER_BEARERS:
@@ -590,6 +602,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				return
 			sh.status = {"handkurbel": "Kurbelt", "tretrad": "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.shabti_rpm(sh)),
 				"wasserrad": "Pflegt das Strömungsrad"}[o.type]
+			sh.act = {"handkurbel": "bow", "tretrad": "push", "wasserrad": ""}[o.type]
 		"hantelbank", "laufband":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum Training"
@@ -602,6 +615,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh[stat] = int(sh[stat]) + 1
 				ev.append(["feed", "%s: %s %d" % [sh.name, "Stärke" if stat == "str" else "Tempo", int(sh[stat])]])
 			sh.status = "Trainiert %s (%d %%)" % ["Stärke" if stat == "str" else "Tempo", int(100.0 * float(sh.xp) / need)]
+			sh.act = "bow" if stat == "str" else "push"
 
 ## Schleppen [V]: fertige Ziegel aus Formen in Kisten und Lager.
 static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
@@ -649,6 +663,7 @@ static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary,
 			sh.timer = scoop_time(sh)
 			return
 		sh.status = "Schöpft Lehm"
+		sh.act = "bow"
 		if float(sh.timer) <= 0.0:
 			sh.clay = clay_cap(ws, sh)
 		return
@@ -677,6 +692,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 			sh.timer = scoop_time(sh)
 			return
 		sh.status = "Schöpft Ton"
+		sh.act = "bow"
 		if float(sh.timer) <= 0.0:
 			sh.clay = clay_cap(ws, sh)
 		return
@@ -694,6 +710,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 	var got := GoldSim.wash(o, Cfg.SIEB_SHABTI_G_PER_S * seat_w * GoldSim.wash_mult(o) * work_mult(ws, sid) * trait_mult(sh, "siebschale") * (2.0 if has_trait(sh, "goldwaescher") else 1.0) * dt,
 		GoldSim.flakes_per_kg(o) * scarab_mult([sh]), 1.0)
 	sh.status = "Siebt Ton (%d %% gewaschen)" % GoldSim.washed_pct(o)
+	sh.act = "rock"
 	if got > 0:
 		work_done(ws, sh, ev, sid)
 		ev.append(["obj", oid])
@@ -728,6 +745,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 		sh.status = "Trägt %d Ziegel zur Pyramide" % load.size()
 		return
 	sh.status = "Setzt Ziegel"
+	sh.act = "bow"
 	if float(sh.timer) > 0.0:
 		return
 	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid) / (1.5 if has_trait(sh, "meistermaurer") else 1.0)
@@ -748,6 +766,7 @@ static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: D
 			var m := 0.6 * work_mult(ws, sid) * trait_mult(sh, str(o.type)) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
 			ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
 			sh.status = "%s (%d %%)" % ["Schnitzt" if o.type == "schreiberbank" else "Poliert", int(float(o.progress) * 100)]
+			sh.act = "bow"
 			ev.append(["obj", oid])
 		0:
 			if crate < 0:

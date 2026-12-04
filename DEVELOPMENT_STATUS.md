@@ -1,5 +1,17 @@
 # Entwicklungsstand
 
+**Version 0.9.28 · 04.12.2026 · Arbeitsbewegung der Shabti**
+
+## Neu in 0.9.28 (getestet)
+- **Shabti bewegen sich bei der Arbeit** (Aufgabe 6, eigenes Aussehen [A]). Wer am Arbeitsplatz steht und gerade arbeitet, bewegt sich auf eine von drei Arten:
+  - **Vorbeugen im Takt:** Lehm oder Ton schöpfen, Ziegel setzen, polieren, schnitzen, Feuer schüren (Tiegel, Ofen), kurbeln, Hantelbank.
+  - **Schaukeln:** Waschpfanne und Schüttelsieb.
+  - **Stemmen und Treten:** Schleifrad, Tretrad, Laufband.
+  - Wer läuft, wartet, döst, streikt, tanzt oder getragen wird, steht still. So sieht man auf einen Blick, wer gerade arbeitet und wer auf Nachschub wartet.
+- Technik: Der Server setzt das neue Feld `act` in jedem Schritt (`ShabtiSim._tick_one`), es geht mit dem Shabti an alle Spieler (`_sync_key`). Die Figur rechnet die Bewegung selbst (`ShabtiView.work_act`, `work_motion`).
+- Protokoll 39 → 40 (neues Feld im Netz). Spielstand-Version 8 bleibt, alte Stände laden ohne Umbau (das Feld fehlt dann und gilt als leer).
+- Screenshot-Hilfe `--shabti 3 --work 1`.
+
 **Version 0.9.27 · 04.12.2026 · Netzwerktest mit der fertigen EXE, strengerer Build**
 
 ## Neu in 0.9.27 (getestet)
@@ -763,7 +775,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. Offen sind Goldsplitter auf Bändern: Der Hilfetext belegt sie [V], wie sie auf dem Band aussehen, ist aber nicht erkennbar. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].
 5. ~~Spielende~~: vollständig seit 0.9.20 (Zierband, Original „Frieze Master“: „30 frieze bricks in a row on layer 6“ [V v2 1:14:04]). ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). Offen [A]: Mindestlänge (bei uns 20), ob nur Schicht 6 zählt, ob die Reihe um Ecken laufen darf. **Neu gesehen:** Im Original lassen sich an der Schreiberbank auch goldene Ziegel schnitzen, die Schnitzqualität wirkt als Faktor auf den Wert („carved x0.7 = x22“, „Scribe's hand 24 %“) [V v2 0:57:27]. Bei uns schnitzt man nur Lehmziegel, und geschnitzte Ziegel zahlen immer ×3. Erst angleichen, wenn mehr Szenen ausgewertet sind.
-6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik.
+6. Grafik: Shabti-Figuren näher am Original, mehr Animationen; Musik. Seit 0.9.28 haben die Shabti eine Arbeitsbewegung (eigenes Aussehen, ohne Videovorlage). Offen: Wie bewegen sich Shabti im Original? Danach suchen, wenn die Videos ausgewertet werden.
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Offen: Aussehen und Tempo des Aufzugs prüfen, falls er in einem Video auftaucht (nicht durchgesehen: vS 0:00–0:10 und 0:31–0:41, vI 0:11–0:35 und 0:47–0:58, vG 0:00–1:43, v3 0:00–0:44). Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Offen: Sollte die Sänfte in einem Video auftauchen, Tempo, Aussehen und Bedienung damit abgleichen.
 9. **Teeküche – Rest** (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). ~~Freunde direkt aus der Hand bedienen~~: seit 0.9.21 wie bei der Kiste [A, belegt nur für die Kiste].
@@ -809,8 +821,8 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.27):
-- 631/631 Logik-Tests
-- 194/194 Netzwerk-Checks (Client), Prüfsummen identisch
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.28):
+- 640/640 Logik-Tests
+- 196/196 Netzwerk-Checks (Client), Prüfsummen identisch
 - 8-Spieler-Test
 - Screenshot-Sichtprüfung

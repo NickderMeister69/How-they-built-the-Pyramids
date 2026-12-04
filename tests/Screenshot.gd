@@ -492,6 +492,11 @@ func _run() -> void:
 		ev.action = "pause"
 		ev.pressed = true
 		Input.parse_input_event(ev)
+	if args.has("work"):   # 0.9.28: Arbeitsbewegungen nebeneinander (nur in der Anzeige, kurz vor der Aufnahme)
+		var ks: Array = world.state.shabti.keys()
+		for k in mini(ks.size(), 3):
+			if world.shabti_views.has(ks[k]):
+				world.shabti_views[ks[k]].data.act = ["bow", "rock", "push"][k]
 	await get_tree().create_timer(float(args.get("delay", 2.5))).timeout
 	if args.has("dumpui"):
 		var hud = get_parent().hud

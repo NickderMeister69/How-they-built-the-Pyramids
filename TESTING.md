@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 04.12.2026 (Version 0.9.28)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 640/640, Ladeprüfung 0 Fehler. Neu: `_act0928_tests` (9 Prüfungen zur Arbeitsbewegung) |
+| 2-Instanzen-Netzwerktest | ✅ 196/196 Client, Prüfsummen identisch (3485104727), `fails=0`. Neu: Der Gast sieht `bow` beim Ziegelsetzen, beim Nickerchen ist `act` leer |
+| Netzwerktest mit der EXE (`tools\exetest.ps1`) | ✅ 196/196, Prüfsummen identisch (2804296058), `fails=0`, EXE 0.9.28.0 |
+| Screenshot | ✅ `build\shots\arbeit028.png` (`--coins 5000 --shabti 3 --work 1`): vorbeugen, schaukeln und stemmen nebeneinander |
+
 ## Testbericht – 04.12.2026 (Version 0.9.27)
 
 | Test | Ergebnis |
