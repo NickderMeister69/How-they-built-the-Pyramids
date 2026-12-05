@@ -254,8 +254,7 @@ func _process(delta: float) -> void:
 	# Polieren: E halten und Maus bewegen [B]
 	var pol_stone: bool = target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "polierstein"
 	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
-		and ((pol_stone and int(w.views[target_oid].data.get("mud", 0)) > 0) \
-			or (w.views[target_oid].type == "schreiberbank" and int(w.views[target_oid].data.get("brick", 0)) != 0 and not Cfg.is_carved(int(w.views[target_oid].data.get("brick", 0))))) \
+		and pol_stone and int(w.views[target_oid].data.get("mud", 0)) > 0 \
 		and Input.is_action_pressed("interact")
 	player.look_locked = polishing
 	_polish_cd -= delta
@@ -263,7 +262,7 @@ func _process(delta: float) -> void:
 		_polish_cd = 0.1
 		if polish_motion > 0.0:
 			# Polierstein: zügiges Schrubben (~50 px je 0,1 s) erreicht die Server-Grenze von einem Ziegel je Schrubbzeit
-			w.req_polish.rpc_id(1, target_oid, polish_motion * (0.006 if pol_stone else 0.0025))
+			w.req_polish.rpc_id(1, target_oid, polish_motion * 0.006)
 			player.viewmodel.blow()
 		polish_motion = 0.0
 	# Kurbeln / im Tretrad laufen: Linke Maustaste gedrückt halten [V]
@@ -905,6 +904,10 @@ func _interact(w: World) -> void:
 		"schattenhuette": w.req_station.rpc_id(1, target_oid)
 		"nilkai": w.ui_request.emit("trader", target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)
+		"schreiberbank":   # [V „Leg einen Ziegel darauf und tipp E“]
+			var b := int(w.views[target_oid].data.get("brick", 0))
+			if b != 0 and not Cfg.is_carved(b):
+				w.ui_request.emit("carve", target_oid)
 		"tonschoepfer", "schlammrad": w.req_crank.rpc_id(1, target_oid)
 		"herd":
 			match str(w.views[target_oid].data.get("stage", "")):

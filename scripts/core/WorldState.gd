@@ -1017,13 +1017,23 @@ func add_polish(oid: int, amount: float) -> bool:
 	var carve: bool = o.type == "schreiberbank"
 	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0) * refine_mult())
 	if float(o.progress) >= 1.0:
-		# Schreiberbank schnitzt jede Ziegelart [V golden, poliert]; Qualität bis zum Minispiel fest [A]
-		o.brick = Cfg.carved_mat(int(o.brick), Cfg.CARVE_HAND_QUALITY) if carve else Cfg.MAT_POLISHED
+		# Schreiberbank schnitzt jede Ziegelart [V golden, poliert]; Shabti mit fester Qualität [A], Spieler per Minispiel (carve_brick)
 		if carve:
-			add_carving(Cfg.CARVE_HAND_QUALITY)
+			return carve_brick(oid, Cfg.CARVE_HAND_QUALITY)
+		o.brick = Cfg.MAT_POLISHED
 		o.progress = 0.0
 		return true
 	return false
+
+## Ziegel auf der Ritzbank mit Qualität q (0..1) fertig schnitzen; false, wenn keiner da oder schon geschnitzt.
+func carve_brick(oid: int, q: float) -> bool:
+	var o: Dictionary = objects.get(oid, {})
+	if o.get("type", "") != "schreiberbank" or int(o.brick) == 0 or Cfg.is_carved(int(o.brick)):
+		return false
+	o.brick = Cfg.carved_mat(int(o.brick), q)
+	add_carving(Cfg.carve_quality(int(o.brick)))
+	o.progress = 0.0
+	return true
 
 func layer_complete(l: int) -> bool:
 	return layer_counts[l] >= layout.layer_size(l)

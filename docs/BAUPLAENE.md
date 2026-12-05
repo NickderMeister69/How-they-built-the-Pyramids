@@ -51,7 +51,7 @@
 |---|---|---|---|---|
 | Polierstein | 80 | +20 % | 300 | Reib Lehmziegel von Hand blank: doppelter Wert. |
 | Schleifrad | 900 | +35 % | 1.500 | Poliert automatisch, solange Shabti die Speichen drehen. |
-| Ritzbank | 900 | +35 % | 1.500 | Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert. |
+| Ritzbank | 900 | +35 % | 1.500 | Verzier Ziegel von Hand (oder lass einen Shabti ran): bis zu dreifacher Wert. |
 | Fayenceofen | 2.000 | +40 % | 2.601 | Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert. |
 | Musterpresse | 4.000 | +500 | 6.000 | Prägt Ziegeln per Wellenkraft im Takt ein Muster ein. |
 
@@ -109,4 +109,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.43 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.44 (`tools\docs.ps1`). Nicht von Hand ändern.

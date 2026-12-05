@@ -871,6 +871,34 @@ func _bsim(ws: WorldState, seconds: float) -> void:
 func _items(ws: WorldState, k: int) -> int:
 	return (ws.belt_items.get(k, []) as Array).size()
 
+## 0.9.44: Schnitz-Minispiel – Vorlage nachfahren ergibt die Qualität, Ritzbank übernimmt sie.
+func _carve_game_tests(ws: WorldState, bank: int) -> void:
+	for g in CarveGlyph.glyphs().size():
+		var s := CarveGlyph.samples(g)
+		var pts: PackedVector2Array = s.p
+		var hit := []
+		hit.resize(pts.size())
+		hit.fill(0)
+		check(pts.size() > 40 and CarveGlyph.quality(hit, 0, 0) == 0.0 and CarveGlyph.missing_line(g, s, hit) != "", "Glyphe %d: leer = 0 %%, Hinweis nennt eine Linie" % g)
+		var strays := 0
+		for i in pts.size() / 2:
+			if CarveGlyph.cut(s, hit, pts[i], CarveGlyph.FINE):
+				strays += 1
+		var half := CarveGlyph.quality(hit, pts.size() / 2, strays)
+		check(strays == 0 and half > 0.4 and half < 0.75, "Glyphe %d: halb nachgefahren ≈ halbe Qualität (%d %%)" % [g, int(half * 100)])
+		for p in pts:
+			CarveGlyph.cut(s, hit, p, CarveGlyph.FINE)
+		check(is_equal_approx(CarveGlyph.quality(hit, pts.size(), 0), 1.0) and CarveGlyph.missing_line(g, s, hit) == "", "Glyphe %d: ganz nachgefahren = 100 %%" % g)
+		check(CarveGlyph.cut(s, hit, Vector2(-0.5, -0.5), CarveGlyph.BROAD) and CarveGlyph.quality(hit, 10, 2) < 0.95, "Glyphe %d: Ausrutscher daneben kosten Qualität" % g)
+	check(CarveGlyph.grade(0.0) == "noch nicht geritzt" and CarveGlyph.grade(1.0) == "Meisterwerk", "Bewertung in Worten")
+	var o: Dictionary = ws.objects[bank]
+	o.brick = Cfg.MAT_GOLD
+	var n := ws.carve_n
+	check(ws.carve_brick(bank, 0.72) and int(o.brick) == Cfg.carved_mat(Cfg.MAT_GOLD, 0.7) and ws.carve_n == n + 1, "Ritzbank übernimmt die Qualität aus dem Minispiel (72 % → Stufe 70 %)")
+	check(not ws.carve_brick(bank, 1.0), "Schon geschnitzter Ziegel lässt sich nicht nochmal schnitzen")
+	o.brick = 0
+	check(not ws.carve_brick(bank, 1.0), "Leere Ritzbank: nichts zu schnitzen")
+
 ## 0.9.40: Bänder liefern in jedes Gebäude mit Eingang und holen aus jedem mit Ausgang ab (Band von −z hinein, nach +z hinaus).
 ## 0.9.43: Schnitzqualität je Ziegel, Faktor auf jede Ziegelart [V Münzprobe], Schreiberbank nimmt jede Art [V].
 func _carve_tests(ws: WorldState, bank: int) -> void:
@@ -1361,6 +1389,7 @@ func _machine_tests() -> void:
 	ws.add_polish(bank, 2.0)
 	check(int(ws.objects[bank].brick) == Cfg.carved_mat(Cfg.MAT_PLAIN, Cfg.CARVE_HAND_QUALITY), "Ritzbank ergibt geschnitzten Ziegel")
 	_carve_tests(ws, bank)
+	_carve_game_tests(ws, bank)
 	# Speichern/Laden
 	ws.objects[bank].brick = 0
 	var ws2 := WorldState.from_dict(ws.to_dict())

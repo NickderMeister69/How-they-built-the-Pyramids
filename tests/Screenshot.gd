@@ -499,17 +499,26 @@ func _run() -> void:
 		for o in world.state.objects:
 			if world.state.objects[o].type == "hantelbank":
 				oid = o
-		if str(args.menu) in ["polierrad", "sieve"]:
-			var want := str(args.get("target", "polierrad" if str(args.menu) == "polierrad" else "siebschale"))
+		if str(args.menu) in ["polierrad", "sieve", "carve"]:
+			var want := str(args.get("target", {"polierrad": "polierrad", "sieve": "siebschale", "carve": "schreiberbank"}[str(args.menu)]))
 			for o in world.state.objects:
 				if world.state.objects[o].type == want:
 					oid = o
 			if world.state.objects.has(oid) and world.state.objects[oid].type != want and world.is_server():   # 0.9.33: fehlt das Ziel, aufstellen
 				oid = world.state.add_object(want, world.local_player.global_position + Vector3(0, 0, -4), 0.0)
+				if want == "schreiberbank":
+					world.state.objects[oid].brick = Cfg.MAT_GOLD
 				world._apply_full_state()
 		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
 			oid = world.state.shabti.keys()[0]
 		world.ui_request.emit(str(args.menu), oid)
+		if str(args.menu) == "carve":   # 0.9.44: gut halb nachgefahren zeigen
+			await get_tree().process_frame
+			for m in get_parent().hud.get_children():
+				if m is CarveGame:
+					var pts: PackedVector2Array = m._s.p
+					for i in pts.size() * 6 / 10:
+						m._cut_at(pts[i])
 		if args.has("tab"):
 			await get_tree().process_frame
 			for m in get_parent().hud.get_children():

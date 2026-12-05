@@ -217,6 +217,22 @@ func _client_run() -> void:
 	world.req_polish_take.rpc_id(1, ps)
 	await wait(0.4)
 	check((inv().stack as Array).size() == 4 and int((inv().stack as Array)[-1]) == Cfg.MAT_POLISHED and int(world.state.objects[ps].pol) == 0, "4 polierte Ziegel genommen")
+	# 0.9.44: Schnitz-Minispiel – Server nimmt das Ergebnis nur nach Beginn an und begrenzt es nach der Zeit
+	world.req_chat.rpc_id(1, "TEST_CARVE")
+	await wait(0.6)
+	var rb := _first("schreiberbank")
+	check(rb >= 0 and int(world.state.objects[rb].brick) == Cfg.MAT_GOLD, "Ritzbank mit goldenem Ziegel steht")
+	await goto((world.state.objects[rb].pos as Vector3) + Vector3(0, 0.1, 2.4))
+	world.req_carve.rpc_id(1, rb, 1.0)
+	await wait(0.4)
+	check(int(world.state.objects[rb].brick) == Cfg.MAT_GOLD, "Ohne Beginn nimmt der Server kein Schnitzergebnis an")
+	world.req_carve_begin.rpc_id(1, rb)
+	await wait(2.0)
+	world.req_carve.rpc_id(1, rb, 1.0)
+	await wait(0.4)
+	var cb := int(world.state.objects[rb].brick)
+	check(Cfg.is_carved(cb) and Cfg.base_of(cb) == Cfg.MAT_GOLD and Cfg.carve_quality(cb) <= 0.4,
+		"Server begrenzt die Schnitzqualität nach der Zeit (%d %% nach gut 2 s)" % int(Cfg.carve_quality(cb) * 100.0))
 	# Königlicher Karren
 	var kpos: Vector3 = world.state.objects[kr].pos
 	await goto(kpos + Vector3(0, 0.1, 3.0))
@@ -325,6 +341,10 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			if world.roster[id].name == sender:
 				world.state.ensure_player(sender).stack = [1, 1, 1, 1]
 				world._send_inv(sender)
+	elif text == "TEST_CARVE":
+		var rb := world.state.add_object("schreiberbank", Vector3(34, 0, -92), 0.0)
+		world.state.objects[rb].brick = Cfg.MAT_GOLD
+		world.ev_obj_add.rpc(rb, world.state.objects[rb], world.state.coins, world.state.plans_bought)
 	elif text == "TEST_PWORKER":
 		# freien Shabti an den Polierstein stellen (Arbeitsplatz und Blickrichtung kommen vom Server)
 		var pst := -1

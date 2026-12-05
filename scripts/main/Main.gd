@@ -173,6 +173,9 @@ func _on_ui_request(what: String, oid: int) -> void:
 		"sieve":
 			m = SieveGame.new()
 			m.oid = oid
+		"carve":
+			m = CarveGame.new()
+			m.oid = oid
 		"herd":
 			m = HerdMenu.new()
 			m.oid = oid

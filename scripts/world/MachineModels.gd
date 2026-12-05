@@ -295,7 +295,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 				t.lines.append(["Linksklick", "Ziegel auflegen"])
 		elif not Cfg.is_carved(b):
 			t.sub = "%s · Schnitzen %d %%" % [Cfg.mat_name(b).capitalize(), int(float(d.progress) * 100)]
-			t.lines.append(["E GEDRÜCKT HALTEN + MAUS", "Schnitzen"])
+			t.lines.append(["E", "Schnitzen (Vorlage nachfahren)"])
 			t.lines.append(["Linksklick", "Ziegel nehmen"])
 		else:
 			t.sub = "Fertig: %s (×%s wert)" % [Cfg.mat_name(b), str(snappedf(Cfg.carve_factor(Cfg.carve_quality(b)), 0.1)).replace(".", ",")]

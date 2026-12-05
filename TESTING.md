@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.44)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 836/836, 0 Fehler (neu `_carve_game_tests`: je Vorlage leer = 0 % mit Hinweis, halb nachgefahren ≈ halbe Qualität, ganz = 100 % ohne Hinweis, Ausrutscher kosten Qualität; Bewertung in Worten; `carve_brick` übernimmt 72 % → Stufe 70 %, nicht doppelt, leere Bank) |
+| 2-Instanzen-Netzwerktest | ✅ 215/215, HOST_HASH = CLIENT_HASH = 1501393390, fails=0 (neu: Ergebnis ohne `req_carve_begin` abgelehnt, nach gut 2 s auf 20 % begrenzt) |
+| Build + EXE-Netzwerktest | ✅ 215/215, HOST_HASH = CLIENT_HASH = 16416128, fails=0 (EXE 0.9.44.0 vom 05.12.2026 21:17) |
+| Screenshot | ✅ `build\shots\schnitzen044.png` (`--host shot_carve --demo 3000 --spawn hantelbank --menu carve`): Lebenszeichen auf goldenem Ziegel, 61 % nachgefahren, Hinweis „Randlinie oben“, ×1,3. Vorlage war auf Gold zu blass → Schatten unter den Linien ergänzt |
+
 ## Testbericht – 05.12.2026 (Version 0.9.43)
 
 | Test | Ergebnis |

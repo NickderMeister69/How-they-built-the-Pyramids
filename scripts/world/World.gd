@@ -1046,16 +1046,48 @@ func req_polish(oid: int, amount: float) -> void:
 		return
 	var s := _sender()
 	var o: Dictionary = state.objects[oid]
-	if name_of(s) == "" or not o.type in ["polierstein", "schreiberbank"] or not _near(s, o.pos):
+	if name_of(s) == "" or o.type != "polierstein" or not _near(s, o.pos):   # Ritzbank: nur per Minispiel (req_carve)
 		return
 	var dt := clampf(state.play_time - float(_last_polish.get(s, state.play_time - 0.5)), 0.0, 0.5)
 	_last_polish[s] = state.play_time
-	# Polierstein: höchstens ein Ziegel je Schrubbzeit [V 0,35 s]; Schreiberbank wie bisher [A]
-	var cap := dt / float(MachineSim.level_value(o, "zeit")) if o.type == "polierstein" else Cfg.POLISH_MAX_RATE * dt
+	# Polierstein: höchstens ein Ziegel je Schrubbzeit [V 0,35 s]
+	var cap := dt / float(MachineSim.level_value(o, "zeit"))
 	var done := state.add_polish(oid, clampf(amount, 0.0, cap))
 	_send_obj(oid)
 	if done:
 		ev_sfx.rpc("coin", o.pos)
+
+## 0.9.44: Schnitz-Minispiel. Beginn merkt sich der Server (bleibt bei Wiederaufnahme am selben Ziegel), damit die Qualität zeitlich begrenzt ist.
+var _carve_start := {}
+
+@rpc("any_peer", "call_local", "reliable")
+func req_carve_begin(oid: int) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "schreiberbank" or not _near(s, o.pos):
+		return
+	var st: Array = _carve_start.get(s, [])
+	if st.is_empty() or int(st[0]) != oid or int(st[2]) != int(o.brick):
+		_carve_start[s] = [oid, state.play_time, int(o.brick)]
+
+@rpc("any_peer", "call_local", "reliable")
+func req_carve(oid: int, q: float) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	var st: Array = _carve_start.get(s, [])
+	if name_of(s) == "" or o.type != "schreiberbank" or not _near(s, o.pos) or st.is_empty() or int(st[0]) != oid \
+			or int(st[2]) != int(o.brick):
+		return
+	q = minf(clampf(q, 0.0, 1.0), (state.play_time - float(st[1])) / Cfg.CARVE_MIN_TIME)
+	if q < 0.05 or not state.carve_brick(oid, q):
+		return
+	_carve_start.erase(s)
+	_send_obj(oid)
+	ev_sfx.rpc("coin", o.pos)
 
 @rpc("any_peer", "call_local", "reliable")
 func req_polish_take(oid: int) -> void:
@@ -2196,6 +2228,7 @@ func _console_reload(backup: bool) -> Dictionary:
 	stations.clear()
 	station_seats.clear()
 	_last_polish.clear()
+	_carve_start.clear()
 	_sieve_busy.clear()
 	_lift_until.clear()
 	_conga_trail.clear()

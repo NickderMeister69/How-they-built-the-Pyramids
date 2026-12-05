@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 – 0.9.44)
+- 0.9.44: Schnitz-Minispiel an der Ritzbank (E öffnet, Vorlage mit gedrückter Maustaste nachfahren, Mausrad Meißel, Enter fertig, E/Esc Stand bleibt). Logik `scripts/core/CarveGlyph.gd`, Fenster `scripts/ui/CarveGame.gd`, Server `req_carve_begin`/`req_carve` (Qualität ≤ Zeit/8 s). Protokoll 55, Logik 836/836, Netzwerk 215/215.
+- **Nächster Schritt:** offen laut `DEVELOPMENT_STATUS.md` → „Offene Aufgaben“. Zum Schnitzen bleibt [A]: Shabti-Qualität (fest 90 %), Ein-/Ausgangsfach 6 an der Ritzbank.
+
 ## Stand (05.12.2026 – 0.9.43)
 - 0.9.43: Schnitzqualität je Ziegel (Code Grundart + 16 × Stufe, Hilfen in `Cfg`), Faktor-Kurve [V], Ritzbank nimmt jede Ziegelart. Plan-Schritte (1)+(2) aus 0.9.42 erledigt. Protokoll 54, Logik 820/820, Netzwerk 212/212.
 - **Nächster Schritt: 0.9.44 Minispiel Hieroglyphe nachfahren** (Schritt 3): blasse eigene Glyphe mit gedrückter Maustaste nachfahren, Mausrad wechselt Meißel, ca. 28 s bis 100 % [B]; Ergebnis als Qualität an `WorldState.add_polish` bzw. neue `req_carve(oid, q)` (Server begrenzt). Shabti-Qualität offen (bisher fest 90 %).

@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.43"
+const GAME_VERSION := "0.9.44"
 const SAVE_VERSION := 10
-const NET_PROTOCOL := 54   # 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 55   # 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -417,8 +417,8 @@ const PLANS := {
 		"short": "Poliert automatisch, solange Shabti die Speichen drehen.",
 		"desc": "Setz Shabti an die Speichen: Je mehr Mannschaft, desto schneller (jeder weitere bringt etwas weniger). Eine Welle am Eingangskasten treibt es zusätzlich an. Bänder füllen den Eingang mit Lehmziegeln und leeren den Ausgang. F öffnet die Upgrades."},
 	"schreiberbank": {"name": "Ritzbank", "cat": "veredeln", "cost": 900, "step": 0, "mult": 1.35, "unlock": 1500,   # [V vI 0:49:06 1.215 bei 1] → ×1,35 [B]; frei ab 1.500 [V v3 0:16:36]
-		"short": "Verzier Ziegel von Hand (oder lass einen Shabti ran): dreifacher Wert.",
-		"desc": "Leg einen Lehmziegel auf (Linksklick) und schnitz ihn: E gedrückt halten und die Maus bewegen. Geschnitzte Ziegel zahlen auf der Pyramide dreifach. Ein Shabti an der Bank schnitzt von selbst."},
+		"short": "Verzier Ziegel von Hand (oder lass einen Shabti ran): bis zu dreifacher Wert.",
+		"desc": "Leg einen beliebigen Ziegel auf (Linksklick) und drück E: Fahr die blasse Vorlage mit gedrückter Maustaste nach. Je sauberer, desto mehr zahlt der Ziegel auf der Pyramide – von halbem bis dreifachem Wert. Ein Shabti an der Bank schnitzt von selbst."},
 	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 2601, "grid": true, "power": true,   # [V v5 0:54:38 2.000 bei 0, v5 1:42 2.800 (bei 1)] → ×1,4 [B]; Welle optional seit 0.9.30
 		"short": "Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert.",
 		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen. Er brennt auch ohne Antrieb; eine Welle macht ihn schneller, bei 32 U/min doppelt so schnell (4 Belastung je U/min)."},
@@ -822,7 +822,8 @@ const PRESSE_SPEED := [1.0, 1.5, 2.2]                 # [V ×1 → ×1,5 → ×2
 const PRESSE_SPEED_COST := [2500, 8000]               # [V]
 const PRESSE_PLATE := [0.85, 0.90, 0.95]              # schlechteste Qualität der Prägeplatte [V 85 → 90; A 95]
 const PRESSE_PLATE_COST := [2000, 6000]               # [V 2.000, A]
-const CARVE_HAND_QUALITY := 0.9                       # [A] Schreiberbank (Durchschnitt im Video 93)
+const CARVE_HAND_QUALITY := 0.9                       # [A] Shabti an der Schreiberbank (Durchschnitt im Video 93)
+const CARVE_MIN_TIME := 8.0                           # [A] Server: 100 % Schnitzqualität frühestens nach so vielen Sekunden (im Video ca. 28 s [B])
 # Monument-Qualität je Ziegelsorte [V Obelisk: poliert 34/25, glasiert 60/25, golden 279/25; geschnitzt A]
 const MONUMENT_QUALITY := {1: 1.0, 2: 1.36, 3: 2.4, 4: 11.16, 5: 1.8}
 # --- Gold [V v5 1:47–2:20, 3:01] ------------------------------------------------------
