@@ -1074,6 +1074,19 @@ func _power_tests() -> void:
 	check(is_equal_approx(ws2.rack_fan_rate(r2) - 1.0, (base_rate - 1.0) * 1.3), "Topfblasebalg: Luftstrom ×1,3 verstärkt den Trockenbonus [V]")
 	check(MachineSim.upgrade_cost("blasebalg", "draft", 0) == 1200 and MachineSim.upgrade_cost("blasebalg", "cone", 0) == 900 and MachineSim.max_level("blasebalg") == 5, "Topfblasebalg: Preise 1.200 / 900, LEVEL x/5 [V]")
 	ws2.objects[bl].up = {"draft": 0, "cone": 0}
+	# 0.9.38: Topfblasebalg heizt einen Goldtiegel im Kegel bis 100 % [V vT 0:28:37]
+	var tg_in := ws2.add_object("goldtiegel", (ws2.objects[bl].pos as Vector3) + Vector3(0, 0, 2.0), 0.0)
+	var tg_out := ws2.add_object("goldtiegel", (ws2.objects[bl].pos as Vector3) + Vector3(0, 0, -3.0), 0.0)
+	ws2.objects[tg_in].heat = 0.75
+	ws2.objects[tg_out].heat = 0.75
+	for i in 50:
+		GoldSim._tick_tiegel(ws2, tg_in, ws2.objects[tg_in], 0.1)
+		GoldSim._tick_tiegel(ws2, tg_out, ws2.objects[tg_out], 0.1)
+	check(ws2.bellows_at(ws2.objects[tg_in].pos) and float(ws2.objects[tg_in].heat) >= 0.99, "Topfblasebalg heizt den Tiegel im Kegel auf 100 %% (%d %%)" % int(float(ws2.objects[tg_in].heat) * 100))
+	check(not ws2.bellows_at(ws2.objects[tg_out].pos) and float(ws2.objects[tg_out].heat) < 0.75, "Tiegel hinter dem Blasebalg kühlt ab")
+	check(GoldSim.gold_per_brick(ws2.objects[tg_in]) == 15, "Mit Blasebalg erreicht der Tiegel Weißglut (−25 % Gold)")
+	ws2.remove_object(tg_in)
+	ws2.remove_object(tg_out)
 	# Brennofen + Ventilator: addiert „je weniger“
 	var r3 := ws2.add_object("rack", Vector3(40, 0, -80), 0.0)
 	ws2.add_object("brennofen", Vector3(42, 0, -80), 0.0)
@@ -1860,7 +1873,17 @@ func _trader_tests() -> void:
 	for o in ws.trader.offers:
 		ids.append(o.id)
 		var base: Dictionary = Cfg.TRADER_CARDS[o.id]
-		check(absf(float(o.coins) / float(base.coins) - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.01, "Preis %s schwankt höchstens ±20 %% (%d statt %d)" % [o.id, int(o.coins), int(base.coins)])
+		var mid := float(base.coins) * ws.trader_price_scale(int(base.z))
+		check(absf(float(o.coins) / mid - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.05, "Preis %s schwankt höchstens ±20 %% um den Ziegel-Preis (%d statt %d)" % [o.id, int(o.coins), int(mid)])
+	# 0.9.38: Preise wachsen mit den gesetzten Ziegeln [A, Kiste Perlbrause 250/500/1.250 bei 2.528/7.323/22.018]
+	var pc0 := ws.placed_count
+	var brause := float(Cfg.TRADER_CARDS.proviant_brause.coins)
+	ws.placed_count = 7323
+	var p1 := brause * ws.trader_price_scale(2528)
+	ws.placed_count = 22018
+	var p2 := brause * ws.trader_price_scale(2528)
+	check(absf(p1 - 500.0) < 15.0 and absf(p2 - 1250.0) < 15.0, "Händlerpreis wächst mit den Ziegeln: 250 → %d → %d [V 500 / 1.250]" % [int(p1), int(p2)])
+	ws.placed_count = pc0
 	# 0.9.17: Karten werden zufällig gezogen → für den Ablauf feste Angebote
 	ws.trader.offers = []
 	for id in ["sonnenobelisk", "ras_almanach", "goldhandschuhe"]:

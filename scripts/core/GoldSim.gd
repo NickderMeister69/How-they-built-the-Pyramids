@@ -150,6 +150,9 @@ static func _tick_tiegel(ws: WorldState, oid: int, o: Dictionary, dt: float) -> 
 	var heat := float(o.heat) - heat_loss(o) * dt
 	if PowerSim._shabti_at(ws, oid).size() > 0 and heat < Cfg.TIEGEL_CREW_HEAT:
 		heat = minf(Cfg.TIEGEL_CREW_HEAT, heat + (Cfg.TIEGEL_CREW_HEAT_RATE + heat_loss(o)) * dt)
+	# Topfblasebalg heizt bis 100 % [V vT 0:28:37: 75 % → 100 % „weißglühend“]
+	if heat < 1.0 and ws.bellows_at(o.pos):
+		heat = minf(1.0, heat + (Cfg.TIEGEL_BELLOWS_HEAT_RATE + heat_loss(o)) * dt)
 	o.heat = clampf(heat, 0.0, 1.0)
 	# Schmelzen
 	var melt := minf(melt_rate(ws, oid) * dt, minf(float(o.chips) + float(o.get("cacc", 0.0)), float(liq_cap(o)) - float(o.liq)))
@@ -189,6 +192,8 @@ static func tiegel_lines(ws: WorldState, oid: int) -> Array:
 	lines.append("Weißglut ab %d %% spart %d %% Gold" % [int(Cfg.GOLD_WHITE_HOT * 100), int(Cfg.GOLD_WHITE_SAVE * 100)])
 	if int(o.chips) == 0 and float(o.liq) < gold_per_brick(o):
 		lines.append("Braucht Goldsplitter – siebe Ton an einem Siebtisch")
+	if ws.bellows_at(o.pos):
+		lines.append("Ein Blasebalg facht die Glut an · bis 100 %")
 	var crew := PowerSim._shabti_at(ws, oid)
 	if crew.size() > 0:
 		var names := []

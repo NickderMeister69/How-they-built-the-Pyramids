@@ -1673,7 +1673,13 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
 					MachineModels._upgrade_tip(self, ws, t)
 				"blasebalg":
-					t.sub = "Formen davor trocknen schneller"
+					t.sub = "Formen davor trocknen schneller, Goldtiegel davor glühen bis 100 %"
+					var tiegel := 0
+					for tid in ws.objects:
+						if ws.objects[tid].type == "goldtiegel" and ws._in_cone(ws.objects[oid], ws.objects[tid].pos):
+							tiegel += 1
+					if tiegel > 0:
+						t.notes.append("Facht %d Schmelztiegel an%s" % [tiegel, "" if PowerSim.rpm_of(ws, oid) > 0.0 else " · braucht Wellenkraft"])
 					t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
 				"zahnradhand":
 					t.sub = "Pflückt fertige Ziegel aus dem Regal vorne, legt sie hinten ab"

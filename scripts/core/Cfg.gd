@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.37"
+const GAME_VERSION := "0.9.38"
 const SAVE_VERSION := 9
-const NET_PROTOCOL := 48   # 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 49   # 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -142,50 +142,54 @@ const TRADER_UNLOCK := 2000          # [V vI 0:44:10] Kai-Bauplan frei bei 2.000
 const TRADER_ORDER_STAY := 360.0     # [V/B vT 0:39:12–16] Annehmen: Abfahrt von 3:29 auf etwa 6:00 verlängert
 const TRADER_NAMES := ["Händlerin Nebet", "Kapitän Huni"]   # [V]
 const TRADER_PRICE_VAR := 0.2        # [A] „Die Preise ändern sich bei jedem Besuch“ (±20 %)
-## Karten: coins = Münzen beim Annehmen; need = Waren, die zum Kai gebracht werden müssen
-## (m<Sorte> = Ziegel dieser Sorte, gold = Goldplättchen, clay = Gramm Ton). Grundpreise [V], Texte eigen.
+## 0.9.38: Münzpreis wächst mit den gesetzten Ziegeln [A aus 3 Punkten derselben Karte: 250/500/1.250 bei
+## 2.528/7.323/22.018 Ziegeln, build/video_frames/0938b/BERICHT_0938b.md]: Preis = coins × M(jetzt) / M(z), M(Z) = 120 + 0,0513·Z
+const TRADER_M0 := 120.0
+const TRADER_M_PER_BRICK := 0.0513
+## Karten: coins = Münzen beim Annehmen (gesehen bei z gesetzten Ziegeln); need = Waren, die zum Kai gebracht werden müssen
+## (m<Sorte> = Ziegel dieser Sorte, gold = Goldplättchen, clay = Gramm Ton; wachsen nicht mit [B]). Grundpreise [V], Texte eigen.
 const TRADER_CARDS := {
 	"goldhandschuhe": {"name": "Goldfäustlinge", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "gloves",
 		"desc": "Selten! Prunkhandschuhe aus Pharaos eigener Schatzkammer, besetzt mit einem blauen Skarabäus. Mit ihnen setzt du 4 Ziegel pro Klick – glitzernd.",
-		"coins": 2400, "need": {"gold": 50, "m3": 75}},
+		"coins": 2400, "z": 15043, "need": {"gold": 50, "m3": 75}},
 	"ras_almanach": {"name": "Sonnenkalender", "kind": "WISSEN · FÜR ALLE", "icon": "book",
 		"desc": "Für alle: Trockenkunde steigt um eine Stufe. Ein Bündel Schriftrollen voller Kniffe, wie Ziegel in der Sonne schneller trocken werden.",
-		"coins": 3200, "need": {}},
+		"coins": 3200, "z": 15043, "need": {}},
 	"sonnenobelisk": {"name": "Glutnadel", "kind": "BAUPLAN · FÜRS TEAM", "icon": "obelisk",
 		"desc": "Eine schlanke, vergoldete Steinnadel, die Sonnenglut sammelt: Formen bis 7 m entfernt trocknen 60 % schneller. Sobald ihr den Bauplan habt, baut ihr sie mit dem Hammer.",
-		"coins": 1850, "need": {"m4": 15, "clay": 75000}},
+		"coins": 1850, "z": 15043, "need": {"m4": 15, "clay": 75000}},
 	# 0.9.17: weitere Karten aus der zweiten Videoauswertung (docs/REFERENZ_VIDEOS.md, „Händler am Nil-Kai“) [V Preise/Wirkung]
 	"leinenhandschuhe": {"name": "Handbinden", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "linen",   # [V v2 0:55:24]
 		"desc": "Fest gewickelte Leinenbinden für die Hände. Jeder Klick setzt 2 Ziegel: den angezielten und den nächsten freien Platz.",
-		"coins": 400, "need": {"clay": 40000, "m1": 125}},
+		"coins": 400, "z": 9737, "need": {"clay": 40000, "m1": 125}},
 	"montu_gewichte": {"name": "Gewichte des Kriegers", "kind": "TRAINING · FÜR ALLE", "icon": "weights",   # [V v2 0:55:24]
 		"desc": "Für alle: Die Kupfergewichte steigen um eine Stufe. Schwere Bronzescheiben aus einer Kaserne am Oberlauf.",
-		"coins": 700, "need": {"m1": 600}},
+		"coins": 700, "z": 9737, "need": {"m1": 600}},
 	"schilflaeufer": {"name": "Binsensohlen", "kind": "SCHUHWERK · FÜRS TEAM", "icon": "shoes",   # [V vS 0:58:47]
 		"desc": "Leichte geflochtene Sohlen für die ganze Mannschaft: Alle laufen 5 % schneller.",
-		"coins": 1500, "need": {}},
+		"coins": 1500, "z": 6455, "need": {}},
 	"segen_thoth": {"name": "Gunst des Schreibers", "kind": "SEGEN · 10 MIN.", "icon": "ibis",   # [V vI 0:47:24]
 		"desc": "Zehn Minuten lang lernen alle Shabti doppelt so schnell – bei der Arbeit und beim Training.", "fx": "Shabti lernen ×2",
-		"coins": 450, "need": {}},
+		"coins": 450, "z": 2528, "need": {}},
 	"segen_strom": {"name": "Rückenwind", "kind": "SEGEN · 10 MIN.", "icon": "wave",   # [V vI 0:47:24]
 		"desc": "Zehn Minuten lang laufen alle Förderbänder 25 % schneller.", "fx": "Förderbänder +25 %",
-		"coins": 150, "need": {"m1": 115}},
+		"coins": 150, "z": 2528, "need": {"m1": 115}},
 	"segen_ra": {"name": "Mittagsglut", "kind": "SEGEN · 10 MIN.", "icon": "sun",   # [V vS 0:58:47]
 		"desc": "Zehn Minuten lang brennen die Fayenceöfen 25 % schneller, und die Goldschmelzen sind 30 % heißer.", "fx": "Fayenceofen +25 % · Goldschmelze +30 % Hitze",
-		"coins": 180, "need": {"m1": 20, "gold": 25}},
+		"coins": 180, "z": 6455, "need": {"m1": 20, "gold": 25}},
 	"zutat_gerste": {"name": "Gerste", "kind": "ZUTAT · TEEKÜCHE", "icon": "grain", "herd": "gerste",   # [V vS 0:58:47]
 		"desc": "Ein Sack Gerste für die Teeküche. Bleibt für immer im Vorrat und geht nie aus.",
-		"coins": 1450, "need": {}},
+		"coins": 1450, "z": 6455, "need": {}},
 	"zutat_ziegenmilch": {"name": "Ziegenmilch", "kind": "ZUTAT · TEEKÜCHE", "icon": "milk", "herd": "ziegenmilch",   # [V v5 2:58:12]
 		"desc": "Ein Krug Ziegenmilch für die Teeküche. Bleibt für immer im Vorrat und wird nie sauer.",
-		"coins": 3600, "need": {}},
+		"coins": 3600, "z": 22018, "need": {}},
 	"zutat_sirup": {"name": "Sirup", "kind": "ZUTAT · TEEKÜCHE", "icon": "syrup", "herd": "sirup",   # [V v2 0:55:24]
 		"desc": "Ein Topf goldener Sirup für die Teeküche. Bleibt für immer im Vorrat und geht nie aus.",
-		"coins": 2700, "need": {}},
+		"coins": 2700, "z": 9737, "need": {}},
 	# 0.9.18: Proviant [V vI 0:47:31–0:48:09 Tooltip, Preis 250; v5 2:58:12 1.250] – Name und Text eigen
 	"proviant_brause": {"name": "Kiste Perlbrause", "kind": "PROVIANT · AM KAI", "icon": "crate", "provision": true,
 		"desc": "Sechs Flaschen prickelnde Dattelbrause, abgestellt am Kai. Wer eine trinkt, läuft mit Ziegeln 25 % schneller und schöpft 25 % mehr Lehm – und muss danach kräftig rülpsen.",
-		"coins": 250, "need": {}},
+		"coins": 250, "z": 2528, "need": {}},
 }
 ## Perlbrause aus der Proviant-Kiste (liegt als Objekt "tablett" mit drink = "brause" am Kai)
 const PROVISION_BOTTLES := 6          # [V] „6 Flaschen“
@@ -786,6 +790,7 @@ const TIEGEL_MELT_FROM := 0.4                  # [A] darunter „zu kalt zum Sch
 const TIEGEL_CREW_HEAT := 0.75                 # [V „Mannschaft … up to 75 %“]
 const TIEGEL_CREW_HEAT_RATE := 0.10            # [A] je Sekunde
 const TIEGEL_BLOW_HEAT := 0.06                 # [A] je Pusten
+const TIEGEL_BELLOWS_HEAT_RATE := 0.10         # [A] je Sekunde, Topfblasebalg heizt bis 100 % [V vT 0:28:33]
 const TIEGEL_BIN_BASE := 10                    # [V „40 to gild“ bei ×4]
 const TIEGEL_CREW_TEMPO := 0.6                 # [V +127 % Mannschaft → ×1,76 Tempo]                     # s, solange gilt ein Kurbel-Impuls
 const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "rollsteig"]

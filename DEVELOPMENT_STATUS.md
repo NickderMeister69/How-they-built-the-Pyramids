@@ -1,6 +1,12 @@
 # Entwicklungsstand
 
-**Version 0.9.37 · 05.12.2026 · Lieferkarte „GELIEFERT!“, Ventilator-Kegel beim Tragen einer Form**
+**Version 0.9.38 · 05.12.2026 · Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln**
+
+## Neu in 0.9.38 (getestet)
+- **Topfblasebalg heizt den Goldtiegel:** Ein angetriebener Blasebalg, dessen Luftkegel einen Tiegel trifft, hebt die Hitze bis 100 % (die Mannschaft allein nur bis 75 %), damit ist Weißglut (−25 % Gold) erreichbar [V vT 0:28:33–0:28:37]. Anheizen 10 %/s [A]. Tiegel-Tooltip „Ein Blasebalg facht die Glut an“, Blasebalg-Tooltip „Facht N Schmelztiegel an“ [V].
+- **Händlerpreise wachsen mit den gesetzten Ziegeln:** Münzpreis = Grundpreis × M(jetzt) / M(gesehen), M(Z) = 120 + 0,0513·Z [A aus 3 Punkten derselben Karte, 250/500/1.250 bei 2.528/7.323/22.018 Ziegeln]. Jede Karte kennt die Ziegelzahl, bei der ihr Preis im Video stand (`z`). Waren wachsen nicht mit [B]. Grundlage: `build\video_frames\0938b\BERICHT_0938b.md`.
+- Protokoll 49, SAVE_VERSION bleibt 9. Logik 744/744, Netzwerk 209/209 (Hash 3695027192, fails=0), EXE-Test 209/209 (Hash 997286778, fails=0).
+- **Offen aus dem Bericht:** Luftzug-Upgrade wirkt noch nicht auf die Tiegelhitze; Waren-Mischung je Besuch würfeln (Münzen/Ziegel/Ton etwa 50/50) [A]; mehrere Tiegel im Kegel und Hitzeverlauf nicht gemessen.
 
 ## Neu in 0.9.37 (getestet)
 - **HUD-Lieferkarte bei vollständiger Lieferung:** Titel grün „GELIEFERT!“, Countdown verschwindet, alle Zeilen grün „voll / voll“, Balken grün und voll; nach 2 s ist die Karte weg [V vT 0:39:25–29, Dauer B]. Der Händler bleibt danach bis zur normalen Abfahrt [V].

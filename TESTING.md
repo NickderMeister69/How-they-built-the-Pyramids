@@ -32,6 +32,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.38)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 744/744, 0 Fehler (neu: Blasebalg heizt Tiegel im Kegel auf 100 %, Tiegel dahinter kühlt ab, Weißglut; Händlerpreis 250 → 500 → 1.250 mit den Ziegeln) |
+| 2-Instanzen-Netzwerktest | ✅ 209/209, Hash 3695027192, fails=0 |
+| Build + EXE-Netzwerktest | ✅ Build 0.9.38.0, 209/209, Hash 997286778, fails=0 |
+
 ## Testbericht – 05.12.2026 (Version 0.9.37)
 
 | Test | Ergebnis |

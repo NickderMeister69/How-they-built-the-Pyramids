@@ -1,6 +1,12 @@
-# Übergabe (Stand 05.12.2026 – 0.9.37; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 05.12.2026 – 0.9.38; neuester Abschnitt „Stand“ steht oben)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (05.12.2026 – 0.9.38 fertig)
+- Topfblasebalg heizt Goldtiegel im Kegel bis 100 % (`WorldState.bellows_at`, `_in_cone`; `Cfg.TIEGEL_BELLOWS_HEAT_RATE` [A]); Tooltips an Tiegel und Blasebalg.
+- Händlerpreise wachsen mit den gesetzten Ziegeln: `WorldState.trader_price_scale`, Karten haben `z` (Ziegelzahl der Videobeobachtung), `Cfg.TRADER_M0/TRADER_M_PER_BRICK` [A].
+- Version 0.9.38, Protokoll 49, SAVE_VERSION 9. Logik 744/744, Netzwerk 209/209, EXE-Test 209/209 (fails=0). Kein neuer Screenshot (nur Tooltip-Text und Zahlen). Kein neuer AutoTest-Schritt (Serverlogik, vom Logik-Test abgedeckt).
+- **Nächste Schritte:** Luftzug-Upgrade auf Tiegelhitze; Waren-Mischung je Besuch würfeln [A]; aus 0.9.37: Kai versetzen („B Move“), Frist-Ende/roter Countdown, dritter Gong-Preis; Restabschnitte in `build\video_frames\0935\BERICHT_0935.md`.
 
 ## Stand (05.12.2026 – 0.9.37 fertig)
 - HUD-Lieferkarte bei voller Lieferung: grün „GELIEFERT!“, Countdown weg, Zeilen „voll / voll“, nach 2 s weg; Händler bleibt bis zur Abfahrt.

@@ -809,8 +809,12 @@ func trader_offers(rng: RandomNumberGenerator) -> Array:
 		var need := {}
 		for k in c.need:
 			need[k] = maxi(1, int(round(float(c.need[k]) * f / (1000.0 if k == "clay" else 1.0))) * (1000 if k == "clay" else 1))
-		out.append({"id": id, "coins": int(round(float(c.coins) * f / 10.0)) * 10, "need": need})
+		out.append({"id": id, "coins": maxi(10, int(round(float(c.coins) * f * trader_price_scale(int(c.z)) / 10.0)) * 10), "need": need})
 	return out
+
+## Preisfaktor einer Karte, die bei z gesetzten Ziegeln „coins“ kostete [A, Cfg.TRADER_M0].
+func trader_price_scale(z: int) -> float:
+	return (Cfg.TRADER_M0 + Cfg.TRADER_M_PER_BRICK * placed_count) / (Cfg.TRADER_M0 + Cfg.TRADER_M_PER_BRICK * z)
 
 ## Was von der aktiven Karte noch fehlt (Schlüssel wie need).
 func trader_missing() -> Dictionary:
@@ -1092,10 +1096,7 @@ func fan_rate_at(pos: Vector3) -> float:
 		to.y = 0
 		match str(o.type):
 			"fan", "blasebalg":
-				if to.length() > (float(MachineSim.level_value_of("blasebalg", o, "cone")) if o.type == "blasebalg" else Cfg.FAN_RANGE):
-					continue
-				var fwd := Vector3(sin(o.rot), 0, cos(o.rot))
-				if to.length() < 0.5 or fwd.dot(to.normalized()) > Cfg.FAN_CONE_DOT:
+				if _in_cone(o, pos):
 					if o.type == "fan":
 						bonuses.append(Cfg.FAN_DRY_BONUS)
 					else:
@@ -1111,6 +1112,22 @@ func fan_rate_at(pos: Vector3) -> float:
 	for i in bonuses.size():
 		rate += float(bonuses[i]) * pow(0.5, i)
 	return rate
+
+## Liegt pos im Luftkegel eines Ventilators oder Topfblasebalgs?
+func _in_cone(o: Dictionary, pos: Vector3) -> bool:
+	var to: Vector3 = pos - o.pos
+	to.y = 0
+	if to.length() > (float(MachineSim.level_value_of("blasebalg", o, "cone")) if o.type == "blasebalg" else Cfg.FAN_RANGE):
+		return false
+	return to.length() < 0.5 or Vector3(sin(o.rot), 0, cos(o.rot)).dot(to.normalized()) > Cfg.FAN_CONE_DOT
+
+## Bläst ein angetriebener Topfblasebalg auf diese Stelle? [V vT 0:28:33 „Hitze auf 100 % · 1 Schmelztiegel“]
+func bellows_at(pos: Vector3) -> bool:
+	for oid in objects:
+		var o: Dictionary = objects[oid]
+		if o.type == "blasebalg" and _in_cone(o, pos) and PowerSim.rpm_of(self, oid) > 0.0:
+			return true
+	return false
 
 func rack_rate(rack_id: int) -> float:
 	var r: Dictionary = objects[rack_id]
