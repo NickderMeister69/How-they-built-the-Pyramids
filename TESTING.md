@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.42)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 808/808, 0 Fehler (neu: Schleifrad – zwei Shabti an gegenüberliegenden Balkenenden, Blick in Drehrichtung, stehen statt sitzen, alle 4 Plätze getrennt, Stehplätze belegen keine Bandfelder; Waschpfanne – Shabti auf dem Podest, Blick in die Schale, Figur um Podesthöhe angehoben, Podest belegt sein Feld; Polierstein-Shabti hat `sit`) |
+| 2-Instanzen-Netzwerktest | ✅ 212/212, HOST_HASH = CLIENT_HASH = 3806513852, fails=0 (neu: Gast sieht `sit` am Polierstein) |
+| Build + EXE-Netzwerktest | ✅ 212/212, HOST_HASH = CLIENT_HASH = 2030747892, fails=0 (EXE vom 05.12.2026 18:09) |
+| Screenshots | `build/shots/schleifrad4.png`: vier Shabti stehen um das Rad an den Speichenenden; `build/shots/sieb2.png`: zwei Shabti auf Ziegelpodesten an den Schmalseiten der Waschpfanne |
+
 ## Testbericht – 05.12.2026 (Version 0.9.41)
 
 | Test | Ergebnis |

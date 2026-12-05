@@ -343,7 +343,13 @@ static func _take_spot(ws: WorldState, sh: Dictionary, o: Dictionary, i: int, dt
 		return false
 	sh.pos = spot
 	var to := (o.pos as Vector3) - spot
+	if o.type == "polierrad":
+		to = Vector3(-to.z, 0.0, to.x)   # in Drehrichtung des Rads schieben (Rad dreht positiv um +Y)
 	sh.face = atan2(to.x, to.z)   # wie ShabtiView: rotation.y = atan2(x, z)
+	if str(o.type) in Cfg.WORK_SEATED:
+		sh.sit = true
+	elif Cfg.WORK_STEP.has(str(o.type)):
+		sh.step = float(Cfg.WORK_STEP[str(o.type)])   # steht auf dem Podest
 	return true
 
 static func mat_spot(o: Dictionary, i: int) -> Vector3:
@@ -600,6 +606,8 @@ const ACTS := ["", "bow", "rock", "push", "scrub"]
 static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
 	sh.act = ""
 	sh.erase("face")
+	sh.erase("sit")
+	sh.erase("step")
 	var job := int(sh.job)
 	if ws.held.has(job):
 		sh.status = "Wartet – der Posten wird gerade getragen"
@@ -624,7 +632,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
 				sh.status = "Kein Platz mehr an den Speichen"
 				return
-			if not _move(ws, sh, o.pos, dt):
+			if not _take_spot(ws, sh, o, _crew_index(ws, sid, job), dt):
 				sh.status = "Läuft zum Schleifrad"
 				return
 			sh.status = "Schiebt das Schleifrad" if not (o.inp as Array).is_empty() else "Wartet am Schleifrad auf Lehmziegel"
@@ -784,7 +792,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 		if float(sh.timer) <= 0.0:
 			sh.clay = clay_cap(ws, sh)
 		return
-	if not _move(ws, sh, o.pos, dt):
+	if not _take_spot(ws, sh, o, _crew_index(ws, sid, oid), dt):
 		sh.status = "Trägt %s kg Ton zur Waschpfanne" % PowerSim._n(int(sh.clay) / 1000.0) if int(sh.clay) > 0 else "Läuft zur Waschpfanne"
 		return
 	if int(sh.clay) > 0:

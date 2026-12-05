@@ -418,8 +418,9 @@ func object_tiles(o: Dictionary) -> Array:
 	if out.is_empty():
 		out.append(BeltSim.key(ci, cj, lvl))
 	# Feste Arbeitsplätze (Hocker mit Stufen, bis 0,8 m nach außen) belegen ihre Felder mit, damit kein Band
-	# und kein Gebäude durch den Sitz läuft (0.9.40)
-	for i in Cfg.WORK_SPOTS.get(str(o.type), []).size():
+	# und kein Gebäude durch den Sitz läuft (0.9.40); Stehplätze ohne Hocker belegen nichts (0.9.42)
+	var built := str(o.type) in Cfg.WORK_SEATED or Cfg.WORK_STEP.has(str(o.type))   # Hocker oder Podest
+	for i in (Cfg.WORK_SPOTS.get(str(o.type), []) if built else []).size():
 		var sp := ShabtiSim.work_spot(o, i) - layout.center
 		var outw := (sp - rel) * Vector3(1, 0, 1)
 		for p in [sp, sp + outw.normalized() * 0.8]:

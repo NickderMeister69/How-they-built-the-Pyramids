@@ -1226,8 +1226,8 @@ func _fun_run() -> void:
 	var psp := ShabtiSim.work_spot(world.state.objects[pst], 0) if pst >= 0 else Vector3.ZERO
 	var pto := (world.state.objects[pst].pos as Vector3) - psp if pst >= 0 else Vector3.ZERO
 	check(pw >= 0 and (world.state.shabti[pw].pos as Vector3).distance_to(psp) < 0.05 \
-		and absf(angle_difference(float(world.state.shabti[pw].face), atan2(pto.x, pto.z))) < 0.01,
-		"Polierstein-Shabti: Gast sieht festen Platz und Blick zum Stein (Client)")
+		and absf(angle_difference(float(world.state.shabti[pw].face), atan2(pto.x, pto.z))) < 0.01 and world.state.shabti[pw].get("sit", false),
+		"Polierstein-Shabti: Gast sieht festen Platz, Blick zum Stein und Sitzen (Client)")
 	# Garderobe
 	world.req_look.rpc_id(1, 2, 3)
 	await wait(0.4)

@@ -399,9 +399,9 @@ func _act0928_tests() -> void:
 		"Figur: schrubbt 10–20° vorgebeugt ohne Höhenversatz (scrub, Sitzen folgt später) [V vI 0:28:24]")
 	check(is_equal_approx(ShabtiView.face_yaw({"face": 1.2}, false, 0.0), 1.2) and ShabtiView.face_yaw({"face": 1.2}, true, 0.3) == 0.3 \
 		and ShabtiView.face_yaw({}, false, 0.3) == 0.3, "Figur: blickt am Arbeitsplatz zur Maschine, sonst in Laufrichtung")
-	var lift := ShabtiView.sit_lift({"face": 0.0}, false)
-	check(ShabtiView.SIT_HIP == 0.0 and is_equal_approx(lift + ShabtiView.SIT_HIP, Cfg.WORK_SEAT_H) and ShabtiView.sit_lift({"face": 0.0}, true) == 0.0 \
-		and ShabtiView.sit_lift({}, false) == 0.0 and Cfg.WORK_SEAT_H > 0.7 and Cfg.WORK_SEAT_H < 1.0,
+	var lift := ShabtiView.sit_lift({"face": 0.0, "sit": true}, false)
+	check(ShabtiView.SIT_HIP == 0.0 and is_equal_approx(lift + ShabtiView.SIT_HIP, Cfg.WORK_SEAT_H) and ShabtiView.sit_lift({"face": 0.0, "sit": true}, true) == 0.0 \
+		and ShabtiView.sit_lift({}, false) == 0.0 and ShabtiView.sit_lift({"face": 0.0}, false) == 0.0 and Cfg.WORK_SEAT_H > 0.7 and Cfg.WORK_SEAT_H < 1.0,
 		"Figur: sitzt am Arbeitsplatz auf dem Hockerbrett (≈ Tischhöhe), steckt nicht darin, im Laufen nicht [B vI 0:28:24]")
 
 ## 0.9.26: Sitzhaltung in der Sänfte – Figur sitzt auf dem Kissen, nichts hängt unter dem Sitz durch
@@ -1586,7 +1586,8 @@ func _shabti_tests() -> void:
 	var psp0 := ShabtiSim.work_spot(po, 0)
 	var to0 := (po.pos as Vector3) - psp0
 	check((ws3.shabti[s4].pos as Vector3).distance_to(psp0) < 0.01 and ws3.shabti[s4].has("face") \
-		and absf(angle_difference(float(ws3.shabti[s4].face), atan2(to0.x, to0.z))) < 0.01, "Polierstein-Shabti sitzt auf seinem Platz und blickt zum Stein")
+		and absf(angle_difference(float(ws3.shabti[s4].face), atan2(to0.x, to0.z))) < 0.01 and ws3.shabti[s4].get("sit", false),
+		"Polierstein-Shabti sitzt auf seinem Platz und blickt zum Stein")
 	var rot_o := {"type": "polierstein", "pos": Vector3(0, 0, 0), "rot": PI * 0.5}
 	check(ShabtiSim.work_spot(rot_o, 0).distance_to(ShabtiSim.work_spot(rot_o, 1)) > 1.0 and absf(ShabtiSim.work_spot(rot_o, 0).x) < 0.01 \
 		and ShabtiSim.work_spot({"type": "glasurofen", "pos": Vector3(3, 0, 4), "rot": 0.0}, 0) == Vector3(3, 0, 4),
@@ -1625,6 +1626,63 @@ func _shabti_tests() -> void:
 	ws3.shabti[s4].job = -1
 	ShabtiSim.tick(ws3, 0.1)
 	check(not ws3.shabti[s4].has("face"), "Ohne Arbeitsplatz keine feste Blickrichtung")
+	# 0.9.42: Schleifrad – stehend am Balkenende, schiebt in Drehrichtung [V v5 1:09:48], zwei Plätze gegenüber
+	var rad := ws3.add_object("polierrad", BeltSim.tile_center(ws3, BeltSim.world_to_tile(ws3, (po.pos as Vector3) + Vector3(10, 0, 0))), 0.0)   # Schleifrad baut aufs Raster
+	var ro: Dictionary = ws3.objects[rad]
+	ro.up.crew = 1
+	ws3.shabti[s4].job = rad
+	ws3.offers = [{"name": "Rami", "tier": 0, "str": 2, "spd": 2, "sta": 2, "skl": 2, "traits": [], "price": 120}]
+	var s6 := ShabtiSim.buy(ws3, 0, (ro.pos as Vector3) + Vector3(0, 0, 3))
+	ws3.shabti[s6].job = rad
+	for i in 150:
+		ShabtiSim.tick(ws3, 0.1)
+	var rs0 := ShabtiSim.work_spot(ro, 0)
+	var rs1 := ShabtiSim.work_spot(ro, 1)
+	var a4: Dictionary = ws3.shabti[s4]
+	var a6: Dictionary = ws3.shabti[s6]
+	# Drehrichtung: Speichenende bei +X läuft nach −Z → Blick dorthin
+	check(MachineSim.seats(ro) >= 2 and (a4.pos as Vector3).distance_to(rs0) < 0.01 and (a6.pos as Vector3).distance_to(rs1) < 0.01
+		and absf(angle_difference(float(a4.face), atan2(0.0, -1.0))) < 0.01 and absf(angle_difference(float(a6.face), atan2(0.0, 1.0))) < 0.01,
+		"Schleifrad: zwei Shabti an gegenüberliegenden Balkenenden, schieben in Drehrichtung")
+	check((rs0 - (ro.pos as Vector3)).length() > 1.4 and not a4.get("sit", false) and ShabtiView.sit_lift(a4, false) == 0.0
+		and ws3.shabti[s4].has("face"), "Schleifrad: Shabti steht (kein Hocker), außerhalb der Speichenenden")
+	var all_sp := []
+	for i in Cfg.POLIERRAD_SEATS[-1]:
+		all_sp.append(ShabtiSim.work_spot(ro, i))
+	var apart := true
+	for i in all_sp.size():
+		apart = apart and (all_sp[i] as Vector3).distance_to(ro.pos) > 1.4
+		for j in range(i + 1, all_sp.size()):
+			apart = apart and (all_sp[i] as Vector3).distance_to(all_sp[j]) > 1.0
+	check(apart and Cfg.WORK_SPOTS.polierrad.size() == Cfg.POLIERRAD_SEATS[-1], "Schleifrad: alle %d Plätze getrennt, keiner in der Mitte" % Cfg.POLIERRAD_SEATS[-1])
+	var rt := ws3.object_tiles(ro)
+	var rk := BeltSim.world_to_tile(ws3, rs0)
+	check(not rt.has(rk), "Schleifrad: Stehplätze belegen keine Bandfelder")
+	ws3.shabti.erase(s6)
+	ws3.shabti[s4].job = -1
+	ws3.remove_object(rad)
+	# 0.9.42: Waschpfanne – steht auf einem Ziegelpodest an der Schmalseite, blickt in die Schale [V vT 0:19:48]
+	var sb := ws3.add_object("siebschale", BeltSim.tile_center(ws3, BeltSim.world_to_tile(ws3, (po.pos as Vector3) + Vector3(10, 0, 0))), 0.0)
+	var so: Dictionary = ws3.objects[sb]
+	so.ton = 5000
+	ws3.shabti[s4].job = sb
+	ws3.shabti[s4].clay = 0
+	for i in 150:
+		ShabtiSim.tick(ws3, 0.1)
+	var ss0 := ShabtiSim.work_spot(so, 0)
+	var sto := (so.pos as Vector3) - ss0
+	var b4: Dictionary = ws3.shabti[s4]
+	check((b4.pos as Vector3).distance_to(ss0) < 0.01 and absf(angle_difference(float(b4.face), atan2(sto.x, sto.z))) < 0.01
+		and is_equal_approx(float(b4.get("step", 0.0)), Cfg.WORK_STEP.siebschale) and not b4.get("sit", false),
+		"Waschpfanne: Shabti steht auf dem Podest an der Schmalseite und blickt in die Schale")
+	check(is_equal_approx(ShabtiView.sit_lift(b4, false), Cfg.WORK_STEP.siebschale) and ShabtiView.sit_lift(b4, true) == 0.0,
+		"Waschpfanne: Figur steht um die Podesthöhe höher, beim Laufen nicht")
+	check(ws3.object_tiles(so).has(BeltSim.world_to_tile(ws3, ss0)) and absf((ss0 - (so.pos as Vector3)).x) > 1.0,
+		"Waschpfanne: Podest belegt sein Feld, liegt außerhalb der Schale")
+	ws3.shabti[s4].job = -1
+	ShabtiSim.tick(ws3, 0.1)
+	check(not ws3.shabti[s4].has("step"), "Ohne Arbeitsplatz kein Podest")
+	ws3.remove_object(sb)
 	check(acts.has("scrub") and not acts.has("bow"), "Polierstein-Shabti sitzt beim Polieren (act scrub, B vI 0:28:06): %s" % str(acts.keys()))
 	var pols := 0
 	for b in ws3.objects[c3].bricks:

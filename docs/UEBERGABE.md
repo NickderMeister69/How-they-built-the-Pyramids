@@ -1,6 +1,12 @@
-# Übergabe (Stand 05.12.2026 – 0.9.41; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 05.12.2026 – 0.9.42; neuester Abschnitt „Stand“ steht oben)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (05.12.2026 – 0.9.42)
+- 0.9.41 committet und gepusht (ab5d901).
+- 0.9.42: Schleifrad mit bis zu 4 festen Stehplätzen, Blick in Drehrichtung; Waschpfanne mit Ziegelpodest (`Cfg.WORK_STEP`, Feld `step`); `Cfg.WORK_SEATED` + Feld `sit` (nur am Polierstein sitzen). Protokoll 53. Logik 808/808, Netzwerk 212/212, EXE-Test 212/212. Committet und gepusht.
+- Videoberichte `build/video_frames/0942/BERICHT_0942.md` und `BERICHT_0942b.md`: Wiegesieb, Glasurofen, Schlammrad, Tonschöpfer, Schreiberbank, Druckerpresse ohne Shabti-Bild; Goldtiegel nur [B].
+- **Nächster Schritt:** übrige offene Aufgaben aus `DEVELOPMENT_STATUS.md` (meist Videobelege nötig). Weitere Arbeitsplätze erst, wenn Szenen gefunden sind.
 
 ## Stand (05.12.2026 – 0.9.41)
 - 0.9.40 ist committet und gepusht (44d477a). Claude committet und pusht seit 05.12.2026 immer selbst (ohne Co-Author).

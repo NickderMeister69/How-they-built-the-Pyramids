@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.41"
+const GAME_VERSION := "0.9.42"
 const SAVE_VERSION := 10
-const NET_PROTOCOL := 52   # 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 53   # 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -729,7 +729,18 @@ const POLIERSTEIN_SEAT_COST := [250]                  # [A]
 ## Feste Arbeitsplätze an Maschinen (Versatz zur Mitte, dreht mit der Maschine). Polierstein: Sitz auf einem
 ## Ziegelstufen-Hocker am Tischende, eine Armlänge vom Stein, Blick zum Stein [V vI 0:28:24]; zweiter Platz
 ## gegenüber [A, im Video nur einer zu sehen]. Maschinen ohne Eintrag: wie bisher irgendwo in der Nähe.
-const WORK_SPOTS := {"polierstein": [Vector3(1.35, 0, 0), Vector3(-1.35, 0, 0)]}
+## Schleifrad (0.9.42): stehend am Balkenende, schiebt mit beiden Armen [V v5 1:09:48]; zwei Plätze gegenüber
+## [V „Mannschaft 2/2“, Lage B vG 1:44:48]; Abstand knapp außerhalb der Speichenenden [A]. Ein- und Ausgabe liegen auf ±Z,
+## deshalb stehen Platz 3 und 4 (bis 4 Plätze [V]) schräg daneben [A].
+const WORK_SPOTS := {"polierstein": [Vector3(1.35, 0, 0), Vector3(-1.35, 0, 0)],
+	"polierrad": [Vector3(1.55, 0, 0), Vector3(-1.55, 0, 0), Vector3(0.8, 0, 1.35), Vector3(-0.8, 0, -1.35)],
+	# Waschpfanne (0.9.42): steht auf einem gemauerten Ziegelpodest an der Schmalseite neben dem Pendel/Trichter,
+	# über die Schale gebeugt [V vT 0:19:48]; zweiter Platz am anderen Ende [A, im Video eine Figur je Schale]
+	"siebschale": [Vector3(-1.3, 0, 0.6), Vector3(1.3, 0, -0.6)]}
+## An diesen Maschinen sitzt der Shabti auf einem Hocker (der Hocker belegt sein Feld); sonst steht er.
+const WORK_SEATED := ["polierstein"]
+## Hier steht der Shabti auf einem Ziegelpodest dieser Höhe (das Podest belegt sein Feld) [Höhe A].
+const WORK_STEP := {"siebschale": 0.45}
 ## Sitzhöhe auf dem Hocker am Arbeitsplatz: Brett auf einem Ziegelstapel etwa in Tischhöhe [B vI 0:28:24; Maß A].
 const WORK_SEAT_H := 0.86
 # --- Veredeln [V v5 1:37:50 Polierrad-Upgrades] -------------------------------------

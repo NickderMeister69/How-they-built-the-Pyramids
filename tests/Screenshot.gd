@@ -44,6 +44,24 @@ func _run() -> void:
 					for k in nw:
 						var psid := ShabtiSim.buy(world.state, k, world.state.objects[oid].pos + Vector3(0, 0, 1.5 + k))
 						world.state.shabti[psid].job = oid
+			if t == "siebschale" and args.has("sworker"):   # 0.9.42: --sworker N (1–2) Shabti auf den Podesten
+				world.state.objects[oid].ton = 5000
+				world.state.coins = 100000
+				var sn := clampi(int(args.sworker), 1, 2)
+				world.state.objects[oid].up.crew = sn - 1
+				for k in sn:
+					ShabtiSim.refresh_offers(world.state)
+					var ssid := ShabtiSim.buy(world.state, 0, world.state.objects[oid].pos + Vector3(0, 0, 2.5 + k))
+					world.state.shabti[ssid].job = oid
+			if t == "polierrad" and args.has("rworker"):   # 0.9.42: --rworker N (1–4) Shabti an den Speichen, Rad mit Ziegeln
+				world.state.objects[oid].inp = [1, 1, 1]
+				world.state.coins = 100000   # sonst streiken sie (Lohn)
+				var rn := clampi(int(args.rworker), 1, 4)
+				world.state.objects[oid].up.crew = maxi(0, rn - 2)
+				for k in rn:
+					ShabtiSim.refresh_offers(world.state)
+					var rsid := ShabtiSim.buy(world.state, 0, world.state.objects[oid].pos + Vector3(0, 0, 2.5 + k))
+					world.state.shabti[rsid].job = oid
 			i += 1
 		world._apply_full_state()
 	# 0.9.3: Steinrampen im Zickzack am Südrand (mit --demo 7300 für drei fertige Schichten)

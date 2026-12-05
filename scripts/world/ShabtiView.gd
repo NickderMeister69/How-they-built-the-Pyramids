@@ -47,9 +47,11 @@ const SIT_HIP := 0.0
 
 ## Hub der Figur am festen Arbeitsplatz: sie sitzt erhöht auf dem Hocker; sonst 0.
 static func sit_lift(d: Dictionary, moving: bool) -> float:
-	if moving or not d.has("face"):
+	if moving:
 		return 0.0
-	return Cfg.WORK_SEAT_H - SIT_HIP
+	if d.get("sit", false):
+		return Cfg.WORK_SEAT_H - SIT_HIP
+	return float(d.get("step", 0.0))   # steht auf einem Podest (Waschpfanne)
 
 ## Blickrichtung: am festen Arbeitsplatz (Feld face vom Server) zur Maschine, sonst bleibt die Laufrichtung.
 static func face_yaw(d: Dictionary, moving: bool, current: float) -> float:
@@ -247,7 +249,7 @@ func _process(delta: float) -> void:
 			_fig.position.y = w.y
 		var lift := sit_lift(data, d.length() > 0.1)
 		_fig.position.y += lift
-		_tool.visible = lift > 0.0
+		_tool.visible = lift > 0.0 and data.get("sit", false)   # Schrubber nur auf dem Hocker
 		_label.position.y = 1.9 + lift
 		_tool.position.z = sin(_pose_t * 6.0) * 0.06 if act == "scrub" else 0.0
 		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" or act != "" else 4.0)))

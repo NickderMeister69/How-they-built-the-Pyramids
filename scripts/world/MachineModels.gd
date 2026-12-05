@@ -114,6 +114,17 @@ static func _siebschale(v: WorldObjectView) -> void:
 	water.name = "Water"
 	v._part(Vector3(0.6, 0.5, 0.6), Vector3(-1.2, 1.1, 0), WorldObjectView.WOOD_DARK)
 	v._collider(Vector3(2.0, 1.2, 1.5), Vector3(0, 0.6, 0))
+	# Ziegelpodest je Platz [V vT 0:19:48, eigenes Aussehen]: Block mit einer Stufe nach außen;
+	# das zweite erscheint erst mit Mannschaft 2 (über _mats in apply)
+	var h: float = Cfg.WORK_STEP.siebschale
+	for sp in Cfg.WORK_SPOTS.siebschale:
+		var pod := Node3D.new()
+		pod.position = sp
+		v.add_child(pod)
+		var out := signf(sp.x)
+		v._part(Vector3(0.6, h, 0.6), Vector3(0, h * 0.5, 0), Cfg.MAT_COLORS[1].darkened(0.08), pod)
+		v._part(Vector3(0.25, h * 0.5, 0.6), Vector3(out * 0.425, h * 0.25, 0), Cfg.MAT_COLORS[1], pod)
+		v._mats.append(pod)
 
 static func _wiegesieb(v: WorldObjectView) -> void:
 	# Wiegesieb [V]: großer Siebtisch, die Welle wiegt ihn hin und her
