@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.33"
+const GAME_VERSION := "0.9.34"
 const SAVE_VERSION := 9
-const NET_PROTOCOL := 45   # 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 46   # 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -61,7 +61,7 @@ const MOLDS_PER_RACK := 4           # [V] "Formenregal ×4"
 const DRY_TIME := 20.0              # [A]
 const BLOW_MULT := 3.0              # [A] Pusten (RMB) – "damit es schneller trocknet" [V]
 const FAN_DRY_BONUS := 1.0          # [V] "Standventilator +100 %"
-const FAN_RANGE := 5.0              # [A]
+const FAN_RANGE := 4.5              # [V v5 0:16:04 „4.5 m“]
 const HOPPER_CAP_G := 20000         # [V] „Schluckt 20 kg Ton“, Tooltip „Ton 5.8 / 20 kg“
 const LEHMHAUFEN_CAP_G := 40000     # [V] „Lagert 40 kg Ton“
 ## Tonschöpfer („Bagger“) [V v5 2:45–2:56, Upgrade-Menü 2:54:50]: gräbt Ton in seinen Trog und wirft ihn in nahe Formen und Tontrichter.
@@ -105,7 +105,7 @@ const POLISH_MAX_RATE := 0.4        # [A] Polierfortschritt pro Sekunde (≈2,5 
 
 ## Lehmschale/Amphore je Stufe: Kapazität g, Schöpfmenge g, Intervall s. [V] Stufe 2: 8 kg, 600 g / 0,14 s
 const BOWL_LEVELS := [
-	[1000, 150, 0.25], [3000, 300, 0.2], [8000, 600, 0.14], [12000, 800, 0.12],
+	[1000, 150, 0.25], [3000, 375, 0.15], [8000, 600, 0.14], [12000, 800, 0.12],   # Stufe 1: 3 kg, 375 g / 0,15 s [V vG 0:07:12]
 	[16000, 1000, 0.1], [24000, 1300, 0.1], [32000, 1600, 0.1]]
 
 # --- Spieler ------------------------------------------------------------
@@ -579,7 +579,7 @@ static func round_half_even(x: float) -> int:
 # --- Ziegelbasar ------------------------------------------------------------
 ## [V] Namen und erste Preise aus dem Original, Texte eigen; spätere Stufenpreise [A].
 const TEAM_UPGRADES := {
-	"bronzehanteln": {"name": "Kupfergewichte", "max": 5, "costs": [600, 1500, 4000, 10000, 25000],
+	"bronzehanteln": {"name": "Kupfergewichte", "max": 5, "costs": [60, 1500, 4000, 10000, 25000],   # [V vG 0:07:12 Stufe I 60 für ×2]
 		"text": "Alle sammeln beim Training ×%s Erfahrung.", "vals": [1, 2, 5, 10, 20, 50]},   # [V vT 1:00:38 Maximum x50]
 	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 500, 1200, 9000, 22500],   # [V vT 1:00:38 Stufe IV 9.000 für 80 %; V A x2,5]
 		"text": "Formen trocknen um %s %% schneller.", "vals": [0, 20, 40, 60, 80, 100]},
@@ -593,16 +593,26 @@ const TEAM_UPGRADES := {
 const PERSONAL_UPGRADES := {
 	"handfaecher": {"name": "Palmwedel", "max": 2, "costs": [15, 150],
 		"text": "Rechte Maustaste: Formen vor dir trocknen beim Fächeln %s-mal so schnell.", "vals": [0, 2.5, 4]},
-	"amphore": {"name": "Amphore", "max": 6, "costs": [60, 250, 900, 2500, 6000, 15000],
+	"amphore": {"name": "Amphore", "max": 6, "costs": [35, 250, 900, 2500, 6000, 15000],   # [V vG 0:07:12 Stufe I 35 (3 kg), vT 250]
 		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 12, 16, 24, 32]},
-	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 800, 3000],
+	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 800, 3000], "unlocks": [0, 0, 0, 7211],   # [V vS 0:35:24 Stufe IV gesperrt bis 7.211]
 		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 15, 20, 30]},   # [V Stufe I 10 m, vT 1:00:38 Stufe IV 30 m; II/III A]
-	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 45000],   # [V vT 1:00:38 Stufe IV 45.000]
+	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 45000], "unlocks": [120, 0, 0, 0],   # [V vT 1:00:38 Stufe IV 45.000; vG 0:07:12 frei ab 120 Ziegeln]
 		"text": "%s Ziegel pro Klick (nur aus deinem eigenen Stapel).", "vals": [1, 2, 3, 4, 5]},
 }
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]
 
+## Ziegelzahl, ab der die nächste Basar-Stufe (Index lvl) gekauft werden darf; 0 = sofort.
+static func upgrade_unlock(u: Dictionary, lvl: int) -> int:
+	var ul: Array = u.get("unlocks", [])
+	return int(ul[lvl]) if lvl < ul.size() else 0
+
 # --- Shabti --------------------------------------------------------------------
+# Gebetsmatten an Monumenten [V vT 0:43:21/0:43:26: Ptah Stufe 1/3 2 → 3 Matten für 1.500, Sphinx Stufe 2/3 3 → 4 für 9.000]
+# Preise: 1. Stufe = Bauplanpreis, 2. = dreifach [B aus Ptah 1.500 und Sphinx 9.000 = 3 × 3.000]
+const MONUMENT_MATS := [2, 3, 4]
+# Segen × (1 + Gebetsbonus / 10) [V „3 beten +189 % · Segen +19 %“, Sphinx 167 % × 1,19 = 199 %, × 1,40 = 234 %]
+const PRAYER_DIV := 10.0
 const SHABTI_MARKET_UNLOCK := 400       # [V] "OPENS AT 400 BRICKS"
 const SHABTI_TIERS := ["Ton", "Fayence", "Lapis"]   # [V] Clay/Faience/Lapis Shabti; deutsche Schreibweise seit 0.9.10
 const SHABTI_TIER_COLORS := [Color(0.72, 0.42, 0.25), Color(0.25, 0.72, 0.66), Color(0.18, 0.28, 0.75)]

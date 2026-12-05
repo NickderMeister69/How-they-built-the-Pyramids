@@ -286,6 +286,11 @@ static func _crew_index(ws: WorldState, sid: int, oid: int) -> int:
 			i += 1
 	return i
 
+## Platz der i-ten Gebetsmatte: eine Reihe vor dem Monument (Vorderseite = +Z gedreht um rot) [A]
+static func mat_spot(o: Dictionary, i: int) -> Vector3:
+	var r := WorldState.footprint(str(o.type)) + 0.8
+	return (o.pos as Vector3) + Vector3((float(i) - 1.5) * 1.1, 0.0, r).rotated(Vector3.UP, float(o.rot))
+
 static func job_count(ws: WorldState, oid: int) -> int:
 	var n := 0
 	for sh in ws.shabti.values():
@@ -304,6 +309,7 @@ static func job_slots(type: String) -> int:
 		"tonschoepfer": return 2   # [V „MANNSCHAFT 0/2“]
 		"schlammrad": return Cfg.SCHLAMMRAD_RUNNERS   # [V „setz zwei Shabti ein“]
 		"saenfte": return Cfg.LITTER_BEARERS
+		"obelisk", "anubis", "tempel", "sphinx", "koloss": return 4   # Höchstzahl der Gebetsmatten
 	return 0
 
 ## Pyramidenoberfläche (Höhe), damit Shabti die Stufen hinauflaufen.
@@ -586,6 +592,20 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 			else:
 				sh.status = "Schaukelt die Wiege" if int(o.ton) > 0 else "Wartet am Schüttelsieb auf Ton"
 				sh.act = "rock" if int(o.ton) > 0 else ""
+		"obelisk", "anubis", "tempel", "sphinx", "koloss":
+			var mi := _crew_index(ws, sid, job)
+			if mi >= MachineSim.seats(o):
+				sh.status = "Keine Gebetsmatte mehr frei"
+				return
+			if not _move(ws, sh, mat_spot(o, mi), dt):
+				sh.status = "Läuft zur Gebetsmatte"
+				return
+			if not ws.blessings.has(str(o.type)):
+				sh.status = "Wartet, bis das Monument gefüllt ist"
+				sh.act = ""
+				return
+			sh.status = "Betet vor %s" % Cfg.PLANS[o.type].name
+			sh.act = "bow"
 		"saenfte":
 			var i := _crew_index(ws, sid, job)
 			if i >= Cfg.LITTER_BEARERS:

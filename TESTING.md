@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.34)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 719/719 (Gebetsmatten: Preise, Plätze, Beten erst nach dem Füllen, Segen-Faktor, alte Spielstände; Basar-Freischaltungen und erste Preise) |
+| 2-Instanzen-Netzwerktest | ✅ 200/200, HOST_HASH = CLIENT_HASH 667467421, fails=0 (neu: Gebetsmatte kaufen). Zwei Vorläufe hatten je einen zeitabhängigen Ausreißer („Shabti beugt sich“, „Konsole aus“). Der Konsolen-Test prüft jetzt nur noch, dass die 500 nicht gutgeschrieben werden. |
+| Build / EXE-Test | ✅ EXE 0.9.34.0; EXE-Netzwerktest 200/200, Hash 748064979, fails=0 |
+| Screenshot | ✅ `v0934_bauen.png` (grüne Vorschau, „Wedelständer bauen · 40“ mit Wirkung), `v0934_matten.png` (Monument-Fenster Gebetsmatten 2 → 3 für 1.500) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.33)
 
 | Test | Ergebnis |

@@ -730,8 +730,9 @@ func place_spot(type: String, pos: Vector3, rot: float) -> Dictionary:
 		return state.deck_place(type, pos, rot)
 	if type == "schlittenaufzug":
 		return state.lift_place(pos)
-	if not placement_free(pos, type, type in ["arbeitsposten", "lager", "crate"], rot):
-		return {"err": "Hier ist kein Platz."}
+	var why := placement_why(pos, type, type in ["arbeitsposten", "lager", "crate"], rot)
+	if why != "":
+		return {"err": why}
 	if type == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
 		return {"err": "Das Strömungsrad gehört direkt ans Flussufer."}
 	if type == "tonschoepfer" and not PowerSim.near_bank(pos, Cfg.TONSCHOEPFER_BANK):
@@ -748,41 +749,48 @@ func snap_to_grid(pos: Vector3) -> Vector3:
 	return BeltSim.tile_center(state, k)
 
 func placement_free(pos: Vector3, type := "", on_pyramid_ok := false, rot := 0.0) -> bool:
+	return placement_why(pos, type, on_pyramid_ok, rot) == ""
+
+## Warum hier nicht gebaut werden kann ("" = geht). Eigene Meldung für „zu nah an der Pyramide“ [V vT 0:34:28, Wortlaut eigen].
+func placement_why(pos: Vector3, type := "", on_pyramid_ok := false, rot := 0.0) -> String:
+	const BLOCKED := "Hier steht etwas im Weg."
 	# Steinrampe: eigene Feldprüfung (drei Felder, gestützt), darf an und auf die Pyramide
 	if type == "steinrampe":
 		if not state.ramp_ok(pos, rot) or pos.z < WorldBuilder.BANK_Z - 1.0:
-			return false
+			return "Die Rampe braucht festen Grund und eine Stufe davor."
 		for o in state.objects.values():
 			if o.type != "steinrampe" and not WorldState.is_deck(o.type) \
 					and (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
-				return false
-		return true
+				return BLOCKED
+		return ""
 	if WorldState.is_deck(type):
-		return state.deck_check(type, pos, rot) == ""
+		return state.deck_check(type, pos, rot)
 	var on_deck := false
 	for k in state.object_tiles({"type": type, "pos": pos}):
 		if state.belts.has(k) or state.shafts.has(k) or state.shaft_alias.has(k):
-			return false
+			return BLOCKED
 		# nichts auf eine Steinrampe stellen
 		if state.obj_tiles.has(k) and state.objects.has(state.obj_tiles[k]) and state.objects[state.obj_tiles[k]].type == "steinrampe":
-			return false
+			return BLOCKED
 		var c := BeltSim.unkey(k)
-		if BeltSim.solid(state, c.x, c.y, c.z) or not BeltSim.has_floor(state, c.x, c.y, c.z):
-			return false
+		if BeltSim.solid(state, c.x, c.y, c.z):
+			return BLOCKED
+		if not BeltSim.has_floor(state, c.x, c.y, c.z):
+			return "Hier fehlt fester Boden."
 		on_deck = on_deck or state.decks.has(k)
 	var half := (state.layout.base_side * Cfg.BRICK) * 0.5 + 1.0
 	var rel := pos - state.layout.center
 	# auf der Pyramide nur Lager, Kisten, Arbeitsposten – oder alles, was (teils) auf einem Baugerüst steht
 	if not on_pyramid_ok and not on_deck and absf(rel.x) < half + footprint(type) and absf(rel.z) < half + footprint(type):
-		return false
+		return "Zu dicht an der Pyramide."
 	if pos.z < WorldBuilder.BANK_Z - 1.0:
-		return false
+		return "Das ist schon der Fluss."
 	for o in state.objects.values():
 		if WorldState.is_deck(o.type):
 			continue
 		if (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
-			return false
-	return true
+			return BLOCKED
+	return ""
 
 ## Steht ein Spieler auf diesem Baugerüst? (Server: Positionen der Spielerknoten)
 func _deck_has_player(oid: int) -> bool:
@@ -1955,6 +1963,9 @@ func req_buy_upgrade(kind: String, id: String) -> void:
 	var u: Dictionary = table[id]
 	var lvl := state.team_lvl(id) if kind == "team" else state.pers_lvl(pname, id)
 	if lvl >= int(u.max):
+		return
+	if state.placed_count < Cfg.upgrade_unlock(u, lvl):
+		ev_toast.rpc_id(s, "Noch gesperrt – freigeschaltet bei %s Ziegeln." % Ui.fmt(Cfg.upgrade_unlock(u, lvl)))
 		return
 	var cost := int(u.costs[lvl])
 	if state.coins < cost:

@@ -11,6 +11,7 @@ var _fills: Array[MeshInstance3D] = []
 var _blade: Node3D
 var _stack_root: Node3D
 var _monument_body: Node3D
+var _mats: Array[Node3D] = []   # Gebetsmatten vor dem Monument (sichtbar je nach Stufe)
 const MONUMENT_HEIGHT := {"obelisk": 21.0, "anubis": 9.0, "tempel": 8.0, "sphinx": 7.0, "koloss": 14.0}
 var _hopper_fill: MeshInstance3D
 var _barbell: Node3D
@@ -913,6 +914,11 @@ func _build_monument() -> void:
 		var w := 6.0 - i * 1.4
 		var step := _part(Vector3(w, 0.5, w), Vector3(0, 0.25 + i * 0.5, 0), Color(0.86, 0.72, 0.48))
 		step.material_override = WorldBuilder.brick_material(1)
+	for i in 4:   # Gebetsmatten: rote Webmatten mit hellem Rand [eigene Gestaltung]
+		var sp := ShabtiSim.mat_spot({"type": type, "pos": Vector3.ZERO, "rot": 0.0}, i)
+		var edge := _part(Vector3(0.95, 0.04, 1.3), sp + Vector3(0, 0.02, 0), Color(0.85, 0.78, 0.55))
+		_part(Vector3(0.8, 0.05, 1.15), Vector3(0, 0.01, 0), Color(0.6, 0.18, 0.14), edge)
+		_mats.append(edge)
 	_monument_body = Node3D.new()
 	_monument_body.position.y = 1.5
 	add_child(_monument_body)
@@ -1256,6 +1262,10 @@ func apply(d: Dictionary) -> void:
 	data = d.duplicate(true)
 	position = d.pos
 	rotation.y = float(d.rot)
+	if not _mats.is_empty() and MachineSim.UPGRADES.has(type):
+		var n := int(MachineSim.level_value_of(type, data, "crew"))
+		for i in _mats.size():
+			_mats[i].visible = i < n
 	match type:
 		"rack":
 			for i in _fills.size():

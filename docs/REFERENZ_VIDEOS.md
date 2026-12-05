@@ -1,5 +1,7 @@
 # Referenz aus den Gameplay-Videos
 
+> **Neu (05.12.2026):** Platzierung, Märkte und Gebetsmatten sind in `docs/VIDEO_DETAILS.md` zusammengefasst – mit Abgleich zum Nachbau.
+
 Quelle: 6 Videos im Ordner `Videos/` (≈ 11 h, 1080p). Ausgewertet über Einzelbilder (alle 90 s) und Vollbilder zentraler Szenen.
 Zeitangaben: `v2` = „I played 100% of How They Built the Pyramids“ (englisch), `v3` = „Die PYRAMIDE STEIN für STEIN BAUEN“ (deutsch).
 Die deutschen Begriffe stammen aus der offiziellen deutschen Lokalisierung (v3) und werden 1:1 übernommen.

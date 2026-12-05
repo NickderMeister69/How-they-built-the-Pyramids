@@ -3,6 +3,13 @@ class_name MachineSim
 ## Glasurofen (polierte → glasierte Ziegel ×5), Druckerpresse (angetrieben, Lehmziegel → geschnitzt ×3).
 ## Bänder füllen den Eingang und leeren den Ausgang (BeltSim), Spieler legen mit Linksklick ein und nehmen heraus.
 
+const _MATS_TEXT := "Plätze zum Knien vor dem gefüllten Monument. Wer hier betet, macht den Segen stärker."
+const _MATS_OBELISK := {"name": "Gebetsmatten", "text": _MATS_TEXT, "levels": Cfg.MONUMENT_MATS, "costs": [300, 900], "fmt": "mats"}
+const _MATS_ANUBIS := {"name": "Gebetsmatten", "text": _MATS_TEXT, "levels": Cfg.MONUMENT_MATS, "costs": [800, 2400], "fmt": "mats"}
+const _MATS_TEMPEL := {"name": "Gebetsmatten", "text": _MATS_TEXT, "levels": Cfg.MONUMENT_MATS, "costs": [1500, 4500], "fmt": "mats"}
+const _MATS_SPHINX := {"name": "Gebetsmatten", "text": _MATS_TEXT, "levels": Cfg.MONUMENT_MATS, "costs": [3000, 9000], "fmt": "mats"}
+const _MATS_KOLOSS := {"name": "Gebetsmatten", "text": _MATS_TEXT, "levels": Cfg.MONUMENT_MATS, "costs": [6000, 18000], "fmt": "mats"}
+
 const MACHINES := ["polierrad", "glasurofen", "druckpresse", "goldtiegel"]
 
 ## Hauptmaterial, das die Maschine annimmt (für Texte).
@@ -206,6 +213,12 @@ const UPGRADES := {
 		"draft": {"name": "Luftstrom", "text": "Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm.", "levels": Cfg.BLASEBALG_DRAFT, "costs": Cfg.BLASEBALG_DRAFT_COST, "fmt": "mult"},
 		"cone": {"name": "Reichweite", "text": "Wie weit sein Luftstoß reicht.", "levels": Cfg.BLASEBALG_CONE, "costs": Cfg.BLASEBALG_CONE_COST, "fmt": "m"},
 	},
+	# Gebetsmatten (0.9.34): Schlüssel "crew", damit Plätze und Mannschaftsleiste wie bei Maschinen funktionieren
+	"obelisk": {"crew": _MATS_OBELISK},
+	"anubis": {"crew": _MATS_ANUBIS},
+	"tempel": {"crew": _MATS_TEMPEL},
+	"sphinx": {"crew": _MATS_SPHINX},
+	"koloss": {"crew": _MATS_KOLOSS},
 	"karren": {
 		"cap": {"name": "Ladefläche", "text": "So viele Ziegel passen in den Wagen.", "levels": Cfg.TROLLEY_CAP, "costs": Cfg.TROLLEY_CAP_COST, "fmt": "bricks"},
 		"wheels": {"name": "Räder", "text": "Wie flott du ihn schiebst.", "levels": Cfg.TROLLEY_WHEELS, "costs": Cfg.TROLLEY_WHEELS_COST, "fmt": "mult"},
@@ -276,6 +289,7 @@ static func value_text(type: String, key: String, lvl: int) -> String:
 		"bricks": return "%d Ziegel" % int(v)
 		"x": return "×%d" % int(v)
 		"seats": return ("%d Platz" if int(v) == 1 else "%d Plätze") % int(v)
+		"mats": return ("%d Matte" if int(v) == 1 else "%d Matten") % int(v)
 		"pct": return "%d %%/s" % int(round(float(v) * 100.0))
 		"m": return "%s m" % PowerSim._n(v)
 		"chips": return "%d Goldsplitter" % int(v)

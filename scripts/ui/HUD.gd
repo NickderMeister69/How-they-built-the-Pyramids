@@ -704,7 +704,9 @@ func _on_blessings() -> void:
 	# Vollendete Monumente und solche, die gerade gebaut werden [V „Tempel des Ptah · Im Bau 0 / 407 · Veredeln +25 %, wenn fertig“]
 	var rows := []
 	for b in world.state.blessings:
-		rows.append([str(Cfg.PLANS[b].blessing), str(Cfg.PLANS[b].effect) % int(round(world.state.blessing_value(b)))])
+		var pr := world.state.praying(b)
+		rows.append([str(Cfg.PLANS[b].blessing), str(Cfg.PLANS[b].effect) % int(round(world.state.blessing_value(b)))
+			+ (" · %d beten +%d %%" % [pr, int(round(world.state.prayer_bonus(b) * 100.0))] if pr > 0 else "")])
 	for oid in world.state.objects:
 		var o: Dictionary = world.state.objects[oid]
 		if WorldState.is_monument(o.type) and not world.state.blessings.has(o.type):

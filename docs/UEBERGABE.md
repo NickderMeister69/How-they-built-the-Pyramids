@@ -2,6 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 – 0.9.34 fertig, committet und gepusht)
+- Nicks Auftrag (05.12. abends): Platzierung prüfen, Videos bis ins Detail auswerten und alles in **eine Datei** schreiben (`docs/VIDEO_DETAILS.md`), dann umbauen, Shabti-Markt und andere Märkte wie im Video, bis morgen allein arbeiten, zwischendurch committen.
+- 0.9.34: Gebetsmatten, Basar (MAXIMUM/gesperrt/erste Preise), Bauvorschau = Server-Weg mit Begründungen, Mittelklick übernimmt Bauplan.
+- **Nächste Schritte:** 0.9.35 Shabti-Markt nach VIDEO_DETAILS Abschnitt 2, danach 0.9.36 Nil-Kai als Bauplan und HUD-Lieferkarte (Abschnitt 4), Ventilator-Kegel am Boden. Hilfsagenten hatten am 05.12. abends ihr Stundenlimit erreicht (Reset 07:40).
+
 ## Stand (05.12.2026 – 0.9.33 fertig, committet und gepusht)
 - 0.9.33: Preise nach vT (vT ist das neueste Video, 04.12.2026 – bei Widersprüchen gilt vT), Peitsche als Bauplan (jeder kauft seine eigene, Spielstand 9), Ziegelwagen 60 mit Upgrades Ladefläche/Räder. Logik 708/708, Netzwerk 199/199, EXE 199/199.
 - **Nächste Schritte (0.9.34):** Gebetsmatten an Monumenten mit betenden Shabti (BERICHT_vT 3.6), Shabti-Profil (Stimme, Umbenennen, „Arbeitet am … · 96 %“), Web-Funde prüfen (BERICHT_WEB/BERICHT_YT: Hantelbank-Schweißband, Tribok-Upgrades, Polierrad). Danach Prestige-Abrechnung, Goldziegel, Blasebalg heizt Goldschmelze, Händler-Mischpreise, Spielende. Je Version Hintergrund-Recherche (Sonnet, Browser Pflicht).

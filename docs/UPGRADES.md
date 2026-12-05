@@ -11,7 +11,7 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| I | 600 | Alle sammeln beim Training ×2 Erfahrung. |
+| I | 60 | Alle sammeln beim Training ×2 Erfahrung. |
 | II | 1.500 | Alle sammeln beim Training ×5 Erfahrung. |
 | III | 4.000 | Alle sammeln beim Training ×10 Erfahrung. |
 | IV | 10.000 | Alle sammeln beim Training ×20 Erfahrung. |
@@ -65,7 +65,7 @@ Ohne Upgrade: Fasst 1 kg Ton.
 
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| I | 60 | Fasst 3 kg Ton. |
+| I | 35 | Fasst 3 kg Ton. |
 | II | 250 | Fasst 8 kg Ton. |
 | III | 900 | Fasst 12 kg Ton. |
 | IV | 2.500 | Fasst 16 kg Ton. |
@@ -92,4 +92,4 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.33 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.34 (`tools\docs.ps1`). Nicht von Hand ändern.

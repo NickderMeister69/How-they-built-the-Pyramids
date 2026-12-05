@@ -91,9 +91,13 @@ func _refresh() -> void:
 		return
 	var crew := PowerSim._shabti_at(world.state, oid)
 	var seats := MachineSim.seats(o)
-	var line := "Mannschaft %d/%d · +%d %%" % [mini(crew.size(), seats), seats, int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))]
+	var mon := WorldState.is_monument(str(o.type))
+	var bonus := int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))
+	var line := "Mannschaft %d/%d · +%d %%" % [mini(crew.size(), seats), seats, bonus]
+	if mon:   # [V vT 0:43:21 „Beten 3/3 · +189 % · Segen +19 %“]
+		line = "Beten %d/%d · +%d %% · Segen +%d %%" % [world.state.praying(str(o.type)), seats, bonus, int(round(world.state.prayer_bonus(str(o.type)) * 100.0))]
 	if int(o.up.crew) + 1 < seat_lv.size():
-		line += " · mit Upgrade bis %d Plätze" % int(seat_lv[-1])
+		line += " · mit Upgrade bis %d %s" % [int(seat_lv[-1]), "Matten" if mon else "Plätze"]
 	# Mannschaftsleiste auf dunklem Streifen
 	var strip := PanelContainer.new()
 	strip.add_theme_stylebox_override("panel", Ui.dark_box(0.92))
@@ -107,7 +111,8 @@ func _refresh() -> void:
 	var seated := crew.slice(0, mini(crew.size(), seats))
 	for i in seated.size():
 		names.append("%s +%d %%" % [seated[i].name, int(round(MachineSim.shabti_factor(seated[i], str(o.type), seated) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
-	var nl := Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine", 14, Color(0.9, 0.87, 0.8))
+	var empty := "Noch niemand auf den Matten – trag einen Shabti her und Linksklick aufs Monument" if mon else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine"
+	var nl := Ui.label(" · ".join(names) if names.size() > 0 else empty, 14, Color(0.9, 0.87, 0.8))
 	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sv.add_child(nl)

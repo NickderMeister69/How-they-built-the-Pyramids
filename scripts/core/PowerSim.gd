@@ -94,7 +94,7 @@ static func _shabti_at(ws: WorldState, oid: int) -> Array:
 	for sid in ws.shabti:
 		var sh: Dictionary = ws.shabti[sid]
 		if int(sh.job) == oid and not bool(sh.get("strike", false)) and str(sh.carried_by) == "" and not ShabtiSim.paused(ws, sh) \
-				and Vector2(sh.pos.x - ws.objects[oid].pos.x, sh.pos.z - ws.objects[oid].pos.z).length() < 3.5:
+				and Vector2(sh.pos.x - ws.objects[oid].pos.x, sh.pos.z - ws.objects[oid].pos.z).length() < maxf(3.5, WorldState.footprint(str(ws.objects[oid].type)) + 1.5):
 			out.append(sh)
 	return out
 
@@ -474,7 +474,10 @@ static func status_lines(ws: WorldState, oid: int) -> Array:
 
 static func _n(v) -> String:
 	var f := float(v)
-	return str(int(round(f))) if absf(f - round(f)) < 0.05 else str(snappedf(f, 0.1)).replace(".", ",")
+	if absf(f - round(f)) < 0.005:
+		return str(int(round(f)))
+	var one := snappedf(f, 0.1)
+	return str(one if absf(f - one) < 0.005 else snappedf(f, 0.01)).replace(".", ",")   # ×1,08 bleibt ×1,08
 
 static func ratio_text(r: float) -> String:
 	if r >= 1.0:

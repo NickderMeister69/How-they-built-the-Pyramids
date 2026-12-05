@@ -639,7 +639,23 @@ static func monument_quality(o: Dictionary) -> float:
 func blessing_value(type: String) -> float:
 	if not blessings.has(type):
 		return 0.0
-	return float(Cfg.PLANS[type].base) * float(blessings[type])
+	return float(Cfg.PLANS[type].base) * float(blessings[type]) * (1.0 + prayer_bonus(type))
+
+## Betende Shabti vor dem Monument: Mannschaftsbonus / 10 [V „+189 % · Segen +19 %“]
+func prayer_bonus(type: String) -> float:
+	if not blessings.has(type):
+		return 0.0
+	for oid in objects:
+		if objects[oid].type == type:
+			return MachineSim.crew_bonus(self, oid) / Cfg.PRAYER_DIV
+	return 0.0
+
+## Anzahl betender Shabti vor einem Monument-Typ
+func praying(type: String) -> int:
+	for oid in objects:
+		if objects[oid].type == type:
+			return mini(PowerSim._shabti_at(self, oid).size(), MachineSim.seats(objects[oid]))
+	return 0
 
 static func blessing_text(type: String, quality: float) -> String:
 	var p: Dictionary = Cfg.PLANS[type]
@@ -1060,11 +1076,14 @@ func stat(pname: String, key: String) -> int:
 ## Trocknung durch Ventilatoren, Topfblasebälge und Brennöfen. Mehrere Quellen addieren sich
 ## „je weniger“ [V Brennofen]: die stärkste voll, jede weitere halb so stark wie die vorige.
 func rack_fan_rate(rack_id: int) -> float:
-	var r: Dictionary = objects[rack_id]
+	return fan_rate_at(objects[rack_id].pos)
+
+## Trockenfaktor durch Ventilatoren, Blasebalg und Brennofen an einer Stelle (auch für die Bauvorschau).
+func fan_rate_at(pos: Vector3) -> float:
 	var bonuses := []
 	for oid in objects:
 		var o: Dictionary = objects[oid]
-		var to: Vector3 = r.pos - o.pos
+		var to: Vector3 = pos - o.pos
 		to.y = 0
 		match str(o.type):
 			"fan", "blasebalg":

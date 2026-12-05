@@ -503,15 +503,40 @@ func _update_build_ghost(w: World, hit: Dictionary) -> void:
 		return
 	_build_pos = hit.position
 	_build_pos.y = 0.0 if _build_pos.y < 0.6 else _build_pos.y
+	# 0.9.34: derselbe Weg wie beim Server (Einrasten, Drehung, Begründung)
+	var spot := w.place_spot(build_plan, _build_pos, build_rot)
 	var rot := build_rot
-	if build_plan == "steinrampe":
-		# wie beim Server: aufs Raster und auf eine der vier Richtungen einrasten
-		_build_pos = w.snap_to_grid(_build_pos)
-		rot = WorldState.yaw_of_dir(WorldState.ramp_dir(build_rot))
+	if spot.has("pos"):
+		_build_pos = spot.pos
+		rot = float(spot.rot)
+	var plan: Dictionary = Cfg.PLANS[build_plan]
 	var price := Cfg.plan_price(build_plan, int(w.state.plans_bought.get(build_plan, 0)))
-	var ok := w.state.coins >= price and w.placement_free(_build_pos, build_plan, false, rot)
-	# 0.9.25: das echte Modell als Vorschau (blau = geht, rot = blockiert oder zu teuer)
-	_show_model_ghost(w, WorldState.new_object_data(build_plan, Vector3.ZERO, 0.0), _build_pos, rot, ok, Color(0.4, 0.8, 1.0, 0.4))
+	var why := str(spot.get("err", ""))
+	if why == "" and w.state.coins < price:
+		why = "In der Teamkasse fehlen noch %s." % Ui.fmt(price - w.state.coins)
+	# Vorschau in voller Größe: grün = geht, rot = blockiert oder zu teuer [V v5 0:11:20, vS 1:18:52]
+	_show_model_ghost(w, WorldState.new_object_data(build_plan, Vector3.ZERO, 0.0), _build_pos, rot, why == "")
+	tip = {"title": "%s bauen · %s" % [str(plan.name), Ui.fmt(price)], "sub": why if why != "" else build_hint(w, build_plan, _build_pos, rot),
+		"lines": [["Linksklick", "Bauen"], ["R", "Drehen"]] if why == "" else [["R", "Drehen"]]}
+
+## Was das Gebäude an dieser Stelle bewirken würde [V v5 0:11:20 Form, 0:16:04 Ventilator, vS 1:19:04 Wurfgerät; Wortlaut eigen]
+func build_hint(w: World, type: String, pos: Vector3, rot: float) -> String:
+	match type:
+		"fan":
+			var n := 0
+			var fwd := Vector3(sin(rot), 0, cos(rot))
+			for o in w.state.objects.values():
+				var to: Vector3 = (o.pos as Vector3) - pos
+				to.y = 0
+				if o.type == "rack" and to.length() <= Cfg.FAN_RANGE and (to.length() < 0.5 or fwd.dot(to.normalized()) > 0.5):
+					n += 1
+			return "Luftstrom +%d %% · %s m · erreicht %d %s" % [int(Cfg.FAN_DRY_BONUS * 100), PowerSim._n(Cfg.FAN_RANGE), n, "Formgestell" if n == 1 else "Formgestelle"]
+		"rack":
+			var r := w.state.fan_rate_at(pos)
+			return "Hier trocknet es ×%s schneller" % PowerSim._n(r) if r > 1.0 else "Hier hilft nichts beim Trocknen"
+		"ziegeltribok", "taubenschlag":
+			return "Wurfweite %s m" % PowerSim._n(Cfg.TRIBOK_RANGE)
+	return str(Cfg.PLANS[type].get("short", ""))
 
 ## Baugerüst: Zielpunkt aus WorldState.deck_aim (Stufenoberseite → dieses Feld, Stufenwand → Oberkante dieser Stufe). Die Lage rechnet WorldState.deck_place aus – derselbe Weg wie beim Server.
 func _update_deck_ghost(w: World, hit: Dictionary) -> void:
@@ -648,6 +673,26 @@ func _unhandled_input(event: InputEvent) -> void:
 			w.req_serve.rpc_id(1, 0)            # selbst trinken [V „R“]
 		elif event.is_action_pressed("rotate"):
 			build_rot = fmod(build_rot + PI * 0.5, TAU)
+		return
+	# Mittelklick mit dem Hammer auf ein Gebäude: denselben Bauplan nehmen, gleich gedreht [V v5 0:12:00]
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_MIDDLE and player.tool == Player.TOOL_HAMMER:
+		var pick := ""
+		if target_kind == "object" and w.views.has(target_oid):
+			pick = w.views[target_oid].type
+			build_rot = float(w.state.objects[target_oid].rot) if w.state.objects.has(target_oid) else build_rot
+		elif target_kind == "belt" and w.state.belts.has(target_bkey):
+			pick = str(w.state.belts[target_bkey].get("t", "schilfband"))
+			belt_dir = int(w.state.belts[target_bkey].get("d", belt_dir))
+		elif target_kind == "shaft" and w.state.shafts.has(target_skey):
+			pick = str(w.state.shafts[target_skey].get("t", "welle"))
+		if Cfg.PLANS.has(pick) and not Cfg.PLANS[pick].get("hidden", false) and not Cfg.PLANS[pick].get("unique", false) \
+				and w.state.plan_available(pick) and w.state.placed_count >= int(Cfg.PLANS[pick].unlock):
+			var r := build_rot
+			var bd := belt_dir
+			start_build(pick)
+			build_rot = r
+			belt_dir = bd
+			Sfx.play("click")
 		return
 	if event.is_action_released("primary") and player.tool == Player.TOOL_HAMMER and is_belt_plan() and _belt_start >= 0:
 		_belt_commit(w)

@@ -189,6 +189,12 @@ func _client_run() -> void:
 	await wait(0.5)
 	check(world.state.blessings.has("obelisk") and is_equal_approx(world.state.dry_mult(), 1.2 * 1.25), "Obelisk vollendet: Segen des Ra auf dem Client aktiv")
 	check(is_equal_approx(float(world.state.blessings.obelisk), 1.0) and WorldState.blessing_text("obelisk", world.state.blessings.obelisk) == "Sonnengunst · Trocknet +25 %", "Segensstärke (Qualität ×1.0) auf dem Client: „Sonnengunst · Trocknet +25 %“")
+	# 0.9.34: Gebetsmatten am Monument kaufen
+	var coins_m := world.state.coins
+	world.req_machine_upgrade.rpc_id(1, ob, "crew")
+	await wait(0.5)
+	check(int(world.state.objects[ob].up.crew) == 1 and world.state.coins == coins_m - 300 and MachineSim.slots(world.state.objects[ob]) == 3,
+		"Gebetsmatte gekauft: 3 Matten am Obelisken, 300 aus der Teamkasse")
 	# Polierstein
 	world.req_chat.rpc_id(1, "TEST_POLISH")
 	await wait(0.6)
@@ -1334,7 +1340,7 @@ func _console_run() -> void:
 	var c0 := world.state.coins
 	world.req_console.rpc_id(1, "geld 500")
 	await wait(0.5)
-	check(not _console_ok and world.state.coins == c0 and _console_last.contains("aus"), "Konsole aus: Befehl abgelehnt, Kasse unverändert")
+	check(not _console_ok and world.state.coins < c0 + 500 and _console_last.contains("aus"), "Konsole aus: Befehl abgelehnt, keine 500 gutgeschrieben")
 	check(not world.console_on, "Gast sieht: Konsole ist aus")
 	world.req_console.rpc_id(1, "TEST_CONSOLE_ON")   # kein Befehl – Gäste können sie nicht einschalten
 	world.set_console(true)                          # Gast ruft die Host-Funktion auf: wirkt nicht

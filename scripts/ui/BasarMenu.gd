@@ -83,7 +83,11 @@ func _card(kind: String, id: String, u: Dictionary, lvl: int, tag: String) -> Pa
 	var t := Ui.label(name, 19, Color(0.98, 0.85, 0.55))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
-	var lt := Ui.label("%s · Stufe %d/%d" % [tag, lvl, int(u.max)], 11, Color(0.45, 0.7, 1.0))
+	var lock := 0 if maxed else Cfg.upgrade_unlock(u, lvl)
+	var locked := world.state.placed_count < lock
+	if maxed or locked:   # [V vG 0:07:12, vT 1:00:38] ausgeschöpfte und gesperrte Karten grau
+		pc.modulate = Color(0.62, 0.62, 0.62)
+	var lt := Ui.label("%s · Stufe %d/%d%s" % [tag, lvl, int(u.max), " · MAXIMUM" if maxed else ""], 11, Color(0.45, 0.7, 1.0))
 	lt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(lt)
 	var val = u.vals[shown]
@@ -93,8 +97,20 @@ func _card(kind: String, id: String, u: Dictionary, lvl: int, tag: String) -> Pa
 	d.custom_minimum_size = Vector2(210, 90)
 	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(d)
+	if locked:
+		var ll := Ui.label("Freigeschaltet bei %s Ziegeln" % Ui.fmt(lock), 12, Color(0.9, 0.85, 0.75))
+		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(ll)
+		var pb := ProgressBar.new()
+		pb.show_percentage = false
+		pb.custom_minimum_size = Vector2(200, 6)
+		pb.max_value = lock
+		pb.value = world.state.placed_count
+		v.add_child(pb)
+		return pc
 	var cost := 0 if maxed else int(u.costs[lvl])
-	var b := Ui.button("MAXIMAL" if maxed else "KAUFEN %s" % Ui.fmt(cost), func(): world.req_buy_upgrade.rpc_id(1, kind, id), 210)
+	var done := "MAXIMUM" if kind == "team" else "IM BESITZ"
+	var b := Ui.button(done if maxed else "KAUFEN %s" % Ui.fmt(cost), func(): world.req_buy_upgrade.rpc_id(1, kind, id), 210)
 	b.disabled = maxed or world.state.coins < cost
 	v.add_child(b)
 	return pc

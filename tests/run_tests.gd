@@ -143,6 +143,8 @@ func _initialize() -> void:
 	_folgepreis_tests()
 	_monument_tests()
 	_whip_tests()
+	_prayer_tests()
+	_basar_video_tests()
 	_key_tests()
 	_hut_tests()
 	_clay_belt_tests()
@@ -1517,6 +1519,46 @@ func _monument_tests() -> void:
 	check(is_equal_approx(ws3.blessing_value("anubis"), 12.0) and is_equal_approx(WorldState.monument_quality(ws3.objects[ob]), 1.0), "Alter Spielstand (Segen als Liste) wird migriert")
 
 # ============================================================== Peitsche
+## 0.9.34: Gebetsmatten an Monumenten [V vT 0:43:21/0:43:26]
+func _prayer_tests() -> void:
+	var ws := WorldState.new()
+	ws.coins = 100000
+	var m := ws.add_object("sphinx", Vector3(40, 0, -60), 0.0)
+	var o: Dictionary = ws.objects[m]
+	check(MachineSim.seats(o) == 2 and MachineSim.upgrade_cost("tempel", "crew", 0) == 1500 and MachineSim.upgrade_cost("sphinx", "crew", 1) == 9000,
+		"Gebetsmatten: 2 zu Beginn, Ptah 2 → 3 für 1.500, Sphinx 3 → 4 für 9.000 [V]")
+	ws.offers = []
+	for n in ["Ankhu", "Wadj", "Meru"]:
+		ws.offers.append({"name": n, "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 0})
+	var sids := []
+	for k in 3:
+		var sid := ShabtiSim.buy(ws, 0, ShabtiSim.mat_spot(o, k))
+		ws.shabti[sid].job = m
+		sids.append(sid)
+	_msim(ws, 1.0)
+	check(is_zero_approx(ws.prayer_bonus("sphinx")) and is_zero_approx(ws.blessing_value("sphinx")) and str(ws.shabti[sids[0]].status).begins_with("Wartet"),
+		"Vor dem Füllen: Shabti warten, kein Segen")
+	ws.blessings["sphinx"] = 1.0
+	_msim(ws, 1.0)
+	var cb := MachineSim.crew_bonus(ws, m)
+	check(ws.praying("sphinx") == 2 and cb > 1.0 and absf(ws.blessing_value("sphinx") - 15.0 * (1.0 + cb / 10.0)) < 0.01,
+		"2 Matten: 2 beten, Segen × (1 + Gebetsbonus/10) (%.2f)" % ws.blessing_value("sphinx"))
+	check(str(ws.shabti[sids[2]].status) == "Keine Gebetsmatte mehr frei", "Dritter Shabti findet keine Matte")
+	o.up.crew = 1
+	_msim(ws, 2.0)
+	check(ws.praying("sphinx") == 3 and MachineSim.crew_bonus(ws, m) > cb, "3 Matten: drei beten, der Segen steigt weiter")
+	check(MachineSim.value_text("sphinx", "crew", 2) == "4 Matten", "Anzeige: 4 Matten")
+	var d := ws.to_dict()
+	(d.objects[str(m)] as Dictionary).erase("up")
+	check(int(WorldState.from_dict(d).objects[m].up.crew) == 0, "Alter Spielstand: Monument bekommt Gebetsmatten-Stufe 1")
+
+## 0.9.34: Ziegelbasar nach vG 0:07:12 / vS 0:35:24
+func _basar_video_tests() -> void:
+	check(Cfg.upgrade_unlock(Cfg.PERSONAL_UPGRADES.zus_haende, 0) == 120 and Cfg.upgrade_unlock(Cfg.PERSONAL_UPGRADES.zus_haende, 1) == 0, "Doppelgriff I frei ab 120 Ziegeln [V]")
+	check(Cfg.upgrade_unlock(Cfg.PERSONAL_UPGRADES.lange_arme, 3) == 7211 and Cfg.upgrade_unlock(Cfg.TEAM_UPGRADES.shabti_zauber, 0) == 0, "Greifzange IV frei ab 7.211, andere sofort [V]")
+	check(Cfg.TEAM_UPGRADES.bronzehanteln.costs[0] == 60 and Cfg.PERSONAL_UPGRADES.amphore.costs[0] == 35, "Erste Stufen: Kupfergewichte 60, Amphore 35 [V]")
+	check(Cfg.BOWL_LEVELS[1] == [3000, 375, 0.15], "Amphore Stufe 1: 3 kg, 375 g alle 0,15 s [V]")
+
 func _whip_tests() -> void:
 	var ws := WorldState.new()
 	ws.coins = 10000

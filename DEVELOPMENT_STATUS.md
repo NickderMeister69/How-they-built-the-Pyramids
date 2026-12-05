@@ -1,6 +1,33 @@
 # Entwicklungsstand
 
-**Version 0.9.33 · 05.12.2026 · Preise nach Video vT, Peitsche als Bauplan, Ziegelwagen mit Upgrades**
+**Version 0.9.34 · 05.12.2026 · Gebetsmatten, Basar nach Video, Bauvorschau wie beim Server**
+
+## Neu in 0.9.34 (getestet)
+- **Gesamtdatei `docs/VIDEO_DETAILS.md`:** Platzierung, Shabti-Markt, Ziegelbasar, Nil-Kai, Gebetsmatten, Startlayout – jeweils mit Beleg und Abgleich „bei uns / Status“. Grundlage sind drei neue Videoauswertungen (`build/video_frames/platzierung/`, `build/video_frames/markt/`).
+- **Gebetsmatten an allen fünf Monumenten** [V vT 0:43:21/26]:
+  - Stufen 2 → 3 → 4 Matten. Preis Stufe 1 = Bauplanpreis, Stufe 2 = dreifach (Ptah 1.500, Sphinx 9.000 [V], übrige [B]).
+  - Shabti auf den Matten beten, sobald das Monument gefüllt ist.
+  - Segen × (1 + Mannschaftsbonus/10) [V „+189 % · Segen +19 %“].
+  - HUD-Segenzeile „· n beten +x %“, Fenster-Leiste „Beten n/m · Segen +x %“, rote Matten vor dem Monument.
+- **Ziegelbasar nach vG/vT:**
+  - Ausgeschöpfte Karten grau mit „MAXIMUM“ / „IM BESITZ“.
+  - Gesperrte Stufen grau mit „Freigeschaltet bei N Ziegeln“ und Balken: Doppelgriff I ab 120, Greifzange IV ab 7.211. Der Server prüft das.
+  - Erste Preise Kupfergewichte 60, Amphore 35. Amphore Stufe 1 = 3 kg, 375 g alle 0,15 s.
+- **Bauen:**
+  - Die Vorschau nutzt denselben Weg wie der Server (`place_spot`): Einrasten aufs Feld; Kisten, Lager und Arbeitsposten auf der Pyramide sind jetzt auch in der Vorschau grün. Vorher waren sie rot, obwohl der Bau ging.
+  - Vorschau grün statt blau.
+  - Tooltip „<Name> bauen · Preis“ mit Wirkung an der Stelle: Formgestell-Trockenfaktor, Wedelständer „erreicht N Formgestelle“, Wurfweite.
+  - Begründungen statt „Hier ist kein Platz.“: im Weg, zu dicht an der Pyramide, kein fester Boden, Fluss.
+  - Mittelklick mit dem Hammer übernimmt Bauplan und Drehung [V v5 0:12:00].
+  - Wedelständer-Reichweite 4,5 m [V v5 0:16:04].
+- Zahlenformat zeigt ×1,08 statt ×1,1.
+- Netztest „Konsole aus“ zeitunabhängig gemacht.
+- Protokoll 45 → 46. Logik 719/719, Netzwerk 200/200 (Hash 667467421, fails=0), EXE-Test 200/200.
+- **Offen für 0.9.35 (siehe VIDEO_DETAILS):**
+  - Shabti-Markt in der Welt: Podeste, Schilder, „Neue Gesichter in m:ss“, Gong in der Welt, verkaufte Plätze bleiben leer.
+  - Preise und Materialien: Gold, Grundpreis × 1,18^n.
+  - Kauf per Linksklick in die Arme, Umbenennen.
+- **Offen danach:** Nil-Kai als Bauplan 1.500 (frei ab 3.000), HUD-Lieferkarte, Kegel-Linie der Ventilator-Vorschau.
 
 ## Neu in 0.9.33 (getestet)
 - **Preise nach vT** (`t7KuT3rcpVM`, hochgeladen 04.12.2026, neuer als v5 vom 28.11.2026):
