@@ -12,6 +12,7 @@ var _bob := 0.0
 var _zzz: Label3D            # Schlaf-Anzeige über dem Kopf (0.9.23)
 var _spill: MeshInstance3D   # verschütteter Lehm nach dem Stolpern
 var _pose_t := 0.0
+var _tool: Node3D             # Stielschrubber, nur im Sitzen am Polierstein
 
 ## Haltungen (0.9.23, eigenes Aussehen): Neigung der Figur um die Füße [x = nach vorn, z = zur Seite].
 const POSES := {"nap": Vector3(0.28, 0, 0), "think": Vector3(0, 0, 0.22), "trip": Vector3(1.45, 0, 0.1)}
@@ -36,7 +37,25 @@ static func work_motion(act: String, t: float) -> Vector3:
 			return Vector3(0.05, 0, sin(t * 4.0) * 0.16)
 		"push":   # vorgebeugt stemmen und auf der Stelle treten
 			return Vector3(0.24, absf(sin(t * 7.0)) * 0.05, sin(t * 7.0) * 0.03)
+		"scrub":  # leicht vorgebeugt mit kleinen Bewegungen schrubben (Polierstein, B vI 0:28:06; Werte A); Sitzhaltung folgt später
+			return Vector3(0.18 + sin(t * 6.0) * 0.06, 0, sin(t * 3.0) * 0.05)
 	return Vector3.ZERO
+
+## Höhe im Körper, auf der die Figur sitzt. 0 = sie sitzt mit dem Sockel auf dem Brett und steckt nirgends drin
+## (Nick 05.12.2026; die Mumienform hat keine Beine zum Anwinkeln).
+const SIT_HIP := 0.0
+
+## Hub der Figur am festen Arbeitsplatz: sie sitzt erhöht auf dem Hocker; sonst 0.
+static func sit_lift(d: Dictionary, moving: bool) -> float:
+	if moving or not d.has("face"):
+		return 0.0
+	return Cfg.WORK_SEAT_H - SIT_HIP
+
+## Blickrichtung: am festen Arbeitsplatz (Feld face vom Server) zur Maschine, sonst bleibt die Laufrichtung.
+static func face_yaw(d: Dictionary, moving: bool, current: float) -> float:
+	if moving or not d.has("face"):
+		return current
+	return float(d.face)
 
 ## Shabti-Figur aus Grundformen (eigenes Aussehen): Mumienform in der Materialfarbe, verschränkte Arme,
 ## Goldkragen, rundes Gesicht mit Augen, Kopftuch mit Laschen und Goldstreifen [V: blau-goldenes Kopftuch].
@@ -117,6 +136,14 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	set_meta("sid", sid)
 	_fig = figure(Cfg.SHABTI_TIER_COLORS[int(d.tier)])
 	add_child(_fig)
+	# Stielschrubber für den Sitzplatz (eigenes Aussehen): Stiel aus den Händen schräg nach vorn, Reibklotz am Ende
+	_tool = Node3D.new()
+	_tool.visible = false
+	_fig.add_child(_tool)
+	# Länge so, dass der Klotz auch vorgebeugt nur an den Ziegel stößt (Ziegelseite 0,45 m vor der Tischmitte, Sitz 1,35 m)
+	var stick := _cyl(_tool, 0.025, 0.025, 0.47, Vector3(0, 0.9, 0.44), Color(0.55, 0.38, 0.2))
+	stick.rotation.x = 1.13
+	_box(_tool, Vector3(0.22, 0.12, 0.1), Vector3(0, 0.99, 0.68), Color(0.72, 0.72, 0.68))
 	var cs := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.4
@@ -205,6 +232,7 @@ func _process(delta: float) -> void:
 			rotation.y = lerp_angle(rotation.y, atan2(flat.x, flat.z), minf(1.0, delta * 8.0))
 			_bob += delta * 12.0
 		position = position.lerp(tgt, minf(1.0, delta * 6.0))
+	rotation.y = lerp_angle(rotation.y, face_yaw(data, d.length() > 0.1, rotation.y), minf(1.0, delta * 8.0))
 	if _fig:
 		_fig.position.y = absf(sin(_bob)) * 0.08 if d.length() > 0.1 else 0.0
 		var pose := str(data.get("pose", ""))
@@ -217,6 +245,11 @@ func _process(delta: float) -> void:
 		want += Vector3(w.x, 0, w.z)
 		if act != "":
 			_fig.position.y = w.y
+		var lift := sit_lift(data, d.length() > 0.1)
+		_fig.position.y += lift
+		_tool.visible = lift > 0.0
+		_label.position.y = 1.9 + lift
+		_tool.position.z = sin(_pose_t * 6.0) * 0.06 if act == "scrub" else 0.0
 		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" or act != "" else 4.0)))
 		_zzz.visible = pose == "nap"
 		if _zzz.visible:

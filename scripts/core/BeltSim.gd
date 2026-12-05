@@ -283,6 +283,21 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 						if not changed.has(oid):
 							changed.append(oid)
 				continue
+			if o.type in ["polierstein", "schreiberbank"]:
+				# fertige Ziegel auf wegführende Bänder (0.9.40, [A])
+				for ok in ws.obj_out[oid]:
+					var ready := int(o.pol) if o.type == "polierstein" else (1 if int(o.brick) == Cfg.MAT_CARVED else 0)
+					if ready <= 0:
+						break
+					if ws.belts.has(ok) and has_room(ws, ok):
+						_push(ws, ok, Cfg.MAT_POLISHED if o.type == "polierstein" else Cfg.MAT_CARVED)
+						if o.type == "polierstein":
+							o.pol = int(o.pol) - 1
+						else:
+							o.brick = 0
+						if not changed.has(oid):
+							changed.append(oid)
+				continue
 			var bricks: Array = o.get("out", o.get("bricks", []))
 			for ok in ws.obj_out[oid]:
 				if bricks.is_empty():
@@ -327,6 +342,18 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		return true
 	if o.type in ["lehmhaufen", "hopper", "tonkatapult"]:
 		return false
+	# Handstationen (0.9.40, [A]): Lehmziegel vom Band auf den Stein bzw. in die leere Schreiberbank
+	if o.type == "polierstein":
+		if mat != Cfg.MAT_PLAIN or int(o.mud) >= int(WorldState.polish_caps(o)[0]):
+			return false
+		o.mud = int(o.mud) + 1
+		return true
+	if o.type == "schreiberbank":
+		if mat != Cfg.MAT_PLAIN or int(o.brick) != 0:
+			return false
+		o.brick = mat
+		o.progress = 0.0
+		return true
 	if MachineSim.MACHINES.has(o.type):
 		return MachineSim.put(o, mat)
 	var cap := cap_of(str(o.type), o)

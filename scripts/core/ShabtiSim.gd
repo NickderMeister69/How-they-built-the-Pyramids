@@ -230,7 +230,8 @@ static func nap_every(sh: Dictionary, sid: int) -> float:
 
 ## Was Gäste sehen müssen: ändert sich davon etwas, geht der Shabti neu an alle.
 static func _sync_key(sh: Dictionary) -> String:
-	return str(sh.get("status", "")) + str(sh.get("load", [])) + str(sh.get("clay", 0)) + str(sh.get("pose", "")) + str(sh.get("act", ""))
+	return str(sh.get("status", "")) + str(sh.get("load", [])) + str(sh.get("clay", 0)) + str(sh.get("pose", "")) + str(sh.get("act", "")) \
+		+ str(sh.get("face", ""))
 
 ## Ist der Shabti gerade eingenickt, gestolpert oder in Gedanken? Dann zählt er nirgends mit.
 static func paused(ws: WorldState, sh: Dictionary) -> bool:
@@ -328,6 +329,23 @@ static func _crew_index(ws: WorldState, sid: int, oid: int) -> int:
 	return i
 
 ## Platz der i-ten Gebetsmatte: eine Reihe vor dem Monument (Vorderseite = +Z gedreht um rot) [A]
+## Fester Arbeitsplatz i an einer Maschine (Cfg.WORK_SPOTS); ohne Eintrag die Maschinenmitte.
+static func work_spot(o: Dictionary, i: int) -> Vector3:
+	var spots: Array = Cfg.WORK_SPOTS.get(str(o.type), [])
+	if i < 0 or i >= spots.size():
+		return o.pos
+	return (o.pos as Vector3) + (spots[i] as Vector3).rotated(Vector3.UP, float(o.get("rot", 0.0)))
+
+## Auf den Arbeitsplatz treten und zur Maschine blicken; false, solange der Shabti noch hinläuft.
+static func _take_spot(ws: WorldState, sh: Dictionary, o: Dictionary, i: int, dt: float) -> bool:
+	var spot := work_spot(o, i)
+	if not _move(ws, sh, spot, dt, 0.3):
+		return false
+	sh.pos = spot
+	var to := (o.pos as Vector3) - spot
+	sh.face = atan2(to.x, to.z)   # wie ShabtiView: rotation.y = atan2(x, z)
+	return true
+
 static func mat_spot(o: Dictionary, i: int) -> Vector3:
 	var r := WorldState.footprint(str(o.type)) + 0.8
 	return (o.pos as Vector3) + Vector3((float(i) - 1.5) * 1.1, 0.0, r).rotated(Vector3.UP, float(o.rot))
@@ -342,7 +360,8 @@ static func job_count(ws: WorldState, oid: int) -> int:
 static func job_slots(type: String) -> int:
 	match type:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
-		"polierstein", "schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
+		"polierstein": return 2   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
+		"schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
 		"polierrad", "goldtiegel", "wiegesieb": return 4   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"glasurofen": return 3
 		"wasserrad": return 2
@@ -371,10 +390,10 @@ static func _hdist(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 ## Bewegt den Shabti Richtung Ziel; true bei Ankunft.
-static func _move(ws: WorldState, sh: Dictionary, target: Vector3, dt: float) -> bool:
+static func _move(ws: WorldState, sh: Dictionary, target: Vector3, dt: float, reach := 1.6) -> bool:
 	var pos: Vector3 = sh.pos
 	var d := Vector2(target.x - pos.x, target.z - pos.z)
-	if d.length() < 1.6:
+	if d.length() < reach:
 		return true
 	var step := minf(d.length(), speed(ws, sh) * dt)
 	var n := d.normalized() * step
@@ -574,11 +593,13 @@ static func whip_kind(ws: WorldState, sh: Dictionary) -> int:
 
 ## Arbeitsbewegung der Figur (0.9.28, nur Anzeige, eigenes Aussehen): "" steht/läuft, "bow" beugt sich
 ## im Takt vor (schöpfen, schüren, polieren, setzen, kurbeln), "rock" schaukelt (Sieb, Wiege), "push" stemmt sich
-## gegen etwas (Schleifrad, Tretrad, Laufband). Wird in jedem Schritt neu bestimmt.
-const ACTS := ["", "bow", "rock", "push"]
+## gegen etwas (Schleifrad, Tretrad, Laufband), "scrub" sitzt auf dem Hocker und schrubbt (Polierstein).
+## Wird in jedem Schritt neu bestimmt, ebenso "face" (Blickrichtung am festen Arbeitsplatz, sonst fehlt das Feld).
+const ACTS := ["", "bow", "rock", "push", "scrub"]
 
 static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: Array) -> void:
 	sh.act = ""
+	sh.erase("face")
 	var job := int(sh.job)
 	if ws.held.has(job):
 		sh.status = "Wartet – der Posten wird gerade getragen"
@@ -595,7 +616,9 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				"bauen": _job_build(ws, sid, sh, o, dt, ev)
 				"schlammen": _job_mud(ws, sid, sh, o, dt, ev)
 				_: _job_haul(ws, sid, sh, o, dt, ev)
-		"polierstein", "schreiberbank":
+		"polierstein":
+			_job_polierstein(ws, sid, sh, job, o, dt, ev)
+		"schreiberbank":
 			_job_polish(ws, sid, sh, job, o, dt, ev)
 		"polierrad":
 			if int(job) >= 0 and _crew_index(ws, sid, job) >= MachineSim.seats(o):
@@ -820,6 +843,47 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 	work_done(ws, sh, ev, sid)
 	sh.tgt = -1
 	ev.append(["placed", cell, mat])
+
+## Polierstein (0.9.39): fertige Ziegel in die Kiste, sonst schrubben, sonst Lehmziegel aus der Kiste holen.
+## Langsamer als ein Spieler [V Karte „poliert langsam von allein“; Tempo A].
+static func _job_polierstein(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: Dictionary, dt: float, ev: Array) -> void:
+	var seat := _crew_index(ws, sid, oid)
+	if seat >= MachineSim.slots(o):
+		sh.status = "Kein Platz mehr am Polierstein"
+		return
+	if not _take_spot(ws, sh, o, seat, dt):
+		sh.status = "Läuft zum Polierstein"
+		return
+	var crate := _nearest(ws, sh.pos, o.pos, STORES, func(_c): return true)
+	if int(o.pol) > 0 and crate >= 0 and _store_free(ws.objects[crate]):
+		(ws.objects[crate].bricks as Array).append(Cfg.MAT_POLISHED)
+		o.pol = int(o.pol) - 1
+		work_done(ws, sh, ev, sid)
+		ev.append(["obj", oid])
+		ev.append(["obj", crate])
+		return
+	if int(o.mud) > 0 and int(o.pol) < int(WorldState.polish_caps(o)[1]):
+		var m := 0.6 * work_mult(ws, sid) * trait_mult(sh, "polierstein") * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
+		ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
+		sh.status = "Poliert (%d %%)" % int(float(o.progress) * 100)
+		sh.act = "scrub"
+		ev.append(["obj", oid])
+		return
+	if int(o.pol) > 0:
+		sh.status = "Kiste voll oder fehlt – polierte Ziegel liegen bereit"
+		return
+	if crate < 0:
+		sh.status = "Keine Ziegelkiste in der Nähe für Nachschub"
+		return
+	var bricks: Array = ws.objects[crate].bricks
+	var idx := bricks.rfind(Cfg.MAT_PLAIN)
+	if idx < 0:
+		sh.status = "Wartet auf Lehmziegel in der Kiste"
+		return
+	bricks.remove_at(idx)
+	o.mud = int(o.mud) + 1
+	ev.append(["obj", oid])
+	ev.append(["obj", crate])
 
 static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: Dictionary, dt: float, ev: Array) -> void:
 	if not _move(ws, sh, o.pos, dt):

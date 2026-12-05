@@ -83,14 +83,28 @@ func _initialize() -> void:
 	check(is_equal_approx(ws.move_mult("Anna"), 1.12), "Schakalwächter: Laufen +12 %")
 	# Polierstein und Karren
 	var ps := ws.add_object("polierstein", Vector3(30, 0, -80), 0.0)
-	ws.objects[ps].brick = Cfg.MAT_PLAIN
-	check(not ws.add_polish(ps, 0.6) and ws.add_polish(ps, 0.5) and int(ws.objects[ps].brick) == Cfg.MAT_POLISHED, "Polierstein: Lehmziegel wird zu poliertem Ziegel")
+	ws.objects[ps].mud = 3
+	check(not ws.add_polish(ps, 0.6) and ws.add_polish(ps, 0.5) and int(ws.objects[ps].mud) == 2 and int(ws.objects[ps].pol) == 1, "Polierstein: Lehmziegel wird zu poliertem Ziegel")
+	# 0.9.39: Behälter 20 / 40, Upgrades Behälter ×2 (100) und Schrubbzeit 0,35 → 0,28 s (150), 2 Plätze [V]
+	check(WorldState.polish_caps(ws.objects[ps]) == [20, 40] and MachineSim.slots(ws.objects[ps]) == 1, "Polierstein fasst 20 Lehm → 40 poliert, anfangs 1 Shabti-Platz [V]")
+	check(MachineSim.upgrade_cost("polierstein", "bin", 0) == 100 and MachineSim.upgrade_cost("polierstein", "zeit", 0) == 150 and MachineSim.max_level("polierstein") == 5 \
+		and MachineSim.upgrade_levels("polierstein", "crew") == [1, 2], "Polierstein-Upgrades 100 / 150, Mannschaft 1 → 2, LEVEL x/5 [V]")
+	ws.objects[ps].up = {"bin": 1, "zeit": 1}
+	check(WorldState.polish_caps(ws.objects[ps]) == [40, 80] and is_equal_approx(float(MachineSim.level_value(ws.objects[ps], "zeit")), 0.28), "Polierstein Stufe 2: 40 / 80, 0,28 s")
+	ws.objects[ps].up = {"bin": 0, "zeit": 0}
+	ws.objects[ps].mud = 5
+	ws.objects[ps].pol = 39
+	ws.add_polish(ps, 3.0)
+	check(int(ws.objects[ps].pol) == 40 and int(ws.objects[ps].mud) == 4 and float(ws.objects[ps].progress) == 0.0, "Voller Ausgang stoppt das Polieren")
+	var old_save := {"save_version": 9, "objects": {"7": {"type": "polierstein", "brick": 2, "progress": 0.0}}}
+	var mig_ps := SaveSystem.migrate(old_save)
+	check(int(mig_ps.objects["7"].pol) == 1 and int(mig_ps.objects["7"].mud) == 0 and not mig_ps.objects["7"].has("brick"), "Alter Spielstand: polierter Ziegel auf dem Stein bleibt erhalten")
 	check(ws.apply_place(c.cell_id(0, 5, 5), Cfg.MAT_POLISHED) == 2, "Polierter Ziegel zahlt doppelt")
 	var kr := ws.add_object("karren", Vector3(-30, 0, -80), 0.0)
 	ws.objects[kr].pusher = "Anna"
 	check(ws.pushed_trolley("Anna") == kr and ws.pushed_trolley("Bob") == -1, "Karren kennt seinen Schieber")
 	var ws3 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
-	check(ws3.pushed_trolley("Anna") == -1 and int(ws3.objects[ps].brick) == Cfg.MAT_POLISHED, "Nach dem Laden schiebt niemand, Polierstein behält Ziegel")
+	check(ws3.pushed_trolley("Anna") == -1 and int(ws3.objects[ps].pol) == 40 and int(ws3.objects[ps].mud) == 4, "Nach dem Laden schiebt niemand, Polierstein behält seine Ziegel")
 	ws.objects[kr].pusher = ""
 	# Serialisierung
 	ws.ensure_player("Anna").stack = [1, 1]
@@ -137,6 +151,7 @@ func _initialize() -> void:
 	check(size < 200000, "Spielstand kompakt (%d Bytes, %d ms)" % [size, Time.get_ticks_msec() - t0])
 	_shabti_tests()
 	_belt_tests()
+	_belt_station_tests()
 	_power_tests()
 	_machine_tests()
 	_gold_tests()
@@ -370,6 +385,15 @@ func _act0928_tests() -> void:
 		and ShabtiView.work_act({"act": "bow", "strike": true}, false) == "", "Figur: beim Laufen, Dösen und Streiken keine Arbeitsbewegung")
 	check(ShabtiView.work_motion("bow", PI / 5.0).x > 0.35 and absf(ShabtiView.work_motion("rock", PI / 8.0).z) > 0.15 \
 		and ShabtiView.work_motion("push", 0.0).x > 0.2 and ShabtiView.work_motion("", 1.0) == Vector3.ZERO, "Figur: vorbeugen, schaukeln, stemmen")
+	var sc0 := ShabtiView.work_motion("scrub", 0.0)
+	check(sc0.y == 0.0 and sc0.x >= 0.17 and sc0.x <= 0.35 and ShabtiView.work_motion("scrub", 0.4) != sc0,
+		"Figur: schrubbt 10–20° vorgebeugt ohne Höhenversatz (scrub, Sitzen folgt später) [V vI 0:28:24]")
+	check(is_equal_approx(ShabtiView.face_yaw({"face": 1.2}, false, 0.0), 1.2) and ShabtiView.face_yaw({"face": 1.2}, true, 0.3) == 0.3 \
+		and ShabtiView.face_yaw({}, false, 0.3) == 0.3, "Figur: blickt am Arbeitsplatz zur Maschine, sonst in Laufrichtung")
+	var lift := ShabtiView.sit_lift({"face": 0.0}, false)
+	check(ShabtiView.SIT_HIP == 0.0 and is_equal_approx(lift + ShabtiView.SIT_HIP, Cfg.WORK_SEAT_H) and ShabtiView.sit_lift({"face": 0.0}, true) == 0.0 \
+		and ShabtiView.sit_lift({}, false) == 0.0 and Cfg.WORK_SEAT_H > 0.7 and Cfg.WORK_SEAT_H < 1.0,
+		"Figur: sitzt am Arbeitsplatz auf dem Hockerbrett (≈ Tischhöhe), steckt nicht darin, im Laufen nicht [B vI 0:28:24]")
 
 ## 0.9.26: Sitzhaltung in der Sänfte – Figur sitzt auf dem Kissen, nichts hängt unter dem Sitz durch
 func _litter0926_tests() -> void:
@@ -522,6 +546,21 @@ func _trader0917_tests() -> void:
 		ok3 = ok3 and offers.size() == Cfg.TRADER_OFFERS and ids.size() == offers.size()
 	check(ok3, "Jeder Besuch: drei verschiedene Karten [V]")
 	check(seen.size() == Cfg.TRADER_CARDS.size(), "Alle %d Karten kommen vor (%d gesehen)" % [Cfg.TRADER_CARDS.size(), seen.size()])
+	# 0.9.39: Warenmischung je Besuch [V vT 0:39:12 / 0:43:10, Gesamtwert bleibt]
+	var with_clay := 0
+	var value_ok := true
+	var montu: Dictionary = Cfg.TRADER_CARDS.montu_gewichte
+	for i in 40:
+		var mx := WorldState.trader_mix(montu, 1.0, rng)
+		var val := float(mx.coins) + float(mx.need.m1) + float(mx.need.get("clay", 0)) / 1000.0 * Cfg.TRADER_CLAY_KG_VALUE
+		value_ok = value_ok and absf(val - 1300.0) < 25.0 and float(mx.coins) > 400.0 and float(mx.coins) < 800.0
+		if mx.need.has("clay"):
+			with_clay += 1
+	check(value_ok and with_clay > 5 and with_clay < 35, "Warenmischung: Münzen, Ton und Lehmziegel wechseln, Gesamtwert bleibt (%d von 40 mit Ton)" % with_clay)
+	var ra_clay := false
+	for i in 20:
+		ra_clay = ra_clay or WorldState.trader_mix(Cfg.TRADER_CARDS.segen_ra, 1.0, rng).need.has("clay")
+	check(not ra_clay, "Kleine Karte (180 + 20 Ziegel) bekommt keinen Ton")
 	# Handschuhe: Leinen 2, Gold 4; Leinen gibt es nach Gold nicht mehr
 	check(ws.bricks_per_click("Anna") == 1 and ws.trader_grant("leinenhandschuhe") and ws.bricks_per_click("Anna") == 2, "Handbinden: 2 Ziegel je Klick [V]")
 	check(not ws.trader_grant("leinenhandschuhe"), "Handbinden nur einmal")
@@ -823,6 +862,53 @@ func _bsim(ws: WorldState, seconds: float) -> void:
 func _items(ws: WorldState, k: int) -> int:
 	return (ws.belt_items.get(k, []) as Array).size()
 
+## 0.9.40: Bänder liefern in jedes Gebäude mit Eingang und holen aus jedem mit Ausgang ab (Band von −z hinein, nach +z hinaus).
+func _belt_station_tests() -> void:
+	var z0 := -30
+	for type in ["crate", "lager", "polierrad", "glasurofen", "druckpresse", "goldtiegel", "polierstein", "schreiberbank"]:
+		var ws := WorldState.new()
+		ws.setup_new_world("BandStation")
+		var oid := ws.add_object(type, BeltSim.tile_center(ws, BeltSim.key(0, z0, 0)), 0.0)
+		var o: Dictionary = ws.objects[oid]
+		var jmin := 99
+		var jmax := -99
+		for k in ws.object_tiles(o):
+			var c := BeltSim.unkey(k)
+			if c.x == 0:
+				jmin = mini(jmin, c.y)
+				jmax = maxi(jmax, c.y)
+		var mat_in := MachineSim.accepts(type) if MachineSim.MACHINES.has(type) else Cfg.MAT_PLAIN
+		var feed := BeltSim.key(0, jmin - 2, 0)
+		for j in [jmin - 2, jmin - 1]:
+			check(BeltSim.check_tile(ws, BeltSim.key(0, j, 0), "schilfband", 0) == "", "%s: Zulieferband davor baubar" % type)
+			BeltSim.add_tile(ws, BeltSim.key(0, j, 0), "schilfband", 0)
+		BeltSim.put(ws, feed, mat_in)
+		_bsim(ws, 6.0)
+		var got := false
+		match type:
+			"polierstein": got = int(o.mud) == 1
+			"schreiberbank": got = int(o.brick) == Cfg.MAT_PLAIN
+			_: got = (o.get("inp", o.get("bricks", [])) as Array).size() == 1
+		check(got and BeltSim.item_count(ws) == 0, "%s: nimmt Ware vom Band an" % type)
+		# Ausgang: fertige Ware liegt bereit, wegführendes Band holt sie ab
+		match type:
+			"polierstein": o.pol = 2
+			"schreiberbank": o.brick = Cfg.MAT_CARVED
+			"crate", "lager": o.bricks = [Cfg.MAT_PLAIN, Cfg.MAT_PLAIN]
+			_: o.out = [MachineSim.produces(type), MachineSim.produces(type)]
+		var n_ready := 1 if type == "schreiberbank" else 2
+		var before := BeltSim.item_count(ws)
+		for j in [jmax + 1, jmax + 2]:
+			BeltSim.add_tile(ws, BeltSim.key(0, j, 0), "schilfband", 0)
+		_bsim(ws, 6.0)
+		check(BeltSim.item_count(ws) - before >= n_ready,"%s: gibt fertige Ware an ein wegführendes Band ab (%d)" % [type, BeltSim.item_count(ws) - before])
+	# Hocker am Polierstein belegen ihre Felder: kein Band durch den Sitz
+	var wp := WorldState.new()
+	wp.setup_new_world("Hocker")
+	var pid := wp.add_object("polierstein", BeltSim.tile_center(wp, BeltSim.key(0, z0, 0)), 0.0)
+	check(BeltSim.check_tile(wp, BeltSim.key(1, z0, 0), "schilfband", 0) != "" and BeltSim.check_tile(wp, BeltSim.key(-1, z0, 0), "schilfband", 0) != "" \
+		and wp.obj_tiles.get(BeltSim.key(1, z0, 0), -1) == pid, "Polierstein: Felder der Hocker sind belegt, kein Band durch den Sitz")
+
 func _belt_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Band")
@@ -1082,9 +1168,19 @@ func _power_tests() -> void:
 	for i in 50:
 		GoldSim._tick_tiegel(ws2, tg_in, ws2.objects[tg_in], 0.1)
 		GoldSim._tick_tiegel(ws2, tg_out, ws2.objects[tg_out], 0.1)
-	check(ws2.bellows_at(ws2.objects[tg_in].pos) and float(ws2.objects[tg_in].heat) >= 0.99, "Topfblasebalg heizt den Tiegel im Kegel auf 100 %% (%d %%)" % int(float(ws2.objects[tg_in].heat) * 100))
-	check(not ws2.bellows_at(ws2.objects[tg_out].pos) and float(ws2.objects[tg_out].heat) < 0.75, "Tiegel hinter dem Blasebalg kühlt ab")
+	check(ws2.bellows_draft(ws2.objects[tg_in].pos) > 0.0 and float(ws2.objects[tg_in].heat) >= 0.99, "Topfblasebalg heizt den Tiegel im Kegel auf 100 %% (%d %%)" % int(float(ws2.objects[tg_in].heat) * 100))
+	check(ws2.bellows_draft(ws2.objects[tg_out].pos) == 0.0 and float(ws2.objects[tg_out].heat) < 0.75, "Tiegel hinter dem Blasebalg kühlt ab")
 	check(GoldSim.gold_per_brick(ws2.objects[tg_in]) == 15, "Mit Blasebalg erreicht der Tiegel Weißglut (−25 % Gold)")
+	# 0.9.39: Luftzug-Upgrade heizt schneller [V Beschreibung „Hitze des Tiegels“ vT 0:29:01; Stärke A]
+	var gains := []
+	for lvl in 2:
+		ws2.objects[bl].up = {"draft": lvl, "cone": 0}
+		ws2.objects[tg_in].heat = 0.75
+		for i in 10:
+			GoldSim._tick_tiegel(ws2, tg_in, ws2.objects[tg_in], 0.1)
+		gains.append(float(ws2.objects[tg_in].heat) - 0.75)
+	ws2.objects[bl].up = {"draft": 0, "cone": 0}
+	check(absf(gains[1] - gains[0] * 1.3) < 0.005, "Luftzug ×1,3 heizt den Tiegel 30 %% schneller (+%s / +%s)" % [str(snappedf(gains[0], 0.001)), str(snappedf(gains[1], 0.001))])
 	ws2.remove_object(tg_in)
 	ws2.remove_object(tg_out)
 	# Brennofen + Ventilator: addiert „je weniger“
@@ -1471,7 +1567,56 @@ func _shabti_tests() -> void:
 	var s4 := ShabtiSim.buy(ws3, 0, ws3.objects[pol].pos)
 	ws3.shabti[s4].job = pol
 	ws3.coins = 10000
-	_sim(ws3, 30.0)
+	var acts := {}
+	for i in 300:
+		ws3.tick(0.1)
+		ShabtiSim.tick(ws3, 0.1)
+		if str(ws3.shabti[s4].status).begins_with("Poliert"):
+			acts[str(ws3.shabti[s4].act)] = true
+	var po: Dictionary = ws3.objects[pol]
+	var psp0 := ShabtiSim.work_spot(po, 0)
+	var to0 := (po.pos as Vector3) - psp0
+	check((ws3.shabti[s4].pos as Vector3).distance_to(psp0) < 0.01 and ws3.shabti[s4].has("face") \
+		and absf(angle_difference(float(ws3.shabti[s4].face), atan2(to0.x, to0.z))) < 0.01, "Polierstein-Shabti sitzt auf seinem Platz und blickt zum Stein")
+	var rot_o := {"type": "polierstein", "pos": Vector3(0, 0, 0), "rot": PI * 0.5}
+	check(ShabtiSim.work_spot(rot_o, 0).distance_to(ShabtiSim.work_spot(rot_o, 1)) > 1.0 and absf(ShabtiSim.work_spot(rot_o, 0).x) < 0.01 \
+		and ShabtiSim.work_spot({"type": "glasurofen", "pos": Vector3(3, 0, 4), "rot": 0.0}, 0) == Vector3(3, 0, 4),
+		"Arbeitsplätze: zwei getrennte Sitze, drehen mit der Maschine; ohne Eintrag die Mitte")
+	var psp1 := ShabtiSim.work_spot(po, 1)
+	var to1 := (po.pos as Vector3) - psp1
+	check(absf((psp0 - (po.pos as Vector3)).x) > 0.8 and absf((psp1 - (po.pos as Vector3)).x) > 0.8 and (psp0 - (po.pos as Vector3)).x * (psp1 - (po.pos as Vector3)).x < 0.0 \
+		and absf(angle_difference(atan2(to0.x, to0.z), atan2(to1.x, to1.z))) > 3.1, "Beide Sitze außerhalb des Tisches an gegenüberliegenden Enden, Blick jeweils zum Stein")
+	# Mannschaft: anfangs 1 Platz, mit Upgrade 2 – nie zwei Shabti auf demselben Platz
+	ws3.offers = [{"name": "Tepi", "tier": 0, "str": 2, "spd": 2, "sta": 2, "skl": 2, "traits": [], "price": 120}]
+	var s5 := ShabtiSim.buy(ws3, 0, (po.pos as Vector3) + Vector3(0, 0, 3))
+	ws3.shabti[s5].job = pol
+	for i in 50:
+		ShabtiSim.tick(ws3, 0.1)
+	check(str(ws3.shabti[s5].status) == "Kein Platz mehr am Polierstein" and not ws3.shabti[s5].has("face"), "Ohne Upgrade nur 1 Platz: zweiter Shabti wartet")
+	po.up.crew = 1
+	for i in 100:
+		ShabtiSim.tick(ws3, 0.1)
+	var p4: Vector3 = ws3.shabti[s4].pos
+	var p5: Vector3 = ws3.shabti[s5].pos
+	check(MachineSim.slots(po) == 2 and p5.distance_to(psp1) < 0.01 and p4.distance_to(psp0) < 0.01 and ws3.shabti[s5].has("face") \
+		and absf(angle_difference(float(ws3.shabti[s5].face), atan2(to1.x, to1.z))) < 0.01, "Mit Mannschaft 2: zweiter Shabti auf dem zweiten Platz, blickt zum Stein")
+	# alter Spielstand ohne face: lädt, und der Server setzt face beim nächsten Schritt neu
+	var sd: Dictionary = ws3.to_dict()
+	for k in sd.shabti:
+		sd.shabti[k].erase("face")
+	var ws4 := WorldState.from_dict(JSON.parse_string(JSON.stringify(sd)))
+	var s4b := -1
+	for k in ws4.shabti:
+		if str(ws4.shabti[k].name) == str(ws3.shabti[s4].name):
+			s4b = k
+	ShabtiSim.tick(ws4, 0.1)
+	check(s4b >= 0 and ws4.shabti[s4b].has("face") and (ws4.shabti[s4b].pos as Vector3).distance_to(psp0) < 0.01, "Spielstand ohne face lädt, Shabti nimmt seinen Platz wieder ein")
+	ws3.shabti.erase(s5)
+	po.up.crew = 0
+	ws3.shabti[s4].job = -1
+	ShabtiSim.tick(ws3, 0.1)
+	check(not ws3.shabti[s4].has("face"), "Ohne Arbeitsplatz keine feste Blickrichtung")
+	check(acts.has("scrub") and not acts.has("bow"), "Polierstein-Shabti sitzt beim Polieren (act scrub, B vI 0:28:06): %s" % str(acts.keys()))
 	var pols := 0
 	for b in ws3.objects[c3].bricks:
 		if int(b) == Cfg.MAT_POLISHED:

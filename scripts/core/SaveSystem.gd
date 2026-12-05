@@ -164,6 +164,18 @@ static func migrate(d: Dictionary) -> Dictionary:
 			d["plans_bought"] = {}
 		d.plans_bought["peitsche"] = pl9.size()
 		v = 9
+	if v < 10:
+		# 0.9.39: Polierstein mit Ein- und Ausgang statt eines einzelnen Ziegels
+		var objs: Dictionary = d.get("objects", {})
+		for k in objs:
+			var o: Dictionary = objs[k]
+			if str(o.get("type", "")) == "polierstein" and o.has("brick"):
+				var b := int(o.brick)
+				o["mud"] = 1 if b == 1 else 0                # 1 = Lehmziegel
+				o["pol"] = 1 if b == 2 else 0                # 2 = polierter Ziegel
+				o.erase("brick")
+				o["progress"] = float(o.get("progress", 0.0)) if b == 1 else 0.0
+		v = 10
 	d["save_version"] = v
 	return d
 

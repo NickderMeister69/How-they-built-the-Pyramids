@@ -35,8 +35,15 @@ func _run() -> void:
 			if t == "karren":
 				world.state.objects[oid].bricks = [1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 			if t == "polierstein":
-				world.state.objects[oid].brick = 1
+				world.state.objects[oid].mud = 9
 				world.state.objects[oid].progress = 0.6
+				if args.has("pworker"):   # echter Shabti am Polierstein: der Server setzt die Arbeitsbewegung selbst
+					ShabtiSim.refresh_offers(world.state)
+					var nw := clampi(int(args.pworker), 1, 2)   # --pworker 2: Mannschaft 2, zwei Shabti
+					world.state.objects[oid].up.crew = nw - 1
+					for k in nw:
+						var psid := ShabtiSim.buy(world.state, k, world.state.objects[oid].pos + Vector3(0, 0, 1.5 + k))
+						world.state.shabti[psid].job = oid
 			i += 1
 		world._apply_full_state()
 	# 0.9.3: Steinrampen im Zickzack am Südrand (mit --demo 7300 für drei fertige Schichten)
@@ -520,9 +527,10 @@ func _run() -> void:
 		Input.parse_input_event(ev)
 	if args.has("work"):   # 0.9.28: Arbeitsbewegungen nebeneinander (nur in der Anzeige, kurz vor der Aufnahme)
 		var ks: Array = world.state.shabti.keys()
-		for k in mini(ks.size(), 3):
+		var acts: Array = ["bow", "rock", "push"] if str(args.work) == "1" else Array(str(args.work).split(","))   # z. B. --work scrub,bow
+		for k in mini(ks.size(), acts.size()):
 			if world.shabti_views.has(ks[k]):
-				world.shabti_views[ks[k]].data.act = ["bow", "rock", "push"][k]
+				world.shabti_views[ks[k]].data.act = acts[k]
 	await get_tree().create_timer(float(args.get("delay", 2.5))).timeout
 	if args.has("dumpui"):
 		var hud = get_parent().hud

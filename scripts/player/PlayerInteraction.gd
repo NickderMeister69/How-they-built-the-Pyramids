@@ -252,15 +252,18 @@ func _process(delta: float) -> void:
 			player.viewmodel.blow()
 			w.req_blow.rpc_id(1, target_oid, player.head.global_position, player.aim_dir())
 	# Polieren: E halten und Maus bewegen [B]
+	var pol_stone: bool = target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "polierstein"
 	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
-		and w.views[target_oid].type in ["polierstein", "schreiberbank"] and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN \
+		and ((pol_stone and int(w.views[target_oid].data.get("mud", 0)) > 0) \
+			or (w.views[target_oid].type == "schreiberbank" and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN)) \
 		and Input.is_action_pressed("interact")
 	player.look_locked = polishing
 	_polish_cd -= delta
 	if polishing and _polish_cd <= 0.0:
 		_polish_cd = 0.1
 		if polish_motion > 0.0:
-			w.req_polish.rpc_id(1, target_oid, polish_motion * 0.0025)
+			# Polierstein: zügiges Schrubben (~50 px je 0,1 s) erreicht die Server-Grenze von einem Ziegel je Schrubbzeit
+			w.req_polish.rpc_id(1, target_oid, polish_motion * (0.006 if pol_stone else 0.0025))
 			player.viewmodel.blow()
 		polish_motion = 0.0
 	# Kurbeln / im Tretrad laufen: Linke Maustaste gedrückt halten [V]
@@ -1003,7 +1006,14 @@ func _primary(w: World, stack_n: int) -> void:
 				return
 			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type in ["polierstein", "schreiberbank", "karren"]:
 				var v: WorldObjectView = w.views[target_oid]
-				if v.type != "karren":
+				if v.type == "polierstein":
+					var st: Array = w.state.ensure_player(player.player_name).stack
+					# Lehmziegel oben in der Hand: auflegen; sonst fertige Ziegel nehmen (falsche Sorte ohne Fertige: Hinweis vom Server)
+					if not st.is_empty() and (int(st[-1]) == Cfg.MAT_PLAIN or int(v.data.pol) == 0):
+						w.req_polish_put.rpc_id(1, target_oid)
+					else:
+						w.req_polish_take.rpc_id(1, target_oid)
+				elif v.type != "karren":
 					if int(v.data.brick) == 0:
 						w.req_polish_put.rpc_id(1, target_oid)
 					else:

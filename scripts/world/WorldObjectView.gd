@@ -995,6 +995,19 @@ func _build_polish() -> void:
 	stone.name = "Stone"
 	_polish_brick = _part(Vector3(0.9, 0.9, 0.9), Vector3(0, 1.5, 0), Cfg.MAT_COLORS[1])
 	_collider(Vector3(1.6, 1.1, 1.6), Vector3(0, 0.55, 0))
+	# Hocker je Arbeitsplatz (eigenes Aussehen): Ziegelsäule mit zwei Stufen nach außen, Brett obenauf
+	# [B vI 0:28:24]; der zweite erscheint erst mit Mannschaft 2 (über _mats in apply)
+	var h := Cfg.WORK_SEAT_H
+	for sp in Cfg.WORK_SPOTS.polierstein:
+		var seat := Node3D.new()
+		seat.position = sp
+		add_child(seat)
+		var out := signf(sp.x)
+		_part(Vector3(0.6, h - 0.06, 0.6), Vector3(0, (h - 0.06) * 0.5, 0), Cfg.MAT_COLORS[1].darkened(0.08), seat)
+		_part(Vector3(0.25, h * 0.62, 0.6), Vector3(out * 0.425, h * 0.31, 0), Cfg.MAT_COLORS[1], seat)
+		_part(Vector3(0.25, h * 0.31, 0.6), Vector3(out * 0.675, h * 0.155, 0), Cfg.MAT_COLORS[1].lightened(0.05), seat)
+		_part(Vector3(0.7, 0.06, 0.7), Vector3(0, h - 0.03, 0), WOOD, seat)
+		_mats.append(seat)
 
 func _build_trolley() -> void:
 	# Königlicher Karren: weiß-blau bemalte Wanne auf vier Rädern mit Schiebestange [V]
@@ -1438,9 +1451,9 @@ func apply(d: Dictionary) -> void:
 				if not HerdSim.is_crate(data):   # Flaschen bleiben grün
 					(_tray_glasses[i].material_override as StandardMaterial3D).albedo_color = tcol
 		"polierstein":
-			_polish_brick.visible = int(data.brick) != 0
-			if int(data.brick) != 0:
-				_polish_brick.material_override = WorldBuilder.brick_material(int(data.brick))
+			_polish_brick.visible = int(data.mud) + int(data.pol) > 0
+			if _polish_brick.visible:
+				_polish_brick.material_override = WorldBuilder.brick_material(Cfg.MAT_PLAIN if int(data.mud) > 0 else Cfg.MAT_POLISHED)
 		"karren":
 			for c in _stack_root.get_children():
 				c.queue_free()
@@ -1616,18 +1629,15 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 		"fan":
 			t.sub = "Trocknung +100 % vor ihm"
 		"polierstein":
-			match int(data.brick):
-				0:
-					t.sub = "Leer"
-					if tool == Player.TOOL_HANDS and stack_n > 0:
-						t.lines.append(["Linksklick", "Ziegel auflegen"])
-				Cfg.MAT_PLAIN:
-					t.sub = "Polieren %d %%" % int(float(data.progress) * 100)
-					t.lines.append(["E HALTEN + MAUS", "Polieren"])
-					t.lines.append(["Linksklick", "Ziegel nehmen"])
-				_:
-					t.sub = "Fertig: polierter Ziegel (×2 wert)"
-					t.lines.append(["Linksklick", "Ziegel nehmen"])
+			var caps := WorldState.polish_caps(data)
+			t.sub = "Lehm %d / %d → poliert %d / %d · nur Lehmziegel, polierte zahlen ×2" % [int(data.mud), caps[0], int(data.pol), caps[1]]
+			if int(data.mud) > 0:
+				t.lines.append(["E HALTEN + MAUS ← →", "Schrubben (%s s je Ziegel)" % PowerSim._n(float(MachineSim.level_value_of("polierstein", data, "zeit")))])
+			if tool == Player.TOOL_HANDS and stack_n > 0 and int(data.mud) < int(caps[0]):
+				t.lines.append(["Linksklick", "Lehmziegel auflegen"])
+			if int(data.pol) > 0:
+				t.lines.append(["Linksklick (Hände frei)", "%d polierte Ziegel nehmen" % int(data.pol)])
+			t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
 		"karren":
 			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), ws.trolley_cap(data)]
 			if str(data.pusher) != "" and str(data.pusher) != pname:

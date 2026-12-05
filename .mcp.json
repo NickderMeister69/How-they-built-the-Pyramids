@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agentbus": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--script", "C:/Users/nickg/Desktop/GitHubProjekte/Steam Game Pyramids/tools/agentbus/server.py"],
+      "env": {
+        "AGENT_NAME": "claude",
+        "AGENTBUS_DB": "C:/Users/nickg/Desktop/GitHubProjekte/Steam Game Pyramids/.agentbus/bus.db"
+      }
+    }
+  }
+}

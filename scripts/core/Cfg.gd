@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.38"
-const SAVE_VERSION := 9
-const NET_PROTOCOL := 49   # 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const GAME_VERSION := "0.9.40"
+const SAVE_VERSION := 10
+const NET_PROTOCOL := 51   # 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -102,7 +102,7 @@ const TROLLEY_CAP_COST := [150, 450, 1200, 3000]
 const TROLLEY_WHEELS := [1.0, 1.08, 1.16, 1.24]
 const TROLLEY_WHEELS_COST := [300, 900, 2400]
 const TROLLEY_SPEED_MULT := 0.85    # [A]
-const POLISH_MAX_RATE := 0.4        # [A] Polierfortschritt pro Sekunde (≈2,5 s pro Ziegel)
+const POLISH_MAX_RATE := 0.4        # [A] Fortschritt pro Sekunde: Schreiberbank von Hand und Shabti am Polierstein („langsam von allein“ V v5 0:23:56)
 
 ## Lehmschale/Amphore je Stufe: Kapazität g, Schöpfmenge g, Intervall s. [V] Stufe 2: 8 kg, 600 g / 0,14 s
 const BOWL_LEVELS := [
@@ -146,8 +146,15 @@ const TRADER_PRICE_VAR := 0.2        # [A] „Die Preise ändern sich bei jedem 
 ## 2.528/7.323/22.018 Ziegeln, build/video_frames/0938b/BERICHT_0938b.md]: Preis = coins × M(jetzt) / M(z), M(Z) = 120 + 0,0513·Z
 const TRADER_M0 := 120.0
 const TRADER_M_PER_BRICK := 0.0513
+## 0.9.39: Warenmischung je Besuch [V vT 0:39:12 / 0:43:10 dieselbe Karte als „400 + 420 Lehmziegel“ und „350 + 45 kg Ton + 140 Lehmziegel“,
+## beide ≈ 820 Gesamtwert; BERICHT_0938b A2.4/A2.5]. Karten mit Lehmziegeln (m1) teilen ihren Gesamtwert je Besuch neu auf.
+const TRADER_CLAY_KG_VALUE := 7.3     # [A aus 2 Gleichungen] 1 kg Ton zählt wie 7,3 Münzen / Lehmziegel
+const TRADER_SHARE_VAR := 0.06        # [A] Münzanteil schwankt ±6 Punkte um den der Karte (0,49 → 0,43 gesehen)
+const TRADER_CLAY_CHANCE := 0.5       # [A] je Besuch: Warenteil mit Ton oder nur Lehmziegel
+const TRADER_CLAY_SHARE := 0.7        # [B] mit Ton ≈ 70 % des Warenteils als Ton (vT 0:43:10 und v2 0:55:24 je 0,7)
 ## Karten: coins = Münzen beim Annehmen (gesehen bei z gesetzten Ziegeln); need = Waren, die zum Kai gebracht werden müssen
-## (m<Sorte> = Ziegel dieser Sorte, gold = Goldplättchen, clay = Gramm Ton; wachsen nicht mit [B]). Grundpreise [V], Texte eigen.
+## (m<Sorte> = Ziegel dieser Sorte, gold = Goldplättchen, clay = Gramm Ton). Gold, glasierte/goldene Ziegel bleiben fest [B];
+## Lehmziegel und Ton werden je Besuch gemischt und wachsen mit dem Preis (siehe oben). Grundpreise [V], Texte eigen.
 const TRADER_CARDS := {
 	"goldhandschuhe": {"name": "Goldfäustlinge", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "gloves",
 		"desc": "Selten! Prunkhandschuhe aus Pharaos eigener Schatzkammer, besetzt mit einem blauen Skarabäus. Mit ihnen setzt du 4 Ziegel pro Klick – glitzernd.",
@@ -355,7 +362,7 @@ const PLANS := {
 		"short": "Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg.",
 		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 0, "mult": 1.2, "unlock": 300,
-		"short": "Reib Lehmziegel von Hand blank: doppelter Wert.", "desc": "Leg einen Lehmziegel auf den Stein und reib ihn blank: E halten und die Maus bewegen. Polierte Ziegel zahlen auf der Pyramide doppelt."},
+		"short": "Reib Lehmziegel von Hand blank: doppelter Wert.", "desc": "Leg Lehmziegel auf den Stein (bis zu 20) und reib sie blank: E halten und die Maus hin und her bewegen. Mit leeren Händen nimmst du die polierten Ziegel. Ein Shabti poliert langsam von allein. Polierte Ziegel zahlen auf der Pyramide doppelt."},
 	"polierrad": {"name": "Schleifrad", "cat": "veredeln", "cost": 900, "step": 0, "mult": 1.35, "unlock": 1500, "grid": true, "power": true,   # [V vG 1:08:00 900 bei 0, vG 1:30:48 1.215 bei 1, v5 1:42 1.640 (bei 2)] → ×1,35 [B]
 		"short": "Poliert automatisch, solange Shabti die Speichen drehen.",
 		"desc": "Setz Shabti an die Speichen: Je mehr Mannschaft, desto schneller (jeder weitere bringt etwas weniger). Eine Welle am Eingangskasten treibt es zusätzlich an. Bänder füllen den Eingang mit Lehmziegeln und leeren den Ausgang. F öffnet die Upgrades."},
@@ -708,6 +715,23 @@ const BRENNOFEN_BONUS := 3.0                # [V] ×4
 const ZAHNRADHAND_REVS_PER_BRICK := 1.0     # [A]
 const WASSERRAD_PFLEGER_BONUS := 0.2        # [V] zwei Pfleger bis +40 %
 const CRANK_HOLD := 0.6
+# --- Polierstein 0.9.39 [V vI 0:14:48 „Lehm 9 / 20 → poliert 0 / 40“, v5 1:18:12 Menü LEVEL 1/5, vI 0:27:36 „2 Plätze“] ---
+const POLIERSTEIN_IN := 20                            # Lehmziegel im Eingang [V]
+const POLIERSTEIN_OUT := 40                           # polierte Ziegel im Ausgang [V]
+const POLIERSTEIN_BIN := [1, 2, 4]                    # Behälter [V ×1 → ×2; A ×4]
+const POLIERSTEIN_BIN_COST := [100, 300]              # [V 100; A]
+const POLIERSTEIN_SCRUB := [0.35, 0.28]               # s pro Schrubben = pro Ziegel von Hand [V 0,35 → 0,28; je Ziegel A, B vI 0:14:52 9 Ziegel in 2–4 s]
+const POLIERSTEIN_SCRUB_COST := [150]                 # [V 150]
+## Mannschaft 1 → 2 [V v5 „Mannschaft 1 → 2“, Liste „0 / 2“]; Preis [A]. Damit LEVEL x/5 [V] bleibt, entfällt die
+## frühere geschätzte dritte Schrubbzeit-Stufe 0,22 s [A].
+const POLIERSTEIN_SEATS := [1, 2]
+const POLIERSTEIN_SEAT_COST := [250]                  # [A]
+## Feste Arbeitsplätze an Maschinen (Versatz zur Mitte, dreht mit der Maschine). Polierstein: Sitz auf einem
+## Ziegelstufen-Hocker am Tischende, eine Armlänge vom Stein, Blick zum Stein [V vI 0:28:24]; zweiter Platz
+## gegenüber [A, im Video nur einer zu sehen]. Maschinen ohne Eintrag: wie bisher irgendwo in der Nähe.
+const WORK_SPOTS := {"polierstein": [Vector3(1.35, 0, 0), Vector3(-1.35, 0, 0)]}
+## Sitzhöhe auf dem Hocker am Arbeitsplatz: Brett auf einem Ziegelstapel etwa in Tischhöhe [B vI 0:28:24; Maß A].
+const WORK_SEAT_H := 0.86
 # --- Veredeln [V v5 1:37:50 Polierrad-Upgrades] -------------------------------------
 const POLIERRAD_TIME := [2.0, 1.4, 0.9, 0.6]          # s pro Ziegel je Stufe [V 1.4→0.9, A Rest]
 const POLIERRAD_TIME_COST := [1200, 2500, 4000]       # [V 2.500, A]
@@ -790,7 +814,7 @@ const TIEGEL_MELT_FROM := 0.4                  # [A] darunter „zu kalt zum Sch
 const TIEGEL_CREW_HEAT := 0.75                 # [V „Mannschaft … up to 75 %“]
 const TIEGEL_CREW_HEAT_RATE := 0.10            # [A] je Sekunde
 const TIEGEL_BLOW_HEAT := 0.06                 # [A] je Pusten
-const TIEGEL_BELLOWS_HEAT_RATE := 0.10         # [A] je Sekunde, Topfblasebalg heizt bis 100 % [V vT 0:28:33]
+const TIEGEL_BELLOWS_HEAT_RATE := 0.10         # [A] je Sekunde × Luftzug (0.9.39), Topfblasebalg heizt bis 100 % [V vT 0:28:33]
 const TIEGEL_BIN_BASE := 10                    # [V „40 to gild“ bei ×4]
 const TIEGEL_CREW_TEMPO := 0.6                 # [V +127 % Mannschaft → ×1,76 Tempo]                     # s, solange gilt ein Kurbel-Impuls
 const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "rollsteig"]

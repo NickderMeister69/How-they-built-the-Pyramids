@@ -32,6 +32,23 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.40)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 796/796, 0 Fehler (neu: Bänder liefern in 8 Gebäude und holen fertige Ware ab, Hockerfelder belegt; 1 Platz ohne Upgrade, 2 getrennte Plätze mit Upgrade „Mannschaft“, keine Doppelbelegung, Platz und Blick exakt, Plätze drehen mit dem Tisch, Spielstand ohne `face` lädt, Sitzhöhe) |
+| 2-Instanzen-Netzwerktest | ✅ 210/210, HOST_HASH = CLIENT_HASH = 1385732478, fails=0 (neu: Gast sieht festen Platz und Blick zum Stein, Hostbefehl `TEST_PWORKER`) |
+| Build + EXE-Netzwerktest | ✅ 210/210, HOST_HASH = CLIENT_HASH = 1873926440, fails=0 (EXE vom 05.12.2026 17:29) |
+| Screenshots | `build/shots/platz_echt.png`, `sitzen3.png`, `sitzen_zwei.png` geprüft |
+
+## Testbericht – 05.12.2026 (Version 0.9.39)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 752/752, 0 Fehler (neu: Händlerwaren je Besuch gemischt – Gesamtwert bleibt, Lehm nur bei Karten mit Waren; Luftzug ×1,3 heizt den Tiegel 30 % schneller; Polierstein 20 → 40, 2 Plätze, Upgrades 100/150 und LEVEL x/5, Stufe 2 = 40/80 und 0,28 s, voller Ausgang stoppt, Speichern/Laden, Migration alter Spielstände) |
+| 2-Instanzen-Netzwerktest | ✅ 209/209, Hash 2473527579, fails=0 (Polierstein: alle Lehmziegel auflegen, Server begrenzt das Schrubben, 4 polieren, alle nehmen) |
+| Build + EXE-Netzwerktest | ✅ Build 0.9.39.0, 209/209, Hash 1098412905, fails=0 |
+
 ## Testbericht – 05.12.2026 (Version 0.9.38)
 
 | Test | Ergebnis |

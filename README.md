@@ -5,6 +5,7 @@ Koop-Bauspiel für 1–8 Spieler: Lehm am Nil schöpfen, Ziegel formen und trock
 ## Spielen (Windows)
 
 1. `PyramidCoop.exe` im Hauptordner starten (keine Installation, keine Godot-Installation nötig).
+   > **Windows-Warnung „Der Computer wurde durch Windows geschützt“?** Das Spiel ist (noch) nicht digital signiert, deshalb warnt Windows SmartScreen bei heruntergeladenen Programmen ohne Signatur. Klick auf **„Weitere Informationen“** und dann auf **„Trotzdem ausführen“**. Alternativ vor dem ersten Start: Rechtsklick auf `PyramidCoop.exe` → **Eigenschaften** → unten Haken bei **„Zulassen“** → OK. Das Spiel installiert nichts und ändert keine Windows-Einstellungen. Es sendet Daten nur an die Mitspieler, mit denen du dich selbst verbindest; als Host bittet es deinen Router per UPnP, den Spiel-Port freizugeben (beim Beenden wird die Freigabe wieder entfernt).
 2. **Neue Welt erstellen** → du bist Host.
 3. Freunde einladen: **Esc → Freunde einladen** → Code weitergeben. Freund: **Spiel beitreten** → Code eingeben.
 

@@ -75,7 +75,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Topfblasebalg
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Luftstrom | Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm. | ×1 → ×1,3 → ×1,6 | 1.200 / 3.000 |
+| Luftstrom | Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm und schnellere Glut im Schmelztiegel. | ×1 → ×1,3 → ×1,6 | 1.200 / 3.000 |
 | Reichweite | Wie weit sein Luftstoß reicht. | 4 m → 5,5 m → 7 m | 900 / 2.400 |
 
 ## Sonnensäule
@@ -103,6 +103,13 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Gebetsmatten | Plätze zum Knien vor dem gefüllten Monument. Wer hier betet, macht den Segen stärker. | 2 Matten → 3 Matten → 4 Matten | 6.000 / 18.000 |
 
+## Polierstein
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Behälter | Wie viele Ziegel auf dem Stein und im fertigen Stapel Platz haben. | ×1 → ×2 → ×4 | 100 / 300 |
+| Schrubbzeit | Wie lange du an einem Ziegel reibst, bis er glänzt. | 0,35 s → 0,28 s | 150 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 1 Platz → 2 Plätze | 250 |
+
 ## Ziegelwagen
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
@@ -119,4 +126,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.38 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.40 (`tools\docs.ps1`). Nicht von Hand ändern.

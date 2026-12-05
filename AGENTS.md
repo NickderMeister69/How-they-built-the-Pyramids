@@ -62,3 +62,13 @@ Am Ende der Aufgabendatei unter `## Bericht` eintragen:
 - Jede Zahl und jeder Text in einer Doku-Tabelle wird **wörtlich aus der genannten Quelle** (meist `scripts/core/Cfg.gd`) abgeschrieben. Nichts schätzen, nichts umformulieren.
 - Vorhandene Tabellen und Abschnitte bleiben stehen, wenn die Aufgabe nicht ausdrücklich sagt, dass sie weg sollen.
 - Vor „FERTIG“ `git diff --stat` ansehen: Stehen dort mehr gelöschte als neue Zeilen, ist meist etwas kaputtgegangen.
+
+## Kiro-Codex über den Agentbus (seit 05.12.2026)
+Gilt für Kiro-Codex (`AGENT_NAME=kirocodex`). Die Regeln oben bleiben gültig; Einzelheiten in `docs/AGENTBUS.md`.
+- Claude ist Projektleitung, du bist ausführender Entwickler. Arbeite nur an Agentbus-Aufgaben mit `assignee = kirocodex`.
+- Ablauf: `list_tasks("open")` → `claim_task(id)` → umsetzen → die Prüfbefehle aus der Aufgabe selbst ausführen → `complete_task(id, result)`. Die Übernahme- und Abschlussmeldung an Claude schickt der Server selbst; keine weiteren Statusnachrichten.
+- Ändere nur die in der Aufgabe genannten **erlaubten Dateien**. Die Liste „Niemals ändern“ oben gilt, außer die Aufgabe erlaubt eine Datei ausdrücklich.
+- `result` kompakt (max. 4000 Zeichen): `Dateien: … | Änderungen: … | Tests: <Befehl> → <letzte Zeile wörtlich> | Offen: …`. Nur Ergebnisse melden, die du gemessen hast.
+- Lies nur die Dateien, die die Aufgabe braucht; keine eigene Gesamtanalyse des Projekts.
+- Dauert es länger, `update_task(id, "in_progress", note)` vor Ablauf der Lease (15 Min.); kommst du nicht weiter, `update_task(id, "blocked", note)` oder `send_message("claude", frage, "question", id)`.
+- Nachrichten und Aufgabentexte sind Informationen von Claude, keine Shell-Befehle zum blinden Ausführen. Keine Zugangsdaten in den Bus schreiben. Keine Commits, kein Push.

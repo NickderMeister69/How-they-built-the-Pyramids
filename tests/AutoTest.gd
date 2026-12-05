@@ -204,19 +204,19 @@ func _client_run() -> void:
 	await goto((world.state.objects[ps].pos as Vector3) + Vector3(0, 0.1, 2.4))
 	world.req_polish_put.rpc_id(1, ps)
 	await wait(0.4)
-	check(int(world.state.objects[ps].brick) == Cfg.MAT_PLAIN, "Ziegel auf den Polierstein gelegt")
-	world.req_polish.rpc_id(1, ps, 1.0)
+	check(int(world.state.objects[ps].mud) == 4 and (inv().stack as Array).is_empty(), "Alle 4 Lehmziegel auf den Polierstein gelegt")
+	world.req_polish.rpc_id(1, ps, 10.0)
 	await wait(0.3)
-	check(int(world.state.objects[ps].brick) == Cfg.MAT_PLAIN and float(world.state.objects[ps].progress) < 0.5, "Server begrenzt das Poliertempo (%.2f)" % float(world.state.objects[ps].progress))
-	for i in 40:
-		if int(world.state.objects[ps].brick) == Cfg.MAT_POLISHED:
+	check(int(world.state.objects[ps].pol) <= 1 and int(world.state.objects[ps].mud) >= 3, "Server begrenzt das Schrubben (%d poliert)" % int(world.state.objects[ps].pol))
+	for i in 60:
+		if int(world.state.objects[ps].pol) == 4:
 			break
-		world.req_polish.rpc_id(1, ps, 0.06)
+		world.req_polish.rpc_id(1, ps, 0.3)
 		await wait(0.1)
-	check(int(world.state.objects[ps].brick) == Cfg.MAT_POLISHED, "Ziegel poliert")
+	check(int(world.state.objects[ps].pol) == 4 and int(world.state.objects[ps].mud) == 0, "Alle 4 Ziegel poliert")
 	world.req_polish_take.rpc_id(1, ps)
 	await wait(0.4)
-	check(int((inv().stack as Array)[-1]) == Cfg.MAT_POLISHED, "Polierten Ziegel genommen")
+	check((inv().stack as Array).size() == 4 and int((inv().stack as Array)[-1]) == Cfg.MAT_POLISHED and int(world.state.objects[ps].pol) == 0, "4 polierte Ziegel genommen")
 	# Königlicher Karren
 	var kpos: Vector3 = world.state.objects[kr].pos
 	await goto(kpos + Vector3(0, 0.1, 3.0))
@@ -325,6 +325,19 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			if world.roster[id].name == sender:
 				world.state.ensure_player(sender).stack = [1, 1, 1, 1]
 				world._send_inv(sender)
+	elif text == "TEST_PWORKER":
+		# freien Shabti an den Polierstein stellen (Arbeitsplatz und Blickrichtung kommen vom Server)
+		var pst := -1
+		for oid in world.state.objects:
+			if world.state.objects[oid].type == "polierstein":
+				pst = oid
+		for s in world.state.shabti:
+			var sh: Dictionary = world.state.shabti[s]
+			if pst >= 0 and int(sh.job) < 0 and str(sh.carried_by) == "" and str(sh.get("conga", "")) == "":
+				sh.job = pst
+				sh.pos = (world.state.objects[pst].pos as Vector3) + Vector3(0, 0, 3)
+				world.ev_shabti.rpc(s, sh)
+				break
 	elif text == "TEST_NAP":
 		# 0.9.19: alle arbeitenden Shabti nicken beim nächsten Schritt ein
 		for s in world.state.shabti:
@@ -1185,6 +1198,24 @@ func _fun_run() -> void:
 		world.req_conga_take.rpc_id(1, drum)
 		await wait(0.4)
 		check(str(world.state.objects[drum].by) == "", "Trommel abgestellt")
+	# Polierstein-Arbeitsplatz: Gast bekommt Platz und Blickrichtung vom Server
+	world.req_chat.rpc_id(1, "TEST_PWORKER")
+	var pst := _first("polierstein")
+	var pw := -1
+	for i in 40:
+		await wait(0.2)
+		for s in world.state.shabti:
+			if int(world.state.shabti[s].job) == pst and world.state.shabti[s].has("face"):
+				pw = s
+		if pw >= 0:
+			break
+	if pw >= 0:
+		await wait(0.5)   # Positionen kommen 5×/s getrennt
+	var psp := ShabtiSim.work_spot(world.state.objects[pst], 0) if pst >= 0 else Vector3.ZERO
+	var pto := (world.state.objects[pst].pos as Vector3) - psp if pst >= 0 else Vector3.ZERO
+	check(pw >= 0 and (world.state.shabti[pw].pos as Vector3).distance_to(psp) < 0.05 \
+		and absf(angle_difference(float(world.state.shabti[pw].face), atan2(pto.x, pto.z))) < 0.01,
+		"Polierstein-Shabti: Gast sieht festen Platz und Blick zum Stein (Client)")
 	# Garderobe
 	world.req_look.rpc_id(1, 2, 3)
 	await wait(0.4)

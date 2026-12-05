@@ -1,6 +1,23 @@
-# Übergabe (Stand 05.12.2026 – 0.9.38; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 05.12.2026 – 0.9.40; neuester Abschnitt „Stand“ steht oben)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (05.12.2026 – 0.9.40 fertig)
+- 0.9.39 und 0.9.40 sind fertig, getestet und **noch nicht committet**.
+- 0.9.40: Polierstein mit festen Arbeitsplätzen (`Cfg.WORK_SPOTS`, `ShabtiSim.work_spot()`/`_take_spot()`, Shabti-Feld `face`, `ShabtiView.face_yaw()`), Mannschaft 1 → 2 (Upgrade 250 [A]), Sitzen auf Hocker-Brett (`Cfg.WORK_SEAT_H`).
+- Protokoll 51, SAVE_VERSION 10. Logik 796/796 (mit Bandtest an allen Stationen), Netzwerk 210/210 (Hash 1385732478, fails=0), EXE-Test 210/210 (Hash 1873926440, fails=0).
+- Bänder: Polierstein und Schreiberbank nehmen vom Band an und geben ab (`BeltSim._deposit`/`tick`, `obj_out` in `WorldState.rebuild_caches`); Hockerfelder sind in `object_tiles` belegt. Test `_belt_station_tests` prüft alle 8 Stationen.
+- **Nächster Schritt:** offene Aufgaben aus `DEVELOPMENT_STATUS.md` abarbeiten (meist erst Videobelege suchen); Kai versetzen, Frist-Ende/roter Countdown, dritter Gong-Preis, feste Plätze für andere Maschinen.
+
+## Stand (05.12.2026 – 0.9.39 fertig)
+- Luftzug-Upgrade des Topfblasebalgs heizt den Goldtiegel schneller (×1/×1,3/×1,6) [A]; `WorldState.bellows_draft` ersetzt `bellows_at`.
+- Polierstein nach Video umgebaut (Nick hat entschieden): Felder `mud`/`pol` statt `brick`, Eingang 20 / Ausgang 40, Upgrades Behälter und Schrubbzeit, 2 Shabti-Plätze, `ShabtiSim._job_polierstein`, Migration auf SAVE_VERSION 10. Schreiberbank unverändert (`brick`).
+- Version 0.9.39, Protokoll 50, SAVE_VERSION 10. Logik 752/752, Netzwerk 209/209 (Hash 2473527579, fails=0), EXE-Test 209/209 (Hash 1098412905, fails=0).
+- README: Hinweis zur Windows-SmartScreen-Warnung. `docs/SIGNPATH_ANTRAG.md` vorbereitet, Nick will das vorerst nicht weiterverfolgen („scheiß drauf“).
+- Wagen/Karren war schon seit 0.9.32 nach Original – nichts zu tun.
+- Achtung Tests: Ein Skriptfehler in `run_tests.gd` lässt Godot hängen statt abzubrechen (test.ps1 wartet dann ewig). Bei Hängern Godot beenden und `run_tests.gd` direkt mit `timeout` starten, um die Stelle zu sehen.
+- Händlerwaren je Besuch gemischt (`WorldState.trader_mix`, `Cfg.TRADER_CLAY_*`), mit in 0.9.39.
+- **Nächste Schritte:** Kai versetzen („B Move“), Frist-Ende/roter Countdown, dritter Gong-Preis; Shabti sitzt am Polierstein (Grafik, B vI 0:28:06); Restabschnitte in `build\video_frames\0935\BERICHT_0935.md`.
 
 ## Stand (05.12.2026 – 0.9.38 fertig)
 - Topfblasebalg heizt Goldtiegel im Kegel bis 100 % (`WorldState.bellows_at`, `_in_cone`; `Cfg.TIEGEL_BELLOWS_HEAT_RATE` [A]); Tooltips an Tiegel und Blasebalg.

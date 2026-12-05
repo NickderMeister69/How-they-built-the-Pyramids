@@ -1010,9 +1010,26 @@ func req_polish_put(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or not o.type in ["polierstein", "schreiberbank"] or int(o.brick) != 0 or not _near(s, o.pos):
+	if pname == "" or not o.type in ["polierstein", "schreiberbank"] or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
+	if o.type == "polierstein":
+		# alle Lehmziegel aus der Hand auf den Stein, bis er voll ist [B vI 0:14:48: 9 Ziegel als Stapel]
+		var st: Array = p.stack
+		var n := 0
+		while not st.is_empty() and int(st[-1]) == Cfg.MAT_PLAIN and int(o.mud) < int(WorldState.polish_caps(o)[0]):
+			st.pop_back()
+			o.mud = int(o.mud) + 1
+			n += 1
+		if n == 0:
+			ev_toast.rpc_id(s, "Der Stein ist voll." if not st.is_empty() and int(st[-1]) == Cfg.MAT_PLAIN else "Nur Lehmziegel lassen sich polieren.")
+			return
+		_send_inv(pname)
+		_send_obj(oid)
+		ev_sfx.rpc("thud", o.pos)
+		return
+	if int(o.brick) != 0:
+		return
 	if (p.stack as Array).is_empty() or int((p.stack as Array)[-1]) != Cfg.MAT_PLAIN:
 		ev_toast.rpc_id(s, "Nur Lehmziegel lassen sich %s." % ("schnitzen" if o.type == "schreiberbank" else "polieren"))
 		return
@@ -1033,7 +1050,9 @@ func req_polish(oid: int, amount: float) -> void:
 		return
 	var dt := clampf(state.play_time - float(_last_polish.get(s, state.play_time - 0.5)), 0.0, 0.5)
 	_last_polish[s] = state.play_time
-	var done := state.add_polish(oid, clampf(amount, 0.0, Cfg.POLISH_MAX_RATE * dt))
+	# Polierstein: höchstens ein Ziegel je Schrubbzeit [V 0,35 s]; Schreiberbank wie bisher [A]
+	var cap := dt / float(MachineSim.level_value(o, "zeit")) if o.type == "polierstein" else Cfg.POLISH_MAX_RATE * dt
+	var done := state.add_polish(oid, clampf(amount, 0.0, cap))
 	_send_obj(oid)
 	if done:
 		ev_sfx.rpc("coin", o.pos)
@@ -1045,9 +1064,28 @@ func req_polish_take(oid: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var o: Dictionary = state.objects[oid]
-	if pname == "" or not o.type in ["polierstein", "schreiberbank"] or int(o.brick) == 0 or not _near(s, o.pos):
+	if pname == "" or not o.type in ["polierstein", "schreiberbank"] or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
+	if o.type == "polierstein":
+		# fertige Ziegel nehmen, so viele in die Hände passen; ohne fertige die Lehmziegel zurück
+		var key := "pol" if int(o.pol) > 0 else "mud"
+		var n := mini(int(o[key]), state.stack_cap(pname) - (p.stack as Array).size())
+		if int(o[key]) == 0:
+			return
+		if n <= 0:
+			ev_toast.rpc_id(s, "Du kannst nicht mehr tragen.")
+			return
+		for i in n:
+			(p.stack as Array).append(Cfg.MAT_POLISHED if key == "pol" else Cfg.MAT_PLAIN)
+		o[key] = int(o[key]) - n
+		if int(o.mud) == 0:
+			o.progress = 0.0
+		_send_inv(pname)
+		_send_obj(oid)
+		return
+	if int(o.brick) == 0:
+		return
 	if (p.stack as Array).size() >= state.stack_cap(pname):
 		ev_toast.rpc_id(s, "Du kannst nicht mehr tragen.")
 		return

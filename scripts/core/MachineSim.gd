@@ -210,7 +210,7 @@ const UPGRADES := {
 	},
 	# 0.9.32 [V vT 0:29:00] – Texte eigen
 	"blasebalg": {
-		"draft": {"name": "Luftstrom", "text": "Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm.", "levels": Cfg.BLASEBALG_DRAFT, "costs": Cfg.BLASEBALG_DRAFT_COST, "fmt": "mult"},
+		"draft": {"name": "Luftstrom", "text": "Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm und schnellere Glut im Schmelztiegel.", "levels": Cfg.BLASEBALG_DRAFT, "costs": Cfg.BLASEBALG_DRAFT_COST, "fmt": "mult"},
 		"cone": {"name": "Reichweite", "text": "Wie weit sein Luftstoß reicht.", "levels": Cfg.BLASEBALG_CONE, "costs": Cfg.BLASEBALG_CONE_COST, "fmt": "m"},
 	},
 	# Gebetsmatten (0.9.34): Schlüssel "crew", damit Plätze und Mannschaftsleiste wie bei Maschinen funktionieren
@@ -219,6 +219,12 @@ const UPGRADES := {
 	"tempel": {"crew": _MATS_TEMPEL},
 	"sphinx": {"crew": _MATS_SPHINX},
 	"koloss": {"crew": _MATS_KOLOSS},
+	# 0.9.39 [V v5 1:18:12 „Polierstein · LEVEL 1/5“]
+	"polierstein": {
+		"bin": {"name": "Behälter", "text": "Wie viele Ziegel auf dem Stein und im fertigen Stapel Platz haben.", "levels": Cfg.POLIERSTEIN_BIN, "costs": Cfg.POLIERSTEIN_BIN_COST, "fmt": "x"},
+		"zeit": {"name": "Schrubbzeit", "text": "Wie lange du an einem Ziegel reibst, bis er glänzt.", "levels": Cfg.POLIERSTEIN_SCRUB, "costs": Cfg.POLIERSTEIN_SCRUB_COST, "fmt": "s"},
+		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.POLIERSTEIN_SEATS, "costs": Cfg.POLIERSTEIN_SEAT_COST, "fmt": "seats"},
+	},
 	"karren": {
 		"cap": {"name": "Ladefläche", "text": "So viele Ziegel passen in den Wagen.", "levels": Cfg.TROLLEY_CAP, "costs": Cfg.TROLLEY_CAP_COST, "fmt": "bricks"},
 		"wheels": {"name": "Räder", "text": "Wie flott du ihn schiebst.", "levels": Cfg.TROLLEY_WHEELS, "costs": Cfg.TROLLEY_WHEELS_COST, "fmt": "mult"},

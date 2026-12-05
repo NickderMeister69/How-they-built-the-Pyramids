@@ -120,7 +120,11 @@ static func new_object_data(type: String, pos: Vector3, rot: float, t := 0.0, st
 		"obelisk", "anubis", "tempel", "sphinx", "koloss":
 			o["filled"] = 0
 			o["qsum"] = 0.0        # Summe der Qualitätsfaktoren der eingesetzten Ziegel
-		"polierstein", "schreiberbank":
+		"polierstein":
+			o["mud"] = 0          # Lehmziegel auf dem Stein [V „Lehm 9 / 20“]
+			o["pol"] = 0          # fertig polierte Ziegel [V „poliert 0 / 40“]
+			o["progress"] = 0.0   # Fortschritt am obersten Ziegel
+		"schreiberbank":
 			o["brick"] = 0        # Material des aufgelegten Ziegels (0 = leer)
 			o["progress"] = 0.0
 		"polierrad", "glasurofen", "druckpresse", "goldtiegel":
@@ -412,6 +416,15 @@ func object_tiles(o: Dictionary) -> Array:
 				out.append(BeltSim.key(i, j, lvl))
 	if out.is_empty():
 		out.append(BeltSim.key(ci, cj, lvl))
+	# Feste Arbeitsplätze (Hocker mit Stufen, bis 0,8 m nach außen) belegen ihre Felder mit, damit kein Band
+	# und kein Gebäude durch den Sitz läuft (0.9.40)
+	for i in Cfg.WORK_SPOTS.get(str(o.type), []).size():
+		var sp := ShabtiSim.work_spot(o, i) - layout.center
+		var outw := (sp - rel) * Vector3(1, 0, 1)
+		for p in [sp, sp + outw.normalized() * 0.8]:
+			var k := BeltSim.key(int(round(p.x / Cfg.BRICK)), int(round(p.z / Cfg.BRICK)), lvl)
+			if not out.has(k):
+				out.append(k)
 	return out
 
 func rebuild_caches() -> void:
@@ -454,7 +467,8 @@ func rebuild_caches() -> void:
 		if cell >= 0:
 			blocked[cell] = true
 		var oid: int = obj_tiles[k]
-		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type == "lehmhaufen") or objects[oid].type == "karren":
+		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type in ["lehmhaufen", "polierstein", "schreiberbank"]) \
+				or objects[oid].type == "karren":
 			continue
 		for d in 4:
 			var nk := BeltSim.neighbor(k, d)
@@ -807,10 +821,34 @@ func trader_offers(rng: RandomNumberGenerator) -> Array:
 		var c: Dictionary = Cfg.TRADER_CARDS[id]
 		var f := 1.0 + rng.randf_range(-Cfg.TRADER_PRICE_VAR, Cfg.TRADER_PRICE_VAR)
 		var need := {}
+		var coins := float(c.coins) * f * trader_price_scale(int(c.z))
+		var mix: bool = (c.need as Dictionary).has("m1")
+		if mix:
+			var mixed := trader_mix(c, f * trader_price_scale(int(c.z)), rng)
+			coins = float(mixed.coins)
+			need.merge(mixed.need)
 		for k in c.need:
+			if mix and k in ["m1", "clay"]:
+				continue
 			need[k] = maxi(1, int(round(float(c.need[k]) * f / (1000.0 if k == "clay" else 1.0))) * (1000 if k == "clay" else 1))
-		out.append({"id": id, "coins": maxi(10, int(round(float(c.coins) * f * trader_price_scale(int(c.z)) / 10.0)) * 10), "need": need})
+		out.append({"id": id, "coins": maxi(10, int(round(coins / 10.0)) * 10), "need": need})
 	return out
+
+## Gesamtwert einer Karte mit Lehmziegeln je Besuch neu in Münzen, Ton und Lehmziegel aufteilen [V/A, Cfg.TRADER_CLAY_*].
+## mult = Preisschwankung × Fortschrittsfaktor. Gibt {"coins": float, "need": {"m1", ggf. "clay" in Gramm}} zurück.
+static func trader_mix(c: Dictionary, mult: float, rng: RandomNumberGenerator) -> Dictionary:
+	var kg := float(c.need.get("clay", 0)) / 1000.0
+	var wares := float(c.need.m1) + kg * Cfg.TRADER_CLAY_KG_VALUE
+	var total := (float(c.coins) + wares) * mult
+	var share := clampf(float(c.coins) / (float(c.coins) + wares) + rng.randf_range(-Cfg.TRADER_SHARE_VAR, Cfg.TRADER_SHARE_VAR), 0.1, 0.95)
+	var rest := total * (1.0 - share)
+	var need := {}
+	if rng.randf() < Cfg.TRADER_CLAY_CHANCE and rest * Cfg.TRADER_CLAY_SHARE >= 5.0 * Cfg.TRADER_CLAY_KG_VALUE:
+		var ckg := maxi(5, int(round(rest * Cfg.TRADER_CLAY_SHARE / Cfg.TRADER_CLAY_KG_VALUE / 5.0)) * 5)   # Ton in 5-kg-Schritten [B 40/45/75 kg]
+		need["clay"] = ckg * 1000
+		rest -= ckg * Cfg.TRADER_CLAY_KG_VALUE
+	need["m1"] = maxi(5, int(round(rest / 5.0)) * 5)
+	return {"coins": total * share, "need": need}
 
 ## Preisfaktor einer Karte, die bei z gesetzten Ziegeln „coins“ kostete [A, Cfg.TRADER_M0].
 func trader_price_scale(z: int) -> float:
@@ -941,9 +979,28 @@ func pushed_trolley(pname: String) -> int:
 			return oid
 	return -1
 
-## Polierfortschritt hinzufügen; gibt true zurück, wenn der Ziegel fertig poliert ist.
+## Fassung des Poliersteins: [Eingang, Ausgang] je Behälter-Stufe [V 20 / 40 bei ×1].
+static func polish_caps(o: Dictionary) -> Array:
+	var b := int(MachineSim.level_value_of("polierstein", o, "bin"))
+	return [Cfg.POLIERSTEIN_IN * b, Cfg.POLIERSTEIN_OUT * b]
+
+## Polierfortschritt hinzufügen (in Ziegeln; ein Ziegel = 1.0); gibt true zurück, wenn mindestens ein Ziegel fertig wurde.
 func add_polish(oid: int, amount: float) -> bool:
 	var o: Dictionary = objects[oid]
+	if o.type == "polierstein":
+		if int(o.mud) <= 0 or int(o.pol) >= int(polish_caps(o)[1]):
+			o.progress = 0.0
+			return false
+		o.progress = float(o.progress) + amount * refine_mult()
+		var done := false
+		while float(o.progress) >= 1.0 and int(o.mud) > 0 and int(o.pol) < int(polish_caps(o)[1]):
+			o.progress = float(o.progress) - 1.0
+			o.mud = int(o.mud) - 1
+			o.pol = int(o.pol) + 1
+			done = true
+		if int(o.mud) <= 0 or int(o.pol) >= int(polish_caps(o)[1]):
+			o.progress = 0.0
+		return done
 	if int(o.brick) != Cfg.MAT_PLAIN:
 		return false
 	var carve: bool = o.type == "schreiberbank"
@@ -1121,13 +1178,15 @@ func _in_cone(o: Dictionary, pos: Vector3) -> bool:
 		return false
 	return to.length() < 0.5 or Vector3(sin(o.rot), 0, cos(o.rot)).dot(to.normalized()) > Cfg.FAN_CONE_DOT
 
-## Bläst ein angetriebener Topfblasebalg auf diese Stelle? [V vT 0:28:33 „Hitze auf 100 % · 1 Schmelztiegel“]
-func bellows_at(pos: Vector3) -> bool:
+## Luftzug des stärksten angetriebenen Topfblasebalgs, der auf diese Stelle bläst (0 = keiner).
+## [V vT 0:28:33 „Hitze auf 100 % · 1 Schmelztiegel“; Luftzug wirkt auch auf die Tiegelhitze V vT 0:29:01]
+func bellows_draft(pos: Vector3) -> float:
+	var best := 0.0
 	for oid in objects:
 		var o: Dictionary = objects[oid]
 		if o.type == "blasebalg" and _in_cone(o, pos) and PowerSim.rpm_of(self, oid) > 0.0:
-			return true
-	return false
+			best = maxf(best, float(MachineSim.level_value_of("blasebalg", o, "draft")))
+	return best
 
 func rack_rate(rack_id: int) -> float:
 	var r: Dictionary = objects[rack_id]
@@ -1448,7 +1507,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 			var up: Dictionary = MachineSim.default_up(str(o.type))
 			for uk in o.get("up", {}):
 				if up.has(uk):
-					up[uk] = int(o.up[uk])
+					up[uk] = clampi(int(o.up[uk]), 0, MachineSim.upgrade_levels(str(o.type), uk).size() - 1)
 			o["up"] = up
 		for key in ["chips", "ton", "charge", "pan", "gold"]:
 			if o.has(key):
@@ -1460,6 +1519,10 @@ static func from_dict(d: Dictionary) -> WorldState:
 			o.user = ""
 		if o.has("brick"):
 			o.brick = int(o.brick)
+			o.progress = float(o.progress)
+		if o.has("mud"):
+			o.mud = int(o.mud)
+			o.pol = int(o.pol)
 			o.progress = float(o.progress)
 		if o.has("molds"):
 			for m in o.molds:
