@@ -969,12 +969,13 @@ func apply_place(id: int, mat: int, by := "") -> int:
 		var bonus := layer_bonus(l)
 		coins += bonus
 		pending_layers.append([l, bonus])
-	var reward := Cfg.layer_value(l, layout.layers) * int(Cfg.MAT_COIN_MULT.get(mat, 1))
+	# Bruchteile sammeln (Schnitz-Faktor, Sphinx +15 %), damit auch kleine Ziegel auf Dauer genau zählen
+	var f := Cfg.layer_value(l, layout.layers) * Cfg.coin_mult(mat)
 	if blessings.has("sphinx"):
-		# Bruchteile sammeln, damit auch 1-Münzen-Ziegel auf Dauer +15 % bringen
-		var f := reward * (1.0 + blessing_value("sphinx") / 100.0) + _coin_frac
-		reward = int(floor(f))
-		_coin_frac = f - reward
+		f *= 1.0 + blessing_value("sphinx") / 100.0
+	f += _coin_frac
+	var reward := int(floor(f + 1e-6))
+	_coin_frac = maxf(0.0, f - reward)
 	coins += reward
 	return reward
 
@@ -1011,12 +1012,13 @@ func add_polish(oid: int, amount: float) -> bool:
 		if int(o.mud) <= 0 or int(o.pol) >= int(polish_caps(o)[1]):
 			o.progress = 0.0
 		return done
-	if int(o.brick) != Cfg.MAT_PLAIN:
+	if int(o.brick) == 0 or Cfg.is_carved(int(o.brick)) or (o.type != "schreiberbank" and int(o.brick) != Cfg.MAT_PLAIN):
 		return false
 	var carve: bool = o.type == "schreiberbank"
 	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0) * refine_mult())
 	if float(o.progress) >= 1.0:
-		o.brick = Cfg.MAT_CARVED if carve else Cfg.MAT_POLISHED
+		# Schreiberbank schnitzt jede Ziegelart [V golden, poliert]; Qualität bis zum Minispiel fest [A]
+		o.brick = Cfg.carved_mat(int(o.brick), Cfg.CARVE_HAND_QUALITY) if carve else Cfg.MAT_POLISHED
 		if carve:
 			add_carving(Cfg.CARVE_HAND_QUALITY)
 		o.progress = 0.0

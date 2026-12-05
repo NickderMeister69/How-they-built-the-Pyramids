@@ -502,7 +502,7 @@ func req_place(cell: int) -> void:
 		state.stat_add(pname, "trolley" if from_trolley else "hand", 1)
 		if mat == Cfg.MAT_GOLD:
 			state.stat_add(pname, "gold", 1)
-		elif mat == Cfg.MAT_CARVED:
+		elif Cfg.is_carved(mat):
 			state.stat_add(pname, "carved", 1)
 		ev_placed.rpc(c, mat, state.coins, reward)
 	_tut(pname, WorldState.TUT_PLACE)
@@ -559,7 +559,7 @@ func req_monument_add(oid: int) -> void:
 		return
 	for i in n:
 		var mat := int((p.stack as Array).pop_back())
-		o.qsum = float(o.get("qsum", 0.0)) + float(Cfg.MONUMENT_QUALITY.get(mat, 1.0))
+		o.qsum = float(o.get("qsum", 0.0)) + (float(Cfg.MONUMENT_QUALITY.get(Cfg.base_of(mat), 1.0)) * 0.6 * Cfg.carve_factor(Cfg.carve_quality(mat)) if Cfg.is_carved(mat) else float(Cfg.MONUMENT_QUALITY.get(mat, 1.0)))   # geschnitzt: Basis × 0,6 × Schnitz-Faktor [A] (Lehm 100 % = 1,8 wie bisher)
 	o.filled = int(o.filled) + n
 	_send_inv(pname)
 	_send_obj(oid)
@@ -1030,8 +1030,8 @@ func req_polish_put(oid: int) -> void:
 		return
 	if int(o.brick) != 0:
 		return
-	if (p.stack as Array).is_empty() or int((p.stack as Array)[-1]) != Cfg.MAT_PLAIN:
-		ev_toast.rpc_id(s, "Nur Lehmziegel lassen sich %s." % ("schnitzen" if o.type == "schreiberbank" else "polieren"))
+	if (p.stack as Array).is_empty() or int((p.stack as Array)[-1]) == Cfg.MAT_CLAY or Cfg.is_carved(int((p.stack as Array)[-1])):
+		ev_toast.rpc_id(s, "Der Ziegel ist schon geschnitzt." if not (p.stack as Array).is_empty() else "Du trägst keinen Ziegel.")
 		return
 	o.brick = (p.stack as Array).pop_back()
 	o.progress = 0.0
@@ -1120,7 +1120,7 @@ func req_machine(oid: int) -> void:
 			took += 1
 		if took == 0:
 			if stack.size() > 0 and not MachineSim.accepts_mat(o.type, int(stack[-1])):
-				ev_toast.rpc_id(s, "%s nimmt nur %s." % [Cfg.PLANS[o.type].name, Cfg.MAT_NAMES[want]])
+				ev_toast.rpc_id(s, "%s nimmt nur %s." % [Cfg.PLANS[o.type].name, Cfg.mat_name(want)])
 			return
 	_send_inv(pname)
 	_send_obj(oid)
@@ -1489,7 +1489,8 @@ func req_sorter_rule(k: int, mat: int) -> void:
 	if name_of(s) == "" or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
 		return
 	var rule: Dictionary = state.belts[k].rule
-	rule[str(mat)] = (int(rule.get(str(mat), 0)) + 1) % 3
+	var key := str(Cfg.kind(mat))   # alle geschnitzten teilen eine Regel
+	rule[key] = (int(rule.get(key, 0)) + 1) % 3
 	ev_belt.rpc(k, state.belts[k])
 
 # ============================================================== Antrieb

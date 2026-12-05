@@ -255,7 +255,7 @@ func _process(delta: float) -> void:
 	var pol_stone: bool = target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "polierstein"
 	var polishing: bool = player.tool == Player.TOOL_HANDS and target_kind == "object" and w.views.has(target_oid) \
 		and ((pol_stone and int(w.views[target_oid].data.get("mud", 0)) > 0) \
-			or (w.views[target_oid].type == "schreiberbank" and int(w.views[target_oid].data.get("brick", 0)) == Cfg.MAT_PLAIN)) \
+			or (w.views[target_oid].type == "schreiberbank" and int(w.views[target_oid].data.get("brick", 0)) != 0 and not Cfg.is_carved(int(w.views[target_oid].data.get("brick", 0))))) \
 		and Input.is_action_pressed("interact")
 	player.look_locked = polishing
 	_polish_cd -= delta
@@ -392,8 +392,8 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	if place_cell >= 0:
 		var mat: int = stack[-1]
 		var l := w.state.layout.decode(place_cell).x
-		var val := Cfg.layer_value(l, w.state.layout.layers) * int(Cfg.MAT_COIN_MULT[mat])
-		tip = {"title": "%s · %s %s" % [Cfg.MAT_NAMES[mat].capitalize(), Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
+		var val := roundi(Cfg.layer_value(l, w.state.layout.layers) * Cfg.coin_mult(mat))
+		tip = {"title": "%s · %s %s" % [Cfg.mat_name(mat).capitalize(),Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
 			"sub": ("Blockiert – hier steht ein Band oder Gebäude" if not place_ok
 				else "Stufenrand: Die Ebene darüber beginnt eine Reihe weiter innen" if place_edge else ""),
 			"lines": [["Linksklick", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
@@ -422,7 +422,7 @@ func _update_target(w: World, inv: Dictionary) -> void:
 				tip = shaft_tip(w, target_skey)
 		"loose":
 			var lmat := int(w.state.loose.get(target_oid, {}).get("mat", 1))
-			tip = {"title": Cfg.MAT_NAMES[lmat].capitalize(), "sub": "", "lines": [["Linksklick", "Aufheben"]] if player.tool == Player.TOOL_HANDS else []}
+			tip = {"title": Cfg.mat_name(lmat).capitalize(), "sub": "", "lines": [["Linksklick", "Aufheben"]] if player.tool == Player.TOOL_HANDS else []}
 
 ## Tooltip am Shabti-Markt je nach Platz [V v3 0:30:06: „LMB kaufen · Material · Preis“, F Profil, Hinweis bei Geldmangel]
 func market_tip(w: World, slot: int, base: Dictionary) -> Dictionary:
@@ -474,7 +474,7 @@ func belt_tip(w: World, k: int) -> Dictionary:
 			tp.lines.append(["Linksklick", "Ziegel drauflegen"])
 		if t.t == "sortierer":
 			var mat := _held_mat()
-			tp.lines.append(["E", "%s nach %s schicken" % [Cfg.MAT_NAMES[mat].capitalize(), BeltSim.SIDE_NAMES[(int(t.rule.get(str(mat), 0)) + 1) % 3]]])
+			tp.lines.append(["E", "%s nach %s schicken" % [Cfg.MAT_NAMES[Cfg.kind(mat)].capitalize(), BeltSim.SIDE_NAMES[(int(t.rule.get(str(Cfg.kind(mat)), 0)) + 1) % 3]]])
 		elif items.size() > 0:
 			tp.lines.append(["E", "Ziegel nehmen"])
 	return tp
@@ -576,7 +576,7 @@ func _update_chisel(w: World, hit: Dictionary, reach: float) -> void:
 	var ok := w.state.can_chisel(cell)
 	w.pyramid.show_ghost(cell, ok)
 	var owned := int(w.state.plans_bought.get("meissel", 0)) > 0
-	tip = {"title": "Ziegelbrecher · %s" % Cfg.MAT_NAMES[int(w.state.placed[cell])],
+	tip = {"title": "Ziegelbrecher · %s" % Cfg.mat_name(int(w.state.placed[cell])),
 		"sub": ("Der Ziegel geht dabei verloren." if owned else "Einmalig %s Münzen, danach gratis. Der Ziegel geht dabei verloren." % Ui.fmt(int(Cfg.PLANS.meissel.cost))) if ok else "Darauf liegt noch ein Ziegel",
 		"lines": [["Linksklick", "Herausschlagen"]] if ok else []}
 

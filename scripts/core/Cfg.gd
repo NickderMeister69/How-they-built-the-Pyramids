@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.42"
+const GAME_VERSION := "0.9.43"
 const SAVE_VERSION := 10
-const NET_PROTOCOL := 53   # 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 54   # 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -54,6 +54,56 @@ const MAT_COLORS := {
 	5: Color(0.78, 0.58, 0.36),
 	9: Color(0.42, 0.28, 0.18),
 }
+
+# --- Geschnitzte Ziegel (0.9.43) -----------------------------------------
+# Code = Basisart + 16 × Qualitätsstufe (1..10 = 10..100 %), passt in ein Byte. Alter Code 5 = Lehm, 100 % (alte Spielstände).
+# Schnitzen ist ein Wert-Faktor auf jede Ziegelart [V v3/vI Münzprobe]; Stützpunkte Qualität → Faktor [V], dazwischen linear [A].
+const CARVE_CURVE := [[0.0, 0.5], [0.24, 0.7], [0.47, 0.9], [0.72, 1.6], [0.99, 2.9], [1.0, 3.0]]
+
+static func is_carved(m: int) -> bool:
+	return m == MAT_CARVED or m >= 16
+
+## Kategorie für Namen, Farben, Prestige und Sortierer: alle geschnitzten zählen als MAT_CARVED.
+static func kind(m: int) -> int:
+	return MAT_CARVED if is_carved(m) else m
+
+static func base_of(m: int) -> int:
+	if m == MAT_CARVED:
+		return MAT_PLAIN
+	return m & 15 if m >= 16 else m
+
+static func carve_quality(m: int) -> float:
+	if m == MAT_CARVED:
+		return 1.0
+	return (m >> 4) / 10.0 if m >= 16 else 0.0
+
+static func carved_mat(base: int, q: float) -> int:
+	return base_of(base) + 16 * clampi(roundi(q * 10.0), 1, 10)
+
+static func carve_factor(q: float) -> float:
+	for i in range(1, CARVE_CURVE.size()):
+		var a: Array = CARVE_CURVE[i - 1]
+		var b: Array = CARVE_CURVE[i]
+		if q <= float(b[0]):
+			return lerpf(float(a[1]), float(b[1]), clampf((q - float(a[0])) / (float(b[0]) - float(a[0])), 0.0, 1.0))
+	return 3.0
+
+## Münz-Faktor eines Ziegels (bei geschnitzten mit Bruchteil).
+static func coin_mult(m: int) -> float:
+	var f := float(MAT_COIN_MULT.get(base_of(m), 1))
+	return f * carve_factor(carve_quality(m)) if is_carved(m) else f
+
+static func mat_name(m: int) -> String:
+	if not is_carved(m):
+		return MAT_NAMES.get(m, "Ziegel")
+	var b := base_of(m)
+	var n: String = "geschnitzter Ziegel" if b == MAT_PLAIN else "geschnitzter " + str(MAT_NAMES[b])
+	return "%s (%d %%)" % [n, int(round(carve_quality(m) * 100.0))]
+
+static func mat_color(m: int) -> Color:
+	if is_carved(m):
+		return MAT_COLORS[base_of(m)].darkened(0.12)
+	return MAT_COLORS.get(m, Color.WHITE)
 
 # --- Lehm und Formen ----------------------------------------------------
 const MOLD_CLAY_G := 600            # [B] Form braucht 600 g

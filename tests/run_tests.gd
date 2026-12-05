@@ -872,6 +872,43 @@ func _items(ws: WorldState, k: int) -> int:
 	return (ws.belt_items.get(k, []) as Array).size()
 
 ## 0.9.40: Bänder liefern in jedes Gebäude mit Eingang und holen aus jedem mit Ausgang ab (Band von −z hinein, nach +z hinaus).
+## 0.9.43: Schnitzqualität je Ziegel, Faktor auf jede Ziegelart [V Münzprobe], Schreiberbank nimmt jede Art [V].
+func _carve_tests(ws: WorldState, bank: int) -> void:
+	check(absf(Cfg.carve_factor(0.0) - 0.5) < 0.001 and absf(Cfg.carve_factor(0.24) - 0.7) < 0.001 and absf(Cfg.carve_factor(0.72) - 1.6) < 0.001
+		and absf(Cfg.carve_factor(1.0) - 3.0) < 0.001, "Schnitz-Faktor trifft die Stützpunkte 0 %/24 %/72 %/100 % [V]")
+	check(Cfg.carve_factor(0.6) > 0.9 and Cfg.carve_factor(0.6) < 1.6, "Schnitz-Faktor dazwischen linear [A]")
+	var cg := Cfg.carved_mat(Cfg.MAT_GOLD, 1.0)
+	check(cg < 256 and Cfg.is_carved(cg) and Cfg.base_of(cg) == Cfg.MAT_GOLD and absf(Cfg.carve_quality(cg) - 1.0) < 0.001, "Geschnitzter Goldziegel: Code passt ins Byte, Art und Qualität bleiben")
+	check(absf(Cfg.coin_mult(cg) - 90.0) < 0.01 and Cfg.kind(cg) == Cfg.MAT_CARVED, "Geschnitztes Gold 100 % ist 30 × 3 = 90 wert")
+	check(Cfg.is_carved(Cfg.MAT_CARVED) and Cfg.base_of(Cfg.MAT_CARVED) == Cfg.MAT_PLAIN and absf(Cfg.coin_mult(Cfg.MAT_CARVED) - 3.0) < 0.001, "Alter Code 5 bleibt Lehm geschnitzt ×3")
+	check(not Cfg.is_carved(Cfg.MAT_GOLD) and Cfg.mat_name(cg).begins_with("geschnitzter goldener"), "Name nennt die Grundart")
+	var o: Dictionary = ws.objects[bank]
+	o.brick = Cfg.MAT_POLISHED
+	o.progress = 0.0
+	ws.add_polish(bank, 5.0)
+	check(int(o.brick) == Cfg.carved_mat(Cfg.MAT_POLISHED, Cfg.CARVE_HAND_QUALITY), "Ritzbank schnitzt auch polierte Ziegel")
+	check(not ws.add_polish(bank, 5.0), "Fertig geschnitzter Ziegel wird nicht nochmal geschnitzt")
+	o.brick = 0
+	check(BeltSim._deposit(ws, bank, Cfg.MAT_GOLD) and int(o.brick) == Cfg.MAT_GOLD, "Band legt goldenen Ziegel auf die Ritzbank")
+	o.brick = 0
+	check(not BeltSim._deposit(ws, bank, cg) and not BeltSim._deposit(ws, bank, Cfg.MAT_CLAY), "Ritzbank nimmt keine geschnitzten Ziegel und keinen Ton")
+	check(not MachineSim.accepts_mat("goldtiegel", cg), "Tiegel nimmt geschnitztes Gold nicht")
+	# Münzen mit Bruchteil: 10 Lehmziegel zu 90 % bringen in Summe floor(10 × Wert × Faktor)
+	var w := WorldState.new()
+	w.setup_new_world("Schnitzen")
+	var m := Cfg.carved_mat(Cfg.MAT_PLAIN, 0.9)
+	var sum := 0
+	var ids := []
+	for id in w.layout.total:
+		if w.can_place(id):
+			ids.append(id)
+		if ids.size() >= 10:
+			break
+	for id in ids:
+		sum += w.apply_place(id, m)
+	var want := int(floor(10.0 * Cfg.layer_value(0, w.layout.layers) * Cfg.carve_factor(0.9) + 1e-6))
+	check(ids.size() == 10 and absi(sum - want) <= 0, "Schnitz-Faktor mit Bruchteilen: %d Münzen (erwartet %d)" % [sum, want])
+
 func _belt_station_tests() -> void:
 	var z0 := -30
 	for type in ["crate", "lager", "polierrad", "glasurofen", "druckpresse", "goldtiegel", "polierstein", "schreiberbank"]:
@@ -1315,15 +1352,17 @@ func _machine_tests() -> void:
 	_msim(ws, 0.3, kurbel)
 	check(absf(MachineSim.seconds_per_brick(ws, presse) - 20.0) < 0.01, "Presse bei 8 U/min: 20 s pro Ziegel (10 s bei 16)")
 	_msim(ws, 20.5, kurbel)
-	check(pr.out.size() == 1 and int(pr.out[0]) == Cfg.MAT_CARVED, "Musterpresse prägt geschnitzten Ziegel")
+	check(pr.out.size() == 1 and Cfg.is_carved(int(pr.out[0])) and Cfg.base_of(int(pr.out[0])) == Cfg.MAT_PLAIN, "Musterpresse prägt geschnitzten Ziegel")
 	# Schreiberbank: schnitzt halb so schnell wie Polieren
 	var bank := ws.add_object("schreiberbank", BeltSim.tile_center(ws, BeltSim.key(30, -34, 0)), 0.0)
 	ws.objects[bank].brick = Cfg.MAT_PLAIN
 	ws.add_polish(bank, 0.6)
 	check(absf(float(ws.objects[bank].progress) - 0.3) < 0.001, "Ritzbank: Schnitzen braucht doppelt so lange")
 	ws.add_polish(bank, 2.0)
-	check(int(ws.objects[bank].brick) == Cfg.MAT_CARVED, "Ritzbank ergibt geschnitzten Ziegel")
+	check(int(ws.objects[bank].brick) == Cfg.carved_mat(Cfg.MAT_PLAIN, Cfg.CARVE_HAND_QUALITY), "Ritzbank ergibt geschnitzten Ziegel")
+	_carve_tests(ws, bank)
 	# Speichern/Laden
+	ws.objects[bank].brick = 0
 	var ws2 := WorldState.from_dict(ws.to_dict())
 	check(ws2.objects[rad].up.crew == 1 and ws2.objects[presse].out.size() == 1 and ws2.state_hash() == ws.state_hash(), "Maschinen überstehen Speichern/Laden")
 

@@ -216,7 +216,7 @@ static func out_dirs(t: Dictionary, mat: int) -> Array:
 			var r := int(t.rr) % 3
 			return [opts[r], opts[(r + 1) % 3], opts[(r + 2) % 3]]
 		"sortierer":
-			var side := int(t.get("rule", {}).get(str(mat), 0))
+			var side := int(t.get("rule", {}).get(str(Cfg.kind(mat)), 0))
 			return [[d, left_of(d), right_of(d)][side]]
 	return [d]
 
@@ -286,11 +286,11 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 			if o.type in ["polierstein", "schreiberbank"]:
 				# fertige Ziegel auf wegführende Bänder (0.9.40, [A])
 				for ok in ws.obj_out[oid]:
-					var ready := int(o.pol) if o.type == "polierstein" else (1 if int(o.brick) == Cfg.MAT_CARVED else 0)
+					var ready := int(o.pol) if o.type == "polierstein" else (1 if Cfg.is_carved(int(o.brick)) else 0)
 					if ready <= 0:
 						break
 					if ws.belts.has(ok) and has_room(ws, ok):
-						_push(ws, ok, Cfg.MAT_POLISHED if o.type == "polierstein" else Cfg.MAT_CARVED)
+						_push(ws, ok, Cfg.MAT_POLISHED if o.type == "polierstein" else int(o.brick))
 						if o.type == "polierstein":
 							o.pol = int(o.pol) - 1
 						else:
@@ -349,7 +349,7 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		o.mud = int(o.mud) + 1
 		return true
 	if o.type == "schreiberbank":
-		if mat != Cfg.MAT_PLAIN or int(o.brick) != 0:
+		if mat == Cfg.MAT_CLAY or Cfg.is_carved(mat) or int(o.brick) != 0:
 			return false
 		o.brick = mat
 		o.progress = 0.0

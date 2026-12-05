@@ -898,7 +898,8 @@ static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: D
 		sh.status = "Läuft zum Polierstein"
 		return
 	var crate := _nearest(ws, sh.pos, o.pos, STORES, func(_c): return true)
-	match int(o.brick):
+	var b := int(o.brick)
+	match 0 if b == 0 else (-1 if Cfg.is_carved(b) else Cfg.MAT_PLAIN):
 		Cfg.MAT_PLAIN:
 			var m := 0.6 * work_mult(ws, sid) * trait_mult(sh, str(o.type)) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
 			ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)

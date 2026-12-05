@@ -22,7 +22,7 @@ static func accepts(type: String) -> int:
 ## Alle Materialien, die die Maschine annimmt. Der Tiegel vergoldet jeden Ziegel außer goldenen [A].
 static func accepts_mat(type: String, mat: int) -> bool:
 	if type == "goldtiegel":
-		return mat != Cfg.MAT_GOLD and mat != Cfg.MAT_NONE and mat != Cfg.MAT_CLAY
+		return Cfg.base_of(mat) != Cfg.MAT_GOLD and mat != Cfg.MAT_NONE and mat != Cfg.MAT_CLAY
 	return mat == accepts(type)
 
 static func produces(type: String) -> int:
@@ -135,10 +135,13 @@ static func tick(ws: WorldState, dt: float) -> Array:
 		var made := false
 		while float(o.prog) >= 1.0 and not (o.inp as Array).is_empty() and (o.out as Array).size() < out_capacity(o):
 			o.prog = float(o.prog) - 1.0
-			(o.inp as Array).pop_front()
-			(o.out as Array).append(produces(o.type))
+			var src := int((o.inp as Array).pop_front())
 			if o.type == "druckpresse":
-				ws.add_carving(press_quality(ws, o))
+				var q := press_quality(ws, o)
+				(o.out as Array).append(Cfg.carved_mat(src, q))
+				ws.add_carving(q)
+			else:
+				(o.out as Array).append(produces(o.type))
 			made = true
 		if (o.inp as Array).is_empty():
 			o.prog = 0.0

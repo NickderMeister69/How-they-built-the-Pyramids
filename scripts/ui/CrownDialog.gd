@@ -66,7 +66,7 @@ func _refresh() -> void:
 	elif up < total:
 		_status.text = "Auf dem Gipfel: %d / %d · alle müssen oben stehen" % [up, total]
 	else:
-		_status.text = "Alle sind oben (%d / %d). Dein %s wird zum Schlussstein." % [up, total, Cfg.MAT_NAMES[int(stack[-1])]]
+		_status.text = "Alle sind oben (%d / %d). Dein %s wird zum Schlussstein." % [up, total, Cfg.mat_name(int(stack[-1]))]
 	_crown.disabled = stack.is_empty() or up < total
 
 func _do_crown() -> void:

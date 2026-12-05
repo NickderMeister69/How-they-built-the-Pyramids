@@ -288,18 +288,18 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 			t.lines.append(["F", _upgrade_key(v, ws)])
 			return
 	if v.type == "schreiberbank":
-		match int(d.brick):
-			0:
-				t.sub = "Leer"
-				if tool == Player.TOOL_HANDS and stack.size() > 0:
-					t.lines.append(["Linksklick", "Ziegel auflegen"])
-			Cfg.MAT_PLAIN:
-				t.sub = "Schnitzen %d %%" % int(float(d.progress) * 100)
-				t.lines.append(["E GEDRÜCKT HALTEN + MAUS", "Schnitzen"])
-				t.lines.append(["Linksklick", "Ziegel nehmen"])
-			_:
-				t.sub = "Fertig: geschnitzter Ziegel (×3 wert)"
-				t.lines.append(["Linksklick", "Ziegel nehmen"])
+		var b := int(d.brick)
+		if b == 0:
+			t.sub = "Leer · nimmt jede Ziegelart"
+			if tool == Player.TOOL_HANDS and stack.size() > 0:
+				t.lines.append(["Linksklick", "Ziegel auflegen"])
+		elif not Cfg.is_carved(b):
+			t.sub = "%s · Schnitzen %d %%" % [Cfg.mat_name(b).capitalize(), int(float(d.progress) * 100)]
+			t.lines.append(["E GEDRÜCKT HALTEN + MAUS", "Schnitzen"])
+			t.lines.append(["Linksklick", "Ziegel nehmen"])
+		else:
+			t.sub = "Fertig: %s (×%s wert)" % [Cfg.mat_name(b), str(snappedf(Cfg.carve_factor(Cfg.carve_quality(b)), 0.1)).replace(".", ",")]
+			t.lines.append(["Linksklick", "Ziegel nehmen"])
 		return
 	if not ws.objects.has(v.oid):
 		return
@@ -307,7 +307,7 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 	_upgrade_tip(v, ws, t)
 	if v.type == "polierrad" and PowerSim.rpm_of(ws, v.oid) <= 0.0:
 		t.notes.append("Ohne Welle – der schwarze Anschluss ist noch frei")
-	t.sub = "%s → %s" % [Cfg.MAT_NAMES[MachineSim.accepts(v.type)], Cfg.MAT_NAMES[MachineSim.produces(v.type)]]
+	t.sub = "%s → %s" % [Cfg.mat_name(MachineSim.accepts(v.type)), Cfg.MAT_NAMES[MachineSim.produces(v.type)]]
 	if tool == Player.TOOL_HANDS:
 		var want := MachineSim.accepts(v.type)
 		if stack.size() > 0 and int(stack[-1]) == want:

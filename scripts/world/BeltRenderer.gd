@@ -192,7 +192,7 @@ func _process(_delta: float) -> void:
 				break
 			var tr := Transform3D(Basis(Vector3.UP, dir_yaw(int(t.d))), item_pos(k, t, clampf(float(it[0]), 0.0, 1.0)))
 			_mm.set_instance_transform(idx, tr)
-			_mm.set_instance_color(idx, Cfg.MAT_COLORS.get(int(it[1]), Color.WHITE))
+			_mm.set_instance_color(idx, Cfg.mat_color(int(it[1])))
 			idx += 1
 
 var _ghost_arrow: Node3D

@@ -1,6 +1,13 @@
 # Entwicklungsstand
 
-**Version 0.9.42 · 05.12.2026 · Feste Plätze an Schleifrad und Waschpfanne**
+**Version 0.9.43 · 05.12.2026 · Schnitzqualität je Ziegel**
+
+## Neu in 0.9.43 (getestet)
+- Schnitzen ist jetzt ein Wert-Faktor auf jede Ziegelart [V Münzprobe]: Qualität 0 % ×0,5 · 24 % ×0,7 · 47 % ×0,9 · 72 % ×1,6 · 99 % ×2,9 · 100 % ×3,0 (`Cfg.CARVE_CURVE`, dazwischen linear [A]). Münzen mit Bruchteilen (wie bei der Sphinx) in `WorldState.apply_place`.
+- Jeder Ziegel trägt seine Schnitzqualität: Code = Grundart + 16 × Stufe (1..10 = 10..100 %), passt ins Byte. Hilfen `Cfg.is_carved/kind/base_of/carve_quality/carved_mat/carve_factor/coin_mult/mat_name/mat_color`. Alter Code 5 gilt weiter als Lehm geschnitzt 100 % (×3) – keine Spielstand-Migration, SAVE_VERSION bleibt 10.
+- Ritzbank nimmt jede Ziegelart (Hand, Band, Tooltip) [V golden, poliert]; Musterpresse prägt mit ihrer Plattenqualität. Sortierer, Prestige und Zierband behandeln alle geschnitzten als eine Art; Monumente: Grundwert × 0,6 × Schnitz-Faktor [A]. Goldschmelze nimmt kein geschnitztes Gold.
+- Qualität von Hand und Shabti vorerst fest 90 % (`CARVE_HAND_QUALITY`, ×2,47); das Nachfahr-Minispiel folgt in 0.9.44.
+- Protokoll 54. Logik 820/820, Netzwerk 212/212 (Hash 1963912654, fails=0), EXE-Test 212/212 (Hash 2399629975, fails=0).
 
 ## Neu in 0.9.42 (getestet)
 - **Schleifrad (Polierrad) mit festen Stehplätzen:** Videoauswertung `build/video_frames/0942/BERICHT_0942.md`: Der Shabti steht am Balkenende und schiebt mit beiden Armen [V v5 1:09:48], zwei Plätze gegenüber [B vG 1:44:48], bis 4 Plätze [V]. Jetzt läuft jeder Shabti zu seinem Platz (`Cfg.WORK_SPOTS.polierrad`, 1,55 m von der Mitte; Platz 3 und 4 schräg neben den Ein-/Ausgabekästen [A]) und blickt in Drehrichtung des Rads.

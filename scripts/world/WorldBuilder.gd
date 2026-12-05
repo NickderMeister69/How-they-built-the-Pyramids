@@ -132,9 +132,10 @@ static func brick_material(m: int) -> StandardMaterial3D:
 	if _brick_mats.has(m):
 		return _brick_mats[m]
 	var mt := StandardMaterial3D.new()
-	mt.albedo_color = Cfg.MAT_COLORS.get(m, Color.WHITE)
-	mt.roughness = 0.9 if m < 3 else 0.35
-	mt.metallic = 0.6 if m == 4 else 0.0
+	mt.albedo_color = Cfg.mat_color(m)
+	var b := Cfg.base_of(m)
+	mt.roughness = 0.9 if b < 3 else 0.35
+	mt.metallic = 0.6 if b == 4 else 0.0
 	apply_brick_look(mt)
 	_brick_mats[m] = mt
 	return mt

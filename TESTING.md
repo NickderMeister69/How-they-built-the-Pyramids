@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.43)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 820/820, 0 Fehler (neu `_carve_tests`: Schnitz-Kurve an den Stützpunkten, Code geschnitztes Gold < 256 mit Art und Qualität, Gold 100 % = ×90, alter Code 5 = ×3, Ritzbank schnitzt polierte Ziegel und nicht doppelt, Band legt Gold auf die Bank, keine geschnitzten/Ton, Tiegel nimmt kein geschnitztes Gold, Münzsumme mit Bruchteilen) |
+| 2-Instanzen-Netzwerktest | ✅ 212/212, HOST_HASH = CLIENT_HASH = 1963912654, fails=0 |
+| Build + EXE-Netzwerktest | ✅ 212/212, HOST_HASH = CLIENT_HASH = 2399629975, fails=0 (EXE vom 05.12.2026 21:00) |
+| Screenshots | keiner (nur die Farbe geschnitzter Ziegel ändert sich: Grundfarbe etwas dunkler) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.42)
 
 | Test | Ergebnis |

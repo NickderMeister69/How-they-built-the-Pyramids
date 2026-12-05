@@ -74,7 +74,7 @@ func _write_instance(l: int, idx: int, center: Vector3, mat: int, id: int) -> vo
 		mm.set_instance_transform(idx, Transform3D(Basis().scaled(Vector3.ZERO), center))
 	else:
 		mm.set_instance_transform(idx, Transform3D(Basis(), center))
-		var c: Color = Cfg.MAT_COLORS.get(mat, Color.WHITE)
+		var c: Color = Cfg.mat_color(mat)
 		var v := 0.92 + 0.08 * float(hash(id) % 100) / 100.0
 		mm.set_instance_color(idx, Color(c.r * v, c.g * v, c.b * v))
 

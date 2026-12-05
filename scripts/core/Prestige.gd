@@ -46,7 +46,7 @@ static func compute(ws: WorldState) -> Dictionary:
 	for m in [Cfg.MAT_PLAIN, Cfg.MAT_POLISHED, Cfg.MAT_GLAZED, Cfg.MAT_GOLD, Cfg.MAT_CARVED]:
 		count[m] = 0
 	for id in ws.layout.total:
-		var m := int(ws.placed[id])
+		var m := Cfg.kind(int(ws.placed[id]))
 		if m != 0:
 			count[m] = int(count.get(m, 0)) + 1
 	var items := []
@@ -167,7 +167,7 @@ static func frieze(ws: WorldState) -> Dictionary:
 		var run := 0
 		var start := 0
 		for k in 2 * n:
-			if int(ws.placed[ring[k % n]]) == Cfg.MAT_CARVED:
+			if Cfg.is_carved(int(ws.placed[ring[k % n]])):
 				if run == 0:
 					start = k
 				run += 1
