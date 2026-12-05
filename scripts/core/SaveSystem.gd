@@ -155,6 +155,15 @@ static func migrate(d: Dictionary) -> Dictionary:
 		if not d.has("ids"):
 			d["ids"] = {}
 		v = 8
+	if v < 9:
+		# 0.9.33: Peitsche wird gekauft; wer schon in der Welt war, behält sie
+		var pl9: Dictionary = d.get("players", {})
+		for pn in pl9:
+			pl9[pn]["whip"] = 1
+		if not d.has("plans_bought"):
+			d["plans_bought"] = {}
+		d.plans_bought["peitsche"] = pl9.size()
+		v = 9
 	d["save_version"] = v
 	return d
 

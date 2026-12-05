@@ -456,6 +456,9 @@ func _run() -> void:
 			for o in world.state.objects:
 				if world.state.objects[o].type == want:
 					oid = o
+			if world.state.objects.has(oid) and world.state.objects[oid].type != want and world.is_server():   # 0.9.33: fehlt das Ziel, aufstellen
+				oid = world.state.add_object(want, world.local_player.global_position + Vector3(0, 0, -4), 0.0)
+				world._apply_full_state()
 		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
 			oid = world.state.shabti.keys()[0]
 		world.ui_request.emit(str(args.menu), oid)

@@ -1500,13 +1500,14 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					t.sub = "Fertig: polierter Ziegel (×2 wert)"
 					t.lines.append(["Linksklick", "Ziegel nehmen"])
 		"karren":
-			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), Cfg.TROLLEY_CAP]
+			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), ws.trolley_cap(data)]
 			if str(data.pusher) != "" and str(data.pusher) != pname:
 				t.sub += " · %s schiebt" % data.pusher
 			else:
 				t.lines.append(["E", "Loslassen" if str(data.pusher) == pname else "Schieben"])
 				if stack_n > 0 and tool == Player.TOOL_HANDS:
 					t.lines.append(["Linksklick", "Ziegel einladen"])
+				t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
 		"basar":
 			t.sub = "Team-Verbesserungen und persönliche Upgrades"
 			t.lines.append(["E", "Einkaufen"])

@@ -1,8 +1,20 @@
 # Entwicklungsstand
 
-**Version 0.9.32 · 05.12.2026 · Baumenü nach Video vT, Info-Fenster für jedes Bauteil, Blasebalg-Upgrades**
+**Version 0.9.33 · 05.12.2026 · Preise nach Video vT, Peitsche als Bauplan, Ziegelwagen mit Upgrades**
 
-## Neu in 0.9.32 (Logik getestet, Netzwerk offen)
+## Neu in 0.9.33 (getestet)
+- **Preise nach vT** (`t7KuT3rcpVM`, hochgeladen 04.12.2026, neuer als v5 vom 28.11.2026):
+  - Ziegelblide 1.000 → 1.400 (×1,4) statt 1.400 → 1.960. vI zeigt ebenfalls 1.000.
+  - Ausruhen: Laufband 60, Hantelbank 50, Schattentuch 60 (78 bei Besitz 1 → ×1,3), Wasserkrug 90, Teeküche 150, Spiegelecke 150, Ruhematte 140. Folgepreis ×1,3 nur beim Schattentuch belegt, bei den anderen [A].
+  - Löwenwächter 3.000 [V], Steinkönig ca. 6.000 [B]. Palmenwippe 120 → 144 (×1,2) [V].
+  - Ziegelbasar: Trockenkunde IV 9.000 (V danach 22.500 [A]), Wurfarm II 1.200, Kupfergewichte bis ×50, Greifzange bis 30 m (I 10 m [V], II/III 15/20 m [A]), Doppelgriff IV 45.000.
+- **Peitsche ist ein Bauplan** (erste Karte in „Spaß und Chaos“) [V vT 1:05:14]. Jeder Spieler kauft seine eigene: 40 → 50 → … 98 bei 4 Stück (×1,25) [V vI/vT/v5, Faktor B]. Ohne Peitsche meldet Taste 4, wo es sie gibt; der Server prüft beim Knall und beim Zuruf. Neues RPC `req_buy_plan` / `ev_whip_bought`, Feld `whip` im Spieler.
+- **Spielstand 8 → 9:** Wer schon in einer alten Welt war, behält seine Peitsche.
+- **Ziegelwagen statt Schubkarre** [V vT 0:27:46, v5 1:00:54]: 60 (×1,3, 101 bei Besitz 2), schiebt 30 Ziegel. Mit F zwei Upgrade-Reihen: Ladefläche 30 → 60 (150) → 90/120/150 [A], Räder ×1 → ×1,08 (300) → ×1,16/×1,24 [A]. Zusammen „Stufe 1/8“ wie im Video.
+- Protokoll 44 → 45. Logik 708/708, Netzwerk 199/199 (Hash 2950707602, fails=0), EXE-Test 199/199.
+- **Offen für 0.9.34:** Gebetsmatten an Monumenten (Sphinx 3→4 für 9.000, Ptah 2→3 für 1.500, betende Shabti verstärken den Segen), Shabti-Profil (Stimme, Umbenennen, „Arbeitet am … · 96 %“), Web-Funde prüfen (Hantelbank-Schweißband, Tribok-Upgrades, Polierrad-Preise), danach Prestige-Abrechnung, Goldziegel, Blasebalg heizt Goldschmelze. Anzeige „×1,1“ statt „×1,08“ bei den Rädern (Zahlenformat rundet auf eine Stelle).
+
+## Neu in 0.9.32 (getestet)
 - **Baumenü-Reihenfolge nach Video vT** (`t7KuT3rcpVM`): neue Liste `Cfg.PLAN_ORDER` und `Cfg.plans_in(cat)`.
   - Transportieren: Schiebeweg, Ziegelkiste, Schubkarre, Arbeitsposten, Lehmhaufen, Ziegelspeicher, (Nil-Kai versteckt), Greifarm.
   - Pyramide: Steinrampe, Meißel, Gerüst, breites Gerüst, Schlittenaufzug, Ziegeltribok. Spaß: Ziegeltribok vor Taubenschlag. Ausruhen beginnt mit Laufband, Hantelbank.
@@ -11,7 +23,7 @@
 - **Goldschmelze:** Vergoldedauer Stufe 1 kostet 1.000 statt 1.500, Ziegelablage Stufe 1 500 statt 800 [V vT 0:06:12].
 - **Topfblasebalg bekommt Upgrades** [V vT 0:29:00, Stufe 1/5]: Luftstrom ×1 → ×1,3 (1.200) → ×1,6 [A] (3.000 [A]); Reichweite 4 → 5,5 m (900) → 7 m [A] (2.400 [A]). Grundreichweite jetzt 4 m [V] statt 5 m [A]. Tooltip zeigt F.
 - Protokoll 43 → 44. Logik 697/697, Netzwerk 197/197 (Hash 3686322315, fails=0). Upgrade-Fenster mit dunklen Karten, Stufenbalken, neuem Wert in Grün, Fehlbetrag und Mannschaftsleiste (Aufbau nach Video, Farben eigen).
-- **Offen für 0.9.33** (aus `build\video_frames\vT\BERICHT_vT.md` Abschnitt 6): Preise (Tribok 1.000, Ausruhen-Karten, Ziegelbasar, Monumente Sphinx 3.000/Koloss), Gebetsmatten der Monumente mit betenden Shabti, Peitsche als Bauplan im Reiter Spaß, Wagen 60 statt Schubkarre 250, Shabti-Profil (Stimme, Umbenennen), Blasebalg heizt auch die Goldschmelze, Prestige-Abrechnung, Goldziegel-Mechanik. Web-Recherche `build\video_frames\web\BERICHT_WEB.md` (Spieler-Guides, z. B. Polierrad-Upgrades 2.500/1.200/2.500) vor Einbau gegen Video prüfen.
+- **Offen für 0.9.33 (erledigt bis auf Gebetsmatten, Shabti-Profil, Goldschmelze, Prestige)** (aus `build\video_frames\vT\BERICHT_vT.md` Abschnitt 6): Preise (Tribok 1.000, Ausruhen-Karten, Ziegelbasar, Monumente Sphinx 3.000/Koloss), Gebetsmatten der Monumente mit betenden Shabti, Peitsche als Bauplan im Reiter Spaß, Wagen 60 statt Schubkarre 250, Shabti-Profil (Stimme, Umbenennen), Blasebalg heizt auch die Goldschmelze, Prestige-Abrechnung, Goldziegel-Mechanik. Web-Recherche `build\video_frames\web\BERICHT_WEB.md` (Spieler-Guides, z. B. Polierrad-Upgrades 2.500/1.200/2.500) vor Einbau gegen Video prüfen.
 
 **Version 0.9.31 · 04.12.2026 · Upgrade-Reihen für Lehmtrichter, Lehmhaufen und Ziegelspeicher**
 

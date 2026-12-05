@@ -426,7 +426,7 @@ func req_collect(oid: int) -> void:
 	# Beim Schieben landen eingesammelte Ziegel im Karren [V]
 	var tid := state.pushed_trolley(pname)
 	var target: Array = state.objects[tid].bricks if tid >= 0 else p.stack
-	var cap := Cfg.TROLLEY_CAP if tid >= 0 else state.stack_cap(pname)
+	var cap := state.trolley_cap(state.objects[tid]) if tid >= 0 else state.stack_cap(pname)
 	if target.size() >= cap:
 		ev_toast.rpc_id(s, "Der Karren ist voll." if tid >= 0 else "Du kannst nicht mehr tragen – trainier Stärke im Fitnessstudio.")
 		return
@@ -1247,7 +1247,7 @@ func req_trolley_load(oid: int) -> void:
 	if pname == "" or o.type != "karren" or not _near(s, o.pos):
 		return
 	var p := state.ensure_player(pname)
-	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < Cfg.TROLLEY_CAP:
+	while (p.stack as Array).size() > 0 and (o.bricks as Array).size() < state.trolley_cap(o):
 		(o.bricks as Array).append((p.stack as Array).pop_back())
 	_send_inv(pname)
 	_send_obj(oid)
@@ -2245,7 +2245,7 @@ func req_whip(origin: Vector3, dir: Vector3) -> void:
 		return
 	var s := _sender()
 	var p := player_node(s)
-	if name_of(s) == "" or p == null or not _whip_ok(s):
+	if name_of(s) == "" or p == null or not state.has_whip(name_of(s)) or not _whip_ok(s):
 		return
 	origin = p.global_position + Vector3(0, 1.6, 0)   # nicht dem Client glauben
 	# aus der Sänfte heraus trifft der Knall immer die eigenen Träger [A]
@@ -2286,7 +2286,7 @@ func req_shout(line: int) -> void:
 		return
 	var s := _sender()
 	var p := player_node(s)
-	if name_of(s) == "" or p == null or not _whip_ok(s):
+	if name_of(s) == "" or p == null or not state.has_whip(name_of(s)) or not _whip_ok(s):
 		return
 	line = clampi(line, 0, Cfg.SHOUT_LINES.size() - 1)
 	var near := []
@@ -2394,6 +2394,29 @@ func req_chisel(cell: int) -> void:
 		ev_bought.rpc(state.plans_bought, state.coins)
 	state.chisel(cell)
 	ev_unplaced.rpc(cell)
+
+## Werkzeug-Bauplan ("buy", nur die Peitsche) kaufen: jeder Spieler seine eigene, nichts aufstellen
+@rpc("any_peer", "call_local", "reliable")
+func req_buy_plan(id: String) -> void:
+	if not is_server():
+		return
+	var s := _sender()
+	var pname := name_of(s)
+	if pname == "" or id != "peitsche" or state.has_whip(pname):
+		return
+	var price := Cfg.plan_price(id, int(state.plans_bought.get(id, 0)))
+	if state.coins < price:
+		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
+		return
+	state.coins -= price
+	state.give_whip(pname)
+	ev_whip_bought.rpc(pname)
+	ev_bought.rpc(state.plans_bought, state.coins)
+
+@rpc("authority", "call_local", "reliable")
+func ev_whip_bought(pname: String) -> void:
+	if not is_server():
+		state.ensure_player(pname)["whip"] = 1
 
 @rpc("authority", "call_local", "reliable")
 func ev_bought(bought: Dictionary, coins: int) -> void:

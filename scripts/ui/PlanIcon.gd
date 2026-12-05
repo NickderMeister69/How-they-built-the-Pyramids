@@ -36,7 +36,7 @@ const PLANS := ["rack", "fan", "hopper", "lehmhaufen", "schlammrad", "tonschoepf
 	"ziegeltribok", "steinrampe", "geruest", "geruest_breit", "schlittenaufzug", "meissel",
 	"obelisk", "anubis", "tempel", "sphinx", "koloss",
 	"hantelbank", "laufband", "sonnensegel", "wasserkrug", "schilfliege", "herd", "garderobe", "schattenhuette",
-	"horn", "saenfte", "bastet", "palmenschleuder", "conga", "tonkatapult", "taubenschlag"]
+	"peitsche", "horn", "saenfte", "bastet", "palmenschleuder", "conga", "tonkatapult", "taubenschlag"]
 
 ## Reiter mit eigenem Symbol (0.9.15), gezeichnet unter dem Schlüssel "cat_<id>".
 const CATS := ["recent", "ton", "transport", "foerder", "antrieb", "veredeln", "gold", "pyramide", "monumente", "ausruhen", "spass"]
@@ -442,6 +442,14 @@ func _draw() -> void:
 			_box(20, -30, 12, 8, HOLZ_DUNKEL)
 			for q: Vector2 in [Vector2(-6, -6), Vector2(10, -4), Vector2(-2, -10)]:
 				_line(Vector2(3, 0), q, GOLD, 1.5)
+		"peitsche":   # Griff mit Goldkappe, geschwungener Riemen, Knallfunken
+			_line(Vector2(-22, 22), Vector2(-10, 6), HOLZ_DUNKEL, 5)
+			_circ(-10, 6, 3.5, GOLD)
+			var pts := [Vector2(-9, 4), Vector2(0, -10), Vector2(12, -16), Vector2(22, -10), Vector2(18, 2), Vector2(24, 10)]
+			for i in pts.size() - 1:
+				_line(pts[i], pts[i + 1], HOLZ, 2.5 - i * 0.3)
+			for q: Vector2 in [Vector2(30, 6), Vector2(30, 16), Vector2(22, 18)]:
+				_line(Vector2(24, 10), q, GOLD, 1.5)
 		# --- Reiter „Monumente“ (0.9.16) ---
 		"obelisk":
 			_box(-15, 22, 30, 5, STEIN.darkened(0.3))

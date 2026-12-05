@@ -276,7 +276,7 @@ func _video0929_tests() -> void:
 	check(Cfg.plan_price("glasurofen", 0) == 2000 and Cfg.plan_price("glasurofen", 1) == 2800, "Glasurofen 2.000 → 2.800 [V]")
 	check(Cfg.plan_price("lager", 1) == 420, "Lagerhaus 300 → 420 [V]")
 	check(Cfg.plan_price("handkurbel", 1) == 126, "Handkurbel 120 → 126 [V]")
-	check(Cfg.plan_price("ziegeltribok", 1) == 1960, "Ziegelblide 1.400 → 1.960 [V]")
+	check(Cfg.plan_price("ziegeltribok", 0) == 1000 and Cfg.plan_price("ziegeltribok", 1) == 1400, "Ziegelblide 1.000 → 1.400 [V vT]")
 	check(is_equal_approx(float(Cfg.BRAUSE.time), 180.0), "Perlbrause wirkt 3 Minuten")
 	check(int(Cfg.PLANS.schreiberbank.unlock) == 1500 and int(Cfg.PLANS.zahnradhand.unlock) == 3800, "Freischaltung Ritzbank 1.500, Greifarm 3.800 [V]")
 	check(int(Cfg.PLANS.splitter.unlock) == 600 and int(Cfg.PLANS.merger.unlock) == 600, "Freischaltung Splitter und Merger 600 [V]")
@@ -767,7 +767,7 @@ func _plan_icon_tests() -> void:
 			all_ok = false
 			print("  ohne Bild: ", id)
 	check(all_ok, "Bilder: jeder sichtbare Bauplan hat ein eigenes Bild")
-	check(PlanIcon.PLANS.size() == visible and visible == 62, "Bilder: 62 Baupläne mit eigenem Bild, keiner doppelt")
+	check(PlanIcon.PLANS.size() == visible and visible == 63, "Bilder: 63 Baupläne mit eigenem Bild, keiner doppelt")
 	var branch_ok := true
 	for id: String in PlanIcon.PLANS:
 		if not Cfg.PLANS.has(id) or src.find("\t\t\"%s\":" % id) < 0:
@@ -2050,6 +2050,30 @@ func _fun_tests() -> void:
 	check(Cfg.plans_in("spass").find("ziegeltribok") == Cfg.plans_in("spass").find("taubenschlag") - 1, "Baumenü: Tribok in „Spaß und Chaos“ vor dem Taubenschlag [V]")
 	check(Cfg.plans_in("ausruhen").slice(0, 2) == ["laufband", "hantelbank"], "Baumenü: „Ausruhen“ beginnt mit Laufband, Hantelbank [V]")
 	check(not Cfg.plans_in("ton").has("lehmhaufen"), "Lehmhaufen steht unter „Transportieren“, nicht unter „Ton“ [V]")
+	# 0.9.33: Preise nach vT, Peitsche als Bauplan
+	check(Cfg.plans_in("spass")[0] == "peitsche" and Cfg.plan_price("peitsche", 0) == 40 and Cfg.plan_price("peitsche", 1) == 50 and Cfg.plan_price("peitsche", 4) == 98, "Peitsche: erste Karte in „Spaß“, 40 → 50 → … 98 [V]")
+	var wws := WorldState.new()
+	wws.ensure_player("Anna")
+	check(not wws.has_whip("Anna"), "Neue Welt: niemand hat eine Peitsche")
+	wws.give_whip("Anna")
+	check(wws.has_whip("Anna") and not wws.has_whip("Bob") and int(wws.plans_bought.peitsche) == 1, "Jeder kauft seine eigene Peitsche, der Preis steigt")
+	check(WorldState.from_dict(wws.to_dict()).has_whip("Anna"), "Peitsche wird gespeichert")
+	var aus := {"laufband": 60, "hantelbank": 50, "sonnensegel": 60, "wasserkrug": 90, "herd": 150, "garderobe": 150, "schilfliege": 140}
+	var aus_ok := true
+	for id in aus:
+		aus_ok = aus_ok and Cfg.plan_price(id, 0) == aus[id]
+	check(aus_ok and Cfg.plan_price("sonnensegel", 1) == 78, "Ausruhen-Preise wie im Video, Sonnensegel 60 → 78 [V]")
+	check(Cfg.plan_price("sphinx", 0) == 3000 and Cfg.plan_price("koloss", 0) == 6000 and Cfg.plan_price("palmenschleuder", 1) == 144, "Sphinx 3.000, Koloss 6.000, Palmenwippe 120 → 144 [V/B]")
+	check(Cfg.TEAM_UPGRADES.sonnentrocknung.costs[3] == 9000 and Cfg.TEAM_UPGRADES.weite_reichweite.costs[1] == 1200 and Cfg.TEAM_UPGRADES.bronzehanteln.vals[-1] == 50, "Ziegelbasar: Trockenkunde IV 9.000, Wurfarm II 1.200, Gewichte bis ×50 [V]")
+	check(Cfg.PERSONAL_UPGRADES.lange_arme.vals[-1] == 30 and Cfg.PERSONAL_UPGRADES.zus_haende.costs[3] == 45000, "Greifzange bis 30 m, Doppelgriff IV 45.000 [V]")
+	var kws := WorldState.new()
+	var kk := kws.add_object("karren", Vector3(0, 0, 0), 0.0, false)
+	check(Cfg.plan_price("karren", 0) == 60 and Cfg.plan_price("karren", 2) == 101 and kws.trolley_cap(kws.objects[kk]) == 30, "Ziegelwagen: 60, 101 bei Besitz 2, schiebt 30 Ziegel [V]")
+	kws.objects[kk]["up"] = {"cap": 1, "wheels": 1}
+	check(kws.trolley_cap(kws.objects[kk]) == 60 and is_equal_approx(float(MachineSim.level_value_of("karren", kws.objects[kk], "wheels")), 1.08)
+		and MachineSim.upgrade_def("karren", "cap").costs[0] == 150 and MachineSim.upgrade_def("karren", "wheels").costs[0] == 300, "Wagen-Upgrades: Ladefläche 30 → 60 für 150, Räder ×1,08 für 300 [V]")
+	var mig9 := SaveSystem.migrate({"save_version": 8, "plans_bought": {}, "players": {"Anna": {}}})
+	check(int(mig9.players.Anna.whip) == 1 and int(mig9.plans_bought.get("peitsche", 0)) == 1 and int(mig9.save_version) == Cfg.SAVE_VERSION, "Spielstand v8 → v9: alte Welten behalten die Peitsche")
 
 # ============================================================== Wurfmaschinen und Maurermeißel
 func _throw_tests() -> void:

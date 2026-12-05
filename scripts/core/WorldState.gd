@@ -531,6 +531,14 @@ static func is_monument(type: String) -> bool:
 	return Cfg.PLANS.has(type) and Cfg.PLANS[type].cat == "monumente"
 
 # --- Spieler ---------------------------------------------------------------
+## Peitsche [V]: jeder kauft seine eigene; der Zähler in plans_bought bestimmt den nächsten Preis
+func has_whip(pname: String) -> bool:
+	return players.has(pname) and int(players[pname].get("whip", 0)) > 0
+
+func give_whip(pname: String) -> void:
+	ensure_player(pname)["whip"] = 1
+	plans_bought["peitsche"] = int(plans_bought.get("peitsche", 0)) + 1
+
 func ensure_player(pname: String) -> Dictionary:
 	if not players.has(pname):
 		players[pname] = {"bowl": 0, "stack": [], "strength": 0, "speed": 0, "str_xp": 0, "spd_xp": 0,
@@ -898,6 +906,9 @@ func apply_place(id: int, mat: int, by := "") -> int:
 	return reward
 
 ## Karren, den dieser Spieler gerade schiebt (oder -1).
+func trolley_cap(o: Dictionary) -> int:
+	return int(MachineSim.level_value_of("karren", o, "cap"))
+
 func pushed_trolley(pname: String) -> int:
 	for oid in objects:
 		var o: Dictionary = objects[oid]

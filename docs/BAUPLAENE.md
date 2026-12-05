@@ -18,7 +18,7 @@
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
 | Lehmhaufen | 100 | +20 % | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
-| Ziegelschubkarre | 250 | +100 | sofort | Ein Schiebewagen für bis zu 90 Ziegel. |
+| Ziegelwagen | 60 | +30 % | sofort | Ein Schiebewagen für 30 Ziegel – mit F mehr. |
 | Arbeitsposten | 250 | +20 % | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
 | Ziegelkiste | 40 | +10 % | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
 | Ziegelspeicher | 300 | +40 % | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
@@ -65,7 +65,7 @@
 ## Pyramide
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Ziegelblide | 1.400 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
+| Ziegelblide | 1.000 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 | Stufenrampe | 25 | +2 % | sofort | Ein schräger Steinweg eine Stufe hinauf – auch mit Karren. |
 | Baugerüst | 40 | +8 % | sofort | Ein Holzdeck an der Stufenkante – Platz zum Bauen auf der Pyramide. |
 | Breites Baugerüst | 70 | +8 % | sofort | Doppelt so lang wie das Baugerüst – genug Platz für große Gebäude. |
@@ -78,17 +78,17 @@
 | Sonnensäule | 300 | +0 | sofort | Mit Ziegeln gefüllt beschleunigt sie dauerhaft das Trocknen. |
 | Schakalwächter | 800 | +0 | sofort | Mit Ziegeln gefüllt macht er das Team dauerhaft flinker. |
 | Handwerkertor | 1.500 | +0 | 3.000 | Mit Ziegeln gefüllt beschleunigt es dauerhaft das Veredeln. |
-| Löwenwächter | 2.500 | +0 | 6.000 | Mit Ziegeln gefüllt bringt jeder Pyramidenziegel mehr Münzen. |
-| Steinkönig | 4.000 | +0 | 10.000 | Mit Ziegeln gefüllt kann jeder mehr Ziegel tragen. |
+| Löwenwächter | 3.000 | +0 | 6.000 | Mit Ziegeln gefüllt bringt jeder Pyramidenziegel mehr Münzen. |
+| Steinkönig | 6.000 | +0 | 10.000 | Mit Ziegeln gefüllt kann jeder mehr Ziegel tragen. |
 
 ## Ausruhen & Trainieren
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Hantelbank | 120 | +40 | sofort | Hier trainierst du Stärke. |
-| Laufband | 120 | +40 | sofort | Hier trainierst du Tempo. |
-| Schattentuch | 30 | +10 | sofort | Ein Tuch auf vier Pfosten spendet Schatten zum Abkühlen. |
-| Wasserkrug | 25 | +10 | sofort | E: Ein Schluck senkt die Hitze um 20 %. |
-| Ruhematte | 45 | +15 | sofort | E: kurz hinlegen und ausgeruht aufstehen. |
+| Hantelbank | 50 | +30 % | sofort | Hier trainierst du Stärke. |
+| Laufband | 60 | +30 % | sofort | Hier trainierst du Tempo. |
+| Schattentuch | 60 | +30 % | sofort | Ein Tuch auf vier Pfosten spendet Schatten zum Abkühlen. |
+| Wasserkrug | 90 | +30 % | sofort | E: Ein Schluck senkt die Hitze um 20 %. |
+| Ruhematte | 140 | +30 % | sofort | E: kurz hinlegen und ausgeruht aufstehen. |
 | Teeküche | 150 | +50 | sofort | Brau aus zwei Zutaten ein Getränk – jedes Glas gibt dem, der es trinkt, einen Segen. |
 | Spiegelecke | 150 | +50 | sofort | Wähl vor dem Bronzespiegel deine Schuh- und Handschuhfarbe. |
 | Schattenhütte | 90 | +30 | sofort | E: Hinsetzen – Schatten und Ventilator. |
@@ -99,12 +99,13 @@
 | Weckhorn | 350 | +100 | 500 | Ein kräftiger Ton spornt das ganze Team an. |
 | Prunksänfte | 250 | +80 | 400 | Vier Shabti tragen dich – ein Peitschenknall macht ihnen Beine. |
 | Miu, die Tempelkatze | 150 | +50 | sofort | Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen. |
-| Palmenwippe | 120 | +40 | sofort | Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert. |
+| Palmenwippe | 120 | +20 % | sofort | Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert. |
+| Antreiberpeitsche | 40 | +25 % | sofort | Ein Knall, und die Shabti vor dir legen sich ins Zeug. |
 | Tanztrommel | 60 | +20 | sofort | Trommelst du, reihen sich die Shabti tanzend hinter dir ein. |
 | Lehmschleuder | 700 | +200 | sofort | Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb. |
 | Brieftaubenturm | 2.000 | +40 % | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
-| Ziegelblide | 1.400 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
+| Ziegelblide | 1.000 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.32 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.33 (`tools\docs.ps1`). Nicht von Hand ändern.

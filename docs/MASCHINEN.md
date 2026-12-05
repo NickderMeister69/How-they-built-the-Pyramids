@@ -78,6 +78,12 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Luftstrom | Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm. | ×1 → ×1,3 → ×1,6 | 1.200 / 3.000 |
 | Reichweite | Wie weit sein Luftstoß reicht. | 4 m → 5,5 m → 7 m | 900 / 2.400 |
 
+## Ziegelwagen
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Ladefläche | So viele Ziegel passen in den Wagen. | 30 Ziegel → 60 Ziegel → 90 Ziegel → 120 Ziegel → 150 Ziegel | 150 / 450 / 1.200 / 3.000 |
+| Räder | Wie flott du ihn schiebst. | ×1 → ×1,1 → ×1,2 → ×1,2 | 300 / 900 / 2.400 |
+
 ## Lehmhaufen
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
@@ -88,4 +94,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.32 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.33 (`tools\docs.ps1`). Nicht von Hand ändern.

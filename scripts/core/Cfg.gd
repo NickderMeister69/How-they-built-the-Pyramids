@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.32"
-const SAVE_VERSION := 8
-const NET_PROTOCOL := 44   # 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const GAME_VERSION := "0.9.33"
+const SAVE_VERSION := 9
+const NET_PROTOCOL := 45   # 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -95,7 +95,11 @@ const LAGER_CAP_COST := [800, 2500]                # [V 800; A]
 const CRATE_CAP := 40               # [V] „Lagert 40 Ziegel“
 const LAGER_CAP := 400              # [V] „Ein Speicher für 400 Ziegel“
 const CRATE_RACK_RANGE := 3.8       # [A] „fertige Formen daneben werfen ihre rein“
-const TROLLEY_CAP := 90             # [V] "Pushing · Royal Trolley 42/90"
+# Wagen [V v5 1:00:54 Lv 1/8: Kapazität 30 → 60 für 150, Räder ×1 → ×1,08 für 300; „42/90“ vI → 90 ist eine Ausbaustufe]; weitere Stufen [A]
+const TROLLEY_CAP := [30, 60, 90, 120, 150]
+const TROLLEY_CAP_COST := [150, 450, 1200, 3000]
+const TROLLEY_WHEELS := [1.0, 1.08, 1.16, 1.24]
+const TROLLEY_WHEELS_COST := [300, 900, 2400]
 const TROLLEY_SPEED_MULT := 0.85    # [A]
 const POLISH_MAX_RATE := 0.4        # [A] Polierfortschritt pro Sekunde (≈2,5 s pro Ziegel)
 
@@ -372,8 +376,8 @@ const PLANS := {
 		"grid": true, "power": true,
 		"short": "Wäscht Gold aus dem Ton, angetrieben über eine Welle.",
 		"desc": "Hängt an einer Welle und schwenkt den Ton selbst: 100 g/s bei 16 U/min, Höchsttempo bei 32 U/min. Ton oben hinein, Goldplättchen aus der Schale holen."},
-	"karren": {"name": "Ziegelschubkarre", "cat": "transport", "cost": 250, "step": 100, "unlock": 0,
-		"short": "Ein Schiebewagen für bis zu 90 Ziegel.", "desc": "E schiebt den Karren. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Karren auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Karren."},
+	"karren": {"name": "Ziegelwagen", "cat": "transport", "cost": 60, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:27:46 60 „schiebt 30 Ziegel“, v5 101 bei Besitz 2 → x1,3]
+		"short": "Ein Schiebewagen für 30 Ziegel – mit F mehr.", "desc": "E schiebt den Wagen. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Wagen auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Wagen."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 250, "step": 0, "mult": 1.2, "unlock": 400,   # [V v5 0:23:36 250, v3 0:16:08 300 bei 1]
 		"short": "Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide.",
 		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
@@ -445,23 +449,23 @@ const PLANS := {
 		"blessing": "Meisterhand", "effect": "Veredeln +%d %%", "base": 25.0,
 		"short": "Mit Ziegeln gefüllt beschleunigt es dauerhaft das Veredeln.",
 		"desc": "Ein Tempeltor für den Schutzgott der Handwerker. Sind alle 407 Ziegel drin, gehen Polieren, Schnitzen, Glasieren und Prägen dauerhaft 25 % schneller. Edlere Ziegel verstärken den Segen. Nur eins pro Team."},
-	"sphinx": {"name": "Löwenwächter", "cat": "monumente", "cost": 2500, "step": 0, "unlock": 6000, "unique": true, "need": 460,
+	"sphinx": {"name": "Löwenwächter", "cat": "monumente", "cost": 3000, "step": 0, "unlock": 6000, "unique": true, "need": 460,   # [V vT 0:07:38 3.000]
 		"blessing": "Löwengunst", "effect": "Münzen pro Pyramidenziegel +%d %%", "base": 15.0,
 		"short": "Mit Ziegeln gefüllt bringt jeder Pyramidenziegel mehr Münzen.",
 		"desc": "Ein ruhender Löwenkörper mit Königskopf. Sind alle 460 Ziegel drin, bringt jeder Ziegel auf der Pyramide dauerhaft 15 % mehr Münzen. Edlere Ziegel verstärken den Segen. Nur einer pro Team."},
-	"koloss": {"name": "Steinkönig", "cat": "monumente", "cost": 4000, "step": 0, "unlock": 10000, "unique": true, "need": 755,
+	"koloss": {"name": "Steinkönig", "cat": "monumente", "cost": 6000, "step": 0, "unlock": 10000, "unique": true, "need": 755,   # [B vT 0:51:21 ca. 6.000, frei ab 10.000 V]
 		"blessing": "Königskraft", "effect": "+%d Ziegel pro Stapel", "base": 3.0,
 		"short": "Mit Ziegeln gefüllt kann jeder mehr Ziegel tragen.",
 		"desc": "Ein thronender Steinkönig. Sind alle 755 Ziegel drin, trägt jeder dauerhaft 3 Ziegel mehr – mit lauter goldenen sogar 33. Nur einer pro Team."},
-	"hantelbank": {"name": "Hantelbank", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
+	"hantelbank": {"name": "Hantelbank", "cat": "ausruhen", "cost": 50, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:03:48 50; x1,3 A wie Sonnensegel]
 		"short": "Hier trainierst du Stärke.", "desc": "E: Kombo-Training. Stärke erhöht, wie viele Ziegel du tragen kannst."},
-	"laufband": {"name": "Laufband", "cat": "ausruhen", "cost": 120, "step": 40, "unlock": 0,
+	"laufband": {"name": "Laufband", "cat": "ausruhen", "cost": 60, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:03:48 60; x1,3 A]
 		"short": "Hier trainierst du Tempo.", "desc": "E: Kombo-Training. Tempo erhöht deine Laufgeschwindigkeit."},
-	"sonnensegel": {"name": "Schattentuch", "cat": "ausruhen", "cost": 30, "step": 10, "unlock": 0,
+	"sonnensegel": {"name": "Schattentuch", "cat": "ausruhen", "cost": 60, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:03:48 60, 0:29:13 78 bei Besitz 1 → x1,3]
 		"short": "Ein Tuch auf vier Pfosten spendet Schatten zum Abkühlen.", "desc": "Im Schatten darunter sinkt deine Hitze. In der Sonne zu arbeiten treibt sie nach oben."},
-	"wasserkrug": {"name": "Wasserkrug", "cat": "ausruhen", "cost": 25, "step": 10, "unlock": 0,
+	"wasserkrug": {"name": "Wasserkrug", "cat": "ausruhen", "cost": 90, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:03:48 90; x1,3 A]
 		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
-	"schilfliege": {"name": "Ruhematte", "cat": "ausruhen", "cost": 45, "step": 15, "unlock": 0,
+	"schilfliege": {"name": "Ruhematte", "cat": "ausruhen", "cost": 140, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:03:48 140; x1,3 A]
 		"short": "E: kurz hinlegen und ausgeruht aufstehen.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
 	# Teeküche [V Preis 150 (v5 2:25:54), Ablauf v2 0:55:46–0:56:50]; Name und Texte eigen, Folgepreis [A]
 	"herd": {"name": "Teeküche", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
@@ -484,9 +488,13 @@ const PLANS := {
 	"bastet": {"name": "Miu, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 0,
 		"short": "Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen.",
 		"desc": "E: streicheln. 30 Sekunden lang schnurrt sie, und Formen in 6 m trocknen 50 % schneller (Werte geschätzt)."},
-	"palmenschleuder": {"name": "Palmenwippe", "cat": "spass", "cost": 120, "step": 40, "unlock": 0,
+	"palmenschleuder": {"name": "Palmenwippe", "cat": "spass", "cost": 120, "step": 0, "mult": 1.2, "unlock": 0,   # [V vT 1:05:14 144 bei Besitz 1 → x1,2]
 		"short": "Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert.",
 		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
+	# Peitsche [V vT 1:05:14 erste Karte im Reiter Spaß; vI 40, vT 50, v5 98 bei 4 → x1,25 B]; jeder kauft seine eigene, nichts wird aufgestellt (Taste 4)
+	"peitsche": {"name": "Antreiberpeitsche", "cat": "spass", "cost": 40, "step": 0, "mult": 1.25, "unlock": 0, "buy": true,
+		"short": "Ein Knall, und die Shabti vor dir legen sich ins Zeug.",
+		"desc": "Jeder kauft seine eigene, danach liegt sie auf Taste 4. Linksklick knallt: Shabti vor dir arbeiten eine Weile schneller – zu oft, und sie protestieren. Rechtsklick ruft dem Team etwas zu."},
 	"conga": {"name": "Tanztrommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 0,
 		"short": "Trommelst du, reihen sich die Shabti tanzend hinter dir ein.",
 		"desc": "Eine Bechertrommel. Mit [E] aufheben, mit [LMB] spielen: Shabti in der Nähe lassen fallen, was sie tragen, und tanzen dir in einer Reihe hinterher. Noch einmal [LMB], und sie halten an."},
@@ -497,7 +505,7 @@ const PLANS := {
 		"short": "Brieftauben bringen Ziegel Stück für Stück nach oben.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
 	# --- Pyramide [V v5 0:25:00] --------------------------------------------------------------
-	"ziegeltribok": {"name": "Ziegelblide", "cat": "pyramide", "also": "spass", "cost": 1400, "step": 0, "mult": 1.4, "unlock": 1200,   # [V v5 1:20:30 1.400 bei 0, v5 1:42 1.960 (bei 1)] → ×1,4 [B]; vI (englisch, älter) 1.000
+	"ziegeltribok": {"name": "Ziegelblide", "cat": "pyramide", "also": "spass", "cost": 1000, "step": 0, "mult": 1.4, "unlock": 1200,   # [V vT 0:29:10 1.000 bei 0, 1:05:06 1.400 bei 1 → x1,4; vT (04.12.2026) neuer als v5 (28.11.2026, 1.400/1.960); vI ebenfalls 1.000]
 		"short": "Wirft ganze Ziegelladungen auf die Pyramide.",
 		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 5 s schleudert sie eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
 	# Steinrampe [V v5 0:25:00: Preis 25, „eine Stufe hoch, drei Blöcke lang“, Karren fahren hinauf, Zickzack]; Preisaufschlag [A]
@@ -542,7 +550,7 @@ const SELL_FULL_REFUND_S := 60.0    # [B]
 const PLAN_ORDER := [
 	"rollsteig", "crate", "karren", "arbeitsposten", "lehmhaufen", "lager", "nilkai", "zahnradhand",
 	"steinrampe", "meissel", "geruest", "geruest_breit", "schlittenaufzug",
-	"conga", "bastet", "saenfte", "horn", "palmenschleuder", "tonkatapult", "ziegeltribok", "taubenschlag",
+	"peitsche", "conga", "bastet", "saenfte", "horn", "palmenschleuder", "tonkatapult", "ziegeltribok", "taubenschlag",
 	"laufband", "hantelbank", "sonnensegel", "wasserkrug", "herd", "garderobe", "schilfliege"]
 
 ## Baupläne eines Reiters in Kartenreihenfolge: erst nach PLAN_ORDER, dann der Rest wie in PLANS.
@@ -572,14 +580,14 @@ static func round_half_even(x: float) -> int:
 ## [V] Namen und erste Preise aus dem Original, Texte eigen; spätere Stufenpreise [A].
 const TEAM_UPGRADES := {
 	"bronzehanteln": {"name": "Kupfergewichte", "max": 5, "costs": [600, 1500, 4000, 10000, 25000],
-		"text": "Alle sammeln beim Training ×%s Erfahrung.", "vals": [1, 2, 5, 10, 20, 40]},
-	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 500, 1200, 3000, 7500],
+		"text": "Alle sammeln beim Training ×%s Erfahrung.", "vals": [1, 2, 5, 10, 20, 50]},   # [V vT 1:00:38 Maximum x50]
+	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 500, 1200, 9000, 22500],   # [V vT 1:00:38 Stufe IV 9.000 für 80 %; V A x2,5]
 		"text": "Formen trocknen um %s %% schneller.", "vals": [0, 20, 40, 60, 80, 100]},
 	"shabti_zauber": {"name": "Belebungsformel", "max": 3, "costs": [600, 1800, 5000],
 		"text": "Shabti: +%s %% Tempo und Traglast.", "vals": [0, 25, 50, 75]},
 	"geschmierte_rollen": {"name": "Talgachsen", "max": 3, "costs": [400, 1200, 3600],
 		"text": "Förderbänder: +%s %% Tempo.", "vals": [0, 25, 50, 75]},
-	"weite_reichweite": {"name": "Wurfarm", "max": 4, "costs": [300, 800, 2000, 5000],
+	"weite_reichweite": {"name": "Wurfarm", "max": 4, "costs": [300, 1200, 2000, 5000],   # [V vT 1:00:38 Stufe II 1.200 für 15 m]
 		"text": "Wurfweite für Ziegel: %s m · Setzweite +1,5 m.", "vals": [9, 12, 15, 18, 21]},
 }
 const PERSONAL_UPGRADES := {
@@ -588,8 +596,8 @@ const PERSONAL_UPGRADES := {
 	"amphore": {"name": "Amphore", "max": 6, "costs": [60, 250, 900, 2500, 6000, 15000],
 		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 12, 16, 24, 32]},
 	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 800, 3000],
-		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 13, 16, 20]},
-	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 12000],
+		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 15, 20, 30]},   # [V Stufe I 10 m, vT 1:00:38 Stufe IV 30 m; II/III A]
+	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 45000],   # [V vT 1:00:38 Stufe IV 45.000]
 		"text": "%s Ziegel pro Klick (nur aus deinem eigenen Stapel).", "vals": [1, 2, 3, 4, 5]},
 }
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]

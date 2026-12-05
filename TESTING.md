@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.33)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 708/708 (Preise nach vT, Peitsche kaufen/speichern/migrieren, Ziegelwagen-Preis und Upgrades, Bild der Peitsche) |
+| 2-Instanzen-Netzwerktest | ✅ 199/199, HOST_HASH = CLIENT_HASH 2950707602, fails=0 (neu: ohne Peitsche kein Knall, Peitsche kaufen) |
+| Build / EXE-Test | ✅ EXE 0.9.33.0; EXE-Netzwerktest 199/199, Hash 1358031459, fails=0 |
+| Screenshot | ✅ `v0933_spass.png` (Peitsche als erste Karte in Spaß), `v0933_wagen.png` (Wagen-Fenster Ladefläche/Räder, Stufe 1/8) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.32)
 
 | Test | Ergebnis |

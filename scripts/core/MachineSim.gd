@@ -206,6 +206,10 @@ const UPGRADES := {
 		"draft": {"name": "Luftstrom", "text": "Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm.", "levels": Cfg.BLASEBALG_DRAFT, "costs": Cfg.BLASEBALG_DRAFT_COST, "fmt": "mult"},
 		"cone": {"name": "Reichweite", "text": "Wie weit sein Luftstoß reicht.", "levels": Cfg.BLASEBALG_CONE, "costs": Cfg.BLASEBALG_CONE_COST, "fmt": "m"},
 	},
+	"karren": {
+		"cap": {"name": "Ladefläche", "text": "So viele Ziegel passen in den Wagen.", "levels": Cfg.TROLLEY_CAP, "costs": Cfg.TROLLEY_CAP_COST, "fmt": "bricks"},
+		"wheels": {"name": "Räder", "text": "Wie flott du ihn schiebst.", "levels": Cfg.TROLLEY_WHEELS, "costs": Cfg.TROLLEY_WHEELS_COST, "fmt": "mult"},
+	},
 	# 0.9.31 [V vG 1:30:24 „80 kg“, B vI 0:15:36]
 	"lehmhaufen": {
 		"cap": {"name": "Fassung", "text": "So viel Ton der Haufen hält.", "levels": Cfg.LEHMHAUFEN_CAP_KG, "costs": Cfg.LEHMHAUFEN_CAP_COST, "fmt": "kg"},

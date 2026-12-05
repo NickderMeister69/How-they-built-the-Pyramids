@@ -553,9 +553,9 @@ func _update_item(lp: Player) -> void:
 				icon.kind = "brick"
 				var tn := (world.state.objects[tid].bricks as Array).size()
 				_item_tag.text = "TRANSPORTIEREN"
-				_item_title.text = "Schieben · Ziegelschubkarre"
+				_item_title.text = "Schieben · %s" % Cfg.PLANS.karren.name
 				_item_hint.text = "[Linksklick] aus dem Karren setzen · eingesammelte Ziegel landen im Karren · [E] loslassen"
-				_item_count.text = "%d / %d" % [tn, Cfg.TROLLEY_CAP]
+				_item_count.text = "%d / %d" % [tn, world.state.trolley_cap(world.state.objects[tid])]
 			elif n > 0:
 				icon.kind = "brick"
 				var pol := 0

@@ -527,6 +527,14 @@ func _shabti_run() -> void:
 	await wait(0.5)
 	var shp: Vector3 = world.state.shabti[sid].pos
 	var dir := shp - me().global_position
+	world.req_whip.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), dir.normalized())
+	await wait(0.4)
+	check(float(world.state.shabti[sid].get("whip_until", 0.0)) <= world.state.play_time, "Ohne gekaufte Peitsche knallt nichts")
+	var coins_w := world.state.coins
+	world.req_buy_plan.rpc_id(1, "peitsche")
+	await wait(0.5)
+	check(world.state.has_whip(me().player_name) and world.state.coins == coins_w - Cfg.plan_price("peitsche", 0), "Eigene Peitsche gekauft (Teamkasse)")
+	await wait(Cfg.WHIP_COOLDOWN)
 	var got := []
 	world.whipped.connect(func(peer, sids): got.append([peer, sids]), CONNECT_ONE_SHOT)
 	world.req_whip.rpc_id(1, me().global_position + Vector3(0, 1.6, 0), dir.normalized())

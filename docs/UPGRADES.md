@@ -15,7 +15,7 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | II | 1.500 | Alle sammeln beim Training ×5 Erfahrung. |
 | III | 4.000 | Alle sammeln beim Training ×10 Erfahrung. |
 | IV | 10.000 | Alle sammeln beim Training ×20 Erfahrung. |
-| V | 25.000 | Alle sammeln beim Training ×40 Erfahrung. |
+| V | 25.000 | Alle sammeln beim Training ×50 Erfahrung. |
 
 ### Trockenkunde
 | Stufe | Preis | Wirkung |
@@ -23,8 +23,8 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | I | 200 | Formen trocknen um 20 % schneller. |
 | II | 500 | Formen trocknen um 40 % schneller. |
 | III | 1.200 | Formen trocknen um 60 % schneller. |
-| IV | 3.000 | Formen trocknen um 80 % schneller. |
-| V | 7.500 | Formen trocknen um 100 % schneller. |
+| IV | 9.000 | Formen trocknen um 80 % schneller. |
+| V | 22.500 | Formen trocknen um 100 % schneller. |
 
 ### Belebungsformel
 | Stufe | Preis | Wirkung |
@@ -46,7 +46,7 @@ Ohne Upgrade: Wurfweite für Ziegel: 9 m · Setzweite +1,5 m.
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 300 | Wurfweite für Ziegel: 12 m · Setzweite +1,5 m. |
-| II | 800 | Wurfweite für Ziegel: 15 m · Setzweite +1,5 m. |
+| II | 1.200 | Wurfweite für Ziegel: 15 m · Setzweite +1,5 m. |
 | III | 2.000 | Wurfweite für Ziegel: 18 m · Setzweite +1,5 m. |
 | IV | 5.000 | Wurfweite für Ziegel: 21 m · Setzweite +1,5 m. |
 
@@ -78,9 +78,9 @@ Ohne Upgrade: Setzweite für Ziegel: 6 m.
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 25 | Setzweite für Ziegel: 10 m. |
-| II | 200 | Setzweite für Ziegel: 13 m. |
-| III | 800 | Setzweite für Ziegel: 16 m. |
-| IV | 3.000 | Setzweite für Ziegel: 20 m. |
+| II | 200 | Setzweite für Ziegel: 15 m. |
+| III | 800 | Setzweite für Ziegel: 20 m. |
+| IV | 3.000 | Setzweite für Ziegel: 30 m. |
 
 ### Doppelgriff
 Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
@@ -90,6 +90,6 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | I | 300 | 2 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | II | 1.200 | 3 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
-| IV | 12.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.32 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.33 (`tools\docs.ps1`). Nicht von Hand ändern.

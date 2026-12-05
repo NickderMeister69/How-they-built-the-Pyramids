@@ -122,7 +122,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("tool_hammer") or event.is_action_pressed("hammer_b"):
 		set_tool(TOOL_HAMMER)
 	elif event.is_action_pressed("tool_whip"):
-		set_tool(TOOL_WHIP)
+		if world and world.state and not world.state.has_whip(player_name):
+			world.notify.emit("Eine Peitsche gibt es im Baumenü unter „Spaß und Chaos“.")
+		else:
+			set_tool(TOOL_WHIP)
 
 var _riding := false        # sitzt in einer Sänfte (für Pose und Aussteigen)
 
@@ -146,9 +149,10 @@ func _physics_process(delta: float) -> void:
 		inp = Vector2.ZERO
 		active = false
 	var mult := world.state.move_mult(player_name) if world and world.state else 1.0
-	var pushing := world != null and world.state != null and world.state.pushed_trolley(player_name) >= 0
+	var push_id := world.state.pushed_trolley(player_name) if world != null and world.state != null else -1
+	var pushing := push_id >= 0
 	if pushing:
-		mult *= Cfg.TROLLEY_SPEED_MULT
+		mult *= Cfg.TROLLEY_SPEED_MULT * float(MachineSim.level_value_of("karren", world.state.objects[push_id], "wheels"))
 	var speed := Cfg.WALK_SPEED * mult
 	if active and Input.is_action_pressed("sprint"):
 		speed *= Cfg.SPRINT_MULT

@@ -266,11 +266,13 @@ func _card(i: int, id: String) -> PanelContainer:
 		pb.max_value = int(p.unlock)
 		pb.value = world.state.placed_count
 		v.add_child(pb)
+	elif p.get("buy", false) and world.state.has_whip(world.local_player.player_name):
+		v.add_child(Ui.label("Du hast schon eine", 13, Color(0.6, 0.85, 0.5)))
 	elif p.get("unique", false) and owned > 0:
 		v.add_child(Ui.label("Bereits gebaut", 13, Color(0.6, 0.85, 0.5)))
 	else:
 		var price := Cfg.plan_price(id, owned)
-		var b := Ui.button(("WÄHLEN · %s pro Stück" % Ui.fmt(price)) if id in Cfg.BELT_KINDS else ("BAUEN %s" % Ui.fmt(price)), func(): _choose(id), 140)
+		var b := Ui.button(("WÄHLEN · %s pro Stück" % Ui.fmt(price)) if id in Cfg.BELT_KINDS else (("KAUFEN %s" if p.get("buy", false) else "BAUEN %s") % Ui.fmt(price)), func(): _choose(id), 140)
 		b.disabled = world.state.coins < price
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # 0.9.9: lange Preise umbrechen statt die Karte zu verbreitern
 		b.custom_minimum_size.x = 0
@@ -283,6 +285,10 @@ func _choose(id: String) -> void:
 	var p: Dictionary = Cfg.PLANS[id]
 	if world.state.placed_count < int(p.unlock) or (p.get("unique", false) and not p.get("tool", false) and int(world.state.plans_bought.get(id, 0)) > 0):
 		Sfx.play("error")
+		return
+	if p.get("buy", false):   # Werkzeug: sofort kaufen statt aufstellen
+		world.req_buy_plan.rpc_id(1, id)
+		close()
 		return
 	recent.erase(id)
 	recent.push_front(id)

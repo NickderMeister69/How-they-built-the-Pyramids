@@ -2,7 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
-## Stand (05.12.2026 – 0.9.32 fertig, wartet auf Commit)
+## Stand (05.12.2026 – 0.9.33 fertig, committet und gepusht)
+- 0.9.33: Preise nach vT (vT ist das neueste Video, 04.12.2026 – bei Widersprüchen gilt vT), Peitsche als Bauplan (jeder kauft seine eigene, Spielstand 9), Ziegelwagen 60 mit Upgrades Ladefläche/Räder. Logik 708/708, Netzwerk 199/199, EXE 199/199.
+- **Nächste Schritte (0.9.34):** Gebetsmatten an Monumenten mit betenden Shabti (BERICHT_vT 3.6), Shabti-Profil (Stimme, Umbenennen, „Arbeitet am … · 96 %“), Web-Funde prüfen (BERICHT_WEB/BERICHT_YT: Hantelbank-Schweißband, Tribok-Upgrades, Polierrad). Danach Prestige-Abrechnung, Goldziegel, Blasebalg heizt Goldschmelze, Händler-Mischpreise, Spielende. Je Version Hintergrund-Recherche (Sonnet, Browser Pflicht).
+
+## Stand (05.12.2026 – 0.9.32 fertig, committet und gepusht)
 - 0.9.32 = Baumenü-Kartenreihenfolge nach Video vT (`Cfg.PLAN_ORDER`, `Cfg.plans_in`; Lehmhaufen jetzt unter „Transportieren“), F-Fenster (`PolierradMenu`) bei jedem Bauteil (ohne Upgrades „lässt sich nicht verbessern“), Goldschmelze Stufe-1-Preise 1.000/500, Topfblasebalg-Upgrades (Luftstrom, Reichweite; Grundreichweite 4 m). Protokoll 44. Logik 697/697, Netzwerk 197/197. Neue Web-Funde: `build\video_frames\web\BERICHT_WEB.md` und `BERICHT_YT.md` (Wagen-, Hantelbank-, Tribok-Upgrades; für 0.9.33 prüfen).
 - **Als Nächstes (0.9.33)**, aus `build\video_frames\vT\BERICHT_vT.md` Abschnitt 6: Preise (Tribok 1.000, Ausruhen-Karten, Ziegelbasar, Monumente Sphinx 3.000/Koloss), Gebetsmatten der Monumente mit betenden Shabti, Peitsche als Bauplan im Reiter Spaß, Wagen 60 statt Schubkarre 250, Shabti-Profil (Stimme, Umbenennen), Blasebalg heizt auch die Goldschmelze, Prestige-Abrechnung, Goldziegel-Mechanik. Reiter „Ton und Formen“ im Video nie geöffnet – Reihenfolge unbelegt. Web-Recherche `build\video_frames\web\BERICHT_WEB.md` vor Einbau gegen Video prüfen.
 
