@@ -327,7 +327,18 @@ func _run() -> void:
 		rng.seed = 3
 		if args.has("offers"):   # 0.9.17: bestimmte Karten zeigen, z. B. --offers segen_ra+zutat_sirup+schilflaeufer
 			world.state.forced_offers = Array(str(args.offers).split("+"))
+		if world.state.kai_id() < 0:   # 0.9.36: der Kai ist ein Bauplan
+			var kid := world.state.add_object("nilkai", WorldState.KAI_POS, 0.0)
+			world.ev_obj_add.rpc(kid, world.state.objects[kid], world.state.coins, world.state.plans_bought)
 		world.state.trader_tick(Cfg.TRADER_AWAY + 1.0, rng)
+		if args.has("order"):   # 0.9.36: erste Karte mit Waren annehmen → Lieferkarte im HUD
+			for i in (world.state.trader.offers as Array).size():
+				if not (world.state.trader.offers[i].need as Dictionary).is_empty():
+					world.state.trader.active = i
+					world.state.trader.t = Cfg.TRADER_ORDER_STAY
+					var k0: String = (world.state.trader.offers[i].need as Dictionary).keys()[0]
+					world.state.trader.got[k0] = int(world.state.trader.offers[i].need[k0]) / 3
+					break
 		world.ev_trader.rpc(world.state.trader)
 	if (args.has("finish") or args.has("ending")) and world.is_server():
 		# Pyramide bis auf die Spitze füllen (glasiert, Außenringe golden), Statistik für die Tafel

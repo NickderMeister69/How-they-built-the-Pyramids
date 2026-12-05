@@ -30,7 +30,7 @@ const FELL := Color(0.40, 0.37, 0.44)
 const PLANS := ["rack", "fan", "hopper", "lehmhaufen", "schlammrad", "tonschoepfer", "blasebalg", "brennofen", "sonnenobelisk",
 	"polierstein", "polierrad", "schreiberbank", "glasurofen", "druckpresse",
 	"siebschale", "goldtiegel", "goldtruhe", "wiegesieb",
-	"karren", "arbeitsposten", "crate", "lager", "rollsteig", "zahnradhand",
+	"karren", "arbeitsposten", "crate", "lager", "nilkai", "rollsteig", "zahnradhand",
 	"schilfband", "rampe", "splitter", "merger", "sortierer",
 	"welle", "getriebe", "handkurbel", "tretrad", "wellenaufsatz", "tempo", "wasserrad",
 	"ziegeltribok", "steinrampe", "geruest", "geruest_breit", "schlittenaufzug", "meissel",
@@ -242,6 +242,17 @@ func _draw() -> void:
 			for y: float in [5.0, 14.0]:
 				_line(Vector2(-24, y), Vector2(24, y), HOLZ_DUNKEL, 1.5)
 			_frame(-24, -4, 48, 28, HOLZ_DUNKEL)
+		"nilkai":   # Steg über dem Wasser mit Pfählen, Krug und Sack
+			_box(-31, 12, 62, 14, Color(WASSER, 0.85))
+			for x: float in [-24.0, -6.0, 12.0, 26.0]:
+				_box(x, 2, 4, 20, HOLZ_DUNKEL)
+			_box(-30, -2, 60, 6, HOLZ)
+			for x: float in [-18.0, -6.0, 6.0, 18.0]:
+				_line(Vector2(x, -2), Vector2(x, 4), HOLZ_DUNKEL, 1)
+			_ellipse(-14, -10, 6, 8, TON)
+			_box(-17, -20, 6, 3, TON.darkened(0.2))
+			_ellipse(8, -8, 9, 6, TUCH)
+			_line(Vector2(8, -14), Vector2(8, -10), SCHILF, 2)
 		"lager":
 			_box(-26, -8, 52, 32, HOLZ)
 			_poly([Vector2(-31, -6), Vector2(0, -27), Vector2(31, -6)], HOLZ_DUNKEL)

@@ -1,6 +1,25 @@
 # Entwicklungsstand
 
-**Version 0.9.35 · 05.12.2026 · Shabti-Markt nach Video**
+**Version 0.9.36 · 05.12.2026 · Nil-Kai als Bauplan, HUD-Lieferkarte, Ventilator-Kegel**
+
+## Neu in 0.9.36 (getestet)
+- **Nil-Kai ist ein Bauplan** im Reiter Transport: 1.500 Münzen, frei ab 2.000 Ziegeln [V vI 0:46:42, Toast vI 0:44:10].
+  - Nur einer pro Team [A, mehrere nicht belegt]; nur direkt am Flussufer (höchstens 3 m, [A]); der Steg zeigt immer aufs Wasser.
+  - Neue Welten haben keinen Kai mehr. Alte Spielstände behalten ihren Kai, er zählt als gebaut.
+  - Wird der Kai abgerissen, legt ein wartendes Boot ab und der Händler-Zähler beginnt neu.
+  - Eigenes Bild im Baumenü.
+  - Abweichung: Im Original lässt sich der Kai mit dem Hammer versetzen („B Move“); bei uns nur abreißen und neu bauen [offen].
+- **Händlerkarte annehmen** verlängert die Abfahrt auf mindestens 6:00 [V/B vT 0:39:12–16].
+- **HUD-Lieferkarte** rechts oben unter Münzen/Schatten: „LIEFERUNG · Kartenname“, Countdown, „<Händler> wartet am Nil-Kai“, „N bezahlt“, je Ware „x / y …“ mit orangem Balken [V vT 0:39:17].
+- **Fehler behoben:** Der Abfahrts-Countdown des Händlers lief beim Gast nicht mit.
+- **Ventilator-Vorschau:** Luftkegel als Kreissektor am Boden (weiße Fläche, hell-bläuliche Umrandung, Scheibe am Fuß), auch für gebaute Ventilatoren, solange man einen Ventilator oder ein Formgestell plant [V v5 0:16:04]. Kegelwinkel ±60° als `Cfg.FAN_CONE_DOT` [A] (das Bild wirkt eher wie ±45°, nicht messbar).
+- **Shabti-Markt:** Vor 400 Ziegeln hängt ein Faltvorhang hinter der Theke mit „ÖFFNET BEI 400 ZIEGELN / x / 400“ und leeren Podesten [V vG 0:07:24]. Verkaufter Platz: schräges cremefarbenes Brett mit „VERKAUFT“ in Rot und dem Käufernamen [V v2 0:10:27].
+- Protokoll 47 → 48, SAVE_VERSION bleibt 9. Logik 740/740, Netzwerk 209/209 (Hash 2683830470, fails=0).
+- **Neu offen:**
+  - Kai mit dem Hammer versetzen („B Move“).
+  - Ventilator-Kegel auch beim Tragen einer Form.
+  - HUD-Lieferkarte bei Fristende/fertig (Farben nicht belegt).
+  - Weitere Punkte: nicht durchgesehene Abschnitte in `build/video_frames/0935/BERICHT_0935.md`.
 
 ## Neu in 0.9.35 (getestet)
 - **Shabti-Markt in der Welt** (VIDEO_DETAILS Abschnitt 2):
@@ -16,11 +35,7 @@
 - **Umbenennen** im Profil, höchstens 16 Zeichen [A].
 - Neue Spielstandfelder `shabti_bought` und `gong_n` mit Standardwerten. SAVE_VERSION bleibt 9.
 - Protokoll 46 → 47. Logik 733/733, Netzwerk 205/205 (Hash 3628569426, fails=0).
-- **Offen für 0.9.36** (Bericht `build/video_frames/0935/BERICHT_0935.md`):
-  - Nil-Kai als Bauplan 1.500, frei ab **2.000** Ziegeln [V, Korrektur zu VIDEO_DETAILS].
-  - HUD-Lieferkarte.
-  - Kreissektor der Ventilator-Vorschau am Boden.
-  - Markt-Feinschliff: Vorhang „Öffnet bei 400 Ziegeln“ vor der Freischaltung, schräges Brett am verkauften Platz, Profilzeile „gekauft von X für N“.
+- **Offen für 0.9.36** (erledigt in 0.9.36; die Profilzeile „#N · von X für N Münzen“ gab es schon seit 0.9.35): Nil-Kai als Bauplan, HUD-Lieferkarte, Ventilator-Kegel, Markt-Vorhang und verkauftes Brett.
 
 ## Neu in 0.9.34 (getestet)
 - **Gesamtdatei `docs/VIDEO_DETAILS.md`:** Platzierung, Shabti-Markt, Ziegelbasar, Nil-Kai, Gebetsmatten, Startlayout – jeweils mit Beleg und Abgleich „bei uns / Status“. Grundlage sind drei neue Videoauswertungen (`build/video_frames/platzierung/`, `build/video_frames/markt/`).

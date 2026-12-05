@@ -1066,6 +1066,12 @@ func _build_market() -> void:
 	_mk_timer.modulate = Color(1, 0.95, 0.8)
 	_mk_timer.position = Vector3(0, 4.05, -0.55)
 	add_child(_mk_timer)
+	# 0.9.36: Faltvorhang hinter der Theke, solange der Markt zu ist [V vG 0:07:24]; Falten aus schmalen Bahnen
+	_mk_curtain = Node3D.new()
+	add_child(_mk_curtain)
+	_part(Vector3(4.2, 0.08, 0.08), Vector3(0, 2.95, -0.3), WOOD_DARK, _mk_curtain)
+	for i in 14:
+		_part(Vector3(0.3, 1.8, 0.04), Vector3(-1.95 + i * 0.3, 2.0, -0.3 + (0.04 if i % 2 == 0 else -0.04)), Color(0.93, 0.88, 0.76) if i % 2 == 0 else Color(0.85, 0.79, 0.66), _mk_curtain)
 	# Gong: Holzrahmen mit hängender Bronzescheibe
 	for gx in [MARKET_GONG_X - 0.45, MARKET_GONG_X + 0.45]:
 		_part(Vector3(0.08, 1.3, 0.08), Vector3(gx, 1.75, 0.6), WOOD_DARK)
@@ -1091,6 +1097,7 @@ const MARKET_GONG_X := 2.75
 var _mk_labels: Array[Label3D] = []
 var _mk_figs := []
 var _mk_timer: Label3D
+var _mk_curtain: Node3D
 var _mk_gong: Node3D
 var _mk_sig := ""
 
@@ -1106,7 +1113,8 @@ func market_slot(world_pos: Vector3) -> int:
 
 ## Figuren und Schilder nach den Angeboten [V: Name in Materialfarbe, „MATERIAL · Preis“, Eigenschaften +/−]
 func market_refresh(ws: WorldState) -> void:
-	var sig := str(ws.offers)
+	var shut := ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK   # vor der Öffnung leere Podeste [V vG 0:07:24]
+	var sig := str(ws.offers) + str(shut)
 	if sig == _mk_sig:
 		return
 	_mk_sig = sig
@@ -1115,14 +1123,31 @@ func market_refresh(ws: WorldState) -> void:
 			_mk_figs[i].queue_free()
 			_mk_figs[i] = null
 		var lb: Label3D = _mk_labels[i]
-		if i >= ws.offers.size():
+		if shut or i >= ws.offers.size():
 			lb.text = ""
 			continue
 		var o: Dictionary = ws.offers[i]
 		var col: Color = Cfg.SHABTI_TIER_COLORS[int(o.tier)]
 		if ShabtiSim.is_sold(o):
-			lb.text = "verkauft\n%s · an %s" % [o.name, o.by]
-			lb.modulate = Color(0.8, 0.78, 0.72)
+			# 0.9.36: schräges cremefarbenes Brett mit „VERKAUFT“ in Rot und dem Käufer [V v2 0:10:27]
+			lb.text = ""
+			var board := Node3D.new()
+			board.position = Vector3(MARKET_SLOT_X[i], 1.75, 0.6)
+			board.rotation = Vector3(0, 0, 0.12)
+			add_child(board)
+			_part(Vector3(0.95, 0.55, 0.05), Vector3.ZERO, Color(0.92, 0.86, 0.70), board)
+			_part(Vector3(0.06, 0.45, 0.06), Vector3(0, -0.45, 0), WOOD_DARK, board)
+			var sl := Label3D.new()
+			sl.text = "VERKAUFT\n%s" % o.by
+			sl.font_size = 40
+			sl.pixel_size = 0.004
+			sl.outline_size = 6
+			sl.modulate = Color(0.78, 0.10, 0.08)
+			sl.outline_modulate = Color(0.95, 0.9, 0.78)
+			sl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			sl.no_depth_test = true
+			board.add_child(sl)
+			_mk_figs[i] = board   # wird beim nächsten Abgleich wie eine Figur entfernt
 			continue
 		var fig := ShabtiView.figure(col, 0.75)
 		fig.position = Vector3(MARKET_SLOT_X[i], 1.32, 0.6)
@@ -1450,7 +1475,9 @@ func _process(delta: float) -> void:
 	if _mk_timer and world and world.state:
 		# „Neue Gesichter in m:ss“ über dem Stand [V v2 0:09:57]
 		var ws := world.state
-		_mk_timer.text = ("Öffnet bei %s Ziegeln" % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK)) if ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK \
+		var shut := ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK
+		_mk_curtain.visible = shut
+		_mk_timer.text = ("ÖFFNET BEI %s ZIEGELN\n%s / %s" % [Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK), Ui.fmt(ws.placed_count), Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK)]) if shut \
 			else "Neue Gesichter in %s" % TraderMenu._mmss(maxf(0.0, Cfg.SHABTI_OFFER_REFRESH - ws.offer_t))
 		market_refresh(ws)
 	if _cat_head and world and world.state:

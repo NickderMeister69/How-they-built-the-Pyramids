@@ -88,6 +88,61 @@ func _show_model_ghost(w: World, o: Dictionary, pos: Vector3, rot: float, ok: bo
 	_model_ghost.rotation = Vector3(0, rot, 0)
 	(_model_mat as StandardMaterial3D).albedo_color = ok_color if ok else Color(1, 0.35, 0.3, 0.4)
 
+## 0.9.36: Luftkegel der Ventilatoren als Kreissektor am Boden, mit heller Scheibe am Fuß [V v5 0:16:04, 0:11:20].
+## extra = [[pos, rot], …] für den Ventilator in der Vorschau; gebaute Ventilatoren kommen immer dazu.
+var _cones: MeshInstance3D
+
+func _show_fan_cones(w: World, extra: Array) -> void:
+	if not is_instance_valid(_cones):
+		_cones = MeshInstance3D.new()
+		_cones.mesh = ImmediateMesh.new()
+		_cones.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.vertex_color_use_as_albedo = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_cones.material_override = m
+		w.add_child(_cones)
+	var fans := extra.duplicate()
+	for o in w.state.objects.values():
+		if o.type == "fan":
+			fans.append([o.pos, float(o.rot)])
+	var im := _cones.mesh as ImmediateMesh
+	im.clear_surfaces()
+	_cones.visible = not fans.is_empty()
+	if fans.is_empty():
+		return
+	var half := acos(Cfg.FAN_CONE_DOT)
+	const SEG := 16
+	var fill := Color(1, 1, 1, 0.10)
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for f in fans:
+		var c: Vector3 = (f[0] as Vector3) + Vector3(0, 0.06, 0)
+		for i in SEG:
+			for pair in [[Cfg.FAN_RANGE, half], [0.8, PI]]:   # Sektor, dann Scheibe am Fuß
+				var a0: float = f[1] - pair[1] + 2.0 * pair[1] * i / SEG
+				var a1: float = f[1] - pair[1] + 2.0 * pair[1] * (i + 1) / SEG
+				for v in [c, c + Vector3(sin(a0), 0, cos(a0)) * pair[0], c + Vector3(sin(a1), 0, cos(a1)) * pair[0]]:
+					im.surface_set_color(fill)
+					im.surface_add_vertex(v)
+	im.surface_end()
+	im.surface_begin(Mesh.PRIMITIVE_LINES)
+	var edge := Color(0.85, 0.93, 1.0, 0.85)
+	for f in fans:
+		var c: Vector3 = (f[0] as Vector3) + Vector3(0, 0.07, 0)
+		var pts := [c]
+		for i in SEG + 1:
+			var a: float = f[1] - half + 2.0 * half * i / SEG
+			pts.append(c + Vector3(sin(a), 0, cos(a)) * Cfg.FAN_RANGE)
+		pts.append(c)
+		for i in pts.size() - 1:
+			im.surface_set_color(edge)
+			im.surface_add_vertex(pts[i])
+			im.surface_set_color(edge)
+			im.surface_add_vertex(pts[i + 1])
+	im.surface_end()
+
 func on_tool_changed() -> void:
 	if player.tool != Player.TOOL_HAMMER:
 		build_plan = ""
@@ -264,6 +319,8 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		target_pos = hit.position
 	_build_ghost.visible = false
 	_hide_model_ghost()
+	if is_instance_valid(_cones):
+		_cones.visible = false
 	w.pyramid.show_ghost(-1, false)
 	if not (player.tool == Player.TOOL_HAMMER and is_belt_plan()):
 		w.belts.show_ghosts([], false)
@@ -540,7 +597,9 @@ func _update_build_ghost(w: World, hit: Dictionary) -> void:
 		why = "In der Teamkasse fehlen noch %s." % Ui.fmt(price - w.state.coins)
 	# Vorschau in voller Größe: grün = geht, rot = blockiert oder zu teuer [V v5 0:11:20, vS 1:18:52]
 	_show_model_ghost(w, WorldState.new_object_data(build_plan, Vector3.ZERO, 0.0), _build_pos, rot, why == "")
-	tip = {"title": "%s bauen · %s" % [str(plan.name), Ui.fmt(price)], "sub": why if why != "" else build_hint(w, build_plan, _build_pos, rot),
+	if build_plan in ["fan", "rack"]:
+		_show_fan_cones(w, [[_build_pos, rot]] if build_plan == "fan" else [])
+	tip ={"title": "%s bauen · %s" % [str(plan.name), Ui.fmt(price)], "sub": why if why != "" else build_hint(w, build_plan, _build_pos, rot),
 		"lines": [["Linksklick", "Bauen"], ["R", "Drehen"]] if why == "" else [["R", "Drehen"]]}
 
 ## Was das Gebäude an dieser Stelle bewirken würde [V v5 0:11:20 Form, 0:16:04 Ventilator, vS 1:19:04 Wurfgerät; Wortlaut eigen]
@@ -552,7 +611,7 @@ func build_hint(w: World, type: String, pos: Vector3, rot: float) -> String:
 			for o in w.state.objects.values():
 				var to: Vector3 = (o.pos as Vector3) - pos
 				to.y = 0
-				if o.type == "rack" and to.length() <= Cfg.FAN_RANGE and (to.length() < 0.5 or fwd.dot(to.normalized()) > 0.5):
+				if o.type == "rack" and to.length() <= Cfg.FAN_RANGE and (to.length() < 0.5 or fwd.dot(to.normalized()) > Cfg.FAN_CONE_DOT):
 					n += 1
 			return "Luftstrom +%d %% · %s m · erreicht %d %s" % [int(Cfg.FAN_DRY_BONUS * 100), PowerSim._n(Cfg.FAN_RANGE), n, "Formgestell" if n == 1 else "Formgestelle"]
 		"rack":

@@ -45,6 +45,14 @@ var _pack_panel: PanelContainer
 var _pack_count: Label
 var _pack_bar: ProgressBar
 var _pack_t := 0.0
+var _order_panel: PanelContainer
+var _order_box: VBoxContainer
+var _order_title: Label
+var _order_time: Label
+var _order_who: Label
+var _order_paid: Label
+var _order_rows := []    # [[Schlüssel, Label, ProgressBar], …] je verlangter Ware
+var _order_key := ""
 var _heat_vignette: ColorRect
 var _fade: ColorRect
 var _players_box: VBoxContainer
@@ -248,6 +256,34 @@ func _build_top() -> void:
 	sh.add_child(sicon)
 	_shade_label = Ui.label("IM SCHATTEN", 15)
 	sh.add_child(_shade_label)
+	# 0.9.36: Lieferkarte nach dem Annehmen beim Händler [V vT 0:39:17], unter Münzen und Schatten
+	_order_panel = PanelContainer.new()
+	var obox := Ui.dark_box(0.85)
+	obox.border_color = Color(0.95, 0.76, 0.25)
+	obox.border_width_top = 3
+	_order_panel.add_theme_stylebox_override("panel", obox)
+	_order_panel.custom_minimum_size = Vector2(220, 0)
+	right.add_child(_order_panel)
+	_order_box = VBoxContainer.new()
+	_order_box.add_theme_constant_override("separation", 2)
+	_order_panel.add_child(_order_box)
+	var oh := HBoxContainer.new()
+	_order_box.add_child(oh)
+	_order_title = Ui.label("", 12, Color(0.95, 0.76, 0.25))
+	_order_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_order_title.clip_text = true
+	oh.add_child(_order_title)
+	_order_time = Ui.label("", 18, Color.WHITE)
+	oh.add_child(_order_time)
+	var oh2 := HBoxContainer.new()
+	_order_box.add_child(oh2)
+	_order_who = Ui.label("", 12, Color(0.93, 0.87, 0.72))
+	_order_who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_order_who.clip_text = true
+	oh2.add_child(_order_who)
+	_order_paid = Ui.label("", 12, Color(0.95, 0.76, 0.25))
+	oh2.add_child(_order_paid)
+	_order_panel.visible = false
 	# „TO THE SUMMIT · 1 / 1“ [V v2 73:15]: wer schon oben steht, grün darunter
 	_summit_panel = _panel(right)
 	_summit_panel.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -455,6 +491,7 @@ func _process(_d: float) -> void:
 		_slots[i].modulate = Color(1.2, 1.1, 0.8) if lp.tool == i + 1 else Color(1, 1, 1, 0.75)
 	_update_tip(lp)
 	_update_item(lp)
+	_update_order()
 	_block_t -= _d
 	if _block_t <= 0.0:
 		_block_t = 0.5
@@ -471,6 +508,46 @@ func _process(_d: float) -> void:
 	_fade.color.a = clampf(lp.collapsed_t / 1.5, 0.0, 0.92) if lp.collapsed_t > 0.0 and lp.rested_t <= 0.0 else 0.0
 	if lp.camera:
 		lp.camera.rotation.z = sin(Time.get_ticks_msec() * 0.002) * 0.04 * hv
+
+## Lieferkarte: was beim Händler angenommen ist, Abfahrt, bezahlte Münzen und je Ware „x / y“ mit Balken [V vT 0:39:17, 0:39:23]
+func _update_order() -> void:
+	var t: Dictionary = world.state.trader
+	var a := int(t.active)
+	_order_panel.visible = bool(t.here) and a >= 0 and a < (t.offers as Array).size()
+	if not _order_panel.visible:
+		return
+	var offer: Dictionary = t.offers[a]
+	_order_title.text = "LIEFERUNG · %s" % Cfg.TRADER_CARDS[offer.id].name
+	_order_time.text = TraderMenu._mmss(float(t.t))
+	_order_who.text = "%s wartet am Nil-Kai" % str(t.name)
+	_order_paid.text = "%s bezahlt" % Ui.fmt(int(offer.coins))
+	var key := "%s|%s" % [str(offer.id), str(offer.need)]
+	if key != _order_key:
+		_order_key = key
+		for r in _order_rows:
+			r[1].queue_free()
+			r[2].queue_free()
+		_order_rows.clear()
+		for k in offer.need:
+			var l := Ui.label("", 14, Color.WHITE)
+			_order_box.add_child(l)
+			var pb := ProgressBar.new()
+			pb.show_percentage = false
+			pb.custom_minimum_size = Vector2(0, 5)
+			pb.add_theme_stylebox_override("fill", _flat(Color(0.95, 0.6, 0.15)))
+			pb.add_theme_stylebox_override("background", _flat(Color(0.12, 0.09, 0.07)))
+			_order_box.add_child(pb)
+			_order_rows.append([str(k), l, pb])
+	for r in _order_rows:
+		var need := int(offer.need[r[0]])
+		var got := int(t.got.get(r[0], 0))
+		r[1].text = "%s / %s" % [TraderMenu.need_amount(r[0], got), TraderMenu.need_text(r[0], need)]
+		r[2].value = 100.0 * got / maxf(1.0, need)
+
+static func _flat(c: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	return s
 
 func _update_tip(lp: Player) -> void:
 	var t: Dictionary = lp.interaction.tip if lp.interaction and menus_open == 0 else {}

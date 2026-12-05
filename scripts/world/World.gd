@@ -733,6 +733,10 @@ func place_spot(type: String, pos: Vector3, rot: float) -> Dictionary:
 	var why := placement_why(pos, type, type in ["arbeitsposten", "lager", "crate"], rot)
 	if why != "":
 		return {"err": why}
+	if type == "nilkai":
+		if not PowerSim.near_bank(pos, WorldState.KAI_BANK):
+			return {"err": "Der Nil-Kai gehört direkt ans Flussufer."}
+		rot = 0.0   # Steg zeigt immer aufs Wasser
 	if type == "wasserrad" and not PowerSim.near_bank(pos, 3.5):
 		return {"err": "Das Strömungsrad gehört direkt ans Flussufer."}
 	if type == "tonschoepfer" and not PowerSim.near_bank(pos, Cfg.TONSCHOEPFER_BANK):
@@ -1636,7 +1640,7 @@ func _tick_power(delta: float) -> void:
 		"arrive":
 			ev_trader.rpc(state.trader)
 			ev_feed.rpc("Ein Händler legt am Nil-Kai an – 4 Min. zum Handeln!")
-			ev_sfx.rpc("buy", WorldState.KAI_POS)
+			ev_sfx.rpc("buy", state.objects[state.kai_id()].pos)
 		"leave":
 			ev_trader.rpc(state.trader)
 			ev_feed.rpc("Das Händlerboot hat abgelegt. Nächster Händler in ca. 2 Minuten.")
@@ -2213,6 +2217,7 @@ func req_trade(idx: int, accept: bool) -> void:
 	state.coins -= int(offer.coins)
 	state.trader.active = idx
 	state.trader.got = {}
+	state.trader.t = maxf(float(state.trader.t), Cfg.TRADER_ORDER_STAY)   # das Boot wartet auf die Lieferung
 	ev_coins.rpc(state.coins)
 	ev_feed.rpc("%s nahm „%s“ an (-%s)" % [pname, Cfg.TRADER_CARDS[offer.id].name, Ui.fmt(int(offer.coins))])
 	_trader_check()
@@ -2367,6 +2372,8 @@ func _physics_process(delta: float) -> void:
 	if not is_server():
 		state.play_time += delta
 		state.offer_t += delta   # Markt-Countdown läuft beim Gast mit (ev_offers gleicht ab)
+		if bool(state.trader.here):   # Abfahrt läuft beim Gast mit (ev_trader gleicht ab)
+			state.trader.t = maxf(0.0, float(state.trader.t) - delta)
 		_interpolate_loose(delta)
 		BeltSim.tick(state, delta, false)
 		return

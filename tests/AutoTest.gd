@@ -838,7 +838,20 @@ func _gold_run() -> void:
 	check(float(world.state.objects[tg].heat) > 0.5, "Pusten heizt den Tiegel auf (%d %%), Client sieht es" % int(float(world.state.objects[tg].heat) * 100))
 
 func _trader_run() -> void:
-	world.req_chat.rpc_id(1, "TEST_TRADER")
+	# 0.9.36: der Kai ist ein Bauplan – erst bauen, nur direkt am Ufer
+	check(_first("nilkai") < 0, "Kein Nil-Kai von Anfang an")
+	world.req_chat.rpc_id(1, "TEST_TRADER")   # Münzen für den Kai
+	await wait(0.4)
+	var kp := WorldState.KAI_POS
+	await goto(kp + Vector3(0, 0.1, 6.0))
+	world.req_build.rpc_id(1, "nilkai", kp + Vector3(0, 0, 8.0), 0.0)
+	await wait(0.4)
+	check(_first("nilkai") < 0, "Nil-Kai weg vom Ufer abgelehnt")
+	var c0 := world.state.coins
+	world.req_build.rpc_id(1, "nilkai", kp, 0.0)
+	await wait(0.5)
+	check(_first("nilkai") >= 0 and world.state.coins == c0 - 1500, "Nil-Kai am Ufer gebaut (-1.500)")
+	world.req_chat.rpc_id(1, "TEST_TRADER")   # Händler sofort kommen lassen
 	for i in 20:
 		await wait(0.25)
 		if bool(world.state.trader.here):
@@ -859,6 +872,7 @@ func _trader_run() -> void:
 			io = i
 	world.req_trade.rpc_id(1, io, true)
 	await wait(0.5)
+	check(float(world.state.trader.t) > Cfg.TRADER_ORDER_STAY - 30.0, "Annehmen verlängert die Abfahrt auf etwa 6 Min. (Client %d s)" % int(world.state.trader.t))
 	var kai := _first("nilkai")
 	await goto((world.state.objects[kai].pos as Vector3) + Vector3(0, 0.1, 3.0))
 	world.req_kai_deliver.rpc_id(1, kai)

@@ -39,7 +39,7 @@ Status: ✅ = umgesetzt in der genannten Version, 🔜 = geplant, ⚪ = bewusst 
 | Vorschau in voller Größe: grün = frei, rot = blockiert | [V] v5 0:11:20, vS 1:18:52 | 0.9.34: grün statt blau. Die Vorschau nutzt jetzt denselben Weg wie der Server (`place_spot`): Einrasten, und Kisten/Lager dürfen auf die Pyramide. | ✅ 0.9.34 |
 | Tooltip „<Name> bauen · <Preis>“, R drehen | [V] v5 0:16:04 | „Wedelständer bauen · 40“, Linksklick Bauen, R Drehen | ✅ 0.9.34 |
 | Formgestell-Vorschau zeigt den Trockenfaktor an der Stelle | [V] v5 0:11:20 | „Hier trocknet es ×2 schneller“ / „Hier hilft nichts beim Trocknen“ | ✅ 0.9.34 |
-| Ventilator-Vorschau: „+100 % · 4,5 m · würde N Formen erreichen“, Kegel als Linie am Boden | [V] v5 0:16:04 | Text ✅, Reichweite 4,5 m statt 5 m. Kegel-Linie am Boden fehlt noch. | ✅ / 🔜 |
+| Ventilator-Vorschau: „+100 % · 4,5 m · würde N Formen erreichen“, Kegel als Linie am Boden | [V] v5 0:16:04 | Text ✅, Reichweite 4,5 m statt 5 m. Kegel als Kreissektor am Boden seit 0.9.36 umgesetzt (±60° [A]; beim Tragen einer Form noch offen). | ✅ |
 | Wurfgerät-Vorschau: Salvenreichweite | [V] vS 1:19:04 (104 m, ausgebaut); Web 63 m Grundwert [B] | „Wurfweite 30 m“ [A] | ⚪ Wert offen |
 | Meldung „etwas im Weg“ und „zu nah an der Pyramide“ | [V] vT 0:34:28, 0:52:30 | Eigene Begründungen: „Hier steht etwas im Weg.“, „Zu dicht an der Pyramide.“, „Hier fehlt fester Boden.“, „Das ist schon der Fluss.“ Vorher hieß es überall nur „Hier ist kein Platz.“ | ✅ 0.9.34 |
 | Bauplan bleibt nach dem Bauen aktiv; Monumente beenden ihn | [V] v5 0:16:08, [B] v2 0:29:26 | Schon so (`unique` → Plan endet) | ✅ |
@@ -84,7 +84,7 @@ Status: ✅ = umgesetzt in der genannten Version, 🔜 = geplant, ⚪ = bewusst 
 
 | Original | Beleg | Bei uns | Status |
 |---|---|---|---|
-| Kai ist ein Bauplan (1.500, Reiter Transportieren, frei bei 3.000), einer pro Welt, später gebaut | [V] vI 0:46:42, v3 | Start-Gebäude (kostenlos) | 🔜 als Bauplan, alte Welten behalten ihren Kai |
+| Kai ist ein Bauplan (1.500, Reiter Transportieren, frei bei 2.000 [V vI 0:44:10; früher irrtümlich 3.000]), einer pro Welt, später gebaut | [V] vI 0:46:42, vI 0:44:10, v3 | Start-Gebäude (kostenlos) | ✅ seit 0.9.36 als Bauplan, alte Welten behalten ihren Kai; Versetzen („B Move“) offen |
 | Plattform am Ufer mit Steg, Tisch, Waage, Säcken, Krügen | [V] vI 0:46:46 | eigenes Modell | ⚪ Aussehen eigen |
 | Ohne Boot: „nächster Händler in ca. 2 Minuten“, Fenster mit Hinweis | [V] v5 2:26:30 | ✅ 120 s | ✅ |
 | Ankunft: Meldung „Boot segelt den Nil hinauf“, Boot fährt sichtbar heran, Fenster schon offen („legt in 0:01 an“) | [V] vT 0:38:50–0:39:06 | Boot vorhanden | ✅ (prüfen) |

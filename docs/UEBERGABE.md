@@ -2,6 +2,12 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 – 0.9.36 fertig)
+- Nil-Kai ist Bauplan (1.500, frei ab 2.000, einer pro Team, nur am Ufer), Annehmen verlängert die Abfahrt auf mind. 6:00, HUD-Lieferkarte rechts oben, Gast-Countdown-Fehler behoben.
+- Ventilator-Vorschau mit Luftkegel (Kreissektor, `Cfg.FAN_CONE_DOT` ±60° [A]); Markt-Vorhang vor 400 Ziegeln und schräges „VERKAUFT“-Brett.
+- Version 0.9.36, Protokoll 48, SAVE_VERSION 9. Logik 740/740, Netzwerk 209/209 (Hash 2683830470, fails=0). Screenshots `v0936_vorhang/lieferung/kegel.png` geprüft. Build 0.9.36.0, EXE-Test 209/209, Hash 3376895883, fails=0. Committet und gepusht.
+- **Nächste Schritte:** offene Punkte aus `build\video_frames\0935\BERICHT_0935.md` („Nicht durchgesehene Abschnitte“) und DEVELOPMENT_STATUS „Neu offen“: Kai versetzen („B Move“), Kegel beim Tragen einer Form, HUD-Karte bei Fristende/fertig.
+
 ## Stand (05.12.2026 mittags – 0.9.35 fertig, committet und gepusht)
 - Screenshot geprüft. Die Schilder am Markt wuchsen in die Figuren; jetzt sind sie unten verankert, `no_depth_test`, y 2,5. Build 0.9.35.0, EXE-Test Hash 3025876958, fails=0.
 - Videobericht `build\video_frames\0935\BERICHT_0935.md` liegt vor. **Nächste Schritte 0.9.36:** Nil-Kai als Bauplan 1.500, frei ab **2.000** (nicht 3.000), HUD-Lieferkarte (Aufbau im Bericht B), Kreissektor der Ventilator-Vorschau (C), Markt-Feinschliff (Vorhang vor 400 Ziegeln, schräges Brett „verkauft“, Profilzeile „gekauft von X für N“).

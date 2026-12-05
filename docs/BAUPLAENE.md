@@ -24,6 +24,7 @@
 | Ziegelspeicher | 300 | +40 % | 1.000 | Großlager für 400 Ziegel, an Förderbänder anschließbar. |
 | Schiebeweg | 20 | +0 | 200 | Ein rollender Weg, der dich in Pfeilrichtung trägt. |
 | Greifarm | 1.800 | +200 | 3.800 | Greift per Wellenkraft fertige Ziegel aus den Formen vor sich. |
+| Nil-Kai | 1.500 | +0 | 2.000 | Anlegestelle am Ufer für das Händlerboot. |
 
 ## Förderbänder
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
@@ -108,4 +109,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.35 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.36 (`tools\docs.ps1`). Nicht von Hand ändern.

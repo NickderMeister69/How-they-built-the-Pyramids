@@ -183,7 +183,31 @@ func _initialize() -> void:
 	_video0929_tests()
 	_kiln0930_tests()
 	_storage0931_tests()
+	_kai0936_tests()
 	print("ERGEBNIS: %d Fehler" % fails)
+
+## 0.9.36: Nil-Kai als Bauplan; Abriss schickt das Boot weg; alter Spielstand zählt den Kai als gebaut
+func _kai0936_tests() -> void:
+	print("\n== Nil-Kai als Bauplan (0.9.36) ==")
+	var p: Dictionary = Cfg.PLANS.nilkai
+	check(int(p.cost) == 1500 and int(p.unlock) == 2000 and p.get("unique", false) and not p.get("hidden", false) and str(p.cat) == "transport",
+		"Kai: Bauplan 1.500 im Reiter Transport, frei bei 2.000, nur einer [V vI 0:46:42]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Kai 0.9.36")
+	ws.placed_count = Cfg.TRADER_UNLOCK
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "" and not bool(ws.trader.here), "Ohne Kai legt kein Händler an")
+	var kai := ws.add_object("nilkai", WorldState.KAI_POS, 0.0)
+	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "arrive", "Mit Kai legt ein Händler an")
+	ws.remove_object(kai)
+	check(ws.trader_tick(0.1, rng) == "leave" and not bool(ws.trader.here) and is_equal_approx(float(ws.trader.t), Cfg.TRADER_AWAY)
+		and (ws.trader.offers as Array).is_empty(), "Kai abgerissen: das Boot legt ab, der Zähler beginnt neu")
+	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "", "Ohne Kai bleibt es ruhig")
+	ws.add_object("nilkai", WorldState.KAI_POS, 0.0, true)   # wie der früher geschenkte Kai
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(int(back.plans_bought.get("nilkai", 0)) == 1, "Alter Spielstand: der vorhandene Kai zählt als gebaut (kein zweiter)")
+	check(Cfg.TRADER_ORDER_STAY >= 300.0 and Cfg.FAN_CONE_DOT > 0.0 and Cfg.FAN_CONE_DOT < 1.0, "Werte: Lieferzeit etwa 6 Min., Ventilator-Kegel")
 
 ## 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher
 func _storage0931_tests() -> void:
@@ -770,13 +794,13 @@ func _plan_icon_tests() -> void:
 			all_ok = false
 			print("  ohne Bild: ", id)
 	check(all_ok, "Bilder: jeder sichtbare Bauplan hat ein eigenes Bild")
-	check(PlanIcon.PLANS.size() == visible and visible == 63, "Bilder: 63 Baupläne mit eigenem Bild, keiner doppelt")
+	check(PlanIcon.PLANS.size() == visible and visible == 64, "Bilder: 64 Baupläne mit eigenem Bild, keiner doppelt")
 	var branch_ok := true
 	for id: String in PlanIcon.PLANS:
 		if not Cfg.PLANS.has(id) or src.find("\t\t\"%s\":" % id) < 0:
 			branch_ok = false
 	check(branch_ok, "Bilder: jeder Eintrag in PlanIcon.PLANS ist ein Bauplan und hat einen Zeichenzweig")
-	check(not PlanIcon.has_icon("tablett") and not PlanIcon.has_icon("nilkai"), "Bilder: versteckte Pläne haben kein Bild")
+	check(not PlanIcon.has_icon("tablett"), "Bilder: versteckte Pläne haben kein Bild")
 	var f := ThemeDB.fallback_font   # 0.9.16: lange Einzelwörter im Kartentitel werden kleiner statt im Wort umzubrechen
 	var fs_long := PlanIcon.title_size("Ziegelschubkarre", f, 134.0)
 	check(fs_long < 17 and fs_long >= 12, "Bilder: langer Kartentitel bekommt kleinere Schrift (%d)" % fs_long)
@@ -1824,11 +1848,8 @@ func _dredger_tests() -> void:
 func _trader_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Kai")
-	var kai := -1
-	for oid in ws.objects:
-		if ws.objects[oid].type == "nilkai":
-			kai = oid
-	check(kai >= 0, "Neue Welt hat einen Nil-Kai am Ufer")
+	check(ws.kai_id() < 0, "Neue Welt hat keinen Nil-Kai – er ist ein Bauplan (0.9.36)")
+	var kai := ws.add_object("nilkai", WorldState.KAI_POS, 0.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "" and not bool(ws.trader.here), "Vor %d Ziegeln kommt kein Händler" % Cfg.TRADER_UNLOCK)

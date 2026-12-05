@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.36)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 740/740 (neu `_kai0936_tests`: Kai-Bauplan, Freischaltung 2.000, nur einer, Uferregel, alte Spielstände, Abfahrt nach Annehmen, Kegelwinkel) |
+| 2-Instanzen-Netzwerktest | ✅ 209/209, HOST_HASH = CLIENT_HASH 2683830470, fails=0 (neu: Kai bauen, Ufer-Regel, Abfahrt nach Annehmen) |
+| Screenshot | ✅ `v0936_vorhang.png` (Markt-Vorhang; daraufhin Podeste vor der Öffnung geleert), `v0936_lieferung.png` (HUD-Lieferkarte), `v0936_kegel.png` (Ventilator-Kegel) |
+| Build + EXE-Netzwerktest | ✅ PyramidCoop.exe 0.9.36.0; 209/209, HOST_HASH = CLIENT_HASH 3376895883, fails=0 |
+
 ## Testbericht – 05.12.2026 (Version 0.9.35)
 
 | Test | Ergebnis |

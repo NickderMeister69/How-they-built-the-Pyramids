@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.35"
+const GAME_VERSION := "0.9.36"
 const SAVE_VERSION := 9
-const NET_PROTOCOL := 47   # 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 48   # 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -62,6 +62,7 @@ const DRY_TIME := 20.0              # [A]
 const BLOW_MULT := 3.0              # [A] Pusten (RMB) – "damit es schneller trocknet" [V]
 const FAN_DRY_BONUS := 1.0          # [V] "Standventilator +100 %"
 const FAN_RANGE := 4.5              # [V v5 0:16:04 „4.5 m“]
+const FAN_CONE_DOT := 0.5           # [A] Kegel ±60° (Bild v5 0:16:04 wirkt eher wie ±45°, nicht messbar)
 const HOPPER_CAP_G := 20000         # [V] „Schluckt 20 kg Ton“, Tooltip „Ton 5.8 / 20 kg“
 const LEHMHAUFEN_CAP_G := 40000     # [V] „Lagert 40 kg Ton“
 ## Tonschöpfer („Bagger“) [V v5 2:45–2:56, Upgrade-Menü 2:54:50]: gräbt Ton in seinen Trog und wirft ihn in nahe Formen und Tontrichter.
@@ -137,7 +138,8 @@ const HUT_SEATS := 3
 # --- Nil-Kai und Nilhändler [V v5 2:26–2:28] ------------------------------------------
 const TRADER_AWAY := 120.0           # [V] „Nächster Händler in ca. 2 Minuten“
 const TRADER_STAY := 240.0           # [V] „Ein Händler legt am Nil-Kai an – 4 Min. zum Handeln!“
-const TRADER_UNLOCK := 2000          # [A] ab so vielen Ziegeln kommen Händler
+const TRADER_UNLOCK := 2000          # [V vI 0:44:10] Kai-Bauplan frei bei 2.000; Händler kommen erst, wenn ein Kai steht
+const TRADER_ORDER_STAY := 360.0     # [V/B vT 0:39:12–16] Annehmen: Abfahrt von 3:29 auf etwa 6:00 verlängert
 const TRADER_NAMES := ["Händlerin Nebet", "Kapitän Huni"]   # [V]
 const TRADER_PRICE_VAR := 0.2        # [A] „Die Preise ändern sich bei jedem Besuch“ (±20 %)
 ## Karten: coins = Münzen beim Annehmen; need = Waren, die zum Kai gebracht werden müssen
@@ -526,9 +528,9 @@ const PLANS := {
 	"meissel": {"name": "Ziegelbrecher", "cat": "pyramide", "cost": 150, "step": 0, "unlock": 0, "unique": true, "tool": true,
 		"short": "Entfernt gesetzte Ziegel ohne Kosten – der Ziegel geht dabei verloren.",
 		"desc": "Einmal kaufen, dann mit dem Hammer auswählen: Linksklick auf einen Pyramidenziegel schlägt ihn heraus. Nur Ziegel, auf denen nichts liegt."},
-	# Eigene Ergänzung auf Spielerwunsch (nicht im Original belegt)
-	"nilkai": {"name": "Nil-Kai", "cat": "transport", "cost": 0, "step": 0, "unlock": 0, "unique": true, "hidden": true,
-		"short": "Hier legen die Händlerboote an.", "desc": "Anlegestelle am Nil: Alle paar Minuten kommt ein Händler mit drei Angeboten. Nimm eine Karte an und bring die Waren per Förderband oder von Hand zum Kai. Das Boot wartet nicht!"},
+	# 0.9.36: Bauplan 1.500, frei bei 2.000 Ziegeln [V vI 0:46:42, Toast vI 0:44:10]; nur einer [A, mehrere nicht belegt]
+	"nilkai": {"name": "Nil-Kai", "cat": "transport", "cost": 1500, "step": 0, "unlock": 2000, "unique": true,
+		"short": "Anlegestelle am Ufer für das Händlerboot.", "desc": "Ein Holzsteg direkt am Flussufer. Ab und zu legt ein Händler an und bringt seltene Waren fürs ganze Team: Baupläne, Segen, Zutaten, Schuhe und Handschuhe. E am Kai öffnet den Handel; manche Karten wollen Waren – bring sie per Förderband oder von Hand zum Kai. Das Boot wartet nicht! Nur einer pro Team."},
 	"sonnenobelisk": {"name": "Glutnadel", "cat": "ton", "cost": 600, "step": 200, "unlock": 0, "trader": true,
 		"short": "Formen bis 7 m entfernt trocknen 60 % schneller.",
 		"desc": "Eine schlanke, vergoldete Steinnadel, die Sonnenglut sammelt. Nur baubar, wenn ihr den Bauplan beim Nilhändler gekauft habt. Baupreis [A]."},

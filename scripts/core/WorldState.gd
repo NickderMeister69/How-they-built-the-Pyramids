@@ -77,11 +77,12 @@ func setup_new_world(name: String) -> void:
 	add_object("wasserkrug", Vector3(8.0, 0.0, CAMP_Z - 6.0), 0.0, true)
 	add_object("schabti_markt", MARKET_POS, -PI * 0.5, true)   # links neben dem Ziegelbasar
 	add_object("schattenhuette", HUT_POS, PI * 0.5, true)   # gratis von Anfang an, rechts neben dem Ziegelbasar
-	add_object("nilkai", KAI_POS, 0.0, true)                # Anlegestelle der Händlerboote
+	# Der Nil-Kai ist seit 0.9.36 ein Bauplan (1.500, frei bei 2.000) [V vI 0:46:42]
 
 const HUT_POS := Vector3(14.0, 0.0, CAMP_Z + 8.5)       # rechts neben dem Ziegelbasar (vom Lager aus)
 const MARKET_POS := Vector3(14.0, 0.0, CAMP_Z - 4.5)    # links neben dem Ziegelbasar
-const KAI_POS := Vector3(44.0, 0.0, -101.5)              # Nil-Kai am Ufer, rechts hinter den Lehmhaufen
+const KAI_POS := Vector3(44.0, 0.0, -101.5)              # früherer fester Platz des Nil-Kais (Migration, Tests)
+const KAI_BANK := 3.0                                    # [A] so nah muss der Kai am Ufer stehen
 
 func add_object(type: String, pos: Vector3, rot: float, starter := false) -> int:
 	var id := new_id()
@@ -731,10 +732,12 @@ func plan_available(id: String) -> bool:
 
 ## Server: Händler kommt und geht. Gibt "arrive"/"leave"/"" zurück.
 func trader_tick(dt: float, rng: RandomNumberGenerator) -> String:
-	var has_kai := false
-	for oid in objects:
-		has_kai = has_kai or objects[oid].type == "nilkai"
-	if not has_kai or placed_count < Cfg.TRADER_UNLOCK:
+	if kai_id() < 0:
+		# Kai abgerissen: ein wartendes Boot legt ab, der Zähler beginnt neu
+		var was_here := bool(trader.here)
+		trader.merge({"here": false, "t": Cfg.TRADER_AWAY, "offers": [], "active": -1, "got": {}}, true)
+		return "leave" if was_here else ""
+	if placed_count < Cfg.TRADER_UNLOCK:
 		return ""
 	trader.t = float(trader.t) - dt
 	if float(trader.t) > 0.0:
@@ -1092,7 +1095,7 @@ func fan_rate_at(pos: Vector3) -> float:
 				if to.length() > (float(MachineSim.level_value_of("blasebalg", o, "cone")) if o.type == "blasebalg" else Cfg.FAN_RANGE):
 					continue
 				var fwd := Vector3(sin(o.rot), 0, cos(o.rot))
-				if to.length() < 0.5 or fwd.dot(to.normalized()) > 0.5:
+				if to.length() < 0.5 or fwd.dot(to.normalized()) > Cfg.FAN_CONE_DOT:
 					if o.type == "fan":
 						bonuses.append(Cfg.FAN_DRY_BONUS)
 					else:
@@ -1557,6 +1560,9 @@ static func from_dict(d: Dictionary) -> WorldState:
 			t.r = float(t.r)
 		ws.shafts[int(k)] = t
 	ws.rebuild_caches()
+	# 0.9.36: der früher geschenkte Kai zählt als gebaut, sonst ginge ein zweiter
+	if ws.kai_id() >= 0 and int(ws.plans_bought.get("nilkai", 0)) == 0:
+		ws.plans_bought["nilkai"] = 1
 	PowerSim.solve(ws)
 	return ws
 
