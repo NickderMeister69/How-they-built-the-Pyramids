@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.44"
-const SAVE_VERSION := 10
-const NET_PROTOCOL := 55   # 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const GAME_VERSION := "0.9.45"
+const SAVE_VERSION := 11
+const NET_PROTOCOL := 56   # 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -823,7 +823,9 @@ const PRESSE_SPEED_COST := [2500, 8000]               # [V]
 const PRESSE_PLATE := [0.85, 0.90, 0.95]              # schlechteste Qualität der Prägeplatte [V 85 → 90; A 95]
 const PRESSE_PLATE_COST := [2000, 6000]               # [V 2.000, A]
 const CARVE_HAND_QUALITY := 0.9                       # [A] Shabti an der Schreiberbank (Durchschnitt im Video 93)
-const CARVE_MIN_TIME := 8.0                           # [A] Server: 100 % Schnitzqualität frühestens nach so vielen Sekunden (im Video ca. 28 s [B])
+const CARVE_IN := 6                                   # [V v2 0:57:10 „in-tray 4/6“] Eingangsfach der Ritzbank
+const CARVE_OUT := 6                                  # [V v2 0:57:58 „Out-tray 1 / 6 carved“] Ausgangsfach
+const CARVE_MIN_TIME := 8.0                          # [A] Server: 100 % Schnitzqualität frühestens nach so vielen Sekunden (im Video ca. 28 s [B])
 # Monument-Qualität je Ziegelsorte [V Obelisk: poliert 34/25, glasiert 60/25, golden 279/25; geschnitzt A]
 const MONUMENT_QUALITY := {1: 1.0, 2: 1.36, 3: 2.4, 4: 11.16, 5: 1.8}
 # --- Gold [V v5 1:47–2:20, 3:01] ------------------------------------------------------

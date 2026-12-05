@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 – 0.9.45)
+- 0.9.45: Ritzbank mit Ein- und Ausgangsfach je 6 [V] (`inp`/`out`, `WorldState.carve_piece/carve_accepts`), Spielstand 11, Protokoll 56. Logik 841/841, Netzwerk 217/217, EXE 217/217. Committet und gepusht.
+- **Nächster Schritt:** übrige offene Aufgaben in `DEVELOPMENT_STATUS.md` brauchen fast alle neue Videobelege (Shabti-Schnitzqualität, Formen auf Bändern, Goldsplitter auf Bändern, Händlerpreise mit Fortschritt). Vorschlag: Videoauswertung (Agent `video-auswertung`) gezielt auf diese Punkte.
+
 ## Stand (05.12.2026 – 0.9.44)
 - 0.9.44: Schnitz-Minispiel an der Ritzbank (E öffnet, Vorlage mit gedrückter Maustaste nachfahren, Mausrad Meißel, Enter fertig, E/Esc Stand bleibt). Logik `scripts/core/CarveGlyph.gd`, Fenster `scripts/ui/CarveGame.gd`, Server `req_carve_begin`/`req_carve` (Qualität ≤ Zeit/8 s). Protokoll 55, Logik 836/836, Netzwerk 215/215.
 - **Nächster Schritt:** offen laut `DEVELOPMENT_STATUS.md` → „Offene Aufgaben“. Zum Schnitzen bleibt [A]: Shabti-Qualität (fest 90 %), Ein-/Ausgangsfach 6 an der Ritzbank.

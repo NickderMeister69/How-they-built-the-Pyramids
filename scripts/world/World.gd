@@ -1028,13 +1028,20 @@ func req_polish_put(oid: int) -> void:
 		_send_obj(oid)
 		ev_sfx.rpc("thud", o.pos)
 		return
-	if int(o.brick) != 0:
+	# Ritzbank: alle passenden Ziegel aus der Hand ins Eingangsfach [V „Put 4 bricks in (in-tray 4/6)“]
+	var hand: Array = p.stack
+	var k := 0
+	while not hand.is_empty() and WorldState.carve_accepts(o, int(hand[-1])):
+		(o.inp as Array).append(hand.pop_back())
+		k += 1
+	if k == 0:
+		if hand.is_empty():
+			ev_toast.rpc_id(s, "Du trägst keinen Ziegel.")
+		elif (o.inp as Array).size() >= Cfg.CARVE_IN:
+			ev_toast.rpc_id(s, "Die Ritzbank ist voll.")
+		else:
+			ev_toast.rpc_id(s, "Der Ziegel ist schon geschnitzt." if Cfg.is_carved(int(hand[-1])) else "Ton lässt sich nicht schnitzen.")
 		return
-	if (p.stack as Array).is_empty() or int((p.stack as Array)[-1]) == Cfg.MAT_CLAY or Cfg.is_carved(int((p.stack as Array)[-1])):
-		ev_toast.rpc_id(s, "Der Ziegel ist schon geschnitzt." if not (p.stack as Array).is_empty() else "Du trägst keinen Ziegel.")
-		return
-	o.brick = (p.stack as Array).pop_back()
-	o.progress = 0.0
 	_send_inv(pname)
 	_send_obj(oid)
 	ev_sfx.rpc("thud", o.pos)
@@ -1069,8 +1076,9 @@ func req_carve_begin(oid: int) -> void:
 	if name_of(s) == "" or o.type != "schreiberbank" or not _near(s, o.pos):
 		return
 	var st: Array = _carve_start.get(s, [])
-	if st.is_empty() or int(st[0]) != oid or int(st[2]) != int(o.brick):
-		_carve_start[s] = [oid, state.play_time, int(o.brick)]
+	var piece := WorldState.carve_piece(o)
+	if st.is_empty() or int(st[0]) != oid or int(st[2]) != piece:
+		_carve_start[s] = [oid, state.play_time, piece]
 
 @rpc("any_peer", "call_local", "reliable")
 func req_carve(oid: int, q: float) -> void:
@@ -1080,10 +1088,13 @@ func req_carve(oid: int, q: float) -> void:
 	var o: Dictionary = state.objects[oid]
 	var st: Array = _carve_start.get(s, [])
 	if name_of(s) == "" or o.type != "schreiberbank" or not _near(s, o.pos) or st.is_empty() or int(st[0]) != oid \
-			or int(st[2]) != int(o.brick):
+			or int(st[2]) != WorldState.carve_piece(o):
 		return
 	q = minf(clampf(q, 0.0, 1.0), (state.play_time - float(st[1])) / Cfg.CARVE_MIN_TIME)
-	if q < 0.05 or not state.carve_brick(oid, q):
+	if q < 0.05:
+		return
+	if not state.carve_brick(oid, q):
+		ev_toast.rpc_id(s, "Das Ausgangsfach ist voll – erst Ziegel nehmen.")
 		return
 	_carve_start.erase(s)
 	_send_obj(oid)
@@ -1116,14 +1127,16 @@ func req_polish_take(oid: int) -> void:
 		_send_inv(pname)
 		_send_obj(oid)
 		return
-	if int(o.brick) == 0:
+	# Ritzbank: einen Ziegel nehmen [V „Take 1 brick“] – geschnitzte zuerst, sonst den hintersten aus dem Eingangsfach
+	var tray: Array = o.out if not (o.out as Array).is_empty() else o.inp
+	if tray.is_empty():
 		return
 	if (p.stack as Array).size() >= state.stack_cap(pname):
 		ev_toast.rpc_id(s, "Du kannst nicht mehr tragen.")
 		return
-	(p.stack as Array).append(int(o.brick))
-	o.brick = 0
-	o.progress = 0.0
+	(p.stack as Array).append(int(tray.pop_back()))
+	if (o.inp as Array).is_empty():
+		o.progress = 0.0
 	_send_inv(pname)
 	_send_obj(oid)
 

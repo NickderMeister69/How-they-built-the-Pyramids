@@ -257,7 +257,8 @@ func _run() -> void:
 			PowerSim.add_piece(ws, BeltSim.key(20, j, 0), "welle", 0)
 		ws.objects[kur].crank_until = 99999.0
 		var bank := ws.add_object("schreiberbank", BeltSim.tile_center(ws, BeltSim.key(24, -30, 0)), 0.0)
-		ws.objects[bank].brick = 1
+		ws.objects[bank].inp = [1, 1, 1]
+		ws.objects[bank].out = [Cfg.carved_mat(Cfg.MAT_PLAIN, 0.9)]
 		ws.objects[bank].progress = 0.4
 		ws.rebuild_caches()
 		PowerSim.solve(ws)
@@ -507,7 +508,7 @@ func _run() -> void:
 			if world.state.objects.has(oid) and world.state.objects[oid].type != want and world.is_server():   # 0.9.33: fehlt das Ziel, aufstellen
 				oid = world.state.add_object(want, world.local_player.global_position + Vector3(0, 0, -4), 0.0)
 				if want == "schreiberbank":
-					world.state.objects[oid].brick = Cfg.MAT_GOLD
+					world.state.objects[oid].inp = [Cfg.MAT_GOLD]
 				world._apply_full_state()
 		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
 			oid = world.state.shabti.keys()[0]

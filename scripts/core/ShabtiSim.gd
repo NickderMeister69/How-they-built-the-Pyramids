@@ -895,38 +895,33 @@ static func _job_polierstein(ws: WorldState, sid: int, sh: Dictionary, oid: int,
 
 static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: Dictionary, dt: float, ev: Array) -> void:
 	if not _move(ws, sh, o.pos, dt):
-		sh.status = "Läuft zum Polierstein"
+		sh.status = "Läuft zur Ritzbank"
 		return
+	# Ritzbank (0.9.45): Ausgangsfach in die Kiste leeren, sonst schnitzen, sonst Lehmziegel holen [A Reihenfolge]
 	var crate := _nearest(ws, sh.pos, o.pos, STORES, func(_c): return true)
-	var b := int(o.brick)
-	match 0 if b == 0 else (-1 if Cfg.is_carved(b) else Cfg.MAT_PLAIN):
-		Cfg.MAT_PLAIN:
-			var m := 0.6 * work_mult(ws, sid) * trait_mult(sh, str(o.type)) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
-			ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
-			sh.status = "%s (%d %%)" % ["Schnitzt" if o.type == "schreiberbank" else "Poliert", int(float(o.progress) * 100)]
-			sh.act = "bow"
-			ev.append(["obj", oid])
-		0:
-			if crate < 0:
-				sh.status = "Keine Ziegelkiste in der Nähe für Nachschub"
-				return
-			var bricks: Array = ws.objects[crate].bricks
-			var idx := bricks.rfind(Cfg.MAT_PLAIN)
-			if idx < 0:
-				sh.status = "Wartet auf Lehmziegel in der Kiste"
-				return
-			bricks.remove_at(idx)
-			o.brick = Cfg.MAT_PLAIN
-			o.progress = 0.0
-			ev.append(["obj", oid])
-			ev.append(["obj", crate])
-		_:
-			if crate < 0 or not _store_free(ws.objects[crate]):
-				sh.status = "Kiste voll oder fehlt – polierter Ziegel liegt bereit"
-				return
-			(ws.objects[crate].bricks as Array).append(int(o.brick))
-			work_done(ws, sh, ev, sid)
-			o.brick = 0
-			o.progress = 0.0
-			ev.append(["obj", oid])
-			ev.append(["obj", crate])
+	var out: Array = o.out
+	if not out.is_empty() and crate >= 0 and _store_free(ws.objects[crate]):
+		(ws.objects[crate].bricks as Array).append(out.pop_back())
+		work_done(ws, sh, ev, sid)
+		ev.append(["obj", oid])
+		ev.append(["obj", crate])
+	elif WorldState.carve_piece(o) != 0 and out.size() < Cfg.CARVE_OUT:
+		var m := 0.6 * work_mult(ws, sid) * trait_mult(sh, str(o.type)) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
+		ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
+		sh.status = "Schnitzt (%d %%)" % int(float(o.progress) * 100)
+		sh.act = "bow"
+		ev.append(["obj", oid])
+	elif not out.is_empty():
+		sh.status = "Kiste voll oder fehlt – Ausgangsfach ist voll"
+	elif crate < 0:
+		sh.status = "Keine Ziegelkiste in der Nähe für Nachschub"
+	else:
+		var bricks: Array = ws.objects[crate].bricks
+		var idx := bricks.rfind(Cfg.MAT_PLAIN)
+		if idx < 0:
+			sh.status = "Wartet auf Lehmziegel in der Kiste"
+			return
+		bricks.remove_at(idx)
+		(o.inp as Array).append(Cfg.MAT_PLAIN)
+		ev.append(["obj", oid])
+		ev.append(["obj", crate])

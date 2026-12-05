@@ -221,16 +221,24 @@ func _client_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_CARVE")
 	await wait(0.6)
 	var rb := _first("schreiberbank")
-	check(rb >= 0 and int(world.state.objects[rb].brick) == Cfg.MAT_GOLD, "Ritzbank mit goldenem Ziegel steht")
+	check(rb >= 0 and world.state.objects[rb].inp == [Cfg.MAT_GOLD], "Ritzbank mit goldenem Ziegel steht")
 	await goto((world.state.objects[rb].pos as Vector3) + Vector3(0, 0.1, 2.4))
+	# 0.9.45: alle 4 polierten aus der Hand ins Eingangsfach, dann einzeln zurücknehmen
+	world.req_polish_put.rpc_id(1, rb)
+	await wait(0.4)
+	check((world.state.objects[rb].inp as Array).size() == 5 and (inv().stack as Array).is_empty(), "Ritzbank: 4 Ziegel auf einmal ins Eingangsfach (5 / 6)")
+	for i in 4:
+		world.req_polish_take.rpc_id(1, rb)
+	await wait(0.5)
+	check((inv().stack as Array).size() == 4 and world.state.objects[rb].inp == [Cfg.MAT_GOLD], "Ritzbank: 4 Ziegel einzeln zurückgenommen, der vorderste bleibt")
 	world.req_carve.rpc_id(1, rb, 1.0)
 	await wait(0.4)
-	check(int(world.state.objects[rb].brick) == Cfg.MAT_GOLD, "Ohne Beginn nimmt der Server kein Schnitzergebnis an")
+	check(world.state.objects[rb].inp == [Cfg.MAT_GOLD], "Ohne Beginn nimmt der Server kein Schnitzergebnis an")
 	world.req_carve_begin.rpc_id(1, rb)
 	await wait(2.0)
 	world.req_carve.rpc_id(1, rb, 1.0)
 	await wait(0.4)
-	var cb := int(world.state.objects[rb].brick)
+	var cb := int((world.state.objects[rb].out as Array).back()) if not (world.state.objects[rb].out as Array).is_empty() else 0
 	check(Cfg.is_carved(cb) and Cfg.base_of(cb) == Cfg.MAT_GOLD and Cfg.carve_quality(cb) <= 0.4,
 		"Server begrenzt die Schnitzqualität nach der Zeit (%d %% nach gut 2 s)" % int(Cfg.carve_quality(cb) * 100.0))
 	# Königlicher Karren
@@ -343,7 +351,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 				world._send_inv(sender)
 	elif text == "TEST_CARVE":
 		var rb := world.state.add_object("schreiberbank", Vector3(34, 0, -92), 0.0)
-		world.state.objects[rb].brick = Cfg.MAT_GOLD
+		world.state.objects[rb].inp = [Cfg.MAT_GOLD]
 		world.ev_obj_add.rpc(rb, world.state.objects[rb], world.state.coins, world.state.plans_bought)
 	elif text == "TEST_PWORKER":
 		# freien Shabti an den Polierstein stellen (Arbeitsplatz und Blickrichtung kommen vom Server)

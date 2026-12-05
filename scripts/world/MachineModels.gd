@@ -220,9 +220,10 @@ static func apply(v: WorldObjectView) -> void:
 	if v.type == "glasurofen" and v._smoke:
 		v._smoke.emitting = (d.inp as Array).size() > 0
 	if v.type == "schreiberbank":
-		v._polish_brick.visible = int(v.data.brick) != 0
-		if int(v.data.brick) != 0:
-			v._polish_brick.material_override = WorldBuilder.brick_material(int(v.data.brick))
+		var pb := WorldState.carve_piece(v.data)
+		v._polish_brick.visible = pb != 0
+		if pb != 0:
+			v._polish_brick.material_override = WorldBuilder.brick_material(pb)
 		return
 	var root: Node3D = v.get_node("Stacks")
 	for c in root.get_children():
@@ -288,18 +289,28 @@ static func tip(v: WorldObjectView, ws: WorldState, t: Dictionary, tool: int, st
 			t.lines.append(["F", _upgrade_key(v, ws)])
 			return
 	if v.type == "schreiberbank":
-		var b := int(d.brick)
-		if b == 0:
-			t.sub = "Leer · nimmt jede Ziegelart"
-			if tool == Player.TOOL_HANDS and stack.size() > 0:
-				t.lines.append(["Linksklick", "Ziegel auflegen"])
-		elif not Cfg.is_carved(b):
-			t.sub = "%s · Schnitzen %d %%" % [Cfg.mat_name(b).capitalize(), int(float(d.progress) * 100)]
-			t.lines.append(["E", "Schnitzen (Vorlage nachfahren)"])
-			t.lines.append(["Linksklick", "Ziegel nehmen"])
-		else:
-			t.sub = "Fertig: %s (×%s wert)" % [Cfg.mat_name(b), str(snappedf(Cfg.carve_factor(Cfg.carve_quality(b)), 0.1)).replace(".", ",")]
-			t.lines.append(["Linksklick", "Ziegel nehmen"])
+		var inp: Array = d.inp
+		var out: Array = d.out
+		var b := WorldState.carve_piece(d)
+		t.sub = "Eingang %d / %d · Ausgang %d / %d geschnitzt" % [inp.size(), Cfg.CARVE_IN, out.size(), Cfg.CARVE_OUT]
+		if b == 0 and out.is_empty():
+			t.notes = ["Leer · nimmt jede Ziegelart außer Ton"]
+		if not out.is_empty():
+			var last := int(out[-1])
+			t.notes = ["Zuletzt: %s (×%s wert)" % [Cfg.mat_name(last), str(snappedf(Cfg.carve_factor(Cfg.carve_quality(last)), 0.1)).replace(".", ",")]]
+		if tool != Player.TOOL_HANDS:
+			return
+		if b != 0:
+			t.lines.append(["E", "%s schnitzen (Vorlage nachfahren)" % Cfg.mat_name(b).capitalize() if out.size() < Cfg.CARVE_OUT else "Ausgangsfach voll"])
+		var fit := 0
+		for i in range(stack.size() - 1, -1, -1):
+			if inp.size() + fit >= Cfg.CARVE_IN or not WorldState.carve_accepts(d, int(stack[i])):
+				break
+			fit += 1
+		if fit > 0:
+			t.lines.append(["Linksklick", "%d Ziegel einlegen (Eingang %d / %d)" % [fit, inp.size() + fit, Cfg.CARVE_IN]])
+		elif not out.is_empty() or not inp.is_empty():
+			t.lines.append(["Linksklick", "1 Ziegel nehmen"])
 		return
 	if not ws.objects.has(v.oid):
 		return

@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.45)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 841/841, 0 Fehler (neu: Reihenfolge beim Schnitzen, Eingangsfach fasst 6, sechs nacheinander geschnitzt, volles Ausgangsfach stoppt Hand und Shabti, Band legt mehrere ein, Migration alter Ritzbänke, Speichern/Laden mit gefüllten Fächern) |
+| 2-Instanzen-Netzwerktest | ✅ 217/217, HOST_HASH = CLIENT_HASH = 3733059508, fails=0 (neu: 4 Ziegel auf einmal einlegen → 5 / 6, 4 einzeln zurücknehmen, der vorderste bleibt) |
+| Build + EXE-Netzwerktest | ✅ 217/217, HOST_HASH = CLIENT_HASH = 2938097800, fails=0 (EXE 0.9.45.0) |
+| Screenshot | ✅ `build\shots\ritz0945.png` (`--host shot_ritz --refine 1 --fly 1 --cam "60,2.2,-72.5,0,-45"`): Tooltip „Eingang 3 / 6 · Ausgang 1 / 6 geschnitzt“, zuletzt 90 % ×2,5, E „Lehmziegel schnitzen“, Linksklick „1 Ziegel nehmen“ |
+
 ## Testbericht – 05.12.2026 (Version 0.9.44)
 
 | Test | Ergebnis |

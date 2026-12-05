@@ -125,7 +125,8 @@ static func new_object_data(type: String, pos: Vector3, rot: float, t := 0.0, st
 			o["pol"] = 0          # fertig polierte Ziegel [V „poliert 0 / 40“]
 			o["progress"] = 0.0   # Fortschritt am obersten Ziegel
 		"schreiberbank":
-			o["brick"] = 0        # Material des aufgelegten Ziegels (0 = leer)
+			o["inp"] = []         # Eingangsfach (ungeschnitzt, oberster wird bearbeitet)
+			o["out"] = []         # Ausgangsfach (geschnitzt)
 			o["progress"] = 0.0
 		"polierrad", "glasurofen", "druckpresse", "goldtiegel":
 			o["inp"] = []         # Eingang (Ziegel, die verarbeitet werden)
@@ -1012,26 +1013,29 @@ func add_polish(oid: int, amount: float) -> bool:
 		if int(o.mud) <= 0 or int(o.pol) >= int(polish_caps(o)[1]):
 			o.progress = 0.0
 		return done
-	if int(o.brick) == 0 or Cfg.is_carved(int(o.brick)) or (o.type != "schreiberbank" and int(o.brick) != Cfg.MAT_PLAIN):
+	# Ritzbank: Shabti schnitzen den vordersten Ziegel im Eingangsfach mit fester Qualität [A], Spieler per Minispiel (carve_brick)
+	if o.type != "schreiberbank" or carve_piece(o) == 0 or (o.out as Array).size() >= Cfg.CARVE_OUT:
 		return false
-	var carve: bool = o.type == "schreiberbank"
-	o.progress = minf(1.0, float(o.progress) + amount * (Cfg.SCHREIBER_RATE if carve else 1.0) * refine_mult())
-	if float(o.progress) >= 1.0:
-		# Schreiberbank schnitzt jede Ziegelart [V golden, poliert]; Shabti mit fester Qualität [A], Spieler per Minispiel (carve_brick)
-		if carve:
-			return carve_brick(oid, Cfg.CARVE_HAND_QUALITY)
-		o.brick = Cfg.MAT_POLISHED
-		o.progress = 0.0
-		return true
-	return false
+	o.progress = minf(1.0, float(o.progress) + amount * Cfg.SCHREIBER_RATE * refine_mult())
+	return float(o.progress) >= 1.0 and carve_brick(oid, Cfg.CARVE_HAND_QUALITY)
 
-## Ziegel auf der Ritzbank mit Qualität q (0..1) fertig schnitzen; false, wenn keiner da oder schon geschnitzt.
+## Ziegel, der auf der Ritzbank gerade geschnitzt wird (vorderster im Eingangsfach, 0 = keiner). Nachlegen und Herausnehmen geschehen hinten.
+static func carve_piece(o: Dictionary) -> int:
+	var inp: Array = o.get("inp", [])
+	return 0 if inp.is_empty() else int(inp[0])
+
+## Nimmt die Ritzbank diesen Ziegel ins Eingangsfach? Jede Ziegelart außer Ton und schon geschnitzten [V golden, poliert].
+static func carve_accepts(o: Dictionary, mat: int) -> bool:
+	return mat != 0 and mat != Cfg.MAT_CLAY and not Cfg.is_carved(mat) and (o.inp as Array).size() < Cfg.CARVE_IN
+
+## Vordersten Ziegel im Eingangsfach mit Qualität q (0..1) fertig schnitzen und ins Ausgangsfach legen; false, wenn keiner da oder das Ausgangsfach voll ist.
 func carve_brick(oid: int, q: float) -> bool:
 	var o: Dictionary = objects.get(oid, {})
-	if o.get("type", "") != "schreiberbank" or int(o.brick) == 0 or Cfg.is_carved(int(o.brick)):
+	if o.get("type", "") != "schreiberbank" or carve_piece(o) == 0 or (o.out as Array).size() >= Cfg.CARVE_OUT:
 		return false
-	o.brick = Cfg.carved_mat(int(o.brick), q)
-	add_carving(Cfg.carve_quality(int(o.brick)))
+	var m := Cfg.carved_mat(int((o.inp as Array).pop_front()), q)
+	(o.out as Array).append(m)
+	add_carving(Cfg.carve_quality(m))
 	o.progress = 0.0
 	return true
 
@@ -1539,9 +1543,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 				o[key] = float(o[key])
 		if o.has("user"):
 			o.user = ""
-		if o.has("brick"):
-			o.brick = int(o.brick)
-			o.progress = float(o.progress)
+		if str(o.type) == "schreiberbank":
+			o.progress = float(o.get("progress", 0.0))
 		if o.has("mud"):
 			o.mud = int(o.mud)
 			o.pol = int(o.pol)

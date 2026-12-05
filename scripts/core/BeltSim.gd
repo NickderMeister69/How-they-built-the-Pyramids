@@ -286,15 +286,15 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 			if o.type in ["polierstein", "schreiberbank"]:
 				# fertige Ziegel auf wegführende Bänder (0.9.40, [A])
 				for ok in ws.obj_out[oid]:
-					var ready := int(o.pol) if o.type == "polierstein" else (1 if Cfg.is_carved(int(o.brick)) else 0)
+					var ready := int(o.pol) if o.type == "polierstein" else (o.out as Array).size()
 					if ready <= 0:
 						break
 					if ws.belts.has(ok) and has_room(ws, ok):
-						_push(ws, ok, Cfg.MAT_POLISHED if o.type == "polierstein" else int(o.brick))
 						if o.type == "polierstein":
+							_push(ws, ok, Cfg.MAT_POLISHED)
 							o.pol = int(o.pol) - 1
 						else:
-							o.brick = 0
+							_push(ws, ok, (o.out as Array).pop_back())
 						if not changed.has(oid):
 							changed.append(oid)
 				continue
@@ -349,10 +349,9 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		o.mud = int(o.mud) + 1
 		return true
 	if o.type == "schreiberbank":
-		if mat == Cfg.MAT_CLAY or Cfg.is_carved(mat) or int(o.brick) != 0:
+		if not WorldState.carve_accepts(o, mat):
 			return false
-		o.brick = mat
-		o.progress = 0.0
+		(o.inp as Array).append(mat)
 		return true
 	if MachineSim.MACHINES.has(o.type):
 		return MachineSim.put(o, mat)

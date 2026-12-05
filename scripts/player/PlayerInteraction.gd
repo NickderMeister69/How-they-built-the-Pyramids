@@ -905,8 +905,12 @@ func _interact(w: World) -> void:
 		"nilkai": w.ui_request.emit("trader", target_oid)
 		"siebschale": w.ui_request.emit("sieve", target_oid)
 		"schreiberbank":   # [V „Leg einen Ziegel darauf und tipp E“]
-			var b := int(w.views[target_oid].data.get("brick", 0))
-			if b != 0 and not Cfg.is_carved(b):
+			var bd: Dictionary = w.views[target_oid].data
+			if WorldState.carve_piece(bd) == 0:
+				w.notify.emit("Leg erst Ziegel ins Eingangsfach (Linksklick).")
+			elif (bd.get("out", []) as Array).size() >= Cfg.CARVE_OUT:
+				w.notify.emit("Die Ritzbank ist voll – erst Ziegel nehmen.")
+			else:
 				w.ui_request.emit("carve", target_oid)
 		"tonschoepfer", "schlammrad": w.req_crank.rpc_id(1, target_oid)
 		"herd":
@@ -1017,7 +1021,10 @@ func _primary(w: World, stack_n: int) -> void:
 					else:
 						w.req_polish_take.rpc_id(1, target_oid)
 				elif v.type != "karren":
-					if int(v.data.brick) == 0:
+					var hs: Array = w.state.ensure_player(player.player_name).stack
+					# passender Ziegel oben in der Hand und Platz im Eingangsfach: einlegen; sonst einen nehmen
+					if not hs.is_empty() and WorldState.carve_accepts(v.data, int(hs[-1])) \
+							or (v.data.inp as Array).is_empty() and (v.data.out as Array).is_empty():
 						w.req_polish_put.rpc_id(1, target_oid)
 					else:
 						w.req_polish_take.rpc_id(1, target_oid)

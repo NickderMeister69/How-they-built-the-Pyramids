@@ -76,7 +76,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.set_menu(true)
 	var o := _o()
-	_brick = int(o.get("brick", 0))
+	_brick = WorldState.carve_piece(o)
 	var kept: Dictionary = _kept.get(oid, {})
 	if kept.get("brick", -1) == _brick:
 		_g = int(kept.g)
@@ -140,7 +140,7 @@ func _refresh() -> void:
 
 func _process(_delta: float) -> void:
 	var o := _o()
-	if o.is_empty() or int(o.brick) != _brick or world.local_player == null or world.local_player.global_position.distance_to(o.pos) > 6.0:
+	if o.is_empty() or WorldState.carve_piece(o) != _brick or world.local_player == null or world.local_player.global_position.distance_to(o.pos) > 6.0:
 		close_game()
 
 func _input(event: InputEvent) -> void:

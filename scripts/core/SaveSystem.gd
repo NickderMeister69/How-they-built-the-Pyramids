@@ -176,6 +176,19 @@ static func migrate(d: Dictionary) -> Dictionary:
 				o.erase("brick")
 				o["progress"] = float(o.get("progress", 0.0)) if b == 1 else 0.0
 		v = 10
+	if v < 11:
+		# 0.9.45: Ritzbank mit Ein- und Ausgangsfach statt eines einzelnen Ziegels
+		var objs11: Dictionary = d.get("objects", {})
+		for k in objs11:
+			var o: Dictionary = objs11[k]
+			if str(o.get("type", "")) == "schreiberbank" and o.has("brick"):
+				var b := int(o.brick)
+				o["inp"] = [b] if b != 0 and not Cfg.is_carved(b) else []
+				o["out"] = [b] if Cfg.is_carved(b) else []
+				o.erase("brick")
+				if (o.inp as Array).is_empty():
+					o["progress"] = 0.0
+		v = 11
 	d["save_version"] = v
 	return d
 
