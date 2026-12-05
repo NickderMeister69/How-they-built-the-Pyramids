@@ -340,6 +340,10 @@ func _run() -> void:
 					world.state.trader.got[k0] = int(world.state.trader.offers[i].need[k0]) / 3
 					break
 		world.ev_trader.rpc(world.state.trader)
+		if args.has("delivered") and int(world.state.trader.active) >= 0:   # 0.9.37: „GELIEFERT!“ (mit --delay 1)
+			await get_tree().create_timer(1.0).timeout
+			world.state.trader.got = (world.state.trader.offers[int(world.state.trader.active)].need as Dictionary).duplicate()
+			world._trader_check()
 	if (args.has("finish") or args.has("ending")) and world.is_server():
 		# Pyramide bis auf die Spitze füllen (glasiert, Außenringe golden), Statistik für die Tafel
 		var ws := world.state

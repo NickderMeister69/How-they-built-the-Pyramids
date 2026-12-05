@@ -92,7 +92,7 @@ func _show_model_ghost(w: World, o: Dictionary, pos: Vector3, rot: float, ok: bo
 ## extra = [[pos, rot], …] für den Ventilator in der Vorschau; gebaute Ventilatoren kommen immer dazu.
 var _cones: MeshInstance3D
 
-func _show_fan_cones(w: World, extra: Array) -> void:
+func _show_fan_cones(w: World, extra: Array, fill_on := true) -> void:
 	if not is_instance_valid(_cones):
 		_cones = MeshInstance3D.new()
 		_cones.mesh = ImmediateMesh.new()
@@ -120,7 +120,8 @@ func _show_fan_cones(w: World, extra: Array) -> void:
 	for f in fans:
 		var c: Vector3 = (f[0] as Vector3) + Vector3(0, 0.06, 0)
 		for i in SEG:
-			for pair in [[Cfg.FAN_RANGE, half], [0.8, PI]]:   # Sektor, dann Scheibe am Fuß
+			# Sektor (nur beim Planen gefüllt), dann Scheibe am Fuß
+			for pair in ([[Cfg.FAN_RANGE, half], [0.8, PI]] if fill_on else [[0.8, PI]]):
 				var a0: float = f[1] - pair[1] + 2.0 * pair[1] * i / SEG
 				var a1: float = f[1] - pair[1] + 2.0 * pair[1] * (i + 1) / SEG
 				for v in [c, c + Vector3(sin(a0), 0, cos(a0)) * pair[0], c + Vector3(sin(a1), 0, cos(a1)) * pair[0]]:
@@ -726,6 +727,8 @@ func _update_carry_ghost(w: World, hit: Dictionary) -> void:
 	var p: Vector3 = _carry_spot.pos
 	if model:
 		_show_model_ghost(w, o, p, rot, true)
+	if type == "rack":   # 0.9.37: Formgestell tragen zeigt die Kegelkanten gebauter Ventilatoren [V v5 0:11:20]
+		_show_fan_cones(w, [], false)
 	_build_ghost.rotation.y = rot
 	if WorldState.is_deck(type):
 		_build_ghost.global_position = p + Basis(Vector3.UP, rot) * WorldState.deck_center_local(type) + Vector3(0, -0.15, 0)

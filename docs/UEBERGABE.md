@@ -1,6 +1,12 @@
-# Übergabe (Stand 03.12.2026 abends – 0.9.21 fertig, wartet auf Nicks Commit; siehe „Stand“)
+# Übergabe (Stand 05.12.2026 – 0.9.37; neuester Abschnitt „Stand“ steht oben)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (05.12.2026 – 0.9.37 fertig)
+- HUD-Lieferkarte bei voller Lieferung: grün „GELIEFERT!“, Countdown weg, Zeilen „voll / voll“, nach 2 s weg; Händler bleibt bis zur Abfahrt.
+- Ventilator-Vorschau beim Tragen eines Formgestells: Kegelkanten und Scheibe am Fuß gebauter Ventilatoren (ohne Füllung).
+- Version 0.9.37, Protokoll 48, SAVE_VERSION 9. Logik 740/740, Netzwerk 209/209, EXE-Test 209/209 (fails=0). Committet und gepusht. Videobericht für 0.9.38 (Händlerpreise, Blasebalg heizt Goldschmelze): `build\video_frames\0938b\BERICHT_0938b.md`. Tests nie parallel laufen lassen (stören sich gegenseitig). Screenshot `v0937_geliefert.png` geprüft (Hook `--delivered`).
+- **Nächste Schritte:** Kai versetzen („B Move“) und mehrere Kais, Frist-Ende ohne vollständige Lieferung / roter Countdown, dritter Gong-Preis (90 bleibt [A]), nicht durchgesehene Abschnitte in `build\video_frames\0935\BERICHT_0935.md`.
 
 ## Stand (05.12.2026 – 0.9.36 fertig)
 - Nil-Kai ist Bauplan (1.500, frei ab 2.000, einer pro Team, nur am Ufer), Annehmen verlängert die Abfahrt auf mind. 6:00, HUD-Lieferkarte rechts oben, Gast-Countdown-Fehler behoben.

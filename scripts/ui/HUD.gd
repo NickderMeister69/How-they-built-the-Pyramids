@@ -51,8 +51,9 @@ var _order_title: Label
 var _order_time: Label
 var _order_who: Label
 var _order_paid: Label
-var _order_rows := []    # [[Schlüssel, Label, ProgressBar], …] je verlangter Ware
+var _order_rows := []    # [[Schlüssel, Label, ProgressBar, Menge], …] je verlangter Ware
 var _order_key := ""
+var _done_t := 0.0       # Sekunden, die „GELIEFERT!“ noch steht
 var _heat_vignette: ColorRect
 var _fade: ColorRect
 var _players_box: VBoxContainer
@@ -513,8 +514,27 @@ func _process(_d: float) -> void:
 func _update_order() -> void:
 	var t: Dictionary = world.state.trader
 	var a := int(t.active)
-	_order_panel.visible = bool(t.here) and a >= 0 and a < (t.offers as Array).size()
-	if not _order_panel.visible:
+	var on := bool(t.here) and a >= 0 and a < (t.offers as Array).size()
+	# 0.9.37: Karte war offen, Händler noch da, Karte weg → geliefert: grüner Stempel, nach 2 s weg [V vT 0:39:25–29]
+	if not on and _order_panel.visible and _done_t <= 0.0 and bool(t.here):
+		_done_t = 2.0
+		_order_title.text = "GELIEFERT!"
+		_order_title.add_theme_color_override("font_color", Color(0.45, 0.95, 0.45))
+		_order_time.text = ""
+		for r in _order_rows:
+			r[1].add_theme_color_override("font_color", Color(0.45, 0.95, 0.45))
+			r[1].text = "%s / %s" % [TraderMenu.need_amount(r[0], r[3]), TraderMenu.need_text(r[0], r[3])]
+			r[2].value = 100.0
+			r[2].add_theme_stylebox_override("fill", _flat(Color(0.35, 0.8, 0.35)))
+	if _done_t > 0.0:
+		_done_t -= get_process_delta_time()
+		_order_panel.visible = _done_t > 0.0
+		if not _order_panel.visible:
+			_order_key = ""   # beim nächsten Auftrag Zeilen und Farben neu aufbauen
+			_order_title.add_theme_color_override("font_color", Color(0.95, 0.76, 0.25))
+		return
+	_order_panel.visible = on
+	if not on:
 		return
 	var offer: Dictionary = t.offers[a]
 	_order_title.text = "LIEFERUNG · %s" % Cfg.TRADER_CARDS[offer.id].name
@@ -537,7 +557,7 @@ func _update_order() -> void:
 			pb.add_theme_stylebox_override("fill", _flat(Color(0.95, 0.6, 0.15)))
 			pb.add_theme_stylebox_override("background", _flat(Color(0.12, 0.09, 0.07)))
 			_order_box.add_child(pb)
-			_order_rows.append([str(k), l, pb])
+			_order_rows.append([str(k), l, pb, int(offer.need[k])])
 	for r in _order_rows:
 		var need := int(offer.need[r[0]])
 		var got := int(t.got.get(r[0], 0))

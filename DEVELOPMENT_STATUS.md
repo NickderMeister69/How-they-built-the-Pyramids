@@ -1,6 +1,17 @@
 # Entwicklungsstand
 
-**Version 0.9.36 · 05.12.2026 · Nil-Kai als Bauplan, HUD-Lieferkarte, Ventilator-Kegel**
+**Version 0.9.37 · 05.12.2026 · Lieferkarte „GELIEFERT!“, Ventilator-Kegel beim Tragen einer Form**
+
+## Neu in 0.9.37 (getestet)
+- **HUD-Lieferkarte bei vollständiger Lieferung:** Titel grün „GELIEFERT!“, Countdown verschwindet, alle Zeilen grün „voll / voll“, Balken grün und voll; nach 2 s ist die Karte weg [V vT 0:39:25–29, Dauer B]. Der Händler bleibt danach bis zur normalen Abfahrt [V].
+- **Ventilator-Kegel beim Tragen eines Formgestells:** Die Vorschau zeigt die Kegelkanten gebauter Ventilatoren (nur Linien und Scheibe am Fuß, ohne Füllung) [V v5 0:11:20].
+- Neuer Screenshot-Hook `--delivered` in `tests/Screenshot.gd`; Screenshot `build\shots\v0937_geliefert.png` geprüft.
+- Protokoll bleibt 48, SAVE_VERSION bleibt 9. Logik 740/740, Netzwerk 209/209 (Hash 2469479671, fails=0), EXE-Test 209/209 (Hash 502781995, fails=0).
+- **Neu offen** (nicht in den Videos gefunden):
+  - Kai mit dem Hammer versetzen („B Move“), mehrere Kais.
+  - Frist-Ende ohne vollständige Lieferung, roter Countdown.
+  - Dritter Gong-Preis (90 bleibt [A]).
+  - Weitere Punkte: nicht durchgesehene Abschnitte in `build/video_frames/0935/BERICHT_0935.md`.
 
 ## Neu in 0.9.36 (getestet)
 - **Nil-Kai ist ein Bauplan** im Reiter Transport: 1.500 Münzen, frei ab 2.000 Ziegeln [V vI 0:46:42, Toast vI 0:44:10].
@@ -17,8 +28,8 @@
 - Protokoll 47 → 48, SAVE_VERSION bleibt 9. Logik 740/740, Netzwerk 209/209 (Hash 2683830470, fails=0).
 - **Neu offen:**
   - Kai mit dem Hammer versetzen („B Move“).
-  - Ventilator-Kegel auch beim Tragen einer Form.
-  - HUD-Lieferkarte bei Fristende/fertig (Farben nicht belegt).
+  - ~~Ventilator-Kegel auch beim Tragen einer Form~~ (erledigt in 0.9.37).
+  - ~~HUD-Lieferkarte bei fertig~~ (erledigt in 0.9.37; Fristende offen).
   - Weitere Punkte: nicht durchgesehene Abschnitte in `build/video_frames/0935/BERICHT_0935.md`.
 
 ## Neu in 0.9.35 (getestet)

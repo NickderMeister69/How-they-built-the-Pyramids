@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.37)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 740/740, 0 Fehler |
+| 2-Instanzen-Netzwerktest | ✅ 209/209, HOST_HASH = CLIENT_HASH 2469479671, fails=0 |
+| Screenshot | ✅ `v0937_geliefert.png` (HUD-Lieferkarte „GELIEFERT!“, Hook `--delivered`) |
+| Build + EXE-Netzwerktest | ✅ Build 0.9.37.0, 209/209, Hash 502781995, fails=0 (ein früherer Lauf parallel zu einem zweiten Test war gestört; allein wiederholt grün) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.36)
 
 | Test | Ergebnis |
