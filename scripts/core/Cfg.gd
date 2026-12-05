@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.45"
+const GAME_VERSION := "0.9.46"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 56   # 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 57   # 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -701,7 +701,9 @@ const TRAIT_MOOD := 0.10            # [V] Taktgeber +10 % / Miesepeter −10 % f
 const TRAIT_SCARAB := 1.2           # [V] Glückskäfer +20 % Goldsplitter
 const TRAIT_SWIFT_RUN := 1.3        # [V] Leichtfuß: Laufen +30 %
 const TRAIT_SWIFT_WHEEL := 1.15     # [V] Leichtfuß: Räder und Strömungsrad +15 %
-const TRAIT_STEPS := 1.3            # [V „Rampen +30 %“, A: bei uns die Pyramidenstufen]
+const TRAIT_SHORT_RUN := 0.75       # [V vG 1:32:03 „25 % langsamer“] Trippelschritt: Laufen
+const TRAIT_SHORT_WHEEL := 0.85     # [V vG 1:32:03 „15 % langsamer“] Trippelschritt: Treträder und Strömungsrad
+const TRAIT_STEPS := 1.3           # [V „Rampen +30 %“, A: bei uns die Pyramidenstufen]
 const TRAIT_OX_BRICKS := 2          # [V] Breite Schultern: +2 Ziegel
 const TRAIT_OX_CLAY_G := 300        # [V] … oder +300 g Lehm
 const TRAIT_OX_WORK := 1.10         # [V] mahlt, schaukelt, siebt +10 %
@@ -822,7 +824,8 @@ const PRESSE_SPEED := [1.0, 1.5, 2.2]                 # [V ×1 → ×1,5 → ×2
 const PRESSE_SPEED_COST := [2500, 8000]               # [V]
 const PRESSE_PLATE := [0.85, 0.90, 0.95]              # schlechteste Qualität der Prägeplatte [V 85 → 90; A 95]
 const PRESSE_PLATE_COST := [2000, 6000]               # [V 2.000, A]
-const CARVE_HAND_QUALITY := 0.9                       # [A] Shabti an der Schreiberbank (Durchschnitt im Video 93)
+const CARVE_HAND_QUALITY := 0.9                       # [A] Ersatzwert für den Schnitt, solange nichts geschnitzt ist (Durchschnitt im Video 93)
+const CARVE_SHABTI_QUALITY := 0.62                    # [V vG 1:23:40 „Gezeichnet von Hesy (Shabti) · Qualität 62 %“, ein Messpunkt]
 const CARVE_IN := 6                                   # [V v2 0:57:10 „in-tray 4/6“] Eingangsfach der Ritzbank
 const CARVE_OUT := 6                                  # [V v2 0:57:58 „Out-tray 1 / 6 carved“] Ausgangsfach
 const CARVE_MIN_TIME := 8.0                          # [A] Server: 100 % Schnitzqualität frühestens nach so vielen Sekunden (im Video ca. 28 s [B])
@@ -893,7 +896,7 @@ const SHABTI_TRAITS := {
 	"vorsaenger": {"name": "Taktgeber", "good": true, "opp": "noergler", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
 	"thoths_hand": {"name": "Schnitzhand", "good": true, "desc": "Ritzt an der Ritzbank doppelt so schnell"},
 	"lastentraeger": {"name": "Breite Schultern", "good": true, "desc": "Trägt 2 Ziegel oder 300 g Lehm mehr; mahlt, schaukelt und siebt 10 % besser"},
-	"flinke_fuesse": {"name": "Leichtfuß", "good": true, "desc": "Läuft 30 % schneller, treibt Treträder und Strömungsrad 15 % stärker an"},
+	"flinke_fuesse": {"name": "Leichtfuß", "good": true, "opp": "kurze_beine", "desc": "Läuft 30 % schneller, treibt Treträder und Strömungsrad 15 % stärker an"},
 	"skarabaeus": {"name": "Glückskäfer", "good": true, "desc": "Bringt an Waschpfanne und Schüttelsieb 20 % mehr Goldsplitter"},
 	"trittsicher": {"name": "Standfest", "good": true, "opp": "tollpatsch", "desc": "Stolpert nie und steigt 30 % schneller über die Pyramidenstufen"},
 	"unermuedlich": {"name": "Hellwach", "good": true, "opp": "traege", "desc": "Nickt viel seltener ein, schürt und pustet 10 % besser"},
@@ -906,6 +909,7 @@ const SHABTI_TRAITS := {
 	"noergler": {"name": "Miesepeter", "good": false, "opp": "vorsaenger", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % schlechter"},
 	"vergesslich": {"name": "Schusselig", "good": false, "desc": "Hält alle paar Minuten inne und arbeitet an Maschinen 8 % schlechter"},
 	"wasserscheu": {"name": "Wasserscheu", "good": false, "desc": "Arbeitet an Strömungsrad, Schlammschöpfrad, Waschpfanne und Schüttelsieb 40 % schlechter und trägt ein Viertel weniger Lehm"},   # [V vG 0:34:36, Lehm-Menge A] (0.9.29)
+	"kurze_beine": {"name": "Trippelschritt", "good": false, "opp": "flinke_fuesse", "desc": "Läuft 25 % langsamer, treibt Treträder und Strömungsrad 15 % schwächer an"},   # [V vG 1:32:03] (0.9.46)
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
 	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},
 	"krugtraeger": {"name": "Krugträger", "good": true, "spec": true, "desc": "Trägt 50 % mehr Lehm pro Gang"},

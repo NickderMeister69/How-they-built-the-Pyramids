@@ -121,6 +121,8 @@ static func speed(ws: WorldState, sh: Dictionary) -> float:
 	s *= 1.0 + float(Cfg.TEAM_UPGRADES.shabti_zauber.vals[ws.team_lvl("shabti_zauber")]) / 100.0
 	if has_trait(sh, "flinke_fuesse"):
 		s *= Cfg.TRAIT_SWIFT_RUN
+	if has_trait(sh, "kurze_beine"):
+		s *= Cfg.TRAIT_SHORT_RUN
 	if has_trait(sh, "trittsicher") and float((sh.pos as Vector3).y) > 0.5:
 		s *= Cfg.TRAIT_STEPS
 	var mode := _job_mode(ws, sh)

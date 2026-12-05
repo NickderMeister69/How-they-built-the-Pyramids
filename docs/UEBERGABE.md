@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 – 0.9.46)
+- 0.9.46: Videoauswertung (BERICHT_0946): Shabti schnitzen 62 % [V], Eigenschaft Trippelschritt (Short Legs) [V]. Protokoll 57. Logik 845/845, Netzwerk 217/217, EXE 217/217. Committet und gepusht.
+- **Nächster Schritt:** Goldsplitter fahren laut Hinweis auf Bändern in eine Goldtruhe [V v5 1:47:41]; unsere Bänder können das noch nicht (BeltSim kennt keine Splitter, Siebschale füllt nur die Schale) – Kandidat für 0.9.47 (Aussehen der Splitter auf dem Band [A]). Danach weitere Videoauswertung (v2, v3, vS ungesehen) für Formen auf Bändern, Shabti-Schnitzdauer, Afraid of Heights.
+
 ## Stand (05.12.2026 – 0.9.45)
 - 0.9.45: Ritzbank mit Ein- und Ausgangsfach je 6 [V] (`inp`/`out`, `WorldState.carve_piece/carve_accepts`), Spielstand 11, Protokoll 56. Logik 841/841, Netzwerk 217/217, EXE 217/217. Committet und gepusht.
 - **Nächster Schritt:** übrige offene Aufgaben in `DEVELOPMENT_STATUS.md` brauchen fast alle neue Videobelege (Shabti-Schnitzqualität, Formen auf Bändern, Goldsplitter auf Bändern, Händlerpreise mit Fortschritt). Vorschlag: Videoauswertung (Agent `video-auswertung`) gezielt auf diese Punkte.

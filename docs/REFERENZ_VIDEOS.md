@@ -473,3 +473,9 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 - Freischaltungen [V v3 0:16:36, 0:34:36]: Polierrad 1.500, Schreiberbank 1.500, Glasurofen 2.601, Druckerpresse 6.000; Siebschale/Goldtiegel/Goldtruhe 5.002, Wiegesieb 9.236; Nil-Kai 3.000, Zahnradhand 3.800, Sortierer 1.200, Teiler/Zusammenführer 600 [V vS].
 - Nichts gefunden zu: Formen auf Bändern, Preissteigerung beim Händler, Presse-/Ofen-Stufen, Fries, Schrägaufzug, Nutzung der Sänfte, Mittagsherd-Rezepte, Tonschöpfer-Werte.
 
+
+## Videoauswertung 0.9.46 (05.12.2026, Bericht `build/video_frames/0946/BERICHT_0946.md`)
+- Shabti an der Schreiberbank: gesetzter Ziegel „Gezeichnet von Hesy (Shabti) · gerade eben · Qualität 62 %“, schwebend „+2“ [V vG 1:23:40]; Hesy hat Thots Hand [V vG 1:15:00]. Nur ein Messpunkt. Dauer je Ziegel nicht gefunden (Web: 50 s / 20 s, unbestätigt [A]).
+- Short Legs (Profil Sobekef): „Läuft 25 % langsamer; treibt Räder an und betreut das Wasserrad 15 % langsamer“ [V vG 1:32:03]. Afraid of Heights weiter ohne Text.
+- Schilfband-Langtext: „bricks, clay, molds and riders travel along it. A belt pointing into a machine feeds it, one pointing away pulls from it.“ [V vI 1:25:09]. Eine Form auf einem Band ist weiter in keinem Bild zu sehen.
+- Gold-Hinweis: Goldsplitter fahren auf Bändern und füllen eine Goldtruhe, zum Tiegel bringt man sie von Hand [V v5 1:47:41]. Aussehen auf dem Band nicht gefunden.

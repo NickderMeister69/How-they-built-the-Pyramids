@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.46)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 845/845, 0 Fehler (neu: Trippelschritt läuft ×0,75, Räder ×0,85, schließt Leichtfuß aus; Shabti-Schnitzqualität 62 %) |
+| 2-Instanzen-Netzwerktest | ✅ 217/217, HOST_HASH = CLIENT_HASH = 2735390277, fails=0 |
+| Build + EXE-Netzwerktest | ✅ 217/217, HOST_HASH = CLIENT_HASH = 3592343053, fails=0 (EXE 0.9.46.0) |
+| Screenshot | – keine sichtbare Änderung außer der neuen Eigenschaft im Shabti-Profil (Name/Text aus `Cfg.SHABTI_TRAITS`) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.45)
 
 | Test | Ergebnis |

@@ -117,7 +117,7 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 			var bonus := 1.0
 			var crew := _shabti_at(ws, oid)
 			for i in mini(2, crew.size()):
-				bonus += Cfg.WASSERRAD_PFLEGER_BONUS * (Cfg.TRAIT_SWIFT_WHEEL if ShabtiSim.has_trait(crew[i], "flinke_fuesse") else 1.0) * ShabtiSim.trait_mult(crew[i], "wasserrad")
+				bonus += Cfg.WASSERRAD_PFLEGER_BONUS * wheel_trait(crew[i]) * ShabtiSim.trait_mult(crew[i], "wasserrad")
 			return [8.0 * bonus, 256.0 * bonus]
 	return [0.0, 0.0]
 
@@ -127,10 +127,14 @@ static func tretrad_rpm(speed_lvl: int) -> float:
 
 ## Tretrad mit Shabti: Tretradläufer drehen 50 % schneller, Leichtfuß 15 % [V] (auch über die Höchstdrehzahl hinaus)
 static func shabti_rpm(sh: Dictionary) -> float:
-	var r := tretrad_rpm(int(sh.spd))
-	if ShabtiSim.has_trait(sh, "flinke_fuesse"):
-		r *= Cfg.TRAIT_SWIFT_WHEEL
+	var r := tretrad_rpm(int(sh.spd)) * wheel_trait(sh)
 	return r * 1.5 if ShabtiSim.has_trait(sh, "tretradlaeufer") else r
+
+## Räder antreiben: Leichtfuß +15 %, Trippelschritt −15 % [V]
+static func wheel_trait(sh: Dictionary) -> float:
+	if ShabtiSim.has_trait(sh, "flinke_fuesse"):
+		return Cfg.TRAIT_SWIFT_WHEEL
+	return Cfg.TRAIT_SHORT_WHEEL if ShabtiSim.has_trait(sh, "kurze_beine") else 1.0
 
 static func is_source(type: String) -> bool:
 	return Cfg.POWER_SOURCES.has(type)

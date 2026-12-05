@@ -346,6 +346,12 @@ func _video0929_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Video 0.9.29")
 	check(ShabtiSim.clay_cap(ws, nass) < ShabtiSim.clay_cap(ws, trocken), "Wasserscheu trägt weniger Lehm")
+	# 0.9.46: Trippelschritt [V vG 1:32:03], Shabti-Schnitzqualität [V vG 1:23:40]
+	var kurz := {"traits": ["kurze_beine"], "str": 2, "spd": 2, "sta": 2, "skl": 2}
+	check(is_equal_approx(ShabtiSim.speed(ws, kurz), ShabtiSim.speed(ws, trocken) * 0.75), "Trippelschritt läuft 25 % langsamer")
+	check(is_equal_approx(PowerSim.shabti_rpm(kurz), PowerSim.shabti_rpm(trocken) * 0.85) and is_equal_approx(PowerSim.wheel_trait(kurz), 0.85), "Trippelschritt treibt Räder 15 % schwächer an")
+	check(not bool(Cfg.SHABTI_TRAITS.kurze_beine.good) and Cfg.SHABTI_TRAITS.kurze_beine.opp == "flinke_fuesse", "Trippelschritt ist schlecht und schließt Leichtfuß aus")
+	check(is_equal_approx(Cfg.CARVE_SHABTI_QUALITY, 0.62), "Shabti schnitzen mit 62 % [V]")
 	# Strömungsrad: zwei Pfleger, einer wasserscheu → weniger Bonus als zwei normale
 	var rad := ws.add_object("wasserrad", Vector3(30, 0, -80), 0.0)
 	ws.coins = 100000
@@ -934,7 +940,7 @@ func _carve_tests(ws: WorldState, bank: int) -> void:
 	o.out = []
 	o.progress = 0.0
 	ws.add_polish(bank, 5.0)
-	check(o.out == [Cfg.carved_mat(Cfg.MAT_POLISHED, Cfg.CARVE_HAND_QUALITY)], "Ritzbank schnitzt auch polierte Ziegel")
+	check(o.out == [Cfg.carved_mat(Cfg.MAT_POLISHED, Cfg.CARVE_SHABTI_QUALITY)], "Ritzbank schnitzt auch polierte Ziegel")
 	check(not ws.add_polish(bank, 5.0), "Fertig geschnitzter Ziegel wird nicht nochmal geschnitzt")
 	o.out = []
 	check(BeltSim._deposit(ws, bank, Cfg.MAT_GOLD) and o.inp == [Cfg.MAT_GOLD], "Band legt goldenen Ziegel auf die Ritzbank")
@@ -1407,7 +1413,7 @@ func _machine_tests() -> void:
 	ws.add_polish(bank, 0.6)
 	check(absf(float(ws.objects[bank].progress) - 0.3) < 0.001, "Ritzbank: Schnitzen braucht doppelt so lange")
 	ws.add_polish(bank, 2.0)
-	check(ws.objects[bank].out == [Cfg.carved_mat(Cfg.MAT_PLAIN, Cfg.CARVE_HAND_QUALITY)], "Ritzbank ergibt geschnitzten Ziegel")
+	check(ws.objects[bank].out == [Cfg.carved_mat(Cfg.MAT_PLAIN, Cfg.CARVE_SHABTI_QUALITY)], "Ritzbank ergibt geschnitzten Ziegel")
 	_carve_tests(ws, bank)
 	_carve_game_tests(ws, bank)
 	# Speichern/Laden (mit gefüllten Fächern)

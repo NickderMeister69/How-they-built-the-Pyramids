@@ -1013,11 +1013,11 @@ func add_polish(oid: int, amount: float) -> bool:
 		if int(o.mud) <= 0 or int(o.pol) >= int(polish_caps(o)[1]):
 			o.progress = 0.0
 		return done
-	# Ritzbank: Shabti schnitzen den vordersten Ziegel im Eingangsfach mit fester Qualität [A], Spieler per Minispiel (carve_brick)
+	# Ritzbank: Shabti schnitzen den vordersten Ziegel im Eingangsfach mit fester Qualität [V 62 %], Spieler per Minispiel (carve_brick)
 	if o.type != "schreiberbank" or carve_piece(o) == 0 or (o.out as Array).size() >= Cfg.CARVE_OUT:
 		return false
 	o.progress = minf(1.0, float(o.progress) + amount * Cfg.SCHREIBER_RATE * refine_mult())
-	return float(o.progress) >= 1.0 and carve_brick(oid, Cfg.CARVE_HAND_QUALITY)
+	return float(o.progress) >= 1.0 and carve_brick(oid, Cfg.CARVE_SHABTI_QUALITY)
 
 ## Ziegel, der auf der Ritzbank gerade geschnitzt wird (vorderster im Eingangsfach, 0 = keiner). Nachlegen und Herausnehmen geschehen hinten.
 static func carve_piece(o: Dictionary) -> int:
