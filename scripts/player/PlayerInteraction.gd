@@ -351,6 +351,8 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		"object":
 			if w.views.has(target_oid):
 				tip = w.views[target_oid].tip(w.state, player.player_name, player.tool)
+				if w.views[target_oid].type == "schabti_markt":
+					tip = market_tip(w, w.views[target_oid].market_slot(target_pos), tip)
 		"belt":
 			if w.state.belts.has(target_bkey):
 				tip = belt_tip(w, target_bkey)
@@ -360,6 +362,28 @@ func _update_target(w: World, inv: Dictionary) -> void:
 		"loose":
 			var lmat := int(w.state.loose.get(target_oid, {}).get("mat", 1))
 			tip = {"title": Cfg.MAT_NAMES[lmat].capitalize(), "sub": "", "lines": [["Linksklick", "Aufheben"]] if player.tool == Player.TOOL_HANDS else []}
+
+## Tooltip am Shabti-Markt je nach Platz [V v3 0:30:06: „LMB kaufen · Material · Preis“, F Profil, Hinweis bei Geldmangel]
+func market_tip(w: World, slot: int, base: Dictionary) -> Dictionary:
+	var ws := w.state
+	if ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
+		return base
+	if slot == Cfg.SHABTI_OFFERS:
+		var gc := ShabtiSim.gong_cost(ws)
+		return {"title": "Gong · neue Gesichter", "sub": ("Es fehlen %s Münzen" % Ui.fmt(gc - ws.coins)) if ws.coins < gc else "Alle drei Plätze werden sofort neu besetzt",
+			"lines": [["Linksklick", "Läuten · %s" % Ui.fmt(gc)]] if player.tool == Player.TOOL_HANDS else []}
+	if slot < 0 or slot >= ws.offers.size():
+		return base
+	var o: Dictionary = ws.offers[slot]
+	if ShabtiSim.is_sold(o):
+		return {"title": "Verkauft · %s" % o.name, "sub": "Gekauft von %s · neue Gesichter mit dem Gong oder in %s" % [o.by, TraderMenu._mmss(Cfg.SHABTI_OFFER_REFRESH - ws.offer_t)], "lines": []}
+	var price := int(o.price)
+	var t := {"title": "%s · %s-Shabti" % [o.name, Cfg.SHABTI_TIERS[int(o.tier)]],
+		"sub": ("Es fehlen %s Münzen" % Ui.fmt(price - ws.coins)) if ws.coins < price else "Lohn %d / Minute" % ShabtiSim.wage(o),
+		"lines": [["F", "Profil"]]}
+	if player.tool == Player.TOOL_HANDS:
+		t.lines.push_front(["Linksklick", "Kaufen · %s" % Ui.fmt(price)])
+	return t
 
 const DIR_NAMES := ["Süden", "Osten", "Norden", "Westen"]
 
@@ -718,6 +742,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("inspect"):
 		if target_kind == "shaft" and w.state.shafts.has(target_skey) and w.state.shafts[target_skey].t == "tempo":
 			w.ui_request.emit("gear", target_skey)
+		elif target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "schabti_markt":
+			var slot: int = w.views[target_oid].market_slot(target_pos)
+			if slot >= 0 and slot < w.state.offers.size() and not ShabtiSim.is_sold(w.state.offers[slot]):
+				w.ui_request.emit("shabti_offer", slot)
+			else:
+				w.ui_request.emit("schabti_markt", target_oid)
 		# 0.9.32: jedes Bauteil hat ein Fenster; wer einen Shabti trägt, sieht bei Bauteilen ohne Upgrades weiter dessen Profil
 		elif target_kind == "object" and w.views.has(target_oid) and Cfg.PLANS.has(w.views[target_oid].type) \
 				and (MachineSim.UPGRADES.has(w.views[target_oid].type) or (inv.get("carried", []) as Array).is_empty()):
@@ -868,6 +898,14 @@ func _primary(w: World, stack_n: int) -> void:
 				return
 			if target_kind == "shabti" and target_sid >= 0:
 				w.req_shabti_pick.rpc_id(1, target_sid)
+				return
+			# Shabti-Markt: Figur kaufen oder Gong läuten [V vT 0:17:49]
+			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "schabti_markt":
+				var slot: int = w.views[target_oid].market_slot(target_pos)
+				if slot == Cfg.SHABTI_OFFERS:
+					w.req_shabti_gong.rpc_id(1)
+				elif slot >= 0:
+					w.req_shabti_buy.rpc_id(1, slot)
 				return
 			if target_kind == "object" and w.views.has(target_oid) and w.views[target_oid].type == "nilkai":
 				w.req_kai_deliver.rpc_id(1, target_oid)

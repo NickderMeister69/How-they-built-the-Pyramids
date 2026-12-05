@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.34"
+const GAME_VERSION := "0.9.35"
 const SAVE_VERSION := 9
-const NET_PROTOCOL := 46   # 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 47   # 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -614,12 +614,16 @@ const MONUMENT_MATS := [2, 3, 4]
 # Segen × (1 + Gebetsbonus / 10) [V „3 beten +189 % · Segen +19 %“, Sphinx 167 % × 1,19 = 199 %, × 1,40 = 234 %]
 const PRAYER_DIV := 10.0
 const SHABTI_MARKET_UNLOCK := 400       # [V] "OPENS AT 400 BRICKS"
-const SHABTI_TIERS := ["Ton", "Fayence", "Lapis"]   # [V] Clay/Faience/Lapis Shabti; deutsche Schreibweise seit 0.9.10
-const SHABTI_TIER_COLORS := [Color(0.72, 0.42, 0.25), Color(0.25, 0.72, 0.66), Color(0.18, 0.28, 0.75)]
-const SHABTI_STAT_RANGE := [[1, 4], [3, 6], [5, 8]]  # [A]
-const SHABTI_BASE_PRICE := [60, 500, 900]           # [A] ergibt ~120 / ~860 / ~1.400 [V]
-const SHABTI_PRICE_PER_STAT := [5, 30, 30]          # [A]
-const SHABTI_WAGE := [1, 3, 6]                      # [A] Münzen pro Minute je Shabti, bewusst niedrig (Wunsch Nick) [B: Lohn je Minute]
+const SHABTI_TIERS := ["Ton", "Fayence", "Lapis", "Gold"]   # [V v2 0:09:41] vier Materialien, frei gemischt; deutsche Schreibweise
+const SHABTI_TIER_COLORS := [Color(0.72, 0.42, 0.25), Color(0.25, 0.72, 0.66), Color(0.18, 0.28, 0.75), Color(0.93, 0.74, 0.22)]
+const SHABTI_STAT_RANGE := [[2, 6], [4, 8], [6, 10], [8, 12]]   # [V Profile] Startwerte je Material
+const SHABTI_TIER_WEIGHTS := [0.4, 0.3, 0.2, 0.1]   # [A] Häufigkeit der Materialien (frei gemischt, keine Freischaltung [V])
+const SHABTI_BASE_PRICE := [350, 525, 875, 1400]    # [B aus 8 Preisen] Grundpreis je Material
+const SHABTI_PRICE_GROWTH := 1.18                   # [B] Preis × 1,18 je bereits gekauftem Shabti
+const SHABTI_WAGE := [1, 3, 6, 10]                  # [A] Münzen pro Minute je Shabti, bewusst niedrig (Wunsch Nick) [B: Lohn je Minute]
+const SHABTI_GONG_COST := 40                        # [V vT 0:17:49] erstes Läuten des Gongs
+const SHABTI_GONG_GROWTH := 1.5                     # [B 40 → 60] je Läuten teurer, setzt sich nicht zurück [A]
+const SHABTI_NAME_MAX := 16                         # [A] Umbenennen: höchstens so viele Zeichen
 const SHABTI_OFFERS := 3
 const SHABTI_OFFER_REFRESH := 300.0                 # [A] Sekunden
 const SHABTI_SPEED := 2.6                           # [A] m/s
@@ -817,4 +821,3 @@ const SHABTI_TRAITS := {
 	"kraftsportler": {"name": "Kraftsportler", "good": true, "spec": true, "desc": "Trainiert an Hantelbank und Laufband 100 % schneller"},
 	"tretradlaeufer": {"name": "Tretradläufer", "good": true, "spec": true, "desc": "Dreht das Tretrad 50 % schneller"},
 }
-const SHABTI_REROLL_COST := 100                     # [A, Spielerwunsch] neue Angebote im Shabti-Markt

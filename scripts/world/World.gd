@@ -1663,6 +1663,9 @@ func req_shabti_buy(idx: int) -> void:
 	if state.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
 		ev_toast.rpc_id(s, "Der Shabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
 		return
+	if ShabtiSim.is_sold(state.offers[idx]):
+		ev_toast.rpc_id(s, "Dieser Platz ist schon verkauft – neue Gesichter kommen mit dem Gong oder bei der Erneuerung.")
+		return
 	var price := int(state.offers[idx].price)
 	if state.coins < price:
 		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(price - state.coins))
@@ -1670,14 +1673,22 @@ func req_shabti_buy(idx: int) -> void:
 	state.coins -= price
 	state.stat_add(pname, "hired", 1)
 	var mpos: Vector3 = state.objects[market].pos
-	var sid := ShabtiSim.buy(state, idx, mpos + Vector3(randf_range(-2, 2), 0, -3.5))
-	ev_shabti_add.rpc(sid, state.shabti[sid], state.coins, state.offers)
+	var sid := ShabtiSim.buy(state, idx, mpos + Vector3(randf_range(-2, 2), 0, -3.5), pname)
+	# gleich in die Arme [V v2 0:10:27]
+	var sh: Dictionary = state.shabti[sid]
+	sh.carried_by = pname
+	sh.status = "Wird von %s getragen" % pname
+	(state.ensure_player(pname).carried as Array).append(sid)
+	ev_shabti_add.rpc(sid, sh, state.coins, state.offers)
+	_send_offers()
+	_send_inv(pname)
 	ev_sfx.rpc("buy", mpos)
-	ev_feed.rpc("%s kaufte %s-Shabti %s (-%s)" % [pname, Cfg.SHABTI_TIERS[int(state.shabti[sid].tier)], state.shabti[sid].name, Ui.fmt(price)])
+	ev_feed.rpc("%s kaufte %s-Shabti %s (-%s)" % [pname, Cfg.SHABTI_TIERS[int(sh.tier)], sh.name, Ui.fmt(price)])
+	ev_toast.rpc_id(s, "%s ist in deinen Armen – Linksklick auf einen Arbeitsplatz setzt ihn ein, Q stellt ihn ab." % sh.name)
 
-## Shabti-Markt: alle Angebote für SHABTI_REROLL_COST Münzen neu würfeln [A, Spielerwunsch 0.8.6]
+## Markt-Gong: sofort neue Gesichter, jedes Läuten teurer [V vT 0:17:49; ersetzt „Neu würfeln“ seit 0.9.35]
 @rpc("any_peer", "call_local", "reliable")
-func req_shabti_reroll() -> void:
+func req_shabti_gong() -> void:
 	if not is_server():
 		return
 	var s := _sender()
@@ -1691,15 +1702,30 @@ func req_shabti_reroll() -> void:
 	if state.placed_count < Cfg.SHABTI_MARKET_UNLOCK:
 		ev_toast.rpc_id(s, "Der Shabti-Markt öffnet bei %s Ziegeln." % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK))
 		return
-	if state.coins < Cfg.SHABTI_REROLL_COST:
-		ev_toast.rpc_id(s, "Nicht genug Münzen – Neu würfeln kostet %s." % Ui.fmt(Cfg.SHABTI_REROLL_COST))
+	var cost := ShabtiSim.gong_cost(state)
+	if state.coins < cost:
+		ev_toast.rpc_id(s, "Nicht genug Münzen – der Gong kostet %s." % Ui.fmt(cost))
 		return
-	state.coins -= Cfg.SHABTI_REROLL_COST
-	ShabtiSim.refresh_offers(state)
+	state.coins -= cost
+	ShabtiSim.ring_gong(state)
 	ev_coins.rpc(state.coins)
-	ev_offers.rpc(state.offers)
-	ev_sfx.rpc("buy", state.objects[market].pos)
-	ev_feed.rpc("%s würfelt neue Shabti aus (-%s)" % [pname, Ui.fmt(Cfg.SHABTI_REROLL_COST)])
+	_send_offers()
+	ev_sfx.rpc("gong", state.objects[market].pos)
+	ev_feed.rpc("%s schlägt den Gong – neue Gesichter auf dem Shabti-Markt (-%s)" % [pname, Ui.fmt(cost)])
+
+## Shabti umbenennen [V v2 0:10:36 Profil]
+@rpc("any_peer", "call_local", "reliable")
+func req_shabti_rename(sid: int, new_name: String) -> void:
+	if not is_server() or not state.shabti.has(sid):
+		return
+	var nm := ShabtiSim.clean_name(new_name)
+	if name_of(_sender()) == "" or nm == "":
+		return
+	state.shabti[sid].name = nm
+	ev_shabti.rpc(sid, state.shabti[sid])
+
+func _send_offers() -> void:
+	ev_offers.rpc(state.offers, state.offer_t, state.gong_n, state.shabti_bought)
 
 @rpc("authority", "call_local", "reliable")
 func ev_shabti_add(sid: int, sh: Dictionary, coins: int, offers: Array) -> void:
@@ -1732,9 +1758,12 @@ func ev_shabti_poses(ids: PackedInt32Array, pos: PackedVector3Array) -> void:
 			state.shabti[ids[i]].pos = pos[i]
 
 @rpc("authority", "call_local", "reliable")
-func ev_offers(offers: Array) -> void:
+func ev_offers(offers: Array, t: float, gong_n: int, bought: int) -> void:
 	if state:
 		state.offers = offers
+		state.offer_t = t
+		state.gong_n = gong_n
+		state.shabti_bought = bought
 	inventory_changed.emit()
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1849,7 +1878,8 @@ func _tick_shabti(delta: float) -> void:
 			"feed":
 				ev_feed.rpc(e[1])
 	if str(state.offers) != offers_before:
-		ev_offers.rpc(state.offers)
+		_send_offers()
+		ev_feed.rpc("Neue Gesichter auf dem Shabti-Markt.")
 	# Positionen 5× pro Sekunde
 	_shabti_pose_t += dt
 	if _shabti_pose_t >= 0.2:
@@ -2336,6 +2366,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_server():
 		state.play_time += delta
+		state.offer_t += delta   # Markt-Countdown läuft beim Gast mit (ev_offers gleicht ab)
 		_interpolate_loose(delta)
 		BeltSim.tick(state, delta, false)
 		return

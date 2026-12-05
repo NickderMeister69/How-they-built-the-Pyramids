@@ -160,6 +160,14 @@ func _run() -> void:
 			BeltSim.add_tile(ws, BeltSim.key(i, -half - 1, 2), "schilfband", 1)
 		ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(3, -(half - 1), 3)), 0.0)
 		world._apply_full_state()
+	# 0.9.35: Shabti-Markt mit Schildern, Gong und einem verkauften Platz (--market 1)
+	if args.has("market") and world.is_server():
+		ShabtiSim.refresh_offers(world.state)
+		world.state.offers[0] = {"name": "Iti", "tier": 3, "str": 10, "spd": 9, "sta": 11, "skl": 8, "traits": ["feine_haende", "vorsaenger", "spatz"], "price": 0}
+		ShabtiSim.buy(world.state, 1, Vector3(10, 0, -86), "Nick")
+		world.state.offer_t = 133.0
+		world._send_offers()
+		world._apply_full_state()
 	if args.has("shabti") and world.is_server():
 		ShabtiSim.refresh_offers(world.state)
 		world.state.offers[0] = {"name": "Iti", "tier": 1, "str": 6, "spd": 5, "sta": 4, "skl": 6, "traits": ["feine_haende", "vorsaenger"], "price": 865}
@@ -174,7 +182,7 @@ func _run() -> void:
 				var sh: Dictionary = world.state.shabti[ks[k]]
 				sh.pose = ["nap", "think", "trip"][k]
 				sh.nap_until = 99999.0
-		world.ev_offers.rpc(world.state.offers)
+		world._send_offers()
 		world._apply_full_state()
 	if args.has("belts") and world.is_server():
 		var ws := world.state

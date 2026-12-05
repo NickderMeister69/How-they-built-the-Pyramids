@@ -1,13 +1,14 @@
 # Shabti
 
-Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle 5 Minuten. Mit „Neu würfeln“ gibt es für 100 Münzen sofort drei neue. Jedes Angebot kann eine Sache besonders gut (★ Spezialgebiet).
+Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle 5 Minuten. Der Gong am Stand bringt sofort drei neue Gesichter; das erste Läuten kostet 40 Münzen, jedes weitere das 1,5-Fache. Linksklick auf eine Figur kauft sie, F zeigt ihr Profil. Der gekaufte Shabti landet sofort in deinen Armen; sein Platz bleibt bis zur nächsten Erneuerung verkauft. Jeder Kauf macht alle weiteren Shabti 18 % teurer. Jedes Angebot kann eine Sache besonders gut (★ Spezialgebiet). Im Profil lassen sich eigene Shabti umbenennen.
 
-## Ränge
-| Rang | Werte (von–bis) | Lohn pro Minute |
-|---|---|---|
-| Ton | 1 – 4 | 1 Münze |
-| Fayence | 3 – 6 | 3 Münzen |
-| Lapis | 5 – 8 | 6 Münzen |
+## Materialien
+| Material | Werte (von–bis) | Grundpreis | Lohn pro Minute |
+|---|---|---|---|
+| Ton | 2 – 6 | 350 | 1 Münze |
+| Fayence | 4 – 8 | 525 | 3 Münzen |
+| Lapis | 6 – 10 | 875 | 6 Münzen |
+| Gold | 8 – 12 | 1.400 | 10 Münzen |
 
 ## Eigenschaften
 | Eigenschaft | Art | Wirkung |
@@ -42,4 +43,4 @@ Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle
 | Kraftsportler | Trainiert an Hantelbank und Laufband 100 % schneller. |
 | Tretradläufer | Dreht das Tretrad 50 % schneller. |
 
-Erzeugt aus den Spieldaten, Version 0.9.34 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.35 (`tools\docs.ps1`). Nicht von Hand ändern.

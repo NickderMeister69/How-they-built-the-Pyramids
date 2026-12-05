@@ -10,6 +10,7 @@ var sid := -1            # Profil eines eigenen Shabti
 var offer_idx := -1      # Profil eines Angebots
 var _body: VBoxContainer
 var _coins: Label
+var _name_edit: LineEdit
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -46,6 +47,9 @@ func _head(title: String) -> void:
 func _refresh() -> void:
 	if not is_inside_tree():
 		return
+	if is_instance_valid(_name_edit) and _name_edit.has_focus():
+		return   # beim Tippen des Namens nicht neu aufbauen
+	_name_edit = null
 	for c in _body.get_children():
 		c.queue_free()
 	if mode == "market":
@@ -74,16 +78,17 @@ func _build_market() -> void:
 	rr.alignment = BoxContainer.ALIGNMENT_CENTER
 	rr.add_theme_constant_override("separation", 12)
 	_body.add_child(rr)
-	var rb := Ui.button("NEU WÜRFELN · %s Münzen" % Ui.fmt(Cfg.SHABTI_REROLL_COST), func(): world.req_shabti_reroll.rpc_id(1), 300)
-	rb.disabled = ws.coins < Cfg.SHABTI_REROLL_COST or ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK
-	rb.tooltip_text = "Drei neue Shabti mit anderen Spezialgebieten"
+	var gc := ShabtiSim.gong_cost(ws)
+	var rb := Ui.button("GONG · %s Münzen" % Ui.fmt(gc), func(): world.req_shabti_gong.rpc_id(1), 260)
+	rb.disabled = ws.coins < gc or ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK
+	rb.tooltip_text = "Sofort drei neue Gesichter · jedes Läuten kostet mehr"
 	rr.add_child(rb)
-	var nx := Ui.label("Jeder Shabti kann eine Sache besonders gut (★) · neue Angebote auch alle %d Minuten von selbst" % int(Cfg.SHABTI_OFFER_REFRESH / 60.0), 13, Color(0.45, 0.35, 0.25))
+	var nx := Ui.label("Neue Gesichter in %s · jeder Shabti kann eine Sache besonders gut (★)" % TraderMenu._mmss(Cfg.SHABTI_OFFER_REFRESH - ws.offer_t), 13, Color(0.45, 0.35, 0.25))
 	rr.add_child(nx)
-	var team := Ui.label("Euer Team: %d Shabti · Lohn %s Münzen / Minute" % [ws.shabti.size(), Ui.fmt(ShabtiSim.wage_total(ws))], 16)
+	var team := Ui.label("Euer Team: %d Shabti · Lohn %s Münzen / Minute · jeder Kauf macht die nächsten %d %% teurer" % [ws.shabti.size(), Ui.fmt(ShabtiSim.wage_total(ws)), int(round((Cfg.SHABTI_PRICE_GROWTH - 1.0) * 100.0))], 16)
 	team.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(team)
-	var foot := Ui.label("Gekaufte Shabti warten vor dem Markt · Linksklick nimmt sie auf · Linksklick auf Arbeitsposten oder Gebäude setzt sie ein · Q abstellen · F Profil", 13, Color(0.45, 0.35, 0.25))
+	var foot := Ui.label("Gekaufte Shabti landen gleich in deinen Armen · Linksklick auf Arbeitsposten oder Gebäude setzt sie ein · Q abstellen · am Stand: Linksklick auf eine Figur kauft, F zeigt ihr Profil", 13, Color(0.45, 0.35, 0.25))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(foot)
 
@@ -94,7 +99,15 @@ func _offer_card(i: int, o: Dictionary) -> PanelContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
 	pc.add_child(v)
-	var n := Ui.label(str(o.name), 26, Color(0.98, 0.85, 0.55))
+	if ShabtiSim.is_sold(o):
+		# verkaufter Platz bleibt bis zur Erneuerung leer [V v2 0:10:27]
+		var sl := Ui.label("VERKAUFT\n%s · an %s" % [o.name, o.by], 20, Color(0.8, 0.78, 0.72))
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		v.add_child(sl)
+		return pc
+	var n := Ui.label(str(o.name), 26, Cfg.SHABTI_TIER_COLORS[int(o.tier)].lightened(0.45))
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(n)
 	var tier := Ui.label("%s-SHABTI · %s" % [str(Cfg.SHABTI_TIERS[int(o.tier)]).to_upper(), Ui.fmt(int(o.price))], 13, Cfg.SHABTI_TIER_COLORS[int(o.tier)].lightened(0.35))
@@ -129,7 +142,7 @@ func _build_profile() -> void:
 	var sh: Dictionary
 	var on_offer := offer_idx >= 0
 	if on_offer:
-		if offer_idx >= ws.offers.size():
+		if offer_idx >= ws.offers.size() or ShabtiSim.is_sold(ws.offers[offer_idx]):
 			close_menu()
 			return
 		sh = ws.offers[offer_idx]
@@ -139,12 +152,33 @@ func _build_profile() -> void:
 			return
 		sh = ws.shabti[sid]
 	_head("SHABTI-PROFIL")
-	var n := Ui.label(str(sh.name), 34, Color(0.55, 0.32, 0.12))
-	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_body.add_child(n)
+	if on_offer:
+		var n := Ui.label(str(sh.name), 34, Color(0.55, 0.32, 0.12))
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_body.add_child(n)
+	else:
+		# Umbenennen [V v2 0:10:36]: Eingabe mit Enter oder Knopf
+		var nr := HBoxContainer.new()
+		nr.alignment = BoxContainer.ALIGNMENT_CENTER
+		var le := LineEdit.new()
+		le.text = str(sh.name)
+		le.max_length = Cfg.SHABTI_NAME_MAX
+		le.custom_minimum_size = Vector2(300, 0)
+		le.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		le.add_theme_font_size_override("font_size", 28)
+		le.text_submitted.connect(func(tx): le.release_focus(); world.req_shabti_rename.rpc_id(1, sid, tx))
+		_name_edit = le
+		nr.add_child(le)
+		nr.add_child(Ui.button("UMBENENNEN", func(): world.req_shabti_rename.rpc_id(1, sid, le.text), 170))
+		_body.add_child(nr)
 	var tl := Ui.label("%s SHABTI · %s" % [str(Cfg.SHABTI_TIERS[int(sh.tier)]).to_upper(), "IM ANGEBOT" if on_offer else "IM TEAM"], 14, Cfg.SHABTI_TIER_COLORS[int(sh.tier)])
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_body.add_child(tl)
+	if not on_offer and int(sh.get("no", 0)) > 0:
+		# [V vT 0:19:52 „#N · von X für P gekauft“] – Text eigen
+		var bl := Ui.label("#%d · %s für %s Münzen angeworben" % [int(sh.no), "von " + str(sh.by) if str(sh.get("by", "")) != "" else "vom Team", Ui.fmt(int(sh.get("paid", 0)))], 13, Color(0.45, 0.35, 0.25))
+		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_body.add_child(bl)
 	_body.add_child(_section("JETZT"))
 	var now := "Wartet auf dem Markt auf einen Käufer" if on_offer else ("Streik – die Teamkasse ist leer" if bool(sh.get("strike", false)) else str(sh.status))
 	var nl := Ui.label(now, 16)

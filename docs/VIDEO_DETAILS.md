@@ -53,19 +53,19 @@ Status: ✅ = umgesetzt in der genannten Version, 🔜 = geplant, ⚪ = bewusst 
 
 | Original | Beleg | Bei uns (0.9.34) | Status |
 |---|---|---|---|
-| Schilfstand mit Strohdach, bunte Würfel an Seilen, Theke mit Paneelen, Gong rechts auf der Theke | [B] v2 0:10:03, vT 0:19:14 | Stand mit Dach und Schild, 3 Figuren | 🔜 0.9.35 (eigene Farben, Gong ergänzen) |
-| 3 Podeste mit Figuren in Materialfarbe | [V] | 3 Figuren | ✅ / 🔜 Podeste |
-| Schwebende Schilder über jeder Figur: Name (Materialfarbe), „MATERIAL · Preis“ (Preis gelb), Eigenschaften grün „+“ oder rot „−“ | [V] vT 0:17:50 | nur im Fenster | 🔜 0.9.35 |
-| Verkaufter Platz bleibt bis zur Erneuerung leer, mit Schild „verkauft“ und Käufername | [V] v2 0:10:27, vG 1:38:39 | wird sofort ersetzt | 🔜 0.9.35 |
-| Erneuerung alle 5:00, Anzeige „Neue Gesichter in m:ss“ über dem Stand, Meldung bei Erneuerung | [V] v2 0:09:57, 0:14:50 | 300 s ✅, Anzeige nur im Fenster | 🔜 Anzeige in der Welt |
-| Gong: LMB läutet neue Gesichter für 40, später 60 Münzen; Funken. Der Zähler setzt sich wohl nicht zurück. | [V] vT 0:17:49, 0:19:24 | Knopf im Fenster, 100 Münzen | 🔜 Gong in der Welt, 40 × 1,5 je Läuten [B/A] |
-| Materialien Ton, Fayence, Lapis, **Gold**, frei gemischt, keine Freischaltung nach Ziegeln. Markt öffnet bei 400. | [V] v2 0:09:41 (Gold bei 415) | 3 Stufen ohne Gold, bessere erst später häufiger | 🔜 Gold ergänzen |
-| Preis = Grundpreis × 1,18^(gekaufte Shabti). Grundpreise Ton 350, Fayence 525, Lapis ~875, Gold 1.400. | [B] aus 8 Preisen | 60/500/900 + Werte × 5/30 | 🔜 0.9.35 |
-| Startwerte Ton 2–6, Fayence 4–8, Lapis 6–10, Gold 8–12. Gold hat 3 gute Eigenschaften, Ton oft schlechte. | [V] Profile | 1–4 / 3–6 / 5–8 | 🔜 0.9.35 |
-| Tooltip auf der Figur: „LMB kaufen · Material · Preis“, F Profil, rote Zeile bei Geldmangel | [V] v3 0:30:06 | Kauf über das Fenster | 🔜 LMB kauft direkt |
+| Schilfstand mit Strohdach, bunte Würfel an Seilen, Theke mit Paneelen, Gong rechts auf der Theke | [B] v2 0:10:03, vT 0:19:14 | Stand mit gestreiftem Dach und Schild, Gong im Holzrahmen rechts (eigene Farben) | ✅ 0.9.35 |
+| 3 Podeste mit Figuren in Materialfarbe | [V] | 3 helle Podeste, Figuren in Materialfarbe | ✅ 0.9.35 |
+| Schwebende Schilder über jeder Figur: Name (Materialfarbe), „MATERIAL · Preis“ (Preis gelb), Eigenschaften grün „+“ oder rot „−“ | [V] vT 0:17:50 | Label3D je Platz: Name, „MATERIAL · Preis“, Eigenschaften ±; ganzes Schild in Materialfarbe (Label3D kann nur eine Farbe) | ✅ 0.9.35 (Farbe je Zeile ⚪) |
+| Verkaufter Platz bleibt bis zur Erneuerung leer, mit Schild „verkauft“ und Käufername | [V] v2 0:10:27, vG 1:38:39 | Figur weg, Schild „verkauft · Name · an Käufer“ | ✅ 0.9.35 |
+| Erneuerung alle 5:00, Anzeige „Neue Gesichter in m:ss“ über dem Stand, Meldung bei Erneuerung | [V] v2 0:09:57, 0:14:50 | 300 s, Anzeige über dem Schild, Meldung im Verlauf | ✅ 0.9.35 |
+| Gong: LMB läutet neue Gesichter für 40, später 60 Münzen; Funken. Der Zähler setzt sich wohl nicht zurück. | [V] vT 0:17:49, 0:19:24 | Gong in der Welt, 40 × 1,5 je Läuten [B/A], Timer läuft weiter, eigener Gong-Klang | ✅ 0.9.35 (Funken ⚪) |
+| Materialien Ton, Fayence, Lapis, **Gold**, frei gemischt, keine Freischaltung nach Ziegeln. Markt öffnet bei 400. | [V] v2 0:09:41 (Gold bei 415) | 4 Stufen, Häufigkeit 40/30/20/10 % [A] | ✅ 0.9.35 |
+| Preis = Grundpreis × 1,18^(gekaufte Shabti). Grundpreise Ton 350, Fayence 525, Lapis ~875, Gold 1.400. | [B] aus 8 Preisen | so umgesetzt, nach jedem Kauf neu bepreist | ✅ 0.9.35 |
+| Startwerte Ton 2–6, Fayence 4–8, Lapis 6–10, Gold 8–12. Gold hat 3 gute Eigenschaften, Ton oft schlechte. | [V] Profile | so umgesetzt (Gold: Spezialgebiet + 2 gute) | ✅ 0.9.35 |
+| Tooltip auf der Figur: „LMB kaufen · Material · Preis“, F Profil, rote Zeile bei Geldmangel | [V] v3 0:30:06 | „Linksklick Kaufen · Preis“, F Profil, „Es fehlen N Münzen“ | ✅ 0.9.35 |
 | Profil: Porträt, Name, Material · „im Angebot“, JETZT, WERTE mit Balken und XP, EIGENSCHAFTEN, AM BESTEN IN (3 %), KAUFEN/SCHLIESSEN | [V] v2 0:10:15 | vorhanden (ShabtiMenu) | ✅ (Feinschliff 🔜) |
-| Gekaufter Shabti: Umbenennen, „#N · von X für N gekauft“, JETZT „Arbeitet am … · 84 %“, STIMME (Aufnahme) | [V] v2 0:10:36, vT 0:19:52 | Umbenennen fehlt | 🔜 Umbenennen, #N, Käufer; ⚪ Stimme (Mikrofon) |
-| Nach dem Kauf liegt der Shabti sofort in den Armen. Hinweis zum Einsetzen. | [V] v2 0:10:27 | wird neben den Markt gestellt | 🔜 in die Arme |
+| Gekaufter Shabti: Umbenennen, „#N · von X für N gekauft“, JETZT „Arbeitet am … · 84 %“, STIMME (Aufnahme) | [V] v2 0:10:36, vT 0:19:52 | Umbenennen (Eingabefeld), „#N · von X für P Münzen angeworben“ | ✅ 0.9.35; ⚪ Stimme (Mikrofon) |
+| Nach dem Kauf liegt der Shabti sofort in den Armen. Hinweis zum Einsetzen. | [V] v2 0:10:27 | so umgesetzt, Hinweis als Meldung | ✅ 0.9.35 |
 | Lohn und Streik nicht gesehen, Unterhalt über Rationen | [B] | Lohn je Minute (Nicks Wunsch: niedrig) | ⚪ bleibt |
 
 ## 3. Ziegelbasar

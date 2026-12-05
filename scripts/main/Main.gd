@@ -180,6 +180,10 @@ func _on_ui_request(what: String, oid: int) -> void:
 			m = ShabtiMenu.new()
 			m.mode = "profile"
 			m.sid = oid
+		"shabti_offer":   # 0.9.35: F auf eine Figur am Markt
+			m = ShabtiMenu.new()
+			m.mode = "profile"
+			m.offer_idx = oid
 		_: return
 	m.world = world
 	m.hud = hud

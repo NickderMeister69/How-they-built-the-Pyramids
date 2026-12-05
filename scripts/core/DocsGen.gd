@@ -124,11 +124,13 @@ static func upgrades_md() -> String:
 
 static func shabti_md() -> String:
 	var t := "# Shabti\n\nDer Shabti-Markt öffnet ab %s Ziegeln. Er hat %d Angebote und wechselt sie alle %d Minuten. " % [_fmt(Cfg.SHABTI_MARKET_UNLOCK), Cfg.SHABTI_OFFERS, int(Cfg.SHABTI_OFFER_REFRESH / 60.0)]
-	t += "Mit „Neu würfeln“ gibt es für %d Münzen sofort drei neue. Jedes Angebot kann eine Sache besonders gut (★ Spezialgebiet).\n" % Cfg.SHABTI_REROLL_COST
-	t += "\n## Ränge\n| Rang | Werte (von–bis) | Lohn pro Minute |\n|---|---|---|\n"
+	t += "Der Gong am Stand bringt sofort drei neue Gesichter; das erste Läuten kostet %d Münzen, jedes weitere das %s-Fache. " % [Cfg.SHABTI_GONG_COST, str(Cfg.SHABTI_GONG_GROWTH).replace(".", ",")]
+	t += "Linksklick auf eine Figur kauft sie, F zeigt ihr Profil. Der gekaufte Shabti landet sofort in deinen Armen; sein Platz bleibt bis zur nächsten Erneuerung verkauft. "
+	t += "Jeder Kauf macht alle weiteren Shabti %d %% teurer. Jedes Angebot kann eine Sache besonders gut (★ Spezialgebiet). Im Profil lassen sich eigene Shabti umbenennen.\n" % int(round((Cfg.SHABTI_PRICE_GROWTH - 1.0) * 100.0))
+	t += "\n## Materialien\n| Material | Werte (von–bis) | Grundpreis | Lohn pro Minute |\n|---|---|---|---|\n"
 	for i in Cfg.SHABTI_TIERS.size():
 		var w := int(Cfg.SHABTI_WAGE[i])
-		t += "| %s | %d – %d | %d %s |\n" % [Cfg.SHABTI_TIERS[i], Cfg.SHABTI_STAT_RANGE[i][0], Cfg.SHABTI_STAT_RANGE[i][1], w, "Münze" if w == 1 else "Münzen"]
+		t += "| %s | %d – %d | %s | %d %s |\n" % [Cfg.SHABTI_TIERS[i], Cfg.SHABTI_STAT_RANGE[i][0], Cfg.SHABTI_STAT_RANGE[i][1], _fmt(Cfg.SHABTI_BASE_PRICE[i]), w, "Münze" if w == 1 else "Münzen"]
 	t += "\n## Eigenschaften\n| Eigenschaft | Art | Wirkung |\n|---|---|---|\n"
 	var spec := ""
 	for k in Cfg.SHABTI_TRAITS:

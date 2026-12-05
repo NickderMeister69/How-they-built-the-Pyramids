@@ -33,9 +33,11 @@ var plans_bought := {}  # plan_id -> Anzahl
 var team := {}          # Team-Verbesserung -> Stufe
 var blessings := {}     # Monument-Typ -> Qualität (vollendet; 1.0 = nur Lehmziegel)
 var shabti := {}        # int -> Dictionary (siehe ShabtiSim)
-var offers := []        # Angebote des Shabti-Markts
+var offers := []        # Angebote des Shabti-Markts ({sold, by, name, tier} = verkaufter Platz)
 var wage_t := 0.0
 var offer_t := 0.0
+var shabti_bought := 0  # bisher gekaufte Shabti (Preisformel, #N im Profil)
+var gong_n := 0         # so oft wurde der Markt-Gong geläutet
 var belts := {}         # Feldschlüssel -> {t, d, u?, rule?, rr, t0} (siehe BeltSim)
 var belt_items := {}    # Feldschlüssel -> [[p, mat], …]
 var shafts := {}        # Feldschlüssel -> {t, d, r?, st?, t0} (siehe PowerSim)
@@ -1332,6 +1334,8 @@ func to_dict() -> Dictionary:
 		"offers": offers.duplicate(true),
 		"wage_t": wage_t,
 		"offer_t": offer_t,
+		"shabti_bought": shabti_bought,
+		"gong_n": gong_n,
 		"horn_until": horn_until,
 		"recipes": recipes.duplicate(),
 		"carve_q": carve_q,
@@ -1493,7 +1497,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 		var sh: Dictionary = d.shabti[k].duplicate(true)
 		sh.pos = _to_v3(sh.pos)
 		sh.target = _to_v3(sh.get("target", [0, 0, 0]))
-		for key in ["tier", "str", "spd", "sta", "skl", "job", "clay", "price", "xp", "wxp", "tgt"]:
+		for key in ["tier", "str", "spd", "sta", "skl", "job", "clay", "price", "xp", "wxp", "tgt", "no", "paid"]:
 			sh[key] = int(sh.get(key, 0))
 		sh.load = _ints(sh.get("load", []))
 		sh.carried_by = ""   # nach dem Laden trägt niemand mehr Shabti
@@ -1501,9 +1505,13 @@ static func from_dict(d: Dictionary) -> WorldState:
 	ws.offers = d.get("offers", []).duplicate(true)
 	for o in ws.offers:
 		for key in ["tier", "str", "spd", "sta", "skl", "price"]:
-			o[key] = int(o[key])
+			if o.has(key):
+				o[key] = int(o[key])
 	ws.wage_t = float(d.get("wage_t", 0.0))
 	ws.offer_t = float(d.get("offer_t", 0.0))
+	ws.shabti_bought = int(d.get("shabti_bought", ws.shabti.size()))   # alte Stände: so viele, wie da sind
+	ws.gong_n = int(d.get("gong_n", 0))
+	ShabtiSim.reprice(ws)   # alte Spielstände hatten Preise nach Werten
 	ws.horn_until = float(d.get("horn_until", 0.0))
 	ws.recipes = (d.get("recipes", _start_recipes()) as Array).duplicate()
 	ws.carve_q = float(d.get("carve_q", 0.0))

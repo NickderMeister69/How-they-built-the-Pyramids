@@ -2,6 +2,16 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 mittags – 0.9.35 fertig, committet und gepusht)
+- Screenshot geprüft. Die Schilder am Markt wuchsen in die Figuren; jetzt sind sie unten verankert, `no_depth_test`, y 2,5. Build 0.9.35.0, EXE-Test Hash 3025876958, fails=0.
+- Videobericht `build\video_frames\0935\BERICHT_0935.md` liegt vor. **Nächste Schritte 0.9.36:** Nil-Kai als Bauplan 1.500, frei ab **2.000** (nicht 3.000), HUD-Lieferkarte (Aufbau im Bericht B), Kreissektor der Ventilator-Vorschau (C), Markt-Feinschliff (Vorhang vor 400 Ziegeln, schräges Brett „verkauft“, Profilzeile „gekauft von X für N“).
+
+## Stand (05.12.2026 – 0.9.35 Shabti-Markt umgebaut – Vorgeschichte)
+- Code fertig (Cfg, ShabtiSim, WorldState, World, WorldObjectView, PlayerInteraction, ShabtiMenu, Main, Sfx-Gong, DocsGen, Tests, Hilfe, FEATURE_MATRIX, VIDEO_DETAILS Abschnitt 2). Version 0.9.35, Protokoll 47, SAVE_VERSION bleibt 9 (neue Felder `shabti_bought`, `gong_n` mit Standardwerten beim Laden).
+- Geprüft: `test.ps1` → 733/733, 0 Fehler; `nettest.ps1` → 205/205, HOST_HASH = CLIENT_HASH 3628569426, fails=0 (neu: Kauf in die Arme, verkaufter Platz, +18 %, Umbenennen, Gong). **Noch offen:** Screenshot `.\tools\shot.ps1 v0935_markt --host shot_x --demo 600 --market 1 --fly 1 --cam "8,1,-88.5,-90,8"`, dann DEVELOPMENT_STATUS „Neu in 0.9.35“ + TESTING-Bericht, `build.ps1`, `exetest.ps1`, commit + push (ohne Co-Author-Zeile).
+- Videoauswertung lief im Hintergrund → Bericht `build\video_frames\0935\BERICHT_0935.md` (Gong-Details, Schilder, Profil, Nil-Kai als Bauplan, HUD-Lieferkarte, Ventilator-Vorschau). Falls fehlend: neu starten (Agent video-auswertung, Sonnet). Danach 0.9.36: Nil-Kai als Bauplan, HUD-Lieferkarte, Ventilator-Kegel.
+- Plugin auto-allow ist installiert (`C:\Users\nickg\.claude\claude-plugins`), Projektordner `.claude/auto-allow` gelöscht.
+
 ## Stand (05.12.2026 – 0.9.34 fertig, committet und gepusht)
 - Nicks Auftrag (05.12. abends): Platzierung prüfen, Videos bis ins Detail auswerten und alles in **eine Datei** schreiben (`docs/VIDEO_DETAILS.md`), dann umbauen, Shabti-Markt und andere Märkte wie im Video, bis morgen allein arbeiten, zwischendurch committen.
 - 0.9.34: Gebetsmatten, Basar (MAXIMUM/gesperrt/erste Preise), Bauvorschau = Server-Weg mit Begründungen, Mittelklick übernimmt Bauplan.

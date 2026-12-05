@@ -14,7 +14,7 @@ const PEAK := {
 	"scoop": 0.36, "pour": 0.30, "place": 0.40, "coin": 0.28, "throw": 0.26,
 	"crank": 0.26, "gear": 0.22, "belt": 0.20, "water": 0.28, "kiln": 0.26,
 	"thud": 0.36, "step": 0.09, "click": 0.16, "buy": 0.32, "error": 0.28, "ready": 0.28,
-	"whip": 0.38, "horn": 0.40, "drum": 0.40, "purr": 0.28, "burp": 0.26,
+	"whip": 0.38, "horn": 0.40, "gong": 0.30, "drum": 0.40, "purr": 0.28, "burp": 0.26,
 }
 ## Einblendzeit in Sekunden (länger = weicherer Anschlag). Standard 8 ms.
 const ATTACK := {"purr": 0.04, "step": 0.025, "place": 0.012, "thud": 0.014, "drum": 0.010, "scoop": 0.012, "click": 0.015, "gear": 0.010, "coin": 0.012, "buy": 0.012, "ready": 0.012}
@@ -75,6 +75,8 @@ func _build_all() -> void:
 	_add("error", 0.34, func(t, d): return _soft(t, 330.0, 16.0) + _soft(t - 0.13, 247.0, 14.0) * float(t >= 0.13))
 	# fertig (Ziegel getrocknet o. Ä.): heller Einzelton
 	_add("ready", 0.4, func(t, d): return _bell(t, 880.0, 9.0))
+	# Markt-Gong (0.9.35): tiefer, schwebender Metallton mit langem Nachhall
+	_add("gong", 1.8, func(t, d): return (_bell(t, 196.0, 1.6) + _bell(t, 203.0, 1.9) * 0.6) * clampf((d - t) / 0.5, 0.0, 1.0))
 	# Peitsche: Zischen, dann Knall
 	_add("whip", 0.32, func(t, d): return _whip(t))
 	# Weckhorn: warmer, tiefer Blechton mit Vibrato, langsam ein- und ausgeblendet

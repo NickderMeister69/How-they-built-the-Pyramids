@@ -145,6 +145,7 @@ func _initialize() -> void:
 	_whip_tests()
 	_prayer_tests()
 	_basar_video_tests()
+	_market_video_tests()
 	_key_tests()
 	_hut_tests()
 	_clay_belt_tests()
@@ -1352,10 +1353,8 @@ func _shabti_tests() -> void:
 	rng.seed = 7
 	for i in 200:
 		var o := ShabtiSim.gen_offer(ws, rng)
-		var pr := int(o.price)
-		if (int(o.tier) == 0 and (pr < 80 or pr > 140)) or (int(o.tier) == 1 and (pr < 800 or pr > 1300)) or (int(o.tier) == 2 and (pr < 1200 or pr > 1900)):
-			prices_ok = false
-	check(prices_ok, "Angebotspreise im Rahmen Ton ~120 / Faience / Lapis")
+		prices_ok = prices_ok and int(o.price) == int(Cfg.SHABTI_BASE_PRICE[int(o.tier)])
+	check(prices_ok, "Ohne Käufe kostet jedes Angebot den Grundpreis seines Materials (350 / 525 / 875 / 1.400)")
 	# Kauf
 	ws.offers[0] = {"name": "Iti", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 120}
 	var sid := ShabtiSim.buy(ws, 0, Vector3(4, 0, WorldState.CAMP_Z))
@@ -1558,6 +1557,73 @@ func _basar_video_tests() -> void:
 	check(Cfg.upgrade_unlock(Cfg.PERSONAL_UPGRADES.lange_arme, 3) == 7211 and Cfg.upgrade_unlock(Cfg.TEAM_UPGRADES.shabti_zauber, 0) == 0, "Greifzange IV frei ab 7.211, andere sofort [V]")
 	check(Cfg.TEAM_UPGRADES.bronzehanteln.costs[0] == 60 and Cfg.PERSONAL_UPGRADES.amphore.costs[0] == 35, "Erste Stufen: Kupfergewichte 60, Amphore 35 [V]")
 	check(Cfg.BOWL_LEVELS[1] == [3000, 375, 0.15], "Amphore Stufe 1: 3 kg, 375 g alle 0,15 s [V]")
+
+## 0.9.35: Shabti-Markt nach Video (Gold, Preisformel, verkaufte Plätze, Gong, Umbenennen)
+func _market_video_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Markt")
+	check(Cfg.SHABTI_TIERS.size() == 4 and Cfg.SHABTI_TIERS[3] == "Gold" and Cfg.SHABTI_TIER_COLORS.size() == 4 and Cfg.SHABTI_WAGE.size() == 4
+		and Cfg.SHABTI_STAT_RANGE.size() == 4 and Cfg.SHABTI_BASE_PRICE.size() == 4, "Vier Materialien: Ton, Fayence, Lapis, Gold")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 35
+	var seen := [0, 0, 0, 0]
+	var ranges_ok := true
+	var gold_ok := true
+	for i in 1000:
+		var o := ShabtiSim.gen_offer(ws, rng)
+		var t := int(o.tier)
+		seen[t] += 1
+		var rg: Array = Cfg.SHABTI_STAT_RANGE[t]
+		for k in ["str", "spd", "sta", "skl"]:
+			ranges_ok = ranges_ok and int(o[k]) >= int(rg[0]) and int(o[k]) <= int(rg[1])
+		if t == 3:
+			var good := 0
+			for tr in o.traits:
+				good += 1 if bool(Cfg.SHABTI_TRAITS[tr].good) else 0
+			gold_ok = gold_ok and (o.traits as Array).size() == 3 and good == 3
+	check(seen[0] > 0 and seen[1] > 0 and seen[2] > 0 and seen[3] > 0 and seen[0] > seen[3], "Alle Materialien gleich von Anfang an, Gold am seltensten (%s)" % str(seen))
+	check(ranges_ok, "Startwerte: Ton 2–6, Fayence 4–8, Lapis 6–10, Gold 8–12")
+	check(gold_ok, "Gold-Shabti haben drei gute Eigenschaften")
+	# Kauf mit Käufer: Platz bleibt verkauft, Preise steigen um 18 %
+	ShabtiSim.refresh_offers(ws)
+	var p1 := int(ws.offers[1].price)
+	var sid := ShabtiSim.buy(ws, 0, Vector3.ZERO, "Nick")
+	check(ShabtiSim.is_sold(ws.offers[0]) and str(ws.offers[0].by) == "Nick" and ws.shabti_bought == 1
+		and int(ws.shabti[sid].no) == 1 and str(ws.shabti[sid].by) == "Nick", "Gekaufter Platz zeigt „verkauft“ und den Käufer, Shabti bekommt #1")
+	check(int(ws.offers[1].price) == int(round(p1 * 1.18)), "Nach dem Kauf kosten die übrigen Angebote 18 % mehr (%d → %d)" % [p1, int(ws.offers[1].price)])
+	check(ShabtiSim.buy(ws, 0, Vector3.ZERO, "Nick") == -1 and ws.shabti.size() == 1, "Verkauften Platz kann man nicht kaufen")
+	ShabtiSim.buy(ws, 1, Vector3.ZERO, "Ana")
+	check(ws.shabti_bought == 2 and ShabtiSim.offer_price(ws, 3) == int(round(1400 * 1.18 * 1.18)), "Gold nach zwei Käufen: 1.400 × 1,18² = %d" % ShabtiSim.offer_price(ws, 3))
+	# Gong: 40, dann 60, 90; Timer läuft weiter
+	check(ShabtiSim.gong_cost(ws) == 40, "Der erste Gongschlag kostet 40 Münzen [V]")
+	ws.offer_t = 123.0
+	ShabtiSim.ring_gong(ws)
+	var none_sold := true
+	for o in ws.offers:
+		none_sold = none_sold and not ShabtiSim.is_sold(o)
+	check(none_sold and ws.offers.size() == 3 and is_equal_approx(ws.offer_t, 123.0) and ShabtiSim.gong_cost(ws) == 60,
+		"Gong: drei neue Gesichter, Timer läuft weiter, nächster Schlag 60 [V]")
+	ShabtiSim.ring_gong(ws)
+	check(ShabtiSim.gong_cost(ws) == 90, "Dritter Gongschlag 90 Münzen [A ×1,5]")
+	# Erneuerung nach 5 Minuten räumt verkaufte Plätze
+	ShabtiSim.buy(ws, 2, Vector3.ZERO, "Nick")
+	ws.offer_t = Cfg.SHABTI_OFFER_REFRESH - 0.05
+	ShabtiSim.tick(ws, 0.1)
+	check(not ShabtiSim.is_sold(ws.offers[2]) and ws.offer_t < 1.0, "Nach 5 Minuten sind alle Plätze neu besetzt")
+	# Namen
+	check(ShabtiSim.clean_name("  Nebka  ") == "Nebka" and ShabtiSim.clean_name("   ") == "" and ShabtiSim.clean_name("A".repeat(30)).length() == Cfg.SHABTI_NAME_MAX,
+		"Umbenennen: Leerraum weg, leer ungültig, höchstens 16 Zeichen")
+	# Speichern und Laden
+	ShabtiSim.buy(ws, 0, Vector3.ZERO, "Ana")
+	var back := WorldState.from_dict(ws.to_dict())
+	check(back.shabti_bought == ws.shabti_bought and back.gong_n == 2 and ShabtiSim.is_sold(back.offers[0])
+		and int(back.shabti[sid].no) == 1 and str(back.shabti[sid].by) == "Nick" and int(back.shabti[sid].paid) == int(ws.shabti[sid].paid) and int(ws.shabti[sid].paid) > 0,
+		"Käufe, Gongschläge, verkaufte Plätze und #N überstehen Speichern und Laden")
+	var d := ws.to_dict()
+	d.erase("shabti_bought")
+	d.erase("gong_n")
+	var old := WorldState.from_dict(d)
+	check(old.shabti_bought == old.shabti.size() and old.gong_n == 0, "Alte Spielstände: gekaufte = vorhandene Shabti, Gong von vorn")
 
 func _whip_tests() -> void:
 	var ws := WorldState.new()
@@ -1862,7 +1928,6 @@ func _spec_tests() -> void:
 	d.save_version = 6
 	d.offers = [{"name": "Alt", "tier": 0, "str": 1, "spd": 1, "sta": 1, "skl": 1, "traits": [], "price": 300}]
 	check((SaveSystem.migrate(d).offers as Array).is_empty(), "Alte Marktangebote ohne Spezialgebiet werden beim Laden neu gewürfelt")
-	check(Cfg.SHABTI_REROLL_COST == 100, "Neu würfeln kostet 100 Münzen")
 	# Trinken
 	check(is_equal_approx(Cfg.HEAT_JUG, -20.0) and is_equal_approx(Cfg.DRINK_COOLDOWN, 120.0), "Wasserkrug: −20 % Hitze, nur alle 2 Minuten")
 	# Erste Schritte: lokale Sicherung kennt Schritte, die der Server (neuer Name) nicht hat

@@ -16,14 +16,15 @@ static func _rng() -> RandomNumberGenerator:
 
 # --- Markt ------------------------------------------------------------------------
 static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
-	# Bessere Materialien werden mit dem Baufortschritt häufiger [A]
+	# Materialien frei gemischt, ohne Freischaltung [V v2 0:09:41]; Häufigkeit [A]
 	var roll := rng.randf()
-	var p := float(ws.placed_count)
 	var tier := 0
-	if roll < clampf(p / 20000.0, 0.0, 0.25):
-		tier = 2
-	elif roll < clampf(0.15 + p / 8000.0, 0.15, 0.6):
-		tier = 1
+	var acc := 0.0
+	for i in Cfg.SHABTI_TIER_WEIGHTS.size():
+		acc += float(Cfg.SHABTI_TIER_WEIGHTS[i])
+		if roll < acc:
+			tier = i
+			break
 	var rg: Array = Cfg.SHABTI_STAT_RANGE[tier]
 	var o := {"name": Cfg.SHABTI_NAMES[rng.randi() % Cfg.SHABTI_NAMES.size()], "tier": tier,
 		"str": rng.randi_range(rg[0], rg[1]), "spd": rng.randi_range(rg[0], rg[1]),
@@ -35,14 +36,47 @@ static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
 	for k in Cfg.SHABTI_TRAITS:
 		if not bool(Cfg.SHABTI_TRAITS[k].get("spec", false)):
 			keys.append(k)
-	var n := rng.randi_range(0, tier)
-	for i in n:
+	# Gold: nur gute Eigenschaften, drei insgesamt [V Profile]; sonst 0..Stufe beliebige
+	var gold := tier == Cfg.SHABTI_TIERS.size() - 1
+	if gold:
+		keys = keys.filter(func(k): return bool(Cfg.SHABTI_TRAITS[k].good))
+	var n := 2 if gold else rng.randi_range(0, tier)
+	for i in n * 4:
+		if o.traits.size() > n:
+			break
 		var t: String = keys[rng.randi() % keys.size()]
 		if not t in o.traits and not str(Cfg.SHABTI_TRAITS[t].get("opp", "")) in o.traits:
 			o.traits.append(t)
-	var stat_sum := int(o.str) + int(o.spd) + int(o.sta) + int(o.skl)
-	o.price = int(Cfg.SHABTI_BASE_PRICE[tier]) + int(Cfg.SHABTI_PRICE_PER_STAT[tier]) * stat_sum
+	o.price = offer_price(ws, tier)
 	return o
+
+## Preis = Grundpreis × 1,18^(bisher gekaufte Shabti) [B aus 8 Preisen]
+static func offer_price(ws: WorldState, tier: int) -> int:
+	return int(round(float(Cfg.SHABTI_BASE_PRICE[tier]) * pow(Cfg.SHABTI_PRICE_GROWTH, ws.shabti_bought)))
+
+## Nach jedem Kauf werden alle offenen Angebote neu bepreist.
+static func reprice(ws: WorldState) -> void:
+	for o in ws.offers:
+		if not is_sold(o):
+			o.price = offer_price(ws, int(o.tier))
+
+static func is_sold(o: Dictionary) -> bool:
+	return bool(o.get("sold", false))
+
+## Gong: 40 Münzen, je Läuten ×1,5 [V vT 0:17:49 „40“, 0:19:24 „60“]
+static func gong_cost(ws: WorldState) -> int:
+	return int(round(Cfg.SHABTI_GONG_COST * pow(Cfg.SHABTI_GONG_GROWTH, ws.gong_n)))
+
+## Neue Gesichter auf Gongschlag; der Erneuerungs-Timer läuft weiter [A].
+static func ring_gong(ws: WorldState) -> void:
+	var t := ws.offer_t
+	refresh_offers(ws)
+	ws.offer_t = t
+	ws.gong_n += 1
+
+## Name säubern: Leerraum weg, höchstens SHABTI_NAME_MAX Zeichen; "" = ungültig.
+static func clean_name(s: String) -> String:
+	return s.strip_edges().replace("\n", " ").left(Cfg.SHABTI_NAME_MAX).strip_edges()
 
 static func spec_traits() -> Array:
 	var out := []
@@ -59,16 +93,23 @@ static func refresh_offers(ws: WorldState) -> void:
 	ws.offer_t = 0.0
 
 ## Übernimmt Angebot idx als neuen Shabti des Teams (Bezahlung macht der Aufrufer).
-static func buy(ws: WorldState, idx: int, pos: Vector3) -> int:
-	if idx < 0 or idx >= ws.offers.size():
+## Mit Käufer bleibt der Platz bis zur Erneuerung „verkauft“ [V v2 0:10:27], sonst kommt sofort ein neues Angebot.
+static func buy(ws: WorldState, idx: int, pos: Vector3, by := "") -> int:
+	if idx < 0 or idx >= ws.offers.size() or is_sold(ws.offers[idx]):
 		return -1
 	var o: Dictionary = ws.offers[idx]
 	var sid := ws.new_id()
 	var sh: Dictionary = o.duplicate(true)
+	ws.shabti_bought += 1
 	sh.merge({"job": -1, "carried_by": "", "pos": pos, "target": pos, "status": "Ohne Aufgabe – stell einen Arbeitsposten oder ein Gebäude mit Mannschaft auf",
-		"task": "", "load": [], "clay": 0, "timer": 0.0, "tgt": -1, "xp": 0, "wxp": 0, "strike": false, "act": ""})
+		"task": "", "load": [], "clay": 0, "timer": 0.0, "tgt": -1, "xp": 0, "wxp": 0, "strike": false, "act": "",
+		"no": ws.shabti_bought, "by": by, "paid": int(o.price)})
 	ws.shabti[sid] = sh
-	ws.offers[idx] = gen_offer(ws, _rng())
+	if by != "":
+		ws.offers[idx] = {"sold": true, "by": by, "name": str(o.name), "tier": int(o.tier)}
+	else:
+		ws.offers[idx] = gen_offer(ws, _rng())
+	reprice(ws)
 	return sid
 
 # --- Werte ----------------------------------------------------------------------

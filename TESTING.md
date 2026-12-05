@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.35)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 733/733 (Materialien, Preis × 1,18, Neubepreisung, verkaufter Platz, Gong-Kosten, Namen säubern, alte Spielstände) |
+| 2-Instanzen-Netzwerktest | ✅ 205/205, HOST_HASH = CLIENT_HASH 3628569426, fails=0 (neu: Kauf in die Arme, verkaufter Platz, +18 %, Umbenennen, Gong) |
+| Build / EXE-Test | ✅ EXE 0.9.35.0; EXE-Netzwerktest HOST_HASH = CLIENT_HASH 3025876958, fails=0 |
+| Screenshot | ✅ `v0935_markt.png` (Stand mit Gold- und Ton-Shabti, Schilder lesbar, „verkauft · an Nick“, Gong, „Neue Gesichter in 2:43“) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.34)
 
 | Test | Ergebnis |

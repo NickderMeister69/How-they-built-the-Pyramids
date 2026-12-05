@@ -1043,11 +1043,97 @@ func _build_market() -> void:
 	for i in 9:
 		_part(Vector3(0.5, 0.06, 2.0), Vector3(-2.0 + i * 0.5, 3.05, 0.4), Color(0.22, 0.62, 0.62) if i % 2 == 0 else Color(0.95, 0.95, 0.92))
 	_sign("SHABTI-MARKT", Vector3(0, 3.55, -0.55), 64)
-	for i in 3:
-		var fig := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[i], 0.75)
-		fig.position = Vector3(-1.4 + i * 1.4, 1.1, 0.6)
+	# 0.9.35: Podeste mit schwebenden Schildern [V vT 0:17:50] und Gong rechts auf der Theke [B]; Farben eigen
+	for i in Cfg.SHABTI_OFFERS:
+		var x: float = MARKET_SLOT_X[i]
+		_part(Vector3(0.8, 0.22, 0.8), Vector3(x, 1.21, 0.6), Color(0.86, 0.80, 0.66))
+		var lb := Label3D.new()
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 34
+		lb.outline_size = 10
+		lb.pixel_size = 0.004
+		lb.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM  # wächst nach oben, nicht in die Figur
+		lb.no_depth_test = true  # Dachkante und Köpfe verdecken das Schild nicht
+		lb.position = Vector3(x, 2.5, 0.6)
+		add_child(lb)
+		_mk_labels.append(lb)
+		_mk_figs.append(null)
+	_mk_timer = Label3D.new()
+	_mk_timer.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_mk_timer.font_size = 44
+	_mk_timer.outline_size = 10
+	_mk_timer.pixel_size = 0.0045
+	_mk_timer.modulate = Color(1, 0.95, 0.8)
+	_mk_timer.position = Vector3(0, 4.05, -0.55)
+	add_child(_mk_timer)
+	# Gong: Holzrahmen mit hängender Bronzescheibe
+	for gx in [MARKET_GONG_X - 0.45, MARKET_GONG_X + 0.45]:
+		_part(Vector3(0.08, 1.3, 0.08), Vector3(gx, 1.75, 0.6), WOOD_DARK)
+	_part(Vector3(1.0, 0.08, 0.08), Vector3(MARKET_GONG_X, 2.4, 0.6), WOOD_DARK)
+	_part(Vector3(1.2, 1.0, 1.2), Vector3(MARKET_GONG_X, 0.5, 0.6), Color(0.30, 0.22, 0.45))
+	var disc := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.36
+	cm.bottom_radius = 0.36
+	cm.height = 0.05
+	disc.mesh = cm
+	disc.material_override = WorldBuilder.mat(Color(0.78, 0.55, 0.22))
+	disc.rotation = Vector3(PI * 0.5, 0, 0)
+	disc.position = Vector3(MARKET_GONG_X, 1.85, 0.6)
+	add_child(disc)
+	_mk_gong = disc
+	_collider(Vector3(6.0, 2.4, 1.4), Vector3(0.6, 1.2, 0.6))
+	if world and world.state:
+		market_refresh(world.state)
+
+const MARKET_SLOT_X := [-1.4, 0.0, 1.4]
+const MARKET_GONG_X := 2.75
+var _mk_labels: Array[Label3D] = []
+var _mk_figs := []
+var _mk_timer: Label3D
+var _mk_gong: Node3D
+var _mk_sig := ""
+
+## Platz am Markt aus einem Treffpunkt in Weltkoordinaten: 0..2 Figur, 3 Gong, -1 sonst.
+func market_slot(world_pos: Vector3) -> int:
+	var lx := (global_transform.affine_inverse() * world_pos).x
+	if lx > MARKET_GONG_X - 0.6:
+		return Cfg.SHABTI_OFFERS
+	for i in Cfg.SHABTI_OFFERS:
+		if absf(lx - MARKET_SLOT_X[i]) < 0.65:
+			return i
+	return -1
+
+## Figuren und Schilder nach den Angeboten [V: Name in Materialfarbe, „MATERIAL · Preis“, Eigenschaften +/−]
+func market_refresh(ws: WorldState) -> void:
+	var sig := str(ws.offers)
+	if sig == _mk_sig:
+		return
+	_mk_sig = sig
+	for i in _mk_labels.size():
+		if _mk_figs[i] != null:
+			_mk_figs[i].queue_free()
+			_mk_figs[i] = null
+		var lb: Label3D = _mk_labels[i]
+		if i >= ws.offers.size():
+			lb.text = ""
+			continue
+		var o: Dictionary = ws.offers[i]
+		var col: Color = Cfg.SHABTI_TIER_COLORS[int(o.tier)]
+		if ShabtiSim.is_sold(o):
+			lb.text = "verkauft\n%s · an %s" % [o.name, o.by]
+			lb.modulate = Color(0.8, 0.78, 0.72)
+			continue
+		var fig := ShabtiView.figure(col, 0.75)
+		fig.position = Vector3(MARKET_SLOT_X[i], 1.32, 0.6)
 		add_child(fig)
-	_collider(Vector3(4.5, 1.2, 1.4), Vector3(0, 0.6, 0.6))
+		_mk_figs[i] = fig
+		var lines := ["%s" % o.name, "%s · %s" % [str(Cfg.SHABTI_TIERS[int(o.tier)]).to_upper(), Ui.fmt(int(o.price))]]
+		for t in o.traits:
+			var tr: Dictionary = Cfg.SHABTI_TRAITS.get(t, {"name": t, "good": true})
+			lines.append("%s %s" % ["+" if tr.good else "−", tr.name])
+		lb.text = "\n".join(lines)
+		lb.modulate = col.lightened(0.45)
 
 # --- Antrieb ------------------------------------------------------------------
 var _spin: Node3D            # dreht sich mit der Welle
@@ -1361,6 +1447,12 @@ func rep() -> void:
 func _process(delta: float) -> void:
 	if type == "saenfte" and world and world.state:
 		_follow_rider()
+	if _mk_timer and world and world.state:
+		# „Neue Gesichter in m:ss“ über dem Stand [V v2 0:09:57]
+		var ws := world.state
+		_mk_timer.text = ("Öffnet bei %s Ziegeln" % Ui.fmt(Cfg.SHABTI_MARKET_UNLOCK)) if ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK \
+			else "Neue Gesichter in %s" % TraderMenu._mmss(maxf(0.0, Cfg.SHABTI_OFFER_REFRESH - ws.offer_t))
+		market_refresh(ws)
 	if _cat_head and world and world.state:
 		var purring := float(data.get("purr_until", 0.0)) > world.state.play_time
 		_purr_fx += delta * (18.0 if purring else 1.2)

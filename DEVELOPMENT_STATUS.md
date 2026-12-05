@@ -1,6 +1,26 @@
 # Entwicklungsstand
 
-**Version 0.9.34 · 05.12.2026 · Gebetsmatten, Basar nach Video, Bauvorschau wie beim Server**
+**Version 0.9.35 · 05.12.2026 · Shabti-Markt nach Video**
+
+## Neu in 0.9.35 (getestet)
+- **Shabti-Markt in der Welt** (VIDEO_DETAILS Abschnitt 2):
+  - Drei Podeste mit Figur in Materialfarbe und Schild „Name / MATERIAL · Preis / Eigenschaften“. Darüber steht „Neue Gesichter in m:ss“.
+  - Die Schilder wachsen nach oben und werden nicht von Dach oder Kopf verdeckt.
+  - Linksklick kauft. Der Shabti landet sofort in den Armen des Käufers, F zeigt sein Profil.
+  - Der Platz bleibt bis zur nächsten Erneuerung „verkauft · an <Spieler>“ [V v2 0:10:27].
+- **Materialien und Preise:**
+  - Vier Materialien Ton/Fayence/Lapis/Gold, frei gemischt [V]. Die Häufigkeit 40/30/20/10 % ist [A].
+  - Gold hat drei gute Eigenschaften [V].
+  - Grundpreis 350/525/875/1.400 × 1,18 je bereits gekauftem Shabti [B]; offene Angebote werden nach jedem Kauf neu bepreist.
+- **Gong:** kostet 40 Münzen, dann ×1,5 je Läuten [V/B], und bringt neue Gesichter. Ersetzt die alten „neue Angebote für 100“. Der Erneuerungs-Timer läuft weiter [A].
+- **Umbenennen** im Profil, höchstens 16 Zeichen [A].
+- Neue Spielstandfelder `shabti_bought` und `gong_n` mit Standardwerten. SAVE_VERSION bleibt 9.
+- Protokoll 46 → 47. Logik 733/733, Netzwerk 205/205 (Hash 3628569426, fails=0).
+- **Offen für 0.9.36** (Bericht `build/video_frames/0935/BERICHT_0935.md`):
+  - Nil-Kai als Bauplan 1.500, frei ab **2.000** Ziegeln [V, Korrektur zu VIDEO_DETAILS].
+  - HUD-Lieferkarte.
+  - Kreissektor der Ventilator-Vorschau am Boden.
+  - Markt-Feinschliff: Vorhang „Öffnet bei 400 Ziegeln“ vor der Freischaltung, schräges Brett am verkauften Platz, Profilzeile „gekauft von X für N“.
 
 ## Neu in 0.9.34 (getestet)
 - **Gesamtdatei `docs/VIDEO_DETAILS.md`:** Platzierung, Shabti-Markt, Ziegelbasar, Nil-Kai, Gebetsmatten, Startlayout – jeweils mit Beleg und Abgleich „bei uns / Status“. Grundlage sind drei neue Videoauswertungen (`build/video_frames/platzierung/`, `build/video_frames/markt/`).

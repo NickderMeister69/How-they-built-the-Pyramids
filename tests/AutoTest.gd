@@ -472,12 +472,29 @@ func _shabti_run() -> void:
 	await wait(1.0)
 	check(world.state.placed_count >= Cfg.SHABTI_MARKET_UNLOCK and world.state.offers.size() == 3, "Markt offen, 3 Angebote auf dem Client (%d Ziegel)" % world.state.placed_count)
 	var price := int(world.state.offers[0].price)
+	var tier1 := int(world.state.offers[1].tier)
 	var coins0 := world.state.coins
 	world.req_shabti_buy.rpc_id(1, 0)
 	await wait(0.5)
 	check(world.state.shabti.size() == 1 and world.state.coins == coins0 - price and world.shabti_views.size() == 1,
-		"Shabti gekauft (-%d), Figur sichtbar [n=%d coins %d→%d views=%d]" % [price, world.state.shabti.size(), coins0, world.state.coins, world.shabti_views.size()])
+		"Shabti gekauft (-%d), Figur angelegt [n=%d coins %d→%d views=%d]" % [price, world.state.shabti.size(), coins0, world.state.coins, world.shabti_views.size()])
 	var sid: int = world.state.shabti.keys()[0]
+	# 0.9.35: gleich in den Armen, Platz verkauft, Preise +18 %, #1 mit Käufer [V v2 0:10:27]
+	check((inv().get("carried", []) as Array).size() == 1 and str(world.state.shabti[sid].carried_by) == world.my_name() \
+		and not world.shabti_views[sid].visible, "Gekaufter Shabti liegt sofort in den Armen")
+	check(ShabtiSim.is_sold(world.state.offers[0]) and str(world.state.offers[0].by) == world.my_name() and world.state.shabti_bought == 1
+		and int(world.state.offers[1].price) == int(round(Cfg.SHABTI_BASE_PRICE[tier1] * Cfg.SHABTI_PRICE_GROWTH)),
+		"Platz bleibt verkauft, die anderen Angebote kosten 18 % mehr (beim Gast)")
+	check(int(world.state.shabti[sid].no) == 1 and str(world.state.shabti[sid].by) == world.my_name() and int(world.state.shabti[sid].paid) == price,
+		"Profil: #1, Käufer und Preis gespeichert")
+	world.req_shabti_buy.rpc_id(1, 0)
+	await wait(0.4)
+	check(world.state.shabti.size() == 1, "Verkauften Platz kann man nicht noch einmal kaufen")
+	world.req_shabti_rename.rpc_id(1, sid, "  Nebka der Starke  ")
+	await wait(0.4)
+	check(str(world.state.shabti[sid].name) == "Nebka der Starke" and world.shabti_views[sid].data.name == "Nebka der Starke", "Shabti umbenannt, beim Gast angekommen")
+	world.req_shabti_drop.rpc_id(1, mpos + Vector3(-3.0, 0, 0))
+	await wait(0.4)
 	# Arbeitsposten an der Pyramide bauen
 	var edge := world.state.layout.center.z - world.state.layout.base_side * Cfg.BRICK * 0.5
 	var post_pos := Vector3(-10.0, 0, edge - 2.5)
@@ -854,7 +871,9 @@ func _reroll_run() -> void:
 	await goto((world.state.objects[m].pos as Vector3) + Vector3(0, 0.1, 3.0))
 	var c0 := world.state.coins
 	var before := str(world.state.offers)
-	world.req_shabti_reroll.rpc_id(1)
+	var gong0 := world.state.gong_n
+	var cost := ShabtiSim.gong_cost(world.state)
+	world.req_shabti_gong.rpc_id(1)
 	await wait(0.6)
 	var spec_ok := world.state.offers.size() == Cfg.SHABTI_OFFERS
 	for o in world.state.offers:
@@ -863,8 +882,9 @@ func _reroll_run() -> void:
 			if bool(Cfg.SHABTI_TRAITS[t].get("spec", false)):
 				n += 1
 		spec_ok = spec_ok and n == 1
-	check(world.state.coins == c0 - Cfg.SHABTI_REROLL_COST and str(world.state.offers) != before and spec_ok,
-		"Shabti-Markt neu gewürfelt: −100 Münzen, 3 neue Angebote mit Spezialgebiet auf dem Client")
+	check(world.state.coins == c0 - cost and str(world.state.offers) != before and spec_ok and world.state.gong_n == gong0 + 1
+		and ShabtiSim.gong_cost(world.state) == int(round(cost * Cfg.SHABTI_GONG_GROWTH)),
+		"Gong geläutet: −%d Münzen, 3 neue Gesichter mit Spezialgebiet, nächstes Läuten teurer (beim Gast)" % cost)
 
 ## 0.9.3 Steinrampe: bauen (Richtung rastet ein), Figur steht auf der Schräge, nichts darf auf die Rampe.
 func _ramp_run() -> void:
