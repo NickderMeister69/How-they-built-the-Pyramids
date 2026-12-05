@@ -149,9 +149,9 @@ const UPGRADES := {
 	},
 	"goldtiegel": {
 		"tiegel": {"name": "Schmelztopf", "text": "Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können.", "levels": [40, 80, 120], "costs": [800, 2400], "fmt": "chips"},   # [V 40 → 80, 800; A Rest]
-		"guss": {"name": "Vergoldedauer", "text": "So lange dauert es, bis ein Ziegel seinen Goldüberzug hat.", "levels": [2.0, 1.5, 1.0], "costs": [1500, 4000], "fmt": "s"},   # [V 1,5 → 1 für 4.000; A Rest]
+		"guss": {"name": "Vergoldedauer", "text": "So lange dauert es, bis ein Ziegel seinen Goldüberzug hat.", "levels": [2.0, 1.5, 1.0], "costs": [1000, 4000], "fmt": "s"},   # [V vT 0:06:12 2 → 1,5 für 1.000; V 1,5 → 1 für 4.000]
 		"hitze": {"name": "Hitzeverlust", "text": "Hitze, die das Feuer jede Sekunde verliert.", "levels": [0.04, 0.03, 0.02], "costs": [600, 1800], "fmt": "pct"},   # [V 4 → 3 %/s für 600; A Rest]
-		"bin": {"name": "Ziegelablage", "text": "Platz für Ziegel vor dem Vergolden und für fertige Goldziegel.", "levels": [1, 2, 4], "costs": [800, 2000], "fmt": "x"},   # [V ×2 → ×4 für 2.000; A Rest]
+		"bin": {"name": "Ziegelablage", "text": "Platz für Ziegel vor dem Vergolden und für fertige Goldziegel.", "levels": [1, 2, 4], "costs": [500, 2000], "fmt": "x"},   # [V vT 0:06:12 ×1 → ×2 für 500; V ×2 → ×4 für 2.000]
 		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": [2, 3, 4], "costs": [1500, 4000], "fmt": "seats"},   # [V 2 → 3 für 1.500; A Rest]
 	},
 	# [V v5 1:55:30] Werte und Preise in Cfg, Texte eigen
@@ -200,6 +200,11 @@ const UPGRADES := {
 		"cap": {"name": "Fassung", "text": "So viel Ton passt in den Trichter.", "levels": Cfg.HOPPER_CAP_KG, "costs": Cfg.HOPPER_CAP_COST, "fmt": "kg"},
 		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen.", "levels": Cfg.HOPPER_INTERVAL, "costs": Cfg.HOPPER_INTERVAL_COST, "fmt": "s"},
 		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht der Ton leere Formen.", "levels": Cfg.HOPPER_REACH, "costs": Cfg.HOPPER_REACH_COST, "fmt": "m"},
+	},
+	# 0.9.32 [V vT 0:29:00] – Texte eigen
+	"blasebalg": {
+		"draft": {"name": "Luftstrom", "text": "Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm.", "levels": Cfg.BLASEBALG_DRAFT, "costs": Cfg.BLASEBALG_DRAFT_COST, "fmt": "mult"},
+		"cone": {"name": "Reichweite", "text": "Wie weit sein Luftstoß reicht.", "levels": Cfg.BLASEBALG_CONE, "costs": Cfg.BLASEBALG_CONE_COST, "fmt": "m"},
 	},
 	# 0.9.31 [V vG 1:30:24 „80 kg“, B vI 0:15:36]
 	"lehmhaufen": {

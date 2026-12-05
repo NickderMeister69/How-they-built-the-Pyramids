@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.32)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 697/697 (Baumenü-Reihenfolge, Upgrade-Fenster, Blasebalg-Upgrades, Goldschmelze-Preise) |
+| 2-Instanzen-Netzwerktest | ✅ 197/197, HOST_HASH = CLIENT_HASH 3686322315, fails=0 |
+| Build / EXE-Test | ✅ EXE 0.9.32.0; EXE-Netzwerktest 197/197, Hash 1467221218, fails=0 |
+| Screenshot | ✅ `plans_transport.png` (Reihenfolge Transportieren), `info_kurbel.png` (Fenster ohne Upgrades), `up_rad.png` (Upgrade-Karten mit Stufenbalken, grüner Zielwert, Mannschaftsleiste) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.31)
 
 | Test | Ergebnis |

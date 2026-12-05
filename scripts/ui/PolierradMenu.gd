@@ -17,7 +17,7 @@ func _ready() -> void:
 	var cc := Ui.overlay(self, false)
 	var pc := PanelContainer.new()
 	var ncol: int = MachineSim.UPGRADES.get(world.state.objects[oid].type, {}).size()
-	pc.custom_minimum_size = Vector2(860 if ncol <= 3 else 1180, 0)
+	pc.custom_minimum_size = Vector2(640 if ncol == 0 else (860 if ncol <= 3 else 1180), 0)
 	cc.add_child(pc)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
@@ -27,7 +27,7 @@ func _ready() -> void:
 
 func _signature() -> String:
 	var o: Dictionary = world.state.objects[oid]
-	return "%s|%d|%d" % [str(o.up), world.state.coins, PowerSim._shabti_at(world.state, oid).size()]
+	return "%s|%d|%d" % [str(o.get("up", {})), world.state.coins, ShabtiSim.job_count(world.state, oid)]
 
 func _refresh() -> void:
 	if not is_inside_tree():
@@ -45,7 +45,9 @@ func _refresh() -> void:
 	var head := HBoxContainer.new()
 	_body.add_child(head)
 	head.add_child(Ui.button("✕", close_menu, 44))
-	var title := Ui.label("%s · Stufe %d/%d · die Teamkasse zahlt" % [Cfg.PLANS[o.type].name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)], 26)
+	var plan: Dictionary = Cfg.PLANS.get(o.type, {"name": str(o.type), "desc": ""})
+	var has_up := MachineSim.UPGRADES.has(o.type)
+	var title := Ui.label(("%s · Stufe %d/%d · die Teamkasse zahlt" % [plan.name, MachineSim.total_level(o) + 1, MachineSim.max_level(o.type)]) if has_up else str(plan.name), 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_child(title)
@@ -55,6 +57,18 @@ func _refresh() -> void:
 	ch.add_child(HUD._icon("coin", 28))
 	ch.add_child(Ui.label(Ui.fmt(world.state.coins), 22))
 	head.add_child(cb)
+	# 0.9.32: Info-Text zu jedem Bauteil
+	if str(plan.get("desc", "")) != "":
+		_center(Ui.label(str(plan.desc), 14, Color(0.35, 0.25, 0.15)))
+	if not has_up:
+		# Bauteil ohne belegte Upgrades: nur Info und Mannschaft
+		_center(Ui.label("Dieses Bauteil lässt sich nicht verbessern.", 16))
+		var slots := ShabtiSim.job_slots(str(o.type))
+		if slots > 0:
+			var n := mini(ShabtiSim.job_count(world.state, oid), slots)
+			_center(Ui.label("Mannschaft %d/%d · %d frei" % [n, slots, slots - n], 16))
+		_center(Ui.label("[F] oder [Esc] zum Schließen", 12, Color(0.45, 0.35, 0.25)))
+		return
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 12)
 	_body.add_child(cols)
@@ -80,40 +94,72 @@ func _refresh() -> void:
 	var line := "Mannschaft %d/%d · +%d %%" % [mini(crew.size(), seats), seats, int(round(MachineSim.crew_bonus(world.state, oid) * 100.0))]
 	if int(o.up.crew) + 1 < seat_lv.size():
 		line += " · mit Upgrade bis %d Plätze" % int(seat_lv[-1])
-	_center(Ui.label(line, 16))
+	# Mannschaftsleiste auf dunklem Streifen
+	var strip := PanelContainer.new()
+	strip.add_theme_stylebox_override("panel", Ui.dark_box(0.92))
+	var sv := VBoxContainer.new()
+	strip.add_child(sv)
+	_body.add_child(strip)
+	var head_l := Ui.label(line, 16, Color(0.55, 0.88, 0.45))
+	head_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sv.add_child(head_l)
 	var names := []
 	var seated := crew.slice(0, mini(crew.size(), seats))
 	for i in seated.size():
 		names.append("%s +%d %%" % [seated[i].name, int(round(MachineSim.shabti_factor(seated[i], str(o.type), seated) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i]) * 100.0))])
-	_center(Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine", 14, Color(0.35, 0.25, 0.15)))
+	var nl := Ui.label(" · ".join(names) if names.size() > 0 else "Noch kein Shabti in der Mannschaft – trag einen her und Linksklick auf die Maschine", 14, Color(0.9, 0.87, 0.8))
+	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sv.add_child(nl)
 	_center(Ui.label(FOOT, 12, Color(0.45, 0.35, 0.25)))
 
 func _column(o: Dictionary, key: String) -> Control:
+	# 0.9.32: dunkle Karte je Wert wie im Baumenü (Aufbau nach Video, Farben eigen)
 	var pc := PanelContainer.new()
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pc.add_theme_stylebox_override("panel", Ui.dark_box(0.92))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	pc.add_child(vb)
 	var lvl := int(o.up[key])
 	var levels := MachineSim.upgrade_levels(o.type, key)
 	var info: Dictionary = MachineSim.upgrade_def(o.type, key)
-	var n := Ui.label(info.name, 20)
+	var n := Ui.label(info.name, 20, Color(0.98, 0.88, 0.62))
+	n.add_theme_font_override("font", Ui.font(700, true))
 	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(n)
-	var l := Ui.label("Stufe %d/%d" % [lvl + 1, levels.size()], 13, Color(0.45, 0.35, 0.25))
+	var l := Ui.label("Stufe %d/%d" % [lvl + 1, levels.size()], 13, Color(0.62, 0.82, 0.88))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(l)
-	var d := Ui.label(info.text, 13, Color(0.35, 0.25, 0.15))
+	# Stufenbalken: erreichte Stufen hell
+	var pips := HBoxContainer.new()
+	pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	pips.add_theme_constant_override("separation", 4)
+	for i in levels.size():
+		var r := ColorRect.new()
+		r.custom_minimum_size = Vector2(26, 5)
+		r.color = Color(0.95, 0.75, 0.3) if i <= lvl else Color(1, 1, 1, 0.18)
+		pips.add_child(r)
+	vb.add_child(pips)
+	var d := Ui.label(info.text, 13, Color(0.9, 0.87, 0.8))
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	d.custom_minimum_size = Vector2(240 if MachineSim.UPGRADES[o.type].size() <= 3 else 190, 54)
 	vb.add_child(d)
 	var maxed := lvl + 1 >= levels.size()
-	var val := MachineSim.value_text(o.type, key, lvl) if maxed else "%s → %s" % [MachineSim.value_text(o.type, key, lvl), MachineSim.value_text(o.type, key, lvl + 1)]
-	var v := Ui.label(val, 18)
-	v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(v)
+	# Wertzeile: jetzt (hell) → danach (grün)
+	var vrow := HBoxContainer.new()
+	vrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	vrow.add_child(Ui.label(MachineSim.value_text(o.type, key, lvl), 18, Color(0.97, 0.95, 0.9)))
+	if not maxed:
+		vrow.add_child(Ui.label("→", 18, Color(0.75, 0.7, 0.6)))
+		vrow.add_child(Ui.label(MachineSim.value_text(o.type, key, lvl + 1), 18, Color(0.55, 0.88, 0.45)))
+	vb.add_child(vrow)
 	var cost := MachineSim.upgrade_cost(o.type, key, lvl)
+	if not maxed and world.state.coins < cost:
+		var miss := Ui.label("Es fehlen noch %s Münzen" % Ui.fmt(cost - world.state.coins), 12, Color(0.95, 0.72, 0.4))
+		miss.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		vb.add_child(miss)
 	var b := Ui.button("MAX" if maxed else "KAUFEN · %s" % Ui.fmt(cost), func(): world.req_machine_upgrade.rpc_id(1, oid, key), 220)
 	b.disabled = maxed or world.state.coins < cost
 	var bc := CenterContainer.new()

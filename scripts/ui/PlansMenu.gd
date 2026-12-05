@@ -172,8 +172,8 @@ func _items_in(cat: String) -> Array[String]:
 		for r in recent:
 			out.append(r)
 		return out
-	for id in Cfg.PLANS:
-		if (Cfg.PLANS[id].cat == cat or Cfg.PLANS[id].get("also", "") == cat) and _visible(id):
+	for id in Cfg.plans_in(cat):
+		if _visible(id):
 			out.append(id)
 	return out
 
@@ -230,12 +230,14 @@ func _card(i: int, id: String) -> PanelContainer:
 	var top := HBoxContainer.new()
 	v.add_child(top)
 	top.add_child(Ui.key_badge(str((i + 1) % 10)))
-	var tag := Ui.label(_cat_name(str(p.cat)).to_upper(), 10, Color(0.98, 0.8, 0.45))
+	# Kategorie nur zeigen, wenn sie nicht schon die Überschrift ist (Kürzlich, Suche)
+	var tag := Ui.label(_cat_name(str(p.cat)).to_upper() if str(p.cat) != _cat else "", 11, Color(0.98, 0.8, 0.45))
 	tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS   # 0.9.9: Karten bleiben gleich breit
 	top.add_child(tag)
 	var name := Ui.label(str(p.name), 17, Color(0.98, 0.88, 0.62))
+	name.add_theme_font_override("font", Ui.font(700, true))
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name.add_theme_font_size_override("font_size", PlanIcon.title_size(str(p.name), name.get_theme_font("font"), CARD_W - 26))   # Rand 2×12 px

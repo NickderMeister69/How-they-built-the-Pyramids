@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.31"
+const GAME_VERSION := "0.9.32"
 const SAVE_VERSION := 8
-const NET_PROTOCOL := 43   # 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 44   # 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -341,7 +341,7 @@ const PLANS := {
 		"short": "Verdoppelt das Trocknungstempo der Formen davor.", "desc": "Papyrusflügel auf einem Ständer wedeln Luft nach vorn: Formen davor trocknen doppelt so schnell."},
 	"hopper": {"name": "Lehmtrichter", "cat": "ton", "cost": 150, "step": 0, "mult": 1.25, "unlock": 400,   # [V 188 bei 1, frei ab 400 (v3 0:05:52/0:17:14)]; Grundpreis 150 [A] aus ×1,25
 		"short": "Fasst 20 kg Ton und füllt damit leere Formen in der Nähe.", "desc": "Nimmt bis zu 20 kg Ton auf und verteilt ihn von selbst auf leere Formen im Umkreis von 3,5 m. Befüllen mit der Lehmschale oder über ein Band mit Tonklumpen."},
-	"lehmhaufen": {"name": "Lehmhaufen", "cat": "ton", "cost": 100, "step": 0, "mult": 1.2, "unlock": 400,   # [V v3 0:17:14 / 0:38:08: 100 → 120]
+	"lehmhaufen": {"name": "Lehmhaufen", "cat": "transport","cost": 100, "step": 0, "mult": 1.2, "unlock": 400,   # [V v3 0:17:14 / 0:38:08: 100 → 120]
 		"short": "Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg.",
 		"desc": "Ein Tonlager [V]. Mit der Lehmschale Ton hineinkippen oder herausnehmen. Bänder, die hineinführen, liefern Tonklumpen (je 1 kg); Bänder, die von ihm wegführen, tragen ihn als Klumpen ab – zum Beispiel zu einem Lehmtrichter."},
 	"polierstein": {"name": "Polierstein", "cat": "veredeln", "cost": 80, "step": 0, "mult": 1.2, "unlock": 300,
@@ -537,6 +537,22 @@ const SELL_FULL_REFUND_S := 60.0    # [B]
 ## 0.9.17 (v3, v5 1:55–2:27): Lehmhaufen 100→120 ×1,2 · Arbeitsposten 250→300 ×1,2 · Schlammschöpfrad 500 / 977 (3) ×1,25 ·
 ## Schüttelsieb 2.500→3.500 ×1,4 · Brieftaubenturm 2.000→2.800 ×1,4 · Tretrad 770 (1) und Strömungsrad 2.130 (3) passen zu ×1,1 [B] ·
 ## Lehmtrichter 188 (1) → ×1,25 ab 150 [A].
+## [V vT 0:27:46, 1:05:06, 1:05:14, 0:03:48] Kartenreihenfolge im Baumenü. Nur Reiter, deren Reihenfolge
+## von PLANS abweicht; Ziegeltribok steht hier einmal und passt so für „Pyramide“ (zuletzt) und „Spaß“ (vorletzt).
+const PLAN_ORDER := [
+	"rollsteig", "crate", "karren", "arbeitsposten", "lehmhaufen", "lager", "nilkai", "zahnradhand",
+	"steinrampe", "meissel", "geruest", "geruest_breit", "schlittenaufzug",
+	"conga", "bastet", "saenfte", "horn", "palmenschleuder", "tonkatapult", "ziegeltribok", "taubenschlag",
+	"laufband", "hantelbank", "sonnensegel", "wasserkrug", "herd", "garderobe", "schilfliege"]
+
+## Baupläne eines Reiters in Kartenreihenfolge: erst nach PLAN_ORDER, dann der Rest wie in PLANS.
+static func plans_in(cat: String) -> Array[String]:
+	var out: Array[String] = []
+	for id in PLAN_ORDER + PLANS.keys():
+		if not out.has(id) and PLANS.has(id) and (PLANS[id].cat == cat or PLANS[id].get("also", "") == cat):
+			out.append(id)
+	return out
+
 ## Baupläne ohne Beleg behalten den festen Aufschlag "step" [A].
 static func plan_price(plan_id: String, owned: int) -> int:
 	var p: Dictionary = PLANS[plan_id]
@@ -654,6 +670,11 @@ const SCHLAMMRAD_REACH_COST := [300, 700]                # [V 300; A]
 const SCHLAMMRAD_INTERVAL := [0.6, 0.4, 0.25]            # [V 0,6 → 0,4 s; A 0,25]
 const SCHLAMMRAD_INTERVAL_COST := [600, 1400]            # [V 600; A]
 const BLASEBALG_BONUS_PER_RPM := 0.125      # [A] +100 % bei 8 U/min
+## 0.9.32 [V vT 0:28:05–0:29:01 „LEVEL 1/5“]: zwei Reihen mit je drei Stufen
+const BLASEBALG_DRAFT := [1.0, 1.3, 1.6]             # Luftzug [V ×1 → ×1,3; A ×1,6]
+const BLASEBALG_DRAFT_COST := [1200, 3000]           # [V 1.200; A]
+const BLASEBALG_CONE := [4.0, 5.5, 7.0]              # Reichweite in m [V 4 → 5,5; A 7]
+const BLASEBALG_CONE_COST := [900, 2400]             # [V 900; A]
 const BRENNOFEN_RANGE := 2.4                # [V]
 const BRENNOFEN_BONUS := 3.0                # [V] ×4
 const ZAHNRADHAND_REVS_PER_BRICK := 1.0     # [A]

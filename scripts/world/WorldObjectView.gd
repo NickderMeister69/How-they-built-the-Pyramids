@@ -1544,6 +1544,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					MachineModels._upgrade_tip(self, ws, t)
 				"blasebalg":
 					t.sub = "Formen davor trocknen schneller"
+					t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
 				"zahnradhand":
 					t.sub = "Pflückt fertige Ziegel aus dem Regal vorne, legt sie hinten ab"
 		"polierrad", "glasurofen", "druckpresse", "schreiberbank", "siebschale", "wiegesieb", "goldtiegel", "goldtruhe":

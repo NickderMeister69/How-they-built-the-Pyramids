@@ -1038,6 +1038,15 @@ func _power_tests() -> void:
 	# Topfblasebalg trocknet
 	var r2 := ws2.add_object("rack", (ws2.objects[bl].pos as Vector3) + Vector3(0, 0, 3.0), 0.0)
 	check(ws2.rack_fan_rate(r2) > 1.9, "Angetriebener Topfblasebalg: Formen im Kegel trocknen schneller (×%s)" % str(snappedf(ws2.rack_fan_rate(r2), 0.01)))
+	# 0.9.32: Upgrades Luftstrom und Reichweite [V vT 0:29:00]
+	var r_far := ws2.add_object("rack", (ws2.objects[bl].pos as Vector3) + Vector3(0, 0, 5.0), 0.0)
+	var base_rate := ws2.rack_fan_rate(r2)
+	check(is_equal_approx(ws2.rack_fan_rate(r_far), 1.0), "Topfblasebalg: Form in 5 m liegt außerhalb der 4 m Reichweite [V]")
+	ws2.objects[bl].up = {"draft": 1, "cone": 1}
+	check(ws2.rack_fan_rate(r_far) > 1.0, "Topfblasebalg: Reichweite 5,5 m erreicht die Form in 5 m [V]")
+	check(is_equal_approx(ws2.rack_fan_rate(r2) - 1.0, (base_rate - 1.0) * 1.3), "Topfblasebalg: Luftstrom ×1,3 verstärkt den Trockenbonus [V]")
+	check(MachineSim.upgrade_cost("blasebalg", "draft", 0) == 1200 and MachineSim.upgrade_cost("blasebalg", "cone", 0) == 900 and MachineSim.max_level("blasebalg") == 5, "Topfblasebalg: Preise 1.200 / 900, LEVEL x/5 [V]")
+	ws2.objects[bl].up = {"draft": 0, "cone": 0}
 	# Brennofen + Ventilator: addiert „je weniger“
 	var r3 := ws2.add_object("rack", Vector3(40, 0, -80), 0.0)
 	ws2.add_object("brennofen", Vector3(42, 0, -80), 0.0)
@@ -1289,6 +1298,7 @@ func _gold_tests() -> void:
 	var g: Dictionary = ws.objects[tg]
 	check(MachineSim.upgrade_cost("goldtiegel", "tiegel", 0) == 800 and MachineSim.upgrade_cost("goldtiegel", "guss", 1) == 4000
 		and MachineSim.upgrade_cost("goldtiegel", "hitze", 0) == 600 and MachineSim.upgrade_cost("goldtiegel", "bin", 1) == 2000
+		and MachineSim.upgrade_cost("goldtiegel", "guss", 0) == 1000 and MachineSim.upgrade_cost("goldtiegel", "bin", 0) == 500
 		and MachineSim.upgrade_cost("goldtiegel", "crew", 0) == 1500, "Tiegel-Upgradepreise wie im Video")
 	check(GoldSim.put_chips(g, 70) == 60 and GoldSim.liq_cap(g) == 40, "Tiegel: Schale 60 Splitter, Topf 40 flüssiges Gold [V]")
 	check(MachineSim.put(g, Cfg.MAT_PLAIN) and MachineSim.put(g, Cfg.MAT_POLISHED) and not MachineSim.put(g, Cfg.MAT_GOLD), "Tiegel nimmt Ziegel, aber keine goldenen")
@@ -2034,6 +2044,12 @@ func _fun_tests() -> void:
 	for id in ["horn", "bastet", "palmenschleuder", "conga"]:
 		check(Cfg.PLANS.has(id) and Cfg.PLANS[id].cat == "spass", "Bauplan %s im Reiter „Spaß und Chaos“ [V]" % Cfg.PLANS[id].name)
 	check(Cfg.PLANS.garderobe.cat == "ausruhen", "Spiegelecke im Reiter „Ausruhen & Trainieren“ [V]")
+	# 0.9.32: Kartenreihenfolge im Baumenü nach vT
+	check(Cfg.plans_in("transport").slice(0, 6) == ["rollsteig", "crate", "karren", "arbeitsposten", "lehmhaufen", "lager"], "Baumenü: Reihenfolge „Transportieren“ wie im Original [V]")
+	check(Cfg.plans_in("pyramide") == ["steinrampe", "meissel", "geruest", "geruest_breit", "schlittenaufzug", "ziegeltribok"], "Baumenü: Reihenfolge „Pyramide“, Tribok zuletzt [V]")
+	check(Cfg.plans_in("spass").find("ziegeltribok") == Cfg.plans_in("spass").find("taubenschlag") - 1, "Baumenü: Tribok in „Spaß und Chaos“ vor dem Taubenschlag [V]")
+	check(Cfg.plans_in("ausruhen").slice(0, 2) == ["laufband", "hantelbank"], "Baumenü: „Ausruhen“ beginnt mit Laufband, Hantelbank [V]")
+	check(not Cfg.plans_in("ton").has("lehmhaufen"), "Lehmhaufen steht unter „Transportieren“, nicht unter „Ton“ [V]")
 
 # ============================================================== Wurfmaschinen und Maurermeißel
 func _throw_tests() -> void:

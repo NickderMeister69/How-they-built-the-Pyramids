@@ -13,9 +13,9 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
 | Schmelztopf | Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können. | 40 Goldsplitter → 80 Goldsplitter → 120 Goldsplitter | 800 / 2.400 |
-| Vergoldedauer | So lange dauert es, bis ein Ziegel seinen Goldüberzug hat. | 2 s → 1,5 s → 1 s | 1.500 / 4.000 |
+| Vergoldedauer | So lange dauert es, bis ein Ziegel seinen Goldüberzug hat. | 2 s → 1,5 s → 1 s | 1.000 / 4.000 |
 | Hitzeverlust | Hitze, die das Feuer jede Sekunde verliert. | 4 %/s → 3 %/s → 2 %/s | 600 / 1.800 |
-| Ziegelablage | Platz für Ziegel vor dem Vergolden und für fertige Goldziegel. | ×1 → ×2 → ×4 | 800 / 2.000 |
+| Ziegelablage | Platz für Ziegel vor dem Vergolden und für fertige Goldziegel. | ×1 → ×2 → ×4 | 500 / 2.000 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 1.500 / 4.000 |
 
 ## Fayenceofen
@@ -72,6 +72,12 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Wurftakt | Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen. | 0,6 s → 0,5 s → 0,3 s → 0,3 s | 250 / 700 / 1.500 |
 | Wurfweite | Bis zu dieser Entfernung erreicht der Ton leere Formen. | 3,5 m → 4,5 m → 5,5 m → 6,5 m | 300 / 800 / 1.600 |
 
+## Topfblasebalg
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Luftstrom | Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm. | ×1 → ×1,3 → ×1,6 | 1.200 / 3.000 |
+| Reichweite | Wie weit sein Luftstoß reicht. | 4 m → 5,5 m → 7 m | 900 / 2.400 |
+
 ## Lehmhaufen
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
@@ -82,4 +88,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.31 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.32 (`tools\docs.ps1`). Nicht von Hand ändern.

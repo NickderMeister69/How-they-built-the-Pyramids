@@ -207,7 +207,7 @@ func _build_top() -> void:
 	_total_bar.custom_minimum_size = Vector2(440, 12)
 	_total_bar.show_percentage = false
 	v.add_child(_total_bar)
-	_layer_label = Ui.outlined("", 16)
+	_layer_label = Ui.outlined("", 19)
 	_layer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(_layer_label)
 	_layer_bar = ProgressBar.new()

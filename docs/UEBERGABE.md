@@ -2,6 +2,19 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (05.12.2026 – 0.9.32 fertig, wartet auf Commit)
+- 0.9.32 = Baumenü-Kartenreihenfolge nach Video vT (`Cfg.PLAN_ORDER`, `Cfg.plans_in`; Lehmhaufen jetzt unter „Transportieren“), F-Fenster (`PolierradMenu`) bei jedem Bauteil (ohne Upgrades „lässt sich nicht verbessern“), Goldschmelze Stufe-1-Preise 1.000/500, Topfblasebalg-Upgrades (Luftstrom, Reichweite; Grundreichweite 4 m). Protokoll 44. Logik 697/697, Netzwerk 197/197. Neue Web-Funde: `build\video_frames\web\BERICHT_WEB.md` und `BERICHT_YT.md` (Wagen-, Hantelbank-, Tribok-Upgrades; für 0.9.33 prüfen).
+- **Als Nächstes (0.9.33)**, aus `build\video_frames\vT\BERICHT_vT.md` Abschnitt 6: Preise (Tribok 1.000, Ausruhen-Karten, Ziegelbasar, Monumente Sphinx 3.000/Koloss), Gebetsmatten der Monumente mit betenden Shabti, Peitsche als Bauplan im Reiter Spaß, Wagen 60 statt Schubkarre 250, Shabti-Profil (Stimme, Umbenennen), Blasebalg heizt auch die Goldschmelze, Prestige-Abrechnung, Goldziegel-Mechanik. Reiter „Ton und Formen“ im Video nie geöffnet – Reihenfolge unbelegt. Web-Recherche `build\video_frames\web\BERICHT_WEB.md` vor Einbau gegen Video prüfen.
+
+## Stand (05.12.2026 – 0.9.32 – Vorgeschichte)
+- **Neues Video vT** = `t7KuT3rcpVM` („PYRAMIDE in GOLD fertig gebaut“). Auswertung lief per Agent `video-auswertung` (Sonnet), Ergebnis soll in `build\video_frames\vT\BERICHT_vT.md` stehen (Baumenü-Reiter/Kartenreihenfolge/Preise, Fensteraufbau, Upgrade-Fenster je Gebäude, „Fehlt/weicht ab“-Liste). Fehlt die Datei oder ist sie unvollständig: Auswertung neu starten.
+- **Schon erledigt (getestet 688/688, Screenshot `build\shots\schrift5.png`, Nick: „sieht gut aus“):** Schrift in `Ui.gd`: `Ui.font(weight, serif)` = SystemFont (Fließtext Segoe UI, Überschriften ab 22 px/Knöpfe/Kartentitel Palatino fett), `MIN_SIZE` 14, Hinting leicht, Subpixel aus; `Ui.outlined` fett. PlansMenu: Kategorie-Tag auf Karten nur, wenn ≠ offener Reiter. HUD-Schichtzeile 19 px.
+- **Nicks Auftrag für 0.9.32:**
+  1. Baumenü wie im Original anordnen (Reiter- und Kartenreihenfolge, Aufbau); fehlende Karten ergänzen, alle mit Bild (`PlanIcon`).
+  2. **Jedes Bauteil und die Shabti** bekommen ein Upgrade-Fenster (Taste F) mit Upgrades und Info-Text, Werte nach Video. Basis: `PolierradMenu` + `MachineSim.UPGRADES` (bisher nur 6 Gebäude), Öffnen in `PlayerInteraction.gd:673-681`, Verteilung `Main.gd:157-171`, Server `World.req_machine_upgrade` (:1080).
+  3. Danach übrige Lücken aus dem Video.
+- **Abgelehnt (bleibt so):** Originaltexte, Originalschrift und exaktes Aussehen kopieren. Aufbau/Anordnung/Werte ja, Texte und Gestaltung eigen. Nick wollte CLAUDE.md dafür ändern lassen – nicht gemacht.
+
 ## Stand (05.12.2026 nachts – 0.9.31 fertig, committet und gepusht)
 - EXE-Test 0.9.31.0: 197/197, Hash 1808364067, fails=0 (zwei saubere Läufe). Vor jedem EXE-Test prüfen, dass kein PyramidCoop/Godot mehr läuft.
 - 0.9.31 = Upgrade-Reihen für Tontrichter (x/9), Lehmhaufen und Ziegelspeicher, über `MachineSim.UPGRADES`. Hilfen: `MachineSim.clay_cap_g`, `hopper_reach`, `hopper_rate`, `level_value_of`, `BeltSim.cap_of`. Protokoll 43. Logik 688/688, Netzwerk 197/197.

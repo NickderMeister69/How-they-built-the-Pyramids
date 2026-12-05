@@ -8,7 +8,6 @@
 | Formgestell ×4 | 60 | +8 % | sofort | Ein Gestell mit vier Ziegelformen. |
 | Wedelständer | 40 | +10 % | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
 | Lehmtrichter | 150 | +25 % | 400 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
-| Lehmhaufen | 100 | +20 % | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
 | Schlammschöpfrad | 500 | +25 % | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
 | Lehmbagger | 3.000 | +400 | 6.000 | Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße. |
 | Topfblasebalg | 900 | +150 | 2.500 | Bläst per Wellenkraft Luft auf die Formen davor. |
@@ -18,6 +17,7 @@
 ## Transportieren
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
+| Lehmhaufen | 100 | +20 % | 400 | Ein Tonvorrat für 40 kg; Bänder bringen Ton hin und weg. |
 | Ziegelschubkarre | 250 | +100 | sofort | Ein Schiebewagen für bis zu 90 Ziegel. |
 | Arbeitsposten | 250 | +20 % | 400 | Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide. |
 | Ziegelkiste | 40 | +10 % | sofort | Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein. |
@@ -107,4 +107,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.31 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.32 (`tools\docs.ps1`). Nicht von Hand ändern.

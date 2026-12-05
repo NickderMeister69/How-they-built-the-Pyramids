@@ -673,7 +673,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("inspect"):
 		if target_kind == "shaft" and w.state.shafts.has(target_skey) and w.state.shafts[target_skey].t == "tempo":
 			w.ui_request.emit("gear", target_skey)
-		elif target_kind == "object" and w.views.has(target_oid) and MachineSim.UPGRADES.has(w.views[target_oid].type):
+		# 0.9.32: jedes Bauteil hat ein Fenster; wer einen Shabti trägt, sieht bei Bauteilen ohne Upgrades weiter dessen Profil
+		elif target_kind == "object" and w.views.has(target_oid) and Cfg.PLANS.has(w.views[target_oid].type) \
+				and (MachineSim.UPGRADES.has(w.views[target_oid].type) or (inv.get("carried", []) as Array).is_empty()):
 			w.ui_request.emit("polierrad", target_oid)
 		elif target_kind == "shabti" and target_sid >= 0:
 			w.ui_request.emit("shabti_profile", target_sid)

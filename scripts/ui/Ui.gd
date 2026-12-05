@@ -13,6 +13,7 @@ static func theme() -> Theme:
 	if _theme:
 		return _theme
 	var t := Theme.new()
+	t.default_font = font()
 	t.default_font_size = 20
 	var panel := _box(SAND, 10, SAND_DARK)
 	t.set_stylebox("panel", "PanelContainer", panel)
@@ -25,6 +26,7 @@ static func theme() -> Theme:
 			"disabled": c = Color(0.6, 0.55, 0.48, 0.8)
 			"focus": c = SAND_DARK.lightened(0.1)
 		t.set_stylebox(state, "Button", _box(c, 8, INK.lightened(0.3), 2))
+	t.set_font("font", "Button", font(700, true))
 	t.set_color("font_color", "Button", INK)
 	t.set_color("font_hover_color", "Button", Color.WHITE)
 	t.set_color("font_pressed_color", "Button", Color.WHITE)
@@ -47,6 +49,28 @@ static func theme() -> Theme:
 	_theme = t
 	return t
 
+## Serifenschrift aus Windows (keine Schriftdatei im Projekt); fehlt sie, nimmt Godot die nächste der Liste bzw. die Standardschrift.
+static var _fonts := {}
+
+## Fließtext: klare Bildschirmschrift (Segoe UI); Überschriften (serif=true): Palatino für den Stil.
+static func font(weight := 400, serif := false) -> SystemFont:
+	var key := "%d%s" % [weight, serif]
+	if _fonts.has(key):
+		return _fonts[key]
+	var f := SystemFont.new()
+	if serif:
+		f.font_names = PackedStringArray(["Palatino Linotype", "Book Antiqua", "Constantia", "Georgia", "serif"])
+	else:
+		f.font_names = PackedStringArray(["Segoe UI", "Tahoma", "Arial", "sans-serif"])
+	f.font_weight = weight
+	f.hinting = TextServer.HINTING_LIGHT
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED   # Buchstaben auf ganze Pixel = schärfer
+	_fonts[key] = f
+	return f
+
+const MIN_SIZE := 14          # kleiner ist kaum lesbar
+const BOLD_FROM := 22         # Überschriften fett, Fließtext normal
+
 static func _box(c: Color, radius := 8, border := Color.TRANSPARENT, bw := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = c
@@ -63,14 +87,17 @@ static func _box(c: Color, radius := 8, border := Color.TRANSPARENT, bw := 0) ->
 static func label(text: String, size := 20, color := INK) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", maxi(size, MIN_SIZE))
+	if size >= BOLD_FROM:
+		l.add_theme_font_override("font", font(700, true))
 	l.add_theme_color_override("font_color", color)
 	return l
 
 static func outlined(text: String, size := 22) -> Label:
 	var l := label(text, size, Color.WHITE)
+	l.add_theme_font_override("font", font(600, size >= BOLD_FROM))   # dünne Striche verschwinden vor hellem Himmel
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_constant_override("outline_size", 6 if size >= 20 else 4)
 	return l
 
 static func button(text: String, cb: Callable, min_w := 260) -> Button:

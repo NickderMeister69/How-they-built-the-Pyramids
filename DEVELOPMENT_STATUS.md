@@ -1,5 +1,18 @@
 # Entwicklungsstand
 
+**Version 0.9.32 · 05.12.2026 · Baumenü nach Video vT, Info-Fenster für jedes Bauteil, Blasebalg-Upgrades**
+
+## Neu in 0.9.32 (Logik getestet, Netzwerk offen)
+- **Baumenü-Reihenfolge nach Video vT** (`t7KuT3rcpVM`): neue Liste `Cfg.PLAN_ORDER` und `Cfg.plans_in(cat)`.
+  - Transportieren: Schiebeweg, Ziegelkiste, Schubkarre, Arbeitsposten, Lehmhaufen, Ziegelspeicher, (Nil-Kai versteckt), Greifarm.
+  - Pyramide: Steinrampe, Meißel, Gerüst, breites Gerüst, Schlittenaufzug, Ziegeltribok. Spaß: Ziegeltribok vor Taubenschlag. Ausruhen beginnt mit Laufband, Hantelbank.
+  - Lehmhaufen von „Ton und Formen“ nach „Transportieren“ verschoben [V vT 0:27:46]. Reiter-Reihenfolge war schon richtig. „Ton und Formen“ im Video nie geöffnet, Reihenfolge dort unbelegt.
+- **Taste F öffnet bei jedem Bauteil ein Fenster** (`PolierradMenu`): Info-Text des Bauplans; ohne belegte Upgrades „lässt sich nicht verbessern“ und ggf. Mannschaft x/y. Wer einen Shabti trägt, sieht bei Bauteilen ohne Upgrades weiter das Shabti-Profil.
+- **Goldschmelze:** Vergoldedauer Stufe 1 kostet 1.000 statt 1.500, Ziegelablage Stufe 1 500 statt 800 [V vT 0:06:12].
+- **Topfblasebalg bekommt Upgrades** [V vT 0:29:00, Stufe 1/5]: Luftstrom ×1 → ×1,3 (1.200) → ×1,6 [A] (3.000 [A]); Reichweite 4 → 5,5 m (900) → 7 m [A] (2.400 [A]). Grundreichweite jetzt 4 m [V] statt 5 m [A]. Tooltip zeigt F.
+- Protokoll 43 → 44. Logik 697/697, Netzwerk 197/197 (Hash 3686322315, fails=0). Upgrade-Fenster mit dunklen Karten, Stufenbalken, neuem Wert in Grün, Fehlbetrag und Mannschaftsleiste (Aufbau nach Video, Farben eigen).
+- **Offen für 0.9.33** (aus `build\video_frames\vT\BERICHT_vT.md` Abschnitt 6): Preise (Tribok 1.000, Ausruhen-Karten, Ziegelbasar, Monumente Sphinx 3.000/Koloss), Gebetsmatten der Monumente mit betenden Shabti, Peitsche als Bauplan im Reiter Spaß, Wagen 60 statt Schubkarre 250, Shabti-Profil (Stimme, Umbenennen), Blasebalg heizt auch die Goldschmelze, Prestige-Abrechnung, Goldziegel-Mechanik. Web-Recherche `build\video_frames\web\BERICHT_WEB.md` (Spieler-Guides, z. B. Polierrad-Upgrades 2.500/1.200/2.500) vor Einbau gegen Video prüfen.
+
 **Version 0.9.31 · 04.12.2026 · Upgrade-Reihen für Lehmtrichter, Lehmhaufen und Ziegelspeicher**
 
 ## Neu in 0.9.31 (getestet)

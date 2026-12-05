@@ -1057,7 +1057,7 @@ func rack_fan_rate(rack_id: int) -> float:
 		to.y = 0
 		match str(o.type):
 			"fan", "blasebalg":
-				if to.length() > Cfg.FAN_RANGE:
+				if to.length() > (float(MachineSim.level_value_of("blasebalg", o, "cone")) if o.type == "blasebalg" else Cfg.FAN_RANGE):
 					continue
 				var fwd := Vector3(sin(o.rot), 0, cos(o.rot))
 				if to.length() < 0.5 or fwd.dot(to.normalized()) > 0.5:
@@ -1066,7 +1066,7 @@ func rack_fan_rate(rack_id: int) -> float:
 					else:
 						var rpm := PowerSim.rpm_of(self, oid)
 						if rpm > 0.0:
-							bonuses.append(Cfg.BLASEBALG_BONUS_PER_RPM * rpm)
+							bonuses.append(Cfg.BLASEBALG_BONUS_PER_RPM * rpm * float(MachineSim.level_value_of("blasebalg", o, "draft")))
 			"brennofen":
 				if to.length() <= Cfg.BRENNOFEN_RANGE + 1.2:
 					bonuses.append(Cfg.BRENNOFEN_BONUS)
