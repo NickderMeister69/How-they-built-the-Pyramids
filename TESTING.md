@@ -32,6 +32,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 05.12.2026 (Version 0.9.41)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 800/800, 0 Fehler (neu: Kai lässt sich tragen, beim Tragen bleibt das Boot und der Zähler steht, nach dem Absetzen bleibt der Händler) |
+| 2-Instanzen-Netzwerktest | ✅ 212/212, HOST_HASH = CLIENT_HASH = 1920428173, fails=0 (neu: Kai tragen, Annehmen abgelehnt ohne Münzverlust, Kai absetzen) |
+| Build + EXE-Netzwerktest | ✅ 212/212, HOST_HASH = CLIENT_HASH = 23574424, fails=0 (EXE vom 05.12.2026 17:48) |
+
 ## Testbericht – 05.12.2026 (Version 0.9.40)
 
 | Test | Ergebnis |

@@ -161,8 +161,9 @@ static func new_object_data(type: String, pos: Vector3, rot: float, t := 0.0, st
 	return o
 
 # --- Gebäude tragen (E halten) [V] --------------------------------------------
-## Diese Gebäude bleiben stehen: Monumente, Händlerstände, Karren und Trommel (haben eigenes Tragen/Schieben)
-const NOT_CARRYABLE := ["basar", "schabti_markt", "nilkai", "karren", "conga"]
+## Diese Gebäude bleiben stehen: Monumente, Händlerstände, Karren und Trommel (haben eigenes Tragen/Schieben).
+## Der Nil-Kai lässt sich seit 0.9.41 versetzen [V vI 0:46:46 „B Move“]; absetzen nur am Ufer (World.place_spot).
+const NOT_CARRYABLE := ["basar", "schabti_markt", "karren", "conga"]
 
 static func can_carry_type(type: String) -> bool:
 	return not is_monument(type) and not type in NOT_CARRYABLE
@@ -746,6 +747,8 @@ func plan_available(id: String) -> bool:
 
 ## Server: Händler kommt und geht. Gibt "arrive"/"leave"/"" zurück.
 func trader_tick(dt: float, rng: RandomNumberGenerator) -> String:
+	if kai_id() < 0 and _kai_held():
+		return ""   # Kai wird gerade versetzt: Boot und Zähler warten [A]
 	if kai_id() < 0:
 		# Kai abgerissen: ein wartendes Boot legt ab, der Zähler beginnt neu
 		var was_here := bool(trader.here)
@@ -799,6 +802,12 @@ func kai_id() -> int:
 		if objects[oid].type == "nilkai":
 			return oid
 	return -1
+
+func _kai_held() -> bool:
+	for oid in held:
+		if str(held[oid].o.type) == "nilkai":
+			return true
+	return false
 
 ## Segen aktiv? (Karten-ID wie in Cfg.TRADER_CARDS)
 func boon_on(id: String) -> bool:

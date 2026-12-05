@@ -1,6 +1,11 @@
 # Entwicklungsstand
 
-**Version 0.9.40 · 05.12.2026 · Polierstein mit festen Arbeitsplätzen, Mannschaft 1 → 2, Sitzen am Stein**
+**Version 0.9.41 · 05.12.2026 · Nil-Kai versetzen**
+
+## Neu in 0.9.41 (getestet)
+- **Nil-Kai versetzen** [V vI 0:46:46, Tooltip „B Move“]: Der Kai lässt sich jetzt wie andere Gebäude mit der Tragen-Taste aufheben und an anderer Stelle absetzen (nur am Ufer, gleiche Prüfung wie beim Bauen). Solange er getragen wird, bleibt ein wartendes Boot da und der Händler-Zähler steht [A, im Video nicht zu sehen]. Neu: `WorldState._kai_held()`; „nilkai“ aus `NOT_CARRYABLE` entfernt. Hilfe-Text ergänzt. Solange der Kai getragen wird, lehnt der Händler das Annehmen ab („Erst den Kai absetzen.“) – sonst ginge bei der Brause-Kiste das Geld verloren (aus dem Code-Audit).
+- Protokoll 52, SAVE_VERSION bleibt 10. Logik 800/800, Netzwerk 212/212 (Hash 1920428173, fails=0), EXE-Test 212/212 (Hash 23574424, fails=0). Neuer AutoTest-Schritt: Gast trägt den Kai, Boot bleibt, Annehmen abgelehnt ohne Münzverlust, Kai wieder abgesetzt. Kein Screenshot (nichts Neues zu sehen).
+- Nicht umgesetzt, weil nicht belegt: rote Frist/Countdown-Farbe am Ende (im Video nicht gesehen), dritter Gong-Preis (bleibt [A] ×1,5).
 
 ## Neu in 0.9.40 (getestet)
 - **Feste Arbeitsplätze am Polierstein:** Das Shabti läuft zu seinem Platz (`Cfg.WORK_SPOTS`, ±1,35 m vor der Tischmitte, dreht mit dem Tisch), wird genau dorthin gesetzt und blickt zum Stein (neues Shabti-Feld `face`, wird mit `ev_shabti` an Gäste gesendet). Neu: `ShabtiSim.work_spot()`/`_take_spot()` (keine Doppelbelegung), `ShabtiView.face_yaw()`.
@@ -964,6 +969,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
 - Die Windows-EXE ist seit 0.9.27 unter Windows im Netzwerktest geprüft (`tools\exetest.ps1`, headless, beide Instanzen auf einem PC). Mit Fenster von Hand gespielt hat sie bisher nur Nick.
+- Reichweitenprüfung (`World._near`) nutzt die Position, die der Gast selbst meldet (`req_pose`). Ein veränderter Gast könnte von überall aus handeln. Unter Freunden egal; eine Sprunggrenze bräuchte Ausnahmen für Palmenschleuder, Aufzug, Hochbeamen, Respawn und Konsole (Code-Audit 05.12.2026, bewusst zurückgestellt).
 - Online über zwei reale Netzwerke noch nicht erprobt (Router, UPnP, Firewall). Alle automatischen Tests laufen über 127.0.0.1.
 - Werte mit [A] in `scripts/core/Cfg.gd` sind geschätzt (u. a. Trocknungszeit, spätere Stufenpreise, Hitze-Raten).
 - Hitze und die Trink-Pause werden lokal je Spieler berechnet (nicht serverseitig) und nicht gespeichert: Nach dem Laden startet man mit 0 % Hitze.

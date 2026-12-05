@@ -215,9 +215,18 @@ func _kai0936_tests() -> void:
 	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "" and not bool(ws.trader.here), "Ohne Kai legt kein Händler an")
 	var kai := ws.add_object("nilkai", WorldState.KAI_POS, 0.0)
 	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "arrive", "Mit Kai legt ein Händler an")
+	# 0.9.41: Kai versetzen [V vI 0:46:46 „B Move“]; beim Tragen warten Boot und Zähler [A]
+	check(WorldState.can_carry_type("nilkai"), "Kai lässt sich versetzen [V „B Move“]")
+	var t_before := float(ws.trader.t)
+	ws.pick_up(kai, "Tester")
+	check(ws.trader_tick(5.0, rng) == "" and bool(ws.trader.here) and is_equal_approx(float(ws.trader.t), t_before)
+		and not (ws.trader.offers as Array).is_empty(), "Kai getragen: Boot bleibt, Zähler steht")
+	ws.put_down(kai, WorldState.KAI_POS + Vector3(6, 0, 0), 0.0)
+	check(ws.kai_id() == kai and bool(ws.trader.here) and ws.trader_tick(1.0, rng) == "", "Kai abgesetzt: Händler bleibt am neuen Platz")
 	ws.remove_object(kai)
 	check(ws.trader_tick(0.1, rng) == "leave" and not bool(ws.trader.here) and is_equal_approx(float(ws.trader.t), Cfg.TRADER_AWAY)
 		and (ws.trader.offers as Array).is_empty(), "Kai abgerissen: das Boot legt ab, der Zähler beginnt neu")
+	check(not ws._kai_held(), "Kein Kai in der Hand")
 	check(ws.trader_tick(Cfg.TRADER_AWAY + 1.0, rng) == "", "Ohne Kai bleibt es ruhig")
 	ws.add_object("nilkai", WorldState.KAI_POS, 0.0, true)   # wie der früher geschenkte Kai
 	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))

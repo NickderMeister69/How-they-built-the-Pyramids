@@ -1,6 +1,12 @@
-# Übergabe (Stand 05.12.2026 – 0.9.40; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 05.12.2026 – 0.9.41; neuester Abschnitt „Stand“ steht oben)
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
+
+## Stand (05.12.2026 – 0.9.41)
+- 0.9.40 ist committet und gepusht (44d477a). Claude committet und pusht seit 05.12.2026 immer selbst (ohne Co-Author).
+- 0.9.41: Nil-Kai versetzbar (Tragen-Taste, absetzen nur am Ufer; beim Tragen warten Boot und Zähler [A]). Protokoll 52. Logik 800/800, Netzwerk 212/212, EXE-Test 212/212. Committet und gepusht.
+- Rote Frist am Ende und dritter Gong-Preis sind im Video nicht belegt – nicht bauen, solange keine Szene gefunden ist.
+- **Nächster Schritt:** feste Arbeitsplätze für andere Maschinen (erst Video: wo stehen Shabti an Schlammrad, Polierrad, Schreiberbank?), dann die übrigen offenen Aufgaben aus `DEVELOPMENT_STATUS.md`.
 
 ## Stand (05.12.2026 – 0.9.40 fertig)
 - 0.9.39 und 0.9.40 sind fertig, getestet und **noch nicht committet**.

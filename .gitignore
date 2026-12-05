@@ -10,3 +10,4 @@ Bilder/
 /CLAUDE.md
 .playwright-mcp/
 .agentbus/
+__pycache__/

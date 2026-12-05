@@ -2248,6 +2248,9 @@ func req_trade(idx: int, accept: bool) -> void:
 	if int(state.trader.active) >= 0:
 		ev_toast.rpc_id(s, "Erst die angenommene Karte erfüllen – nur eine auf einmal.")
 		return
+	if state.kai_id() < 0:
+		ev_toast.rpc_id(s, "Erst den Kai absetzen.")   # sonst fände die Belohnung keinen Kai (Münzen weg)
+		return
 	var offer: Dictionary = state.trader.offers[idx]
 	if state.coins < int(offer.coins):
 		ev_toast.rpc_id(s, "Nicht genug Münzen – %s fehlen noch." % Ui.fmt(int(offer.coins) - state.coins))

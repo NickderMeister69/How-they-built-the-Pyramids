@@ -876,6 +876,18 @@ func _trader_run() -> void:
 		match str(world.state.trader.offers[i].id):
 			"ras_almanach": ia = i
 			"sonnenobelisk": io = i
+	# 0.9.41: Kai versetzen [V „B Move“]; solange er getragen wird, bleibt das Boot, Annehmen wird abgelehnt (Münzen bleiben)
+	var kai0 := _first("nilkai")
+	world.req_carry.rpc_id(1, kai0)
+	await wait(0.5)
+	var c1 := world.state.coins
+	world.req_trade.rpc_id(1, ia, true)
+	await wait(0.5)
+	check(_first("nilkai") < 0 and bool(world.state.trader.here) and world.state.coins == c1 and int(world.state.trader.active) == -1,
+		"Kai getragen: Boot bleibt, Annehmen abgelehnt, keine Münzen weg")
+	world.req_put.rpc_id(1, kp, 0.0)
+	await wait(0.5)
+	check(_first("nilkai") >= 0, "Kai wieder am Ufer abgesetzt")
 	var lv := world.state.team_lvl("sonnentrocknung")
 	world.req_trade.rpc_id(1, ia, true)
 	await wait(0.6)
