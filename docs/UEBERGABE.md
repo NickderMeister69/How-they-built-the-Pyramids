@@ -6,7 +6,13 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - 0.9.41 committet und gepusht (ab5d901).
 - 0.9.42: Schleifrad mit bis zu 4 festen Stehplätzen, Blick in Drehrichtung; Waschpfanne mit Ziegelpodest (`Cfg.WORK_STEP`, Feld `step`); `Cfg.WORK_SEATED` + Feld `sit` (nur am Polierstein sitzen). Protokoll 53. Logik 808/808, Netzwerk 212/212, EXE-Test 212/212. Committet und gepusht.
 - Videoberichte `build/video_frames/0942/BERICHT_0942.md` und `BERICHT_0942b.md`: Wiegesieb, Glasurofen, Schlammrad, Tonschöpfer, Schreiberbank, Druckerpresse ohne Shabti-Bild; Goldtiegel nur [B].
-- **Nächster Schritt:** übrige offene Aufgaben aus `DEVELOPMENT_STATUS.md` (meist Videobelege nötig). Weitere Arbeitsplätze erst, wenn Szenen gefunden sind.
+- 0.9.42 committet und gepusht (5497852).
+- **Nächster Schritt: 0.9.43 Schnitzen nach Original (Aufgabe 5)** – Videobericht `build/video_frames/0943/BERICHT_0943.md` (dazu `0938a/BERICHT_0938a.md` Abschnitt B):
+  - [V] Schnitzen ist ein Wert-Faktor auf jede Ziegelart (auch Gold), abhängig von der Schnitzqualität („Hand“ 0–100 %): 0 % ×0,5 · 24 % ×0,7 · 47 % ×0,9 · 72 % ×1,6 · 99 % ×2,9 · 100 % ×3,0 (Kurve unten flach, oben steil; Formel offen → Stützpunkte interpolieren [A]). Wirkt direkt auf den Münzwert beim Setzen [V Münzprobe].
+  - [V] Qualität aus Minispiel: blasse Hieroglyphe mit gedrückter Maustaste nachfahren, Mausrad wechselt Meißel; ca. 28 s bis 100 % [B]. Ein- und Ausgangsfach je 6. Keine Upgrades gesehen [B]. Shabti schnitzen auch (Qualität offen; bei uns bisher fest 0,9).
+  - Bei uns heute: `MAT_CARVED` = eigene Ziegelart (nur aus Lehm, ×3 fest, `MAT_COIN_MULT` sind Ganzzahlen), Qualität fest `CARVE_HAND_QUALITY`.
+  - Plan: (1) Schnitzqualität je Ziegel speichern (neue Material-Codierung: Basisart + Qualitätsstufe, Hilfen `Cfg.is_carved/base_of/coin_mult` mit float-Faktor, Bruchteile wie beim Sphinx-Segen sammeln), SAVE_VERSION 11 + Migration (alte 5 → Lehm geschnitzt 100 %? oder 90 % wie bisher), alle 27 Stellen mit `MAT_CARVED` umstellen (BeltSim, MachineSim Druckpresse, Prestige, World.req_place, WorldState.add_polish). (2) Schreiberbank nimmt jede Ziegelart [V golden, poliert]. (3) Minispiel nachfahren (eigene Glyphen-Formen, eigener Text). Erst (1)+(2) als 0.9.43, Minispiel als 0.9.44.
+- Danach übrige offene Aufgaben aus `DEVELOPMENT_STATUS.md` (meist Videobelege nötig).
 
 ## Stand (05.12.2026 – 0.9.41)
 - 0.9.40 ist committet und gepusht (44d477a). Claude committet und pusht seit 05.12.2026 immer selbst (ohne Co-Author).
