@@ -1,8 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.59 · 06.12.2026 · Tribok-Grundwerte und Brieftaubenturm-Upgrades nach Video**
+**Version 0.9.60 · 06.12.2026 · Basarpreis Doppelgriff II, gebündelter Testlauf 0.9.59–0.9.60**
 
-## Neu in 0.9.59 (Logik getestet)
+## Neu in 0.9.60 (getestet)
+- Videoauswertung `build/video_frames/0960/BERICHT_0960.md` (27 Einzelbilder v5/vG/v3): Doppelgriff II kostet 2.500 [V v3 0:49:30] (vorher 1.200 [A]). Bestätigt: Folgepreise Ventilator, Formenregal, Lehmhaufen, Schlammrad, Handkurbel; Polierrad 2,0 s; Drehzahlräder.
+- Peitsche: vG 1:41:06 und v5 0:54:08 zeigen 50 bzw. 98 bei Besitz 3 (Grundpreis 50); das neueste Video vT 1:05:14 zeigt 40 – bleibt 40, ältere Fassung vermerkt.
+- AutoTest: Lehmbagger-Gussweite kostet jetzt 300.
+- Protokoll 71. Logik 906/906, Netzwerk 226/226 (Hash 4060045102, fails=0), EXE 226/226 (Hash 1117706150, fails=0) – gilt gebündelt für 0.9.59–0.9.60.
+
+## Neu in 0.9.59 (getestet mit 0.9.60)
 - Videoauswertung `build/video_frames/0959/BERICHT_0959.md` (v5 0:00–1:12, vG ab 1:11, vI ab 1:21).
 - Ziegelblide: 60 Ziegel, Salve bis 12, 63 m [V v5 0:51:27] (vorher 20/5/30 m [A]); Korb ×1,5 → ×2,5 für 3.500, Reichweite Spitze ×1,65 [V vI 1:32:21].
 - Brieftaubenturm: Upgrades Schwarm ×1/1,5/2,2 und Fassung ×1/2/3 (LEVEL 1/5), letzte Stufen 6.000 / 5.000 [V vI 1:44:03], erste Stufen 2.500 / 2.000 [A]; Grundwerte 24 Ziegel und 54 m [B vI 1:45:13].

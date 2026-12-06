@@ -88,8 +88,8 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 300 | 2 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
-| II | 1.200 | 3 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| II | 2.500 | 3 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.59 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.60 (`tools\docs.ps1`). Nicht von Hand ändern.

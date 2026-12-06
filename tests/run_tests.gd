@@ -162,6 +162,7 @@ func _initialize() -> void:
 	_v0957_tests()
 	_v0958_tests()
 	_v0959_tests()
+	check(Cfg.PERSONAL_UPGRADES.zus_haende.costs[1] == 2500 and Cfg.PERSONAL_UPGRADES.zus_haende.vals[2] == 3, "Basar: Doppelgriff II 2.500 für 3 Ziegel pro Klick [V v3 0:49:30]")
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()

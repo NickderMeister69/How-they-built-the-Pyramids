@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.59"
+const GAME_VERSION := "0.9.60"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 70   # 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 71   # 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -585,7 +585,7 @@ const PLANS := {
 		"short": "Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert.",
 		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
 	# Peitsche [V vT 1:05:14 erste Karte im Reiter Spaß; vI 40, vT 50, v5 98 bei 4 → x1,25 B]; jeder kauft seine eigene, nichts wird aufgestellt (Taste 4)
-	"peitsche": {"name": "Antreiberpeitsche", "cat": "spass", "cost": 40, "step": 0, "mult": 1.25, "unlock": 0, "buy": true,
+	"peitsche": {"name": "Antreiberpeitsche", "cat": "spass", "cost": 40, "step": 0, "mult": 1.25, "unlock": 0, "buy": true,   # [V vT 1:05:14 40; ältere Fassung vG 1:41:06 / v5 0:54:08: 50, 98 bei Besitz 3]
 		"short": "Ein Knall, und die Shabti vor dir legen sich ins Zeug.",
 		"desc": "Jeder kauft seine eigene, danach liegt sie auf Taste 4. Linksklick knallt: Shabti vor dir arbeiten eine Weile schneller – zu oft, und sie protestieren. Rechtsklick ruft dem Team etwas zu."},
 	"conga": {"name": "Tanztrommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 0,
@@ -690,7 +690,7 @@ const PERSONAL_UPGRADES := {
 		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 16, 24, 32, 40]},
 	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 100, 450, 3000], "unlocks": [0, 0, 0, 7211],   # [V v5 2:36:12 Stufe II 100 für 15 m]   # [V vS 0:35:24 Stufe IV gesperrt bis 7.211; V vS 0:35:15 Stufe III 450]
 		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 15, 22, 30]},   # [V Stufe I 10 m, vS 0:35:15 Stufe III 22 m, vT 1:00:38 Stufe IV 30 m; II A]
-	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 45000], "unlocks": [120, 0, 0, 0],   # [V vT 1:00:38 Stufe IV 45.000; vG 0:07:12 frei ab 120 Ziegeln]
+	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 2500, 4000, 45000], "unlocks": [120, 0, 0, 0],   # [V v3 0:49:30 Stufe II 2.500 für 3 Ziegel; V vT 1:00:38 Stufe IV 45.000; vG 0:07:12 frei ab 120 Ziegeln]
 		"text": "%s Ziegel pro Klick (nur aus deinem eigenen Stapel).", "vals": [1, 2, 3, 4, 5]},
 }
 const ROMAN := ["", "I", "II", "III", "IV", "V", "VI"]

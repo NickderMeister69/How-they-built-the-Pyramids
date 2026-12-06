@@ -550,3 +550,8 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 - vI 1:42:06 Lehmbagger LEVEL 1/10: Gussweite 3,5 → 4,5 m 300, Wurftakt 0,4 → 0,25 s 800 [V]; zweites Exemplar kostete 4.500 (Folgefaktor ×1,5?) [B].
 - vG 1:57:15 Schlammrad bei Besitz 2: 781 (Faktor 1,25 bestätigt) [V]. v5 0:36:16 Basarkarte Trainings-XP ×4 Stufe I 300 [V] (nicht übernommen).
 - vI 1:30:24 Zahnradhand: Tablett 24 Ziegel, Welle 27 U/min → ×1,69 [V].
+
+## Videoauswertung 0.9.60 (06.12.2026, Bericht `build/video_frames/0960/BERICHT_0960.md`)
+- v3 0:49:30 Basar: Zusätzliche Hände II, LEVEL 1/4, 3 Ziegel pro Klick, 2.500 [V]; Bronzehanteln LEVEL 2/5 ×10 für 1.500 [V].
+- vG 1:41:06 Peitsche „BAUEN 50“ ohne Besitzanzeige; v5 0:54:08 „Im Besitz: 3“, Leiste 98 (= 50 × 1,25³) [V]. vT 1:05:14 zeigt 40 – im Spiel 40 (neuere Fassung).
+- Bestätigt [V/B]: Standventilator 48 (Besitz 2), 71 (6); Formenregal 95 (6); Lehmhaufen 100/120; Schlammrad 781/977; Handkurbel 120/126; Polierrad „alle 2,59 s bei Tempo ×0,77“ → 2,0 s.

@@ -846,7 +846,7 @@ func _dredge_run() -> void:
 	var c1 := world.state.coins
 	world.req_machine_upgrade.rpc_id(1, bag, "weite")
 	await wait(0.6)
-	check(int(world.state.objects[bag].up.weite) == 1 and c1 - world.state.coins == 600, "Upgrade Wurfweite 3,5 → 4,5 m für 600, auf dem Client sichtbar")
+	check(int(world.state.objects[bag].up.weite) == 1 and c1 - world.state.coins == 300, "Upgrade Wurfweite 3,5 → 4,5 m für 300, auf dem Client sichtbar")
 	for i in 48:
 		world.req_crank.rpc_id(1, crank)
 		await wait(0.25)
