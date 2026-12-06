@@ -1,6 +1,17 @@
 # Entwicklungsstand
 
-**Version 0.9.51 · 06.12.2026 · Videoauswertung vG/vS/v3, Polierrad-Preise, Ziegeltribok-Upgrades**
+**Version 0.9.52 · 06.12.2026 · Arbeitsposten-Upgrades, Preise und Freischaltschwellen aus den nachgeholten Fenstern**
+
+## Neu in 0.9.52 (getestet)
+- Nachgeholte Fenster aus 0.9.51 (vG, vS, v3), Bericht `build/video_frames/0952/BERICHT_0952.md`, Funde in `docs/REFERENZ_VIDEOS.md`. Korrektur zur Zeitlesung: Ein Bogenfeld mit Start S und Schritt T zeigt das Bild bei S + k·T + T/2.
+- Arbeitsposten hat Upgrades [V vG 0:41:01, LEVEL 1/6]: Plätze 2 → 3 für 250 (Stufen 2/3/4/5; weitere Preise 600/1.500 [A]), Arbeitsradius 14 → 18 m für 300 (Stufen 14/18/22 m, 22 m für 900 [A]). Grundradius 12 → 14 m [V].
+- Glasurofen: Glasurzeit Stufe 2 → 3 = 2 → 1,4 s für 7.000 [V vS 1:00:45] (vorher 1,5 s für 5.000 [A]); Stufe 3 → 4 jetzt 1,0 s für 15.000 [A].
+- Basar: Kupfergewichte Stufe III ×10 kostet 1.500 [V vG 1:40:20] (II jetzt 500, IV/V 4.000/10.000 [A]); Trockenkunde II 40 % für 800 [V] (III 3.000 [A]); Greifzange III 22 m für 450 [V vS 0:35:15]. „Schweißband“ im Basar = unsere Kupfergewichte Stufe I (60, ×2), nichts Neues.
+- Freischaltschwellen (Ziegel): Antrieb [V vS 0:31:45] Welle, Getriebe, Handkurbel 2.500; Tretrad 2.800; Wellenaufsatz 3.000; Tempo-Zahnräder 3.200; Nil-Wasserrad 3.500 (vorher 1.500/2.500/2.000 ohne Beleg). Brennofen 800, Schlammrad 1.500, Topfblasebalg 3.600 [V vG 0:46:20] (vorher 2.000/2.000/2.500).
+- Bestätigt ohne Änderung: Ausruhen-Seite, Transport-Seite (Wagen 60, Lagerhaus 300, Arbeitsposten 300 bei Besitz 1), Siebschale v3 0:53:40, Standventilator 44 bei Besitz 1. Nil-Kai-/Zahnradhand-Schwelle unleserlich, nicht geändert.
+- Protokoll 63, SAVE_VERSION unverändert 11. Kein Screenshot.
+- Logik 876/876, Netzwerk 224/224 (neu: Gast kauft Arbeitsradius), EXE-Test 224/224.
+- Offen: Regler „Arbeitsbereich“ am Arbeitsposten (Original „Work Range“ 4 m bis Radius, Standard ganzer Radius) nicht gebaut; Antrieb-Seite vG, Förderbänder-Seite vS und Shabti-Profile vG 1:03–1:20 nicht gelesen.
 
 ## Neu in 0.9.51 (getestet)
 - Videoauswertung vG komplett, vS 0:31–1:02, v3 0:20–0:56, Bericht `build/video_frames/0951/BERICHT_0951.md`, Funde in `docs/REFERENZ_VIDEOS.md`.

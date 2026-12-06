@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.51"
+const GAME_VERSION := "0.9.52"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 62   # 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 63   # 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -464,39 +464,39 @@ const PLANS := {
 		"desc": "Bänder, die hineinzeigen, füllen es; Bänder, die von ihm wegführen, leeren es. Linksklick legt Ziegel ab, E nimmt sie. Darf auf der Pyramide stehen – blockiert dort aber die Ziegel darunter."},
 	"rollsteig": {"name": "Schiebeweg", "cat": "transport", "cost": 20, "step": 0, "unlock": 200, "line": true,
 		"short": "Ein rollender Weg, der dich in Pfeilrichtung trägt.", "desc": "Zieh eine Linie (linke Maustaste gedrückt halten und ziehen). Wer draufsteht, gleitet in Pfeilrichtung. R dreht den Pfeil, Strg kehrt ihn um."},
-	# --- Antrieb [V v5 1:06:20 / 1:31:50] ---------------------------------------
-	"welle": {"name": "Welle", "cat": "antrieb", "cost": 4, "step": 0, "unlock": 1500, "line": true, "shaft": true,
+	# --- Antrieb [V v5 1:06:20 / 1:31:50]; Freischaltungen [V vS 0:31:45] -------
+	"welle": {"name": "Welle", "cat": "antrieb", "cost": 4, "step": 0, "unlock": 2500, "line": true, "shaft": true,
 		"short": "Verbindet Kurbel oder Rad mit dem Antriebskasten einer Maschine.",
 		"desc": "Linke Maustaste halten und ziehen zum Verlegen · R dreht · Q gedrückt halten entfernt. Über Wellen gelangt die Drehkraft zu den Maschinen."},
-	"getriebe": {"name": "Getriebe", "cat": "antrieb", "cost": 30, "step": 0, "unlock": 1500, "shaft": true,
+	"getriebe": {"name": "Getriebe", "cat": "antrieb", "cost": 30, "step": 0, "unlock": 2500, "shaft": true,
 		"short": "Knick oder Abzweig für Wellenleitungen.",
 		"desc": "Führt eine Wellenleitung um die Ecke oder teilt sie auf (alle vier Seiten). Über Wellen gelangt die Drehkraft zu den Maschinen."},
-	"handkurbel": {"name": "Handkurbel", "cat": "antrieb", "cost": 120, "step": 0, "mult": 1.05, "unlock": 1500, "grid": true, "power": true,   # [V v5 1:05:00 120 bei 0, 1:16:30 126 bei 1] → ×1,05 [B]
+	"handkurbel": {"name": "Handkurbel", "cat": "antrieb", "cost": 120, "step": 0, "mult": 1.05, "unlock": 2500, "grid": true, "power": true,   # [V v5 1:05:00 120 bei 0, 1:16:30 126 bei 1] → ×1,05 [B]
 		"short": "Muskelkraft für die Welle: 8 U/min, 64 Belastung.",
 		"desc": "Linke Maustaste gedrückt halten zum Kurbeln (oder ein Shabti kurbelt). Erzeugt 8 U/min und 64 Belastung, solange jemand kurbelt."},
-	"tretrad": {"name": "Tretrad", "cat": "antrieb", "cost": 700, "step": 0, "mult": 1.1, "unlock": 2500, "grid": true, "power": true,   # [V 770 bei 1, v5 2:26:06] → ×1,1 [B]
+	"tretrad": {"name": "Tretrad", "cat": "antrieb", "cost": 700, "step": 0, "mult": 1.1, "unlock": 2800, "grid": true, "power": true,   # [V 770 bei 1, v5 2:26:06] → ×1,1 [B]
 		"short": "Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung.",
 		"desc": "Linke Maustaste gedrückt halten zum Laufen – oder setz einen Shabti hinein. Je mehr Tempo der Läufer hat, desto schneller dreht es (6–28 U/min, 20 Belastung je U/min)."},
-	"wellenaufsatz": {"name": "Wellenaufsatz", "cat": "antrieb", "cost": 40, "step": 0, "unlock": 1500, "shaft": true,
+	"wellenaufsatz": {"name": "Wellenaufsatz", "cat": "antrieb", "cost": 40, "step": 0, "unlock": 3000, "shaft": true,
 		"short": "Führt eine Welle eine Pyramidenstufe hinauf.",
 		"desc": "Vor eine Pyramidenstufe setzen, mit R zur Stufe drehen: Die Welle läuft eine Stufe hinauf."},
-	"tempo": {"name": "Übersetzungsrad", "cat": "antrieb", "cost": 80, "step": 0, "unlock": 2000, "shaft": true,
+	"tempo": {"name": "Übersetzungsrad", "cat": "antrieb", "cost": 80, "step": 0, "unlock": 3200, "shaft": true,
 		"short": "Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades).",
 		"desc": "Die Kraft kommt von der Seite, an der die Welle ankommt. F öffnet die Einstellung: Übersetzung von ÷2 bis ×3, mit Upgrades bis ×8."},
 	"wasserrad": {"name": "Strömungsrad", "cat": "antrieb", "cost": 1600, "step": 0, "mult": 1.1, "unlock": 3500, "grid": true, "power": true,   # [V 2.130 bei 3, v5 2:26:06] = 1.600 · 1,1³ [B]
 		"short": "Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung.",
 		"desc": "Läuft ohne Pause, solange der Nil fließt: Am Ufer gebaut liefert es 8 U/min und 256 Belastung. Mit zwei Shabti als Pfleger bis zu 40 % mehr."},
 	# Maschinen, die Antrieb brauchen
-	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 500, "step": 0, "mult": 1.25, "unlock": 2000, "grid": true, "power": true,   # [V v3 0:38:08 500, v5 2:45:58 977 bei 3]
+	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 500, "step": 0, "mult": 1.25, "unlock": 1500, "grid": true, "power": true,   # [V v3 0:38:08 500, v5 2:45:58 977 bei 3; frei ab 1.500 vG 0:46:20]
 		"short": "Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen.",
 		"desc": "Am Flussufer bauen: schöpft von selbst 15 kg Lehm pro Minute und schleudert ihn in Formen im Umkreis von 3,5 m. Zwei Shabti als Läufer (oder du selbst mit E) holen bis zu viermal so viel, eine Welle macht es zusätzlich schneller (6 Belastung je U/min). F: Schöpfleistung, Trog, Wurfweite und Wurftakt verbessern."},
 	"tonschoepfer": {"name": "Lehmbagger", "cat": "ton", "cost": 3000, "step": 400, "unlock": 6000, "grid": true, "power": true,
 		"short": "Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße.",
 		"desc": "Am Flussufer bauen, per Welle antreiben und einen Shabti hineinsetzen (oder selbst mit E antreiben). Gräbt bei 16 U/min 1,2 kg Ton pro Sekunde in seinen Kasten (40 kg) und wirft ihn in Formen und Lehmtrichter im Umkreis von 3,5 m. F: Grabkraft, Kasten, Wurfweite und Wurftakt verbessern. Braucht 10 Belastung je U/min."},
-	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 2500, "grid": true, "power": true,
+	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 3600, "grid": true, "power": true,   # frei ab 3.600 [V vG 0:46:20]
 		"short": "Bläst per Wellenkraft Luft auf die Formen davor.",
 		"desc": "Per Welle antreiben. Formen in seinem Kegel (5 m) trocknen schneller – bei 8 U/min doppelt so schnell. 4 Belastung je U/min."},
-	"brennofen": {"name": "Brennofen", "cat": "ton", "cost": 1200, "step": 200, "unlock": 2000, "grid": true,
+	"brennofen": {"name": "Brennofen", "cat": "ton", "cost": 1200, "step": 200, "unlock": 800, "grid": true,   # frei ab 800 [V vG 0:46:20]
 		"short": "Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell.",
 		"desc": "Ein kleiner Lehmofen voller Glut. Formen in 2,4 m trocknen viermal so schnell; mit Ventilatoren zusammen etwas weniger als die Summe."},
 	"zahnradhand": {"name": "Greifarm", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3800, "grid": true, "power": true,   # frei ab 3.800 [V v3 0:34:36]
@@ -655,9 +655,9 @@ static func round_half_even(x: float) -> int:
 # --- Ziegelbasar ------------------------------------------------------------
 ## [V] Namen und erste Preise aus dem Original, Texte eigen; spätere Stufenpreise [A].
 const TEAM_UPGRADES := {
-	"bronzehanteln": {"name": "Kupfergewichte", "max": 5, "costs": [60, 1500, 4000, 10000, 25000],   # [V vG 0:07:12 Stufe I 60 für ×2]
+	"bronzehanteln": {"name": "Kupfergewichte", "max": 5, "costs": [60, 500, 1500, 4000, 10000],   # [V vG 0:07:12 Stufe I 60 für ×2; V vG 1:40:20 Stufe III 1.500 für ×10; Rest A]
 		"text": "Alle sammeln beim Training ×%s Erfahrung.", "vals": [1, 2, 5, 10, 20, 50]},   # [V vT 1:00:38 Maximum x50]
-	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 500, 1200, 9000, 22500],   # [V vT 1:00:38 Stufe IV 9.000 für 80 %; V A x2,5]
+	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 800, 3000, 9000, 22500],   # [V vG 1:40:20 Stufe II 800 für 40 %; V vT 1:00:38 Stufe IV 9.000 für 80 %; III und V A]
 		"text": "Formen trocknen um %s %% schneller.", "vals": [0, 20, 40, 60, 80, 100]},
 	"shabti_zauber": {"name": "Belebungsformel", "max": 3, "costs": [600, 1800, 5000],
 		"text": "Shabti: +%s %% Tempo und Traglast.", "vals": [0, 25, 50, 75]},
@@ -671,8 +671,8 @@ const PERSONAL_UPGRADES := {
 		"text": "Rechte Maustaste: Formen vor dir trocknen beim Fächeln %s-mal so schnell.", "vals": [0, 2.5, 4]},
 	"amphore": {"name": "Amphore", "max": 6, "costs": [35, 250, 900, 2500, 6000, 15000],   # [V vG 0:07:12 Stufe I 35 (3 kg), vT 250]
 		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 12, 16, 24, 32]},
-	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 800, 3000], "unlocks": [0, 0, 0, 7211],   # [V vS 0:35:24 Stufe IV gesperrt bis 7.211]
-		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 15, 20, 30]},   # [V Stufe I 10 m, vT 1:00:38 Stufe IV 30 m; II/III A]
+	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 450, 3000], "unlocks": [0, 0, 0, 7211],   # [V vS 0:35:24 Stufe IV gesperrt bis 7.211; V vS 0:35:15 Stufe III 450]
+		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 15, 22, 30]},   # [V Stufe I 10 m, vS 0:35:15 Stufe III 22 m, vT 1:00:38 Stufe IV 30 m; II A]
 	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 45000], "unlocks": [120, 0, 0, 0],   # [V vT 1:00:38 Stufe IV 45.000; vG 0:07:12 frei ab 120 Ziegeln]
 		"text": "%s Ziegel pro Klick (nur aus deinem eigenen Stapel).", "vals": [1, 2, 3, 4, 5]},
 }
@@ -703,8 +703,13 @@ const SHABTI_NAME_MAX := 16                         # [A] Umbenennen: höchstens
 const SHABTI_OFFERS := 3
 const SHABTI_OFFER_REFRESH := 300.0                 # [A] Sekunden
 const SHABTI_SPEED := 2.6                           # [A] m/s
-const SHABTI_POST_RANGE := 12.0                     # [A]
-const SHABTI_POST_SLOTS := 4                        # [A]
+const SHABTI_POST_RANGE := 14.0                     # [V vG 0:41:01 Arbeitsradius 14 m auf Stufe 1]
+const SHABTI_POST_SLOTS := 5                        # Höchstzahl: Plätze-Upgrade hat 4 Stufen [V „LEVEL 1/4“, 2 → 3]
+## Arbeitsposten-Upgrades [V vG 0:41:01 „LEVEL 1/6“]: Stufe 1→2 belegt, Rest A
+const POST_SEATS := [2, 3, 4, 5]                    # [V 2 → 3, A Rest]
+const POST_SEAT_COST := [250, 600, 1500]            # [V 250, A]
+const POST_RADIUS := [14.0, 18.0, 22.0]             # [V 14 → 18 m, A Rest]
+const POST_RADIUS_COST := [300, 900]                # [V 300, A]
 const SHABTI_PLACE_INTERVAL := 0.8                  # [A] Sekunden pro Ziegel
 const SHABTI_SCOOP_TIME := 1.2                      # [A]
 # Shabti-Eigenschaften [V Wirkung laut Profiltext, REFERENZ_VIDEOS „Shabti-Eigenschaften“]
@@ -823,8 +828,8 @@ const SCHREIBER_RATE := 0.5                           # [A] Schnitzen halb so sc
 const SHABTI_CARVE_TIME := 50.0                       # [A Webquelle „50 s“, in keinem Video messbar] Shabti: Sekunden je Ziegel ohne Können/Eigenschaften (Schnitzhand ×2 [V] → 25 s)
 const TRAIT_HEIGHT_LAYERS := 3                        # [A Webquelle „oberhalb der 3. Rampe“] Schwindelkopf: höchstens bis Schicht 3
 # Glasurofen [V v5 1:55:30 „Poliert 20 / 20 → glasiert 0 / 60 · Alle 3.0 s“, Menü LEVEL 1/8]
-const GLASUROFEN_TIME := [3.0, 2.0, 1.5, 1.0]         # s pro Ziegel [V 3 → 2 für 2.000; A Rest]
-const GLASUROFEN_TIME_COST := [2000, 5000, 10000]     # [V 2.000, A]
+const GLASUROFEN_TIME := [3.0, 2.0, 1.4, 1.0]         # s pro Ziegel [V 3 → 2 für 2.000; V vS 1:00:45 2 → 1,4; A Rest]
+const GLASUROFEN_TIME_COST := [2000, 7000, 15000]     # [V 2.000, V 7.000 vS 1:00:45, A]
 const GLASUROFEN_CHARGE := [20, 30, 45, 60]           # Eingang [V 20 → 30 für 1.500; A Rest]
 const GLASUROFEN_CHARGE_COST := [1500, 3500, 7000]    # [V 1.500, A]
 const GLASUROFEN_RPM_FULL := 32.0                     # [V vI 0:51:36–0:53:54: 6 U/min ×1,19, 7 ×1,22, 17 ×1,53, „max at 32 rpm“ ×2] → Tempo 1 + U/min / 32

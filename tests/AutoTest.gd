@@ -557,6 +557,14 @@ func _shabti_run() -> void:
 	world.req_post_mode.rpc_id(1, post)
 	await wait(0.4)
 	check(str(world.state.objects[post].mode) == "bauen", "E: Schlammen → Bauen")
+	# 0.9.52: Arbeitsradius 14 → 18 m für 300 [V vG 0:41:01]
+	world.req_chat.rpc_id(1, "TEST_COINS")
+	await wait(0.4)
+	var cp := world.state.coins
+	world.req_machine_upgrade.rpc_id(1, post, "radius")
+	await wait(0.6)
+	check(is_equal_approx(ShabtiSim.post_range(world.state.objects[post]), 18.0) and world.state.coins == cp - 300,
+		"Arbeitsposten-Radius aufgerüstet: Gast sieht 18 m, Teamkasse −300 (%d)" % (cp - world.state.coins))
 	# Shabti aufheben und zuweisen
 	await goto((world.state.shabti[sid].pos as Vector3) + Vector3(0, 0.1, 1.5))
 	world.req_shabti_pick.rpc_id(1, sid)

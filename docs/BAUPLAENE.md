@@ -8,10 +8,10 @@
 | Formgestell ×4 | 60 | +8 % | sofort | Ein Gestell mit vier Ziegelformen. |
 | Wedelständer | 40 | +10 % | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
 | Lehmtrichter | 150 | +25 % | 400 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
-| Schlammschöpfrad | 500 | +25 % | 2.000 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
+| Schlammschöpfrad | 500 | +25 % | 1.500 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
 | Lehmbagger | 3.000 | +400 | 6.000 | Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße. |
-| Topfblasebalg | 900 | +150 | 2.500 | Bläst per Wellenkraft Luft auf die Formen davor. |
-| Brennofen | 1.200 | +200 | 2.000 | Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell. |
+| Topfblasebalg | 900 | +150 | 3.600 | Bläst per Wellenkraft Luft auf die Formen davor. |
+| Brennofen | 1.200 | +200 | 800 | Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell. |
 | Glutnadel | 600 | +200 | Bauplan vom Nilhändler | Formen bis 7 m entfernt trocknen 60 % schneller. |
 
 ## Transportieren
@@ -38,12 +38,12 @@
 ## Antrieb
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
 |---|---|---|---|---|
-| Welle | 4 | +0 | 1.500 | Verbindet Kurbel oder Rad mit dem Antriebskasten einer Maschine. |
-| Getriebe | 30 | +0 | 1.500 | Knick oder Abzweig für Wellenleitungen. |
-| Handkurbel | 120 | +5 % | 1.500 | Muskelkraft für die Welle: 8 U/min, 64 Belastung. |
-| Tretrad | 700 | +10 % | 2.500 | Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung. |
-| Wellenaufsatz | 40 | +0 | 1.500 | Führt eine Welle eine Pyramidenstufe hinauf. |
-| Übersetzungsrad | 80 | +0 | 2.000 | Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades). |
+| Welle | 4 | +0 | 2.500 | Verbindet Kurbel oder Rad mit dem Antriebskasten einer Maschine. |
+| Getriebe | 30 | +0 | 2.500 | Knick oder Abzweig für Wellenleitungen. |
+| Handkurbel | 120 | +5 % | 2.500 | Muskelkraft für die Welle: 8 U/min, 64 Belastung. |
+| Tretrad | 700 | +10 % | 2.800 | Ein Laufrad für Spieler oder Shabti: 6–28 U/min, bis 560 Belastung. |
+| Wellenaufsatz | 40 | +0 | 3.000 | Führt eine Welle eine Pyramidenstufe hinauf. |
+| Übersetzungsrad | 80 | +0 | 3.200 | Tauscht Kraft gegen Drehzahl; [F] stellt die Übersetzung ein (bis ×8 mit Upgrades). |
 | Strömungsrad | 1.600 | +10 % | 3.500 | Nutzt die Strömung am Ufer: 8 U/min, 256 Belastung. |
 
 ## Veredeln
@@ -109,4 +109,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.51 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.52 (`tools\docs.ps1`). Nicht von Hand ändern.

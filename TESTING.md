@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.52)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 876/876, 0 Fehler (neu: Arbeitsposten-Upgrades Plätze/Radius, Glasurzeit 7.000, Basar-Preise, Freischaltschwellen) |
+| 2-Instanzen-Netzwerktest | ✅ 224/224 (neu: Gast kauft Arbeitsradius) |
+| Build + EXE-Netzwerktest | ✅ 224/224 (EXE 0.9.52.0) |
+| Screenshot | – nicht gemacht (keine neue Grafik) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.51)
 
 | Test | Ergebnis |

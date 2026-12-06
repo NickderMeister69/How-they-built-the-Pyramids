@@ -367,7 +367,7 @@ static func job_count(ws: WorldState, oid: int) -> int:
 
 static func job_slots(type: String) -> int:
 	match type:
-		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
+		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"polierstein": return 2   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
 		"polierrad", "goldtiegel", "wiegesieb", "ziegeltribok": return 4   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
@@ -420,13 +420,16 @@ static func _store_free(o: Dictionary) -> bool:
 static func _store_has(o: Dictionary) -> bool:
 	return (o.bricks as Array).size() > 0
 
-static func _nearest(ws: WorldState, from: Vector3, center: Vector3, types, pred: Callable) -> int:
+## center: Arbeitsposten (dann gilt sein Radius) oder ein Punkt (fester Radius).
+static func _nearest(ws: WorldState, from: Vector3, center, types, pred: Callable) -> int:
 	var best := -1
 	var bd := 1e9
 	var tl: Array = types if types is Array else [types]
+	var cpos: Vector3 = center.pos if center is Dictionary else center
+	var rng: float = post_range(center) if center is Dictionary else Cfg.SHABTI_POST_RANGE
 	for oid in ws.objects:
 		var o: Dictionary = ws.objects[oid]
-		if not o.type in tl or _hdist(o.pos, center) > Cfg.SHABTI_POST_RANGE or not pred.call(o):
+		if not o.type in tl or _hdist(o.pos, cpos) > rng or not pred.call(o):
 			continue
 		var dd := _hdist(o.pos, from)
 		if dd < bd:
@@ -451,7 +454,11 @@ static func _rack_needs_clay(o: Dictionary) -> bool:
 static func too_high(sh: Dictionary, o: Dictionary) -> bool:
 	return has_trait(sh, "schwindelkopf") and (o.pos as Vector3).y > Cfg.TRAIT_HEIGHT_LAYERS * Cfg.BRICK + 0.5
 
-static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3, max_layers := 999) -> int:
+## Arbeitsradius eines Arbeitsposten nach Stufe [V vG 0:41:01 „14 m → 18 m“].
+static func post_range(post: Dictionary) -> float:
+	return float(MachineSim.level_value_of("arbeitsposten", post, "radius"))
+
+static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3, max_layers := 999, rng: float = Cfg.SHABTI_POST_RANGE) -> int:
 	var lay := ws.layout
 	var start := ws.current_layer()
 	for l in range(start, mini(mini(start + 4, lay.layers), max_layers)):
@@ -464,7 +471,7 @@ static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3, max_la
 				if ws.placed[id] != 0:
 					continue
 				var c := lay.cell_center(l, x, z)
-				if _hdist(c, post) > Cfg.SHABTI_POST_RANGE or not ws.can_place(id, true):
+				if _hdist(c, post) > rng or not ws.can_place(id, true):
 					continue
 				var dd := _hdist(c, from)
 				if dd < bd:
@@ -722,9 +729,9 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 ## Schleppen [V]: fertige Ziegel aus Formen in Kisten und Lager.
 static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
 	var load: Array = sh.load
-	var rack := _nearest(ws, sh.pos, post.pos, "rack", _rack_ready)
+	var rack := _nearest(ws, sh.pos, post,"rack", _rack_ready)
 	if load.size() > 0 and (load.size() >= carry_cap(ws, sh) or rack < 0):
-		var cr := _nearest(ws, sh.pos, post.pos, STORES, _store_free)
+		var cr := _nearest(ws, sh.pos, post,STORES, _store_free)
 		if cr < 0:
 			sh.status = "Keine freie Kiste und kein Lager in Reichweite"
 			return
@@ -741,7 +748,7 @@ static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary
 		ev.append(["obj", cr])
 		return
 	if rack < 0:
-		sh.status = "Wartet: keine fertigen Ziegel in Reichweite" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formgestell in Reichweite"
+		sh.status = "Wartet: keine fertigen Ziegel in Reichweite" if _nearest(ws, sh.pos, post,"rack", func(_r): return true) >= 0 else "Kein Formgestell in Reichweite"
 		return
 	if not _move(ws, sh, ws.objects[rack].pos, dt):
 		sh.status = "Holt fertige Ziegel"
@@ -754,10 +761,10 @@ static func _job_haul(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary
 
 ## Schlammen [V]: Lehm an der Tongrube holen und in leere Formen gießen.
 static func _job_mud(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
-	var need := _nearest(ws, sh.pos, post.pos, "rack", _rack_needs_clay)
+	var need := _nearest(ws, sh.pos, post,"rack", _rack_needs_clay)
 	if int(sh.clay) <= 0:
 		if need < 0:
-			sh.status = "Wartet: alle Formen voll" if _nearest(ws, sh.pos, post.pos, "rack", func(_r): return true) >= 0 else "Kein Formgestell in Reichweite"
+			sh.status = "Wartet: alle Formen voll" if _nearest(ws, sh.pos, post,"rack", func(_r): return true) >= 0 else "Kein Formgestell in Reichweite"
 			return
 		var bank := Vector3(clampf(sh.pos.x, -36.0, 36.0), 0.0, BANK_Z + 2.0)
 		if not _move(ws, sh, bank, dt):
@@ -820,7 +827,7 @@ static func _job_sieve(ws: WorldState, sid: int, sh: Dictionary, o: Dictionary, 
 static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionary, dt: float, ev: Array) -> void:
 	var load: Array = sh.load
 	if load.is_empty():
-		var cr := _nearest(ws, sh.pos, post.pos, STORES, _store_has)
+		var cr := _nearest(ws, sh.pos, post,STORES, _store_has)
 		if cr < 0:
 			sh.status = "Keine Ziegel in Kisten oder Lagern in Reichweite"
 			return
@@ -837,7 +844,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 	var cell := int(sh.tgt)
 	if cell < 0 or not ws.can_place(cell, true):
 		var dizzy := has_trait(sh, "schwindelkopf")
-		cell = find_build_cell(ws, post.pos, sh.pos, Cfg.TRAIT_HEIGHT_LAYERS if dizzy else 999)
+		cell = find_build_cell(ws, post.pos, sh.pos, Cfg.TRAIT_HEIGHT_LAYERS if dizzy else 999, post_range(post))
 		sh.tgt = cell
 		if cell < 0:
 			sh.status = "Traut sich nicht höher als Schicht %d" % Cfg.TRAIT_HEIGHT_LAYERS if dizzy and ws.current_layer() >= Cfg.TRAIT_HEIGHT_LAYERS \

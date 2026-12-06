@@ -155,6 +155,7 @@ func _initialize() -> void:
 	var size := JSON.stringify(d).length()
 	check(size < 200000, "Spielstand kompakt (%d Bytes, %d ms)" % [size, Time.get_ticks_msec() - t0])
 	_shabti_tests()
+	_video_0952_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -2654,6 +2655,27 @@ func _throw_tests() -> void:
 	check(not full.can_chisel(a) and full.can_chisel(above), "Meißel: nur Ziegel, auf denen nichts liegt")
 	check(full.chisel(above) and full.chisel(a) and full.placed_count == 0 and full.layer_counts[0] == 0, "Meißel schlägt Ziegel heraus, der Ziegel ist weg [V]")
 	check(Cfg.PLANS.ziegeltribok.cat == "pyramide" and Cfg.PLANS.ziegeltribok.also == "spass" and Cfg.PLANS.meissel.cat == "pyramide", "Tribok in „Pyramide“ und „Spaß und Chaos“, Meißel in „Pyramide“ [V]")
+
+## 0.9.52: Werte aus build/video_frames/0952 und Arbeitsposten-Upgrades [V vG 0:41:01].
+func _video_0952_tests() -> void:
+	check(MachineSim.max_level("arbeitsposten") == 6 and MachineSim.upgrade_cost("arbeitsposten", "crew", 0) == 250 and MachineSim.upgrade_cost("arbeitsposten", "radius", 0) == 300,
+		"Arbeitsposten: LEVEL 1/6, Plätze 250, Radius 300 [V]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Posten52")
+	var pid := ws.add_object("arbeitsposten", Vector3(0, 0, 40), 0.0)
+	var p: Dictionary = ws.objects[pid]
+	check(MachineSim.slots(p) == 2 and is_equal_approx(ShabtiSim.post_range(p), 14.0), "Arbeitsposten Stufe 1: 2 Plätze, 14 m")
+	var far := ws.add_object("crate", Vector3(16, 0, 40), 0.0)
+	var all := func(_c): return true
+	check(ShabtiSim._nearest(ws, p.pos, p, ShabtiSim.STORES, all) == -1, "Kiste in 16 m liegt außerhalb von 14 m")
+	p.up.crew = 1
+	p.up.radius = 1
+	check(MachineSim.slots(p) == 3 and ShabtiSim._nearest(ws, p.pos, p, ShabtiSim.STORES, all) == far, "Nach Upgrades: 3 Plätze, Radius 18 m erreicht die Kiste")
+	check(MachineSim.upgrade_cost("glasurofen", "zeit", 1) == 7000 and is_equal_approx(float(Cfg.GLASUROFEN_TIME[2]), 1.4), "Glasurofen: Glasurzeit 2 → 1,4 s für 7.000 [V vS 1:00:45]")
+	check(Cfg.TEAM_UPGRADES.bronzehanteln.costs[2] == 1500 and Cfg.TEAM_UPGRADES.bronzehanteln.vals[3] == 10 and Cfg.TEAM_UPGRADES.sonnentrocknung.costs[1] == 800
+		and Cfg.PERSONAL_UPGRADES.lange_arme.costs[2] == 450 and Cfg.PERSONAL_UPGRADES.lange_arme.vals[3] == 22, "Basar: Gewichte III 1.500 (×10), Trockenkunde II 800, Greifzange III 450 (22 m) [V]")
+	check(int(Cfg.PLANS.welle.unlock) == 2500 and int(Cfg.PLANS.tretrad.unlock) == 2800 and int(Cfg.PLANS.wellenaufsatz.unlock) == 3000 and int(Cfg.PLANS.tempo.unlock) == 3200
+		and int(Cfg.PLANS.brennofen.unlock) == 800 and int(Cfg.PLANS.schlammrad.unlock) == 1500 and int(Cfg.PLANS.blasebalg.unlock) == 3600, "Freischaltungen Antrieb und Ton wie im Video [V vS 0:31:45, vG 0:46:20]")
 
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:

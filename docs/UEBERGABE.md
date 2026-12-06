@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.52)
+- 0.9.52: nachgeholte Fenster (`build/video_frames/0952/BERICHT_0952.md`). Arbeitsposten mit Upgrades (Plätze 2→3 für 250, Radius 14→18 m für 300 [V vG 0:41:01]; Grundradius 14 m); Glasurzeit Stufe 2→3 1,4 s für 7.000 [V]; Basar Kupfergewichte III 1.500, Trockenkunde II 800, Greifzange III 450 [V]; Freischaltschwellen Antrieb (2.500–3.500) und Brennofen 800 / Schlammrad 1.500 / Topfblasebalg 3.600 [V]. Protokoll 63, SAVE_VERSION 11. Logik 876/876, Netzwerk 224/224, EXE 224/224.
+- **Nächster Schritt:** Regler „Arbeitsbereich“ am Arbeitsposten (Original: 4 m bis Radius) – braucht Nicks Okay; sonst restliche Fenster (vG Antrieb-Seite, vS Förderbänder-Seite, Shabti-Profile vG 1:03–1:20).
+
 ## Stand (06.12.2026 – 0.9.51)
 - 0.9.51: Videoauswertung vG komplett, vS 0:31–1:02, v3 0:20–0:56 (`build/video_frames/0951/BERICHT_0951.md`). Polierrad Stufe 1 Polierzeit 600 / Behälter 300 [V]; Ziegeltribok mit Upgrades (Korb, Salve, Schützen, Reichweite, LEVEL x/9) und Shabti-Schützen, Stufe 2→3 [A]; glasierter Ziegel 5 Münzen [V]. Protokoll 62, SAVE_VERSION 11. Logik 869/869, Netzwerk 223/223, EXE 223/223.
 - **Nächster Schritt:** die im Bericht als nicht durchgesehen gelisteten Fenster gezielt in Einzelbildern auswerten (Arbeitsposten vG ~0:41, Ziegelbasar vG/vS/v3, Glasurofen vS ~1:00:30, Siebschale v3 ~0:53:20, Antrieb-Seiten); dabei auf Stufe 2+ und neue Händlerkarten achten.

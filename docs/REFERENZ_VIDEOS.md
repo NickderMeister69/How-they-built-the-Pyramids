@@ -325,7 +325,18 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 - Bestätigungen: Bauplan „Ton und Formen“ mit Nil-Schlammrad 781 = 500 × 1,25² (vG 1:57:20); Veredeln-Seite Polierstein 80, Polierrad 1.215 bei 1 im Besitz, Schreiberbank 900 (vG 1:30:44).
 - Kein Befund: Stufe 2+ eines Schlammrad-, Band- oder Maschinenfensters; neue Händlerkarten (nur bekannter Sun-of-Ra-Besuch vS 0:58:30, Schabti-Markt vS 1:00:30).
 
-**Nicht durchgesehen (laut Bericht 0951):** Arbeitsposten-Fenster vG ~0:41, Baupläne-Seiten Antrieb/Gold/Transport vG, Ziegelbasar vG (1:40, 1:56) / vS (0:35) / v3 (0:30–0:50), Schabti-Profile vG 1:03–1:20, Glasurofen-Fenster vS ~1:00:30, Förderbänder-Seite vS, Siebschale v3 ~0:53:20, Antrieb-Seite vS 0:31:30; vS 0:00–0:31 und 1:02–1:24, v3 0:00–0:20 nicht erneut gesichtet. Fenster unter 40 s Öffnungsdauer können fehlen.
+**Nachgeholte Fenster (06.12.2026, 0.9.52; Bericht `build/video_frames/0952/BERICHT_0952.md`):** Zeitlesung: Ein Kontaktbogenfeld mit Start S und Schritt T zeigt das Bild bei S + k·T + T/2 (erklärt den „Zeitversatz“ aus 0951).
+- Arbeitsposten-Fenster (vG 0:41:01) [V]: LEVEL 1/6; Plätze LEVEL 1/4: 2 → 3 für 250; Arbeitsradius LEVEL 1/3: 14 m → 18 m für 300; JOB Schleppen/Mud/Bauen; Regler „Work Range“ 4 m bis 14 m (Standard = ganzer Radius); Plätze 1/2, +70 %. Bei uns Stufen 2/3/4/5 und 22 m [A].
+- Antrieb-Seite (vS 0:31:45) [V], alles gesperrt; die Zahlen sind Freischaltschwellen („bei … Ziegeln“), keine Preise: Welle, Getriebe, Handkurbel 2.500; Tretrad 2.800; Wellenaufsatz 3.000; Tempo-Zahnräder 3.200; Nil-Wasserrad 3.500. Kartentexte: Handkurbel 8 U/min bei 64 Belastung; Tretrad 6–28 rpm bis 560 Stress; Nil-Wasserrad 8 rpm, 256 Stress; Tempo-Zahnräder ×2 Tempo, +8 Kraft.
+- Ton und Formen (vG 0:46:20) [V]: Brennofen „bei 800 Ziegeln“, Nil-Schlammrad 1.500, Topfblasebalg 3.600, Tonschöpfer 6.000; Standventilator 44 bei Besitz 1; Formenregal x4 95.
+- Transport (vG 0:57:00) [V]: Königlicher Rollsteig 20, Ziegelkiste 48 (Besitz 2), Wagen 60, Arbeitsposten 300 (Besitz 1), Lehmhaufen 120 (Besitz 1), Lagerhaus 300; Nil-Kai/Zahnradhand-Schwelle wegen kleiner Schrift unleserlich.
+- Ausruhen & Trainieren (vG 1:41:00) [V]: Laufband 60, Hantelbank 50, Sonnensegel 60, Wasserkrug 90, Mittagsherd 150, Garderobe 150, Schilfliege 140. Förderbänder (vG 0:59:00) und Gold (vG 1:57:40): bestätigt.
+- Ziegelbasar (vS 0:35:15, vG 1:40:20, vG 1:56:20, v3 0:35:40) [V]: „Schweißband“ LEVEL 0/5 „Trainings-XP ×2“ 60 = unsere Kupfergewichte Stufe I; Kupfergewichte LEVEL 2/5 „×10“ 1.500 (= Stufe III); Sonnentrocknungs-Wissen II 40 % für 800; Lange Arme III „aus 22 m“ 450; Weite Reichweite I 300; Shabti-Zauber I 600; Geschmierte Rollen I 400; Papyrus-Handfächer 15; Amphore 250; Zusätzliche Hände 300.
+- Glasurofen LEVEL 2/8 (vS 1:00:45) [V]: Glasurzeit LEVEL 2/4: 2 s → 1,4 s für 7.000; Charge 20 → 30 für 1.500; Mannschaft 2 → 3 für 4.000; Crew +151 %.
+- Siebschale LEVEL 1/12 (v3 0:53:40) [V]: bestätigt die Werte aus 0950 vollständig.
+- Nicht gelesen: vG Antrieb-Seite, vS Förderbänder-Seite, Shabti-Profile vG 1:03–1:20.
+
+**Nicht durchgesehen (laut Bericht 0951; teils in 0952 nachgeholt, siehe oben):** Arbeitsposten-Fenster vG ~0:41, Baupläne-Seiten Antrieb/Gold/Transport vG, Ziegelbasar vG (1:40, 1:56) / vS (0:35) / v3 (0:30–0:50), Schabti-Profile vG 1:03–1:20, Glasurofen-Fenster vS ~1:00:30, Förderbänder-Seite vS, Siebschale v3 ~0:53:20, Antrieb-Seite vS 0:31:30; vS 0:00–0:31 und 1:02–1:24, v3 0:00–0:20 nicht erneut gesichtet. Fenster unter 40 s Öffnungsdauer können fehlen.
 
 ## Händler am Nil-Kai, Mittagsherd-Rezepte, Shabti-Eigenschaften (ausgewertet nach 0.9.8)
 Agent `video-auswertung` (Sonnet), alle 6 Videos im 6-s-Raster per OCR, Treffer im Einzelbild nachgelesen, rund um Händlerankünfte 2–4 s. Zeitstempel ±3 s. Belegbilder: `build\video_frames\treffer5\belege\` (Name = Kürzel_h_mm_ss). Zitate nur als Beleg, nicht ins Spiel übernehmen.

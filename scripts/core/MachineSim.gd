@@ -228,6 +228,11 @@ const UPGRADES := {
 		"zeit": {"name": "Schrubbzeit", "text": "Wie lange du an einem Ziegel reibst, bis er glänzt.", "levels": Cfg.POLIERSTEIN_SCRUB, "costs": Cfg.POLIERSTEIN_SCRUB_COST, "fmt": "s"},
 		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.POLIERSTEIN_SEATS, "costs": Cfg.POLIERSTEIN_SEAT_COST, "fmt": "seats"},
 	},
+	# 0.9.52 [V vG 0:41:01 „LEVEL 1/6“] – Texte eigen
+	"arbeitsposten": {
+		"crew": {"name": "Plätze", "text": "Wie viele Shabti von diesem Posten aus arbeiten.", "levels": Cfg.POST_SEATS, "costs": Cfg.POST_SEAT_COST, "fmt": "seats"},
+		"radius": {"name": "Arbeitsradius", "text": "Wie weit sich seine Shabti vom Posten entfernen.", "levels": Cfg.POST_RADIUS, "costs": Cfg.POST_RADIUS_COST, "fmt": "m"},
+	},
 	# 0.9.51 [V vS 0:48:04 „LEVEL 1/9“] – Texte eigen
 	"ziegeltribok": {
 		"cap": {"name": "Korb", "text": "So viele Ziegel nimmt er auf.", "levels": Cfg.TRIBOK_CAP_MULT, "costs": Cfg.TRIBOK_CAP_COST, "fmt": "mult"},

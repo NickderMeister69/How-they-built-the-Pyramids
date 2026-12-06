@@ -21,7 +21,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Fayenceofen
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Brenndauer | Wie lange ein Ziegel im Feuer bleibt. | 3 s/Ziegel → 2 s/Ziegel → 1,5 s/Ziegel → 1 s/Ziegel | 2.000 / 5.000 / 10.000 |
+| Brenndauer | Wie lange ein Ziegel im Feuer bleibt. | 3 s/Ziegel → 2 s/Ziegel → 1,4 s/Ziegel → 1 s/Ziegel | 2.000 / 7.000 / 15.000 |
 | Ladung | Polierte Ziegel, die auf einmal hineinpassen (der Ausgang fasst das Dreifache). | 20 Ziegel → 30 Ziegel → 45 Ziegel → 60 Ziegel | 1.500 / 3.500 / 7.000 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze | 4.000 |
 
@@ -110,6 +110,12 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Schrubbzeit | Wie lange du an einem Ziegel reibst, bis er glänzt. | 0,35 s → 0,28 s | 150 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 1 Platz → 2 Plätze | 250 |
 
+## Arbeitsposten
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Plätze | Wie viele Shabti von diesem Posten aus arbeiten. | 2 Plätze → 3 Plätze → 4 Plätze → 5 Plätze | 250 / 600 / 1.500 |
+| Arbeitsradius | Wie weit sich seine Shabti vom Posten entfernen. | 14 m → 18 m → 22 m | 300 / 900 |
+
 ## Ziegelblide
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
@@ -134,4 +140,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.51 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.52 (`tools\docs.ps1`). Nicht von Hand ändern.

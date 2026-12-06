@@ -12,17 +12,17 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 60 | Alle sammeln beim Training ×2 Erfahrung. |
-| II | 1.500 | Alle sammeln beim Training ×5 Erfahrung. |
-| III | 4.000 | Alle sammeln beim Training ×10 Erfahrung. |
-| IV | 10.000 | Alle sammeln beim Training ×20 Erfahrung. |
-| V | 25.000 | Alle sammeln beim Training ×50 Erfahrung. |
+| II | 500 | Alle sammeln beim Training ×5 Erfahrung. |
+| III | 1.500 | Alle sammeln beim Training ×10 Erfahrung. |
+| IV | 4.000 | Alle sammeln beim Training ×20 Erfahrung. |
+| V | 10.000 | Alle sammeln beim Training ×50 Erfahrung. |
 
 ### Trockenkunde
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 200 | Formen trocknen um 20 % schneller. |
-| II | 500 | Formen trocknen um 40 % schneller. |
-| III | 1.200 | Formen trocknen um 60 % schneller. |
+| II | 800 | Formen trocknen um 40 % schneller. |
+| III | 3.000 | Formen trocknen um 60 % schneller. |
 | IV | 9.000 | Formen trocknen um 80 % schneller. |
 | V | 22.500 | Formen trocknen um 100 % schneller. |
 
@@ -79,7 +79,7 @@ Ohne Upgrade: Setzweite für Ziegel: 6 m.
 |---|---|---|
 | I | 25 | Setzweite für Ziegel: 10 m. |
 | II | 200 | Setzweite für Ziegel: 15 m. |
-| III | 800 | Setzweite für Ziegel: 20 m. |
+| III | 450 | Setzweite für Ziegel: 22 m. |
 | IV | 3.000 | Setzweite für Ziegel: 30 m. |
 
 ### Doppelgriff
@@ -92,4 +92,4 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.51 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.52 (`tools\docs.ps1`). Nicht von Hand ändern.
