@@ -63,6 +63,13 @@ static func head_yaw(t: float, seed: int, idle: bool, strike: bool) -> float:
 		return sin(t * 0.6 + float(seed)) * 0.45 * clampf(sin(t * 0.23 + float(seed) * 1.7) * 2.0, 0.0, 1.0)
 	return 0.0
 
+## Armhaltung (0.9.75, eigenes Aussehen): verschränkt auf der Brust, mit Last nach vorn gestreckt unter die Ladung
+## (Ladung: Mitte z 0,35, Unterkante y 0,9). side −1 = links. Rückgabe [Position, Drehung] im Körper (Maßstab 1).
+static func arm_pose(side: float, carrying: bool) -> Array:
+	if carrying:
+		return [Vector3(0.15 * side, 0.85, 0.36), Vector3(0, PI * 0.5, 0)]
+	return [Vector3(0, 0.8, 0.22), Vector3(0, 0, 0.45 * side)]
+
 ## --- Sitzhaltung am Polierstein (0.9.62, specs/001) ---
 const NECK_Y := 1.05             # Drehpunkt des Kopfes im Körper
 const BASE_R := 0.22             # Sockelradius: so weit taucht die Kante beim Kippen ein
@@ -125,6 +132,7 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 	# verschränkte Arme vorne auf der Brust
 	for side in [-1.0, 1.0]:
 		var arm := _box(root, Vector3(0.36, 0.09, 0.09) * s, Vector3(0, 0.8, 0.22) * s, color.lightened(0.12))
+		arm.name = "ArmL" if side < 0 else "ArmR"
 		arm.rotation.z = 0.45 * side
 	# Kragen
 	_cyl(root, 0.27 * s, 0.27 * s, 0.07 * s, Vector3(0, 1.05, 0) * s, gold)
@@ -335,6 +343,12 @@ func apply(d: Dictionary) -> void:
 		c.mesh = cm
 		c.material_override = WorldBuilder.mat(Color(0.40, 0.28, 0.18))
 		_load_root.add_child(c)
+	var carrying := not load.is_empty() or int(d.get("clay", 0)) > 0
+	for side in [-1.0, 1.0]:
+		var arm: Node3D = _fig.get_node("ArmL" if side < 0 else "ArmR")
+		var ap := arm_pose(side, carrying)
+		arm.position = ap[0]
+		arm.rotation = ap[1]
 
 func _process(delta: float) -> void:
 	var tgt: Vector3 = get_meta("target_pos", position)

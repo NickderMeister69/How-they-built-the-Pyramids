@@ -734,6 +734,10 @@ func _anim0973_tests() -> void:
 			boxes += 1
 	check(boxes == 0, "Grafik 0.9.74: Kopftuch aus runden Formen statt Klötzen")
 	fig.free()
+	var ac: Array = ShabtiView.arm_pose(-1.0, true)
+	var ar: Array = ShabtiView.arm_pose(1.0, false)
+	check(ac[0].z > 0.3 and ac[0].y < 0.9 and ac[0].x < 0.0 and is_equal_approx(ac[1].y, PI * 0.5) and ar[0].z < 0.3 and ar[1].z > 0.4,
+		"Grafik 0.9.75: mit Last Arme nach vorn unter die Ladung, sonst verschränkt")
 	check(ShabtiView.LABEL_TO_BUBBLE >= 0.5, "Grafik 0.9.74: Sprechblase über dem zweizeiligen Namensschild (Name/STREIK)")
 
 func _music_tests() -> void:

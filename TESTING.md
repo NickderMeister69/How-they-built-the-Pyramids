@@ -4,6 +4,9 @@
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
 
+## Testbericht 0.9.75
+- Logik 1001/1001. Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 167922679, fails=0). EXE 228/228 (HOST_HASH = CLIENT_HASH 390669864, fails=0, Version 0.9.75.0). Gilt gebündelt für 0.9.71–0.9.75. Screenshot `build/shots/arme0975.png` angesehen (Arme unter der Last). Nach den Tests lief kein Godot-/PyramidCoop-Prozess mehr. Hinweis: bei `shot.ps1 --cam` die Werte in Anführungszeichen setzen; nach jedem Spielstart prüfen, dass das Spiel geschlossen ist.
+
 ## Testbericht 0.9.74
 - Logik 1000/1000. Screenshots angesehen (`build/shots/kopftuch0974.png`, `kopftuch0974b.png`): rundes Kopftuch, Sprechblase über dem Namensschild. Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.75). Die Warnung „Parse JSON failed“ im Testlauf stammt vom absichtlich kaputten Spielstand im Backup-Test.
 

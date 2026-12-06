@@ -1,6 +1,10 @@
 # Entwicklungsstand
 
-**Version 0.9.74 · 06.12.2026 · Rundes Shabti-Kopftuch**
+**Version 0.9.75 · 06.12.2026 · Shabti tragen mit Armen**
+
+## Neu in 0.9.75 (Logik, Netzwerk und EXE getestet; gilt gebündelt für 0.9.71–0.9.75)
+- Shabti tragen Ziegel und Lehm jetzt mit nach vorn gestreckten Armen unter der Ladung statt verschränkt (`ShabtiView.arm_pose`, Arme heißen `ArmL`/`ArmR`). Eigenes Aussehen, nur Darstellung. Screenshot-Schalter `--sload 1` in `tests/Screenshot.gd`; Bild `build/shots/arme0975.png` angesehen. NET_PROTOCOL 85.
+- Logik 1001/1001, Netzwerk 228/228 (Hash 167922679, fails=0), EXE 228/228 (Hash 390669864, fails=0). Nächster voller Test bei 0.9.80.
 
 ## Neu in 0.9.74 (Logik getestet, Screenshots geprüft; Netzwerk/EXE gebündelt bei 0.9.75)
 - Shabti-Kopftuch aus runden Formen (Halbkugel-Haube, Goldband, gestreifte Kapsel-Laschen, Behang mit Goldzopf) statt Klötzen; gleiche Streifen-Textur wie das Kopftuch des Spieler-Avatars (Textur nach `WorldBuilder.stripes` verschoben, Avatar nutzt sie mit). Eigenes Aussehen, nur Darstellung, kein Spielstandwechsel.
@@ -408,6 +412,7 @@ ettestgross.ps1` (Host + 2 Gäste): jeder Gast `roster=3 players=3 layers=43 tot
   - **Schaukeln:** Waschpfanne und Schüttelsieb.
   - **Stemmen und Treten:** Schleifrad, Tretrad, Laufband.
   - Wer läuft, wartet, döst, streikt, tanzt oder getragen wird, steht still. So sieht man auf einen Blick, wer gerade arbeitet und wer auf Nachschub wartet.
+  - Seit 0.9.75 tragen sie Ziegel/Lehm mit nach vorn gestreckten Armen (Arme beim Tragen).
 - Technik: Der Server setzt das neue Feld `act` in jedem Schritt (`ShabtiSim._tick_one`), es geht mit dem Shabti an alle Spieler (`_sync_key`). Die Figur rechnet die Bewegung selbst (`ShabtiView.work_act`, `work_motion`).
 - Protokoll 39 → 40 (neues Feld im Netz). Spielstand-Version 8 bleibt, alte Stände laden ohne Umbau (das Feld fehlt dann und gilt als leer).
 - Screenshot-Hilfe `--shabti 3 --work 1`.

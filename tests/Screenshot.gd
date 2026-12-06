@@ -215,6 +215,15 @@ func _run() -> void:
 				var sh: Dictionary = world.state.shabti[ks[k]]
 				sh.pose = ["nap", "think", "trip"][k]
 				sh.nap_until = 99999.0
+		if args.has("sload"):   # 0.9.75: jeder zweite Shabti trägt Ziegel, die anderen Lehm (Armhaltung)
+			var k2 := 0
+			for sid in world.state.shabti:
+				world.state.shabti[sid].job = -1
+				if k2 % 2 == 0:
+					world.state.shabti[sid].load = [1, 1]
+				else:
+					world.state.shabti[sid].clay = 1
+				k2 += 1
 		world._send_offers()
 		world._apply_full_state()
 	if args.has("armgold") and world.is_server() and not world.state.shabti.is_empty():   # 0.9.67: erster Shabti in den Armen, 1 = als Gold-Shabti mit Blattgold
