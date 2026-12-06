@@ -7,6 +7,11 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.72)
+- 0.9.71: Shabti-Eigenschaften Falkenauge (Blide +25 % [V]) und Schreckhaft (nicht an Wurfmaschinen [V]). 0.9.72: eigene berechnete Hintergrundmusik (`MusicGen.gd`, Bus/Regler „Musik“). Logik 992/992. Offene Aufgaben in DEVELOPMENT_STATUS abgehakt (Nick), nur Nr. 6 Grafik offen.
+- **Tests:** Netzwerk/Build/EXE nur alle 5 Versionen (Nick) – nächster voller Lauf bei 0.9.75.
+- **Nächster Schritt:** Grafik (Punkt 6): Shabti-Figuren und mehr Animationen – eigenes Aussehen, nicht vom Original kopieren. Nick will „die großen Aufgaben“. Nicks Rückmeldung zur Musik (`build/musik_0972.wav`) abwarten. Optional: Federgewicht-Eigenschaft (zählt in den Armen halb [V]).
+
 ## Stand (06.12.2026 – 0.9.70)
 - 0.9.70: Große Pyramide erst nach gekrönter normaler Pyramide (Merker + alte Spielstände), 8 Spieler bleiben. Logik 982/982, Netzwerk 228/228, EXE 228/228.
 - **Nächster Schritt:** Nick fragen, was als Nächstes kommt – aus den Videos ist nichts Kleines mehr offen; große Themen: Abbau-Werkzeug, Grafik/Musik.
