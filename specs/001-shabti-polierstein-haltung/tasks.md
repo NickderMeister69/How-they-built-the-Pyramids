@@ -22,7 +22,7 @@
 
 ## Phase 4: User Story 3 – Mitspieler sehen dasselbe (P3)
 
-- [ ] T008 [US3] Keine neuen Felder (Review); bestehender AutoTest-Ablauf Polierstein bleibt grün (nettest gebündelt) — keine neuen Felder bestätigt; nettest offen (gebündelt)
+- [x] T008 [US3] Keine neuen Felder (Review); bestehender AutoTest-Ablauf Polierstein bleibt grün (nettest gebündelt) — keine neuen Felder bestätigt; nettest 226/226 mit 0.9.63
 
 ## Phase 5: Polish & Cross-Cutting
 

@@ -7,7 +7,11 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
-## Stand (06.12.2026 – 0.9.62)
+## Stand (06.12.2026 – 0.9.63)
+- 0.9.63: Upgrade-Preise aus der Bildauswertung eingetragen, Goldchance 0,5 % [V vR]. Logik 923/923, Netzwerk 226/226, EXE 226/226 (gebündelt 0.9.61–0.9.63). Release v1.5.
+- Neues Referenzvideo vR (Trymacs, YouTube omEkdug88l0): nur Transkript ausgewertet, Funde in `docs/REFERENZ_VIDEOS.md` (Abschnitt „Video vR“). Nick lädt das Video in `Videos/`; dann Bildprüfung der dort genannten Zeitpunkte mit dem Agenten `video-auswertung`.
+- **Nächster Schritt:** Bildprüfung vR; danach entscheiden, ob Prestige-Boni Taubenpost (+5 %, 15 % der Pyramide) / Belagerungstechnik (+10 %, 25 %) und die Händlerkarten „Shabti-Tausch“ / „Gunst des Händlers“ gebaut werden. Riesenpyramide (43 Ebenen, ~106.000 Ziegel) wäre ein großer eigener Modus → eigene Spec.
+
 - 0.9.62: Spec 001 umgesetzt (Shabti-Haltung am Polierstein, nur Ansicht). Logik 912/912; Netzwerk/EXE offen seit 0.9.61 (gebündelt).
 - Videoauswertung (Agent, 06.12.) fertig: Preise für Polierrad, Goldtiegel, Wiegesieb, Tonschöpfer, Tontrichter, Schlammrad, Tribok, Ventilator, Siebschale Stufe 1 mit Zeitstempeln – Bilder in `build/video_frames/ups2/`.
 - **Nächster Schritt:** diese Werte mit `Cfg.gd` vergleichen und abweichende [A]-Werte ersetzen (0.9.63), dann gebündelt nettest, build, exetest und Release v1.5.

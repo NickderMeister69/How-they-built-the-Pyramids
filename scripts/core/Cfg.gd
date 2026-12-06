@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.62"
+const GAME_VERSION := "0.9.63"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 73   # 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 74   # 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -130,8 +130,8 @@ const TONSCHOEPFER_RPM_X1 := 16.0     # [V „16 U/min = ×1 Tempo · doppelte D
 const TONSCHOEPFER_BANK := 9.0       # [A] wie das Schlammrad (im Video am Ufer neben einem Lehmvorkommen gebaut)
 const TONSCHOEPFER_THROW_G := 1000    # [A] Ton je Wurf (Menge pro Wurf im Video nicht ablesbar)
 const TONSCHOEPFER_DRIVE_S := 20.0    # [A] so lange treibt ein Spieler nach E an („Bagger anwerfen, treibt es an wie ein Shabti“ [V])
-const TONSCHOEPFER_DIG := [1.0, 1.5, 2.0, 2.6]        # [V ×1 → ×1,5; A Rest]
-const TONSCHOEPFER_DIG_COST := [3000, 6000, 10000]   # [V 3.000; A Rest]
+const TONSCHOEPFER_DIG := [1.0, 1.5, 2.0, 2.6]        # [V ×1 → ×1,5 → ×2 (v5 2:56:43); A 2,6]
+const TONSCHOEPFER_DIG_COST := [3000, 9000, 20000]   # [V 3.000 v5 2:54:47, V 9.000 v5 2:56:43; A 20.000]
 const TONSCHOEPFER_TROG_KG := [40, 80, 120]          # [V 40 → 80 kg; A 120]
 const TONSCHOEPFER_TROG_COST := [1500, 3500]         # [V 1.500; A Rest]
 const TONSCHOEPFER_RANGE := [3.5, 4.5, 6.0]          # [V 3,5 m frisch gebaut (v5 2:52:52), 4,5 → 6 m]
@@ -317,11 +317,11 @@ const TRIBOK_RANGE := 63.0            # [V v5 0:51:27 „Salvenreichweite 63 m�
 const TRIBOK_CAP_MULT := [1.0, 1.5, 2.5]          # [V ×1 → ×1,5; vI 1:32:21 ×1,5 → ×2,5]
 const TRIBOK_CAP_COST := [1000, 3500]             # [V 1.000; vI 1:32:21 3.500]
 const TRIBOK_SALVO_MULT := [1.0, 1.5, 2.0]        # [V ×1 → ×1,5; vI 1:32:21 Spitze ×2]
-const TRIBOK_SALVO_COST := [600, 1800]            # [V 600, A]
+const TRIBOK_SALVO_COST := [600, 2000]            # [V 600 v5 1:45:40, V 2.000 vT 0:58:22]
 const TRIBOK_SEATS := [2, 3, 4]                   # [V „2 Schützen → 3“, „bis 4 mit Verbesserung“]
 const TRIBOK_SEAT_COST := [2000, 5000]            # [V 2.000, A]
 const TRIBOK_RANGE_MULT := [1.0, 1.3, 1.65]       # [V ×1 → ×1,3; vI 1:32:21 Spitze ×1,65]
-const TRIBOK_RANGE_COST := [3000, 6000]           # [V 3.000, A]
+const TRIBOK_RANGE_COST := [3000, 9000]           # [V 3.000, V 9.000 vT 0:58:22 / vI 1:19:31]
 const TAUBEN_CAP := 24                # [B vI 1:45:13 „72 / 72“ bei Fassung ×3]
 const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
 const TAUBEN_RANGE := 54.0            # [B vI 1:45:13 „54 m“, Ziffern halb verdeckt]
@@ -792,8 +792,8 @@ const SCHLAMMRAD_TROG_KG := [12, 24, 36]                 # [V 12 → 24 kg; A 36
 const SCHLAMMRAD_TROG_COST := [400, 900]                 # [V 400; A]
 const SCHLAMMRAD_REACH := [3.5, 4.5, 5.5]                # [V 3,5 → 4,5 m; A 5,5]
 const SCHLAMMRAD_REACH_COST := [300, 700]                # [V 300; A]
-const SCHLAMMRAD_INTERVAL := [0.6, 0.4, 0.25]            # [V 0,6 → 0,4 s; A 0,25]
-const SCHLAMMRAD_INTERVAL_COST := [600, 1400]            # [V 600; A]
+const SCHLAMMRAD_INTERVAL := [0.6, 0.4, 0.25]            # [V 0,6 → 0,4 → 0,25 s v5 2:38:25]
+const SCHLAMMRAD_INTERVAL_COST := [600, 2500]            # [V 600 vG 1:50:49, V 2.500 v5 2:38:25]
 const BLASEBALG_BONUS_PER_RPM := 0.125      # [A] +100 % bei 8 U/min
 ## 0.9.32 [V vT 0:28:05–0:29:01 „LEVEL 1/5“]: zwei Reihen mit je drei Stufen
 const BLASEBALG_DRAFT := [1.0, 1.3, 1.6]             # Luftzug [V ×1 → ×1,3; A ×1,6]
@@ -834,8 +834,8 @@ const WORK_STEP := {"siebschale": 0.45}
 ## Sitzhöhe auf dem Hocker am Arbeitsplatz: Brett auf einem Ziegelstapel etwa in Tischhöhe [B vI 0:28:24; Maß A].
 const WORK_SEAT_H := 0.86
 # --- Veredeln [V v5 1:37:50 Polierrad-Upgrades] -------------------------------------
-const POLIERRAD_TIME := [2.0, 1.4, 0.9, 0.6]          # s pro Ziegel je Stufe [V 1.4→0.9, A Rest]
-const POLIERRAD_TIME_COST := [600, 2500, 4000]        # [V 600 vG 1:44:50, V 2.500, A]
+const POLIERRAD_TIME := [2.0, 1.4, 0.9, 0.6]          # s pro Ziegel je Stufe [V alle, v5 1:13:08–2:43:30]
+const POLIERRAD_TIME_COST := [600, 2500, 8000]        # [V 600 vG 1:44:50, V 2.500, V 8.000 v5 2:43:30]
 const POLIERRAD_BIN := [1, 2, 4]                      # Behälter-Faktor [V ×2→×4]
 const POLIERRAD_BIN_BASE := 40                        # [V 160 bei ×4]
 const POLIERRAD_BIN_COST := [300, 1200]               # [V 300 vG 1:44:50, V 1.200]
@@ -907,15 +907,15 @@ const WIEGE_FLAKES_PER_KG := 3.0               # [A] Stufe 1 (Stufe 2 = 3,4 [V])
 const WIEGE_ROCK := [1.0, 1.5, 2.0, 2.5]               # Schaukeltempo [V ×1 → ×1,5 → ×2; A ×2,5]
 const WIEGE_ROCK_COST := [2000, 6000, 12000]           # [V 2.000, 6.000; A]
 const WIEGE_GOLD := [3.0, 3.4, 3.8]                    # Splitter je kg [V 3,4 → 3,8 (MAXIMUM); A 3,0]
-const WIEGE_GOLD_COST := [2000, 6000]                  # [A, V 6.000]
-const WIEGE_BIN_KG := [12, 24, 48]                     # Tonbehälter [V 12 → 24; A 48]
-const WIEGE_BIN_COST := [500, 1500]                    # [V 500, A]
-const WIEGE_BOWL := [120, 250, 500]                    # Schale [V 120 → 250; A 500]
-const WIEGE_BOWL_COST := [400, 1200]                   # [V 400, A]
+const WIEGE_GOLD_COST := [1500, 6000]                  # [V 1.500 v5 2:10:40, V 6.000]
+const WIEGE_BIN_KG := [12, 24, 48]                     # Tonbehälter [V 12 → 24 → 48 v5 2:17:26]
+const WIEGE_BIN_COST := [500, 2000]                    # [V 500, V 2.000 v5 2:17:26]
+const WIEGE_BOWL := [120, 250, 500]                    # Schale [V 120 → 250 → 500 v5 2:17:26]
+const WIEGE_BOWL_COST := [400, 1500]                   # [V 400, V 1.500 v5 2:17:26]
 const WIEGE_SEATS := [2, 3, 4]                         # [V „2 seats → 3 Plätze“, „up to 4“]
 const WIEGE_SEAT_COST := [3000, 6000]                  # [V 3.000, A]
 # Goldener Ziegel in der Form [V v5 2:01:35 Meldung „×30 beim Setzen“; Häufigkeit A]
-const GOLDEN_MOLD_CHANCE := 0.0025             # [A] 1 von 400 getrockneten Ziegeln
+const GOLDEN_MOLD_CHANCE := 0.005              # [V vR 2:27 „Goldblock hat eine Chance von 0,5 %“] 1 von 200 getrockneten Ziegeln
 const TIEGEL_MELT := 3.0                       # [V „Schmilzt bis zu 3.0 Goldplättchen pro Sekunde“]
 const TIEGEL_MELT_FROM := 0.4                  # [A] darunter „zu kalt zum Schmelzen“
 const TIEGEL_CREW_HEAT := 0.75                 # [V „Mannschaft … up to 75 %“]

@@ -163,6 +163,7 @@ func _initialize() -> void:
 	_v0958_tests()
 	_v0959_tests()
 	_polish_pose_tests()
+	_v0963_tests()
 	check(Cfg.PERSONAL_UPGRADES.zus_haende.costs[1] == 2500 and Cfg.PERSONAL_UPGRADES.zus_haende.vals[2] == 3, "Basar: Doppelgriff II 2.500 für 3 Ziegel pro Klick [V v3 0:49:30]")
 	_belt_tests()
 	_dizzy_carve_tests()
@@ -2745,6 +2746,17 @@ func _v0954_tests() -> void:
 	check(int(sh.skl) == 6 and int(sh.wxp) == 0, "Schritt 55: Fähigkeit 6 – gleiche Kurve wie im Profil [V]")
 
 ## 0.9.62 (specs/001): Sitzhaltung am Polierstein – Neigung, Blick, kein Einsinken, Klotz an der Ziegelfläche.
+## 0.9.63: Preise aus der Bildauswertung (v5/vT/vI) und Goldchance aus vR
+func _v0963_tests() -> void:
+	check(Cfg.POLIERRAD_TIME_COST[2] == 8000, "Polierrad 0,9 → 0,6 s kostet 8.000 [V]")
+	check(Cfg.WIEGE_GOLD_COST[0] == 1500 and Cfg.WIEGE_BIN_COST[1] == 2000 and Cfg.WIEGE_BOWL_COST[1] == 1500, "Wiegesieb-Preise 1.500 / 2.000 / 1.500 [V]")
+	check(Cfg.TRIBOK_SALVO_COST[1] == 2000 and Cfg.TRIBOK_RANGE_COST[1] == 9000, "Tribok Salve ×2 2.000, Reichweite ×1,65 9.000 [V]")
+	check(Cfg.SCHLAMMRAD_INTERVAL_COST[1] == 2500 and Cfg.TONSCHOEPFER_DIG_COST[1] == 9000, "Schlammrad-Takt 2.500, Tonschöpfer ×2 9.000 [V]")
+	check(is_equal_approx(Cfg.GOLDEN_MOLD_CHANCE, 0.005), "Goldener Ziegel: 1 von 200 [V vR]")
+	for arr in [Cfg.TONSCHOEPFER_DIG_COST, Cfg.POLIERRAD_TIME_COST, Cfg.WIEGE_ROCK_COST]:
+		for i in range(1, arr.size()):
+			check(int(arr[i]) > int(arr[i - 1]), "Upgrade-Preise steigen: %s" % str(arr))
+
 func _polish_pose_tests() -> void:
 	var seat := Cfg.WORK_SEAT_H
 	var dist := absf(float(Cfg.WORK_SPOTS.polierstein[0].x))

@@ -556,3 +556,26 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 - v3 0:49:30 Basar: Zusätzliche Hände II, LEVEL 1/4, 3 Ziegel pro Klick, 2.500 [V]; Bronzehanteln LEVEL 2/5 ×10 für 1.500 [V].
 - vG 1:41:06 Peitsche „BAUEN 50“ ohne Besitzanzeige; v5 0:54:08 „Im Besitz: 3“, Leiste 98 (= 50 × 1,25³) [V]. vT 1:05:14 zeigt 40 – im Spiel 40 (neuere Fassung).
 - Bestätigt [V/B]: Standventilator 48 (Besitz 2), 71 (6); Formenregal 95 (6); Lehmhaufen 100/120; Schlammrad 781/977; Handkurbel 120/126; Polierrad „alle 2,59 s bei Tempo ×0,77“ → 2,0 s.
+
+## Videoauswertung 0.9.63 (06.12.2026, Bilder `build/video_frames/ups2/`)
+- Polierrad: Polierzeit 2 → 1,4 s 600, 1,4 → 0,9 s 2.500, 0,9 → 0,6 s **8.000** [V v5 1:13:08, 1:24:25, 2:43:30]; Behälter ×1 → ×2 300, ×2 → ×4 1.200; Mannschaft 2 → 3 2.500.
+- Goldschmiedetiegel (LEVEL x/11): Tiegel 40 → 80 800, 80 → 160 3.000 [v5 3:12:52]; Gusszeit 2 → 1,5 s 1.000, 1,5 → 1 s 4.000 (oberste Stufe); Hitzeverlust 4 → 3 %/s 600, 3 → 2 %/s 2.500; Ziegelbehälter ×1 → ×2 500, ×2 → ×4 2.000; Mannschaft 2 → 3 1.500.
+- Wiegesieb (LEVEL x/12): Schaukeltempo ×1 → ×1,5 2.000, ×1,5 → ×2 6.000; Gold je kg 3,0 → 3,4 **1.500** (3,4 → 3,8: Preis nicht gesehen); Tonbehälter 12 → 24 kg 500, 24 → 48 kg **2.000**; Schale 120 → 250 400, 250 → 500 **1.500**; Mannschaft 2 → 3 3.000 [v5 2:10:40, 2:17:26, 3:09:07].
+- Tonschöpfer: Baggerleistung ×1 → ×1,5 3.000, ×1,5 → ×2 **9.000** [v5 2:54:47, 2:56:43]; Trog 40 → 80 kg 1.500; Gussweite 4,5 → 6 m 1.200; Wurfintervall 0,25 → 0,15 s 3.000.
+- Tontrichter: Kapazität 20 → 40 200, 40 → 80 900; Wurfintervall 0,6 → 0,45 250, 0,45 → 0,3 1.000, 0,3 → 0,2 3.500; Wurfweite 3,5 → 4,5 300, 4,5 → 6 m 1.200 (bestätigt).
+- Nil-Schlammrad: Lehmleistung ×1 → ×1,6 500, ×1,6 → ×2,6 2.000; Wurfintervall 0,6 → 0,4 s 600, 0,4 → 0,25 s **2.500** [v5 2:38:25]; Trog 12 → 24 400; Gussweite 3,5 → 4,5 300.
+- Ziegeltribok: Salve ×1 → ×1,5 600, ×1,5 → ×2 **2.000**; Schützen 2 → 3 2.000; Reichweite ×1 → ×1,3 3.000, ×1,3 → ×1,65 **9.000** (danach MAXED) [vT 0:58:22, vI 1:19:31, 1:26:17]; Kapazität ×1 → ×1,5 1.000.
+- Standventilator Stufe 2, Siebschale Stufe 1, Druckerpresse Stufe 1: bestätigt.
+- Nicht gesehen: Druckerpresse und Siebschale ab Stufe 2, Ventilator Stufe 4, Schlammrad Stufe 3–5, Tribok-Kapazität ×1,5 → ×2,5 (Preis), Salve ab ×2, Tontrichter nach 80 kg.
+
+## Video vR: „XXXXL Pyramide in GOLD bauen“ (Trymacs mit Rumathra, YouTube omEkdug88l0, 06.12.2026, 53 Min., deutsch)
+Nur das automatische Transkript ausgewertet (noch keine Bilder; das Video liegt noch nicht in `Videos/`). Zahlen aus der Sprache: Hörfehler sind möglich, deshalb nur dort [V], wo eine Anzeige vorgelesen wird.
+- **Riesenpyramide** wird freigeschaltet, wenn die normale Pyramide fertig ist; „sechsfach so groß“, „110 000 Blöcke“ bzw. „106 000 Ziegel“, **43 Ebenen** [B 1:02, 8:03, 51:52]. Ziel der beiden: Weltrangliste (Prestige) [B 0:15]. Bei uns nicht vorhanden; Weltrangliste bleibt gestrichen (Server nötig).
+- Goldene Ziegel aus der normalen Produktion: „Goldblock hat eine Chance von 0,5 %“ [V 2:27] → `GOLDEN_MOLD_CHANCE` 0,005 (vorher 0,0025 [A]).
+- Ein Ziegel bringt beim ersten Setzen Münzen; ersetzt man ihn später durch einen goldenen, gibt es kein weiteres Geld [B 0:31, 15:29].
+- Ritzen: Spieler 90, Shabti 42 Münzen für denselben Ziegel – „die Shabti können nicht pusten und nicht gravieren“ [B 13:24].
+- Preise genannt: Formenregal 70 [5:25], Polierbank 80 [6:43], Ritzbank 900 [8:18], Goldschmiedetiegel 1.500 [9:55], Arbeitsposten 300 [10:11], erster Shabti 350 [12:52], Blasebalg 2.300 [23:41], Wiegesieb-Upgrade Schaukeltempo 2.000 [26:20, 27:08], Tiegel-Upgrade 1.000 [27:39], Tonschöpfer 10.000 [37:15].
+- Prestige: „alles per Hand“ +15 %; Taubenpost +5 % (15 % der Pyramide mit Tauben gebaut) und Belagerungstechnik +10 % (25 % mit Katapulten); die Boni werden multipliziert (1,1 × 1,05 = 1,155) [B 48:07–49:11]. Bei uns gibt es bisher nur die Handarbeit (×1,15).
+- Neu im Update (laut Video): Händlerkarte „Shabti-Tausch“ (tauscht den Shabti im Arm gegen einen besonderen, z. B. „arbeitet überall 20 % besser“) [B 40:36–41:07]; „Gunst des Händlers: 10 Minuten lang sind Neuwürfe am Shabti-Markt gratis“ [V 42:28]; „24er Monsterhaufen“ im Update [B 38:55]; man kann 8 Shabti tragen [B 43:32].
+- Monumente: Statue des Anubis „Trocknen 300 % schneller fürs gesamte Team“ (bei voller Stufe) [B 35:23]; vier betende Shabti „+240 % mehr Coins fürs gesamte Team“ [B 39:43]; „390 % mehr Veredelung“ [B 43:32].
+- Lohnende Bildprüfung, sobald das Video in `Videos/` liegt: 2:27 (Goldchance), 13:24 (Ritzwert Shabti), 30:03 (Bau mit +167 % Geld je Ziegel), 40:36–43:32 (Shabti-Tausch, Gunst des Händlers), 48:07–49:11 (Prestige-Tafel), 51:04–51:52 (Aufzug, Ebenenzahl).
