@@ -79,7 +79,7 @@ func _build_market() -> void:
 	rr.add_theme_constant_override("separation", 12)
 	_body.add_child(rr)
 	var gc := ShabtiSim.gong_cost(ws)
-	var rb := Ui.button("GONG · %s Münzen" % Ui.fmt(gc), func(): world.req_shabti_gong.rpc_id(1), 260)
+	var rb := Ui.button(("GONG · %s Münzen" % Ui.fmt(gc)) if gc > 0 else "GONG · gratis", func(): world.req_shabti_gong.rpc_id(1), 260)
 	rb.disabled = ws.coins < gc or ws.placed_count < Cfg.SHABTI_MARKET_UNLOCK
 	rb.tooltip_text = "Sofort drei neue Gesichter · jedes Läuten kostet mehr"
 	rr.add_child(rb)

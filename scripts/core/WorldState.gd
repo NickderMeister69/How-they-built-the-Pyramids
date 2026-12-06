@@ -802,6 +802,8 @@ func trader_card_useful(id: String) -> bool:
 			return team_lvl("sonnentrocknung") < int(Cfg.TEAM_UPGRADES.sonnentrocknung.max)
 		"montu_gewichte":
 			return team_lvl("bronzehanteln") < int(Cfg.TEAM_UPGRADES.bronzehanteln.max)
+		"shabti_tausch":
+			return _swap_candidates() > 0   # nur, wenn das Team einen Shabti hat, der noch kein Blattgold trägt [A]
 	if Cfg.TRADER_CARDS[id].has("herd"):
 		return not pantry.has(str(Cfg.TRADER_CARDS[id].herd))
 	if Cfg.TRADER_CARDS[id].get("provision", false):
@@ -896,6 +898,25 @@ func trader_deliver(key: String, amount: int) -> int:
 	trader.got[key] = int(trader.got.get(key, 0)) + n
 	return n
 
+func _swap_candidates() -> int:
+	var n := 0
+	for sid in shabti:
+		if not ShabtiSim.has_trait(shabti[sid], Cfg.SWAP_TRAIT):
+			n += 1
+	return n
+
+## Shabti-Tausch am Kai: der nächste Shabti in den Armen (ohne Blattgold) wird zum Gold-Shabti und bleibt in den Armen.
+## Gibt seine ID zurück, -1 wenn die aktive Karte keinen Shabti braucht oder keiner zu tauschen ist.
+func trader_swap_shabti(pname: String) -> int:
+	if not trader_missing().has("shabti"):
+		return -1
+	for sid in ensure_player(pname).get("carried", []):
+		if shabti.has(int(sid)) and not ShabtiSim.has_trait(shabti[int(sid)], Cfg.SWAP_TRAIT):
+			trader_deliver("shabti", 1)
+			ShabtiSim.make_gold(shabti[int(sid)])
+			return int(sid)
+	return -1
+
 ## Belohnung der aktiven Karte vergeben, wenn alles geliefert ist. Gibt die Karten-ID zurück ("" wenn noch nicht fertig).
 func trader_complete() -> String:
 	if int(trader.active) < 0 or not trader_missing().is_empty():
@@ -925,6 +946,8 @@ func trader_grant(id: String) -> bool:
 			team["bronzehanteln"] = team_lvl("bronzehanteln") + 1
 		"sonnenobelisk":
 			blueprints[id] = true
+		"shabti_tausch":
+			pass   # die Wirkung kam schon beim Abliefern (trader_swap_shabti)
 		_:
 			if c.get("provision", false):
 				var kai := kai_id()

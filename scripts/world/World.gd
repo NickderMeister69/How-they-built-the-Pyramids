@@ -1808,7 +1808,7 @@ func req_shabti_gong() -> void:
 	ev_coins.rpc(state.coins)
 	_send_offers()
 	ev_sfx.rpc("gong", state.objects[market].pos)
-	ev_feed.rpc("%s schlägt den Gong – neue Gesichter auf dem Shabti-Markt (-%s)" % [pname, Ui.fmt(cost)])
+	ev_feed.rpc("%s schlägt den Gong – neue Gesichter auf dem Shabti-Markt (%s)" % [pname, ("-" + Ui.fmt(cost)) if cost > 0 else "gratis"])
 
 ## Shabti umbenennen [V v2 0:10:36 Profil]
 @rpc("any_peer", "call_local", "reliable")
@@ -1842,7 +1842,10 @@ func ev_shabti(sid: int, sh: Dictionary) -> void:
 		return
 	if not is_server():
 		state.shabti[sid] = sh
-	if shabti_views.has(sid):
+	if shabti_views.has(sid) and int(shabti_views[sid].data.get("tier", -1)) != int(sh.tier):
+		shabti_views[sid].queue_free()   # Shabti-Tausch: neues Material → Figur neu bauen
+		_spawn_shabti(sid)
+	elif shabti_views.has(sid):
 		shabti_views[sid].apply(sh)
 	inventory_changed.emit()
 
@@ -2363,7 +2366,11 @@ func req_kai_deliver(oid: int) -> void:
 	p.gold = int(p.get("gold", 0)) - g
 	var c := state.trader_deliver("clay", int(p.bowl))
 	p.bowl = int(p.bowl) - c
-	if n + g + c <= 0:
+	var sw := state.trader_swap_shabti(pname)   # Shabti-Tausch (0.9.67)
+	if sw >= 0:
+		ev_shabti.rpc(sw, state.shabti[sw])
+		ev_feed.rpc("%s ist jetzt ein Gold-Shabti mit Blattgold" % str(state.shabti[sw].name))
+	if n + g + c <= 0 and sw < 0:
 		ev_toast.rpc_id(s, "Du hast nichts dabei, was der Händler noch braucht.")
 		return
 	_send_inv(pname)

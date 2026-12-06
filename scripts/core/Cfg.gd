@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.66"
+const GAME_VERSION := "0.9.67"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 77   # 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 78   # 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -262,6 +262,16 @@ const TRADER_CARDS := {
 	"zutat_honig": {"name": "Honig", "kind": "ZUTAT · TEEKÜCHE", "icon": "honey", "herd": "honig",   # [V vR 0:40:36] 1.550 bei 4.467 Ziegeln
 		"desc": "Ein Tontopf dunkler Wabenhonig für die Teeküche. Bleibt für immer im Vorrat und geht nie aus. Mit Nilwasser: Honigwasser (Laufen +15 %).",
 		"coins": 1550, "z": 4467, "need": {}},
+	# 0.9.67: Shabti-Tausch [V vR 0:40:36 Preis 1.300 + 1 Shabti, „selten“; B vR 0:40:36–41:07 Wirkung] – Name und Text eigen.
+	# Der Shabti wird von Hand zum Kai gebracht (LMB): der nächste in den Armen wird dort zum Gold-Shabti (WorldState.trader_swap_shabti).
+	"shabti_tausch": {"name": "Goldene Wandlung", "kind": "SHABTI · TAUSCH", "icon": "shabti_gold",
+		"desc": "Selten! Bring einen deiner Shabti in den Armen zum Kai: Der Händler hüllt ihn in Blattgold – danach arbeitet er überall 20 % besser.",
+		"coins": 1300, "z": 4467, "need": {"shabti": 1}},
+	# 0.9.67: Gunst des Händlers [V vR 0:42:28 / 0:45:20 „kostenlose Markt-Neuwürfe“ mit Restzeit, Gong „frei“]; Karte selbst nie gesehen →
+	# Preis [A]: wie die Mittagsglut im selben Besuch (1.050 bei 4.467 Ziegeln) rund 1.000.
+	"segen_haendler": {"name": "Feilscherglück", "kind": "SEGEN · 10 MIN.", "icon": "gong",
+		"desc": "Zehn Minuten lang kostet der Gong am Shabti-Markt nichts – neue Gesichter, so oft ihr wollt.", "fx": "Gong am Shabti-Markt gratis",
+		"coins": 1000, "z": 4467, "need": {}},
 	# 0.9.18: Proviant [V vI 0:47:31–0:48:09 Tooltip, Preis 250; v5 2:58:12 1.250] – Name und Text eigen
 	"proviant_brause": {"name": "Kiste Perlbrause", "kind": "PROVIANT · AM KAI", "icon": "crate", "provision": true,
 		"desc": "Sechs Flaschen prickelnde Dattelbrause, abgestellt am Kai. Wer eine trinkt, läuft mit Ziegeln 25 % schneller und schöpft 25 % mehr Lehm – und muss danach kräftig rülpsen.",
@@ -282,7 +292,9 @@ const BOON_THOTH_XP := 2              # [V] „Shabti lernen doppelt so schnell�
 const BOON_BELT_MULT := 1.25          # [V] Bänder +25 %
 const BOON_KILN_MULT := 1.25          # [V] Glasuröfen +25 %
 const BOON_TIEGEL_HEAT := 1.3         # [V] „30 % heißer“ – bei uns wirkt die Hitze der Goldschmelze ×1,3 beim Schmelzen [A]
-const SHOES_WALK_MULT := 1.05         # [V] Schuhwerk „5 % schneller laufen“
+const SWAP_TRAIT := "goldglanz"      # Eigenschaft des getauschten Gold-Shabti (Cfg.SHABTI_TRAITS)
+const SWAP_GOLD_WORK := 1.2          # [B vR 0:40:36–41:07] „arbeitet überall 20 % besser“ – bei uns an jedem Arbeitsplatz, beim Bauen und Schöpfen [A]
+const SHOES_WALK_MULT := 1.05        # [V] Schuhwerk „5 % schneller laufen“
 const LINEN_PER_CLICK := 2            # [V] Leinenhandschuhe
 const GLOVES_PER_CLICK := 4          # [V] Vergoldete Handschuhe
 ## Konsole (0.9.9, Wunsch von Nick – im Original nicht vorhanden, eigene Hilfe gegen Fehler): Grenzen der Befehle
@@ -969,6 +981,7 @@ const SHABTI_TRAITS := {
 	"wasserscheu": {"name": "Wasserscheu", "good": false, "desc": "Arbeitet an Strömungsrad, Schlammschöpfrad, Waschpfanne und Schüttelsieb 40 % schlechter und trägt ein Viertel weniger Lehm"},   # [V vG 0:34:36, Lehm-Menge A] (0.9.29)
 	"kurze_beine": {"name": "Trippelschritt", "good": false, "opp": "flinke_fuesse", "desc": "Läuft 25 % langsamer, treibt Treträder und Strömungsrad 15 % schwächer an"},   # [V vG 1:32:03] (0.9.46)
 	"schwindelkopf": {"name": "Schwindelkopf", "good": false, "desc": "Arbeitet nicht oberhalb der 3. Pyramidenschicht"},
+	"goldglanz": {"name": "Blattgold", "good": true, "swap": true, "desc": "Nur durch einen Tausch beim Händler: arbeitet überall 20 % besser"},   # [B vR 0:40:36] (0.9.67), nie auf dem Markt
 	"schwerer_bau": {"name": "Kräftiger Bau", "good": true, "desc": "Treibt Handkurbeln an und schleift am Schleifrad 10 % kräftiger; wiegt in den Armen wie zwei"},   # [V vG 1:14:55, Name und Text eigen] (0.9.53)   # Name [V v3 0:30:08, v5 0:30:42], Wirkung [A Webquelle] (0.9.49)
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
 	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},

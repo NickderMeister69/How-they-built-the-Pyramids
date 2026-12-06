@@ -34,7 +34,7 @@ static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
 	o.traits.append(specs[rng.randi() % specs.size()])
 	var keys := []
 	for k in Cfg.SHABTI_TRAITS:
-		if not bool(Cfg.SHABTI_TRAITS[k].get("spec", false)):
+		if not bool(Cfg.SHABTI_TRAITS[k].get("spec", false)) and not bool(Cfg.SHABTI_TRAITS[k].get("swap", false)):
 			keys.append(k)
 	# Gold: nur gute Eigenschaften, drei insgesamt [V Profile]; sonst 0..Stufe beliebige
 	var gold := tier == Cfg.SHABTI_TIERS.size() - 1
@@ -64,15 +64,31 @@ static func is_sold(o: Dictionary) -> bool:
 	return bool(o.get("sold", false))
 
 ## Gong: 40 Münzen, je Läuten ×1,5 [V vT 0:17:49 „40“, 0:19:24 „60“]
+## Mit dem Segen „Feilscherglück“ gratis [V vR 0:45:20 „frei“].
 static func gong_cost(ws: WorldState) -> int:
+	if ws.boon_on("segen_haendler"):
+		return 0
 	return int(round(Cfg.SHABTI_GONG_COST * pow(Cfg.SHABTI_GONG_GROWTH, ws.gong_n)))
 
 ## Neue Gesichter auf Gongschlag; der Erneuerungs-Timer läuft weiter [A].
+## Ein freier Schlag macht den nächsten bezahlten nicht teurer [A].
 static func ring_gong(ws: WorldState) -> void:
 	var t := ws.offer_t
 	refresh_offers(ws)
 	ws.offer_t = t
-	ws.gong_n += 1
+	if not ws.boon_on("segen_haendler"):
+		ws.gong_n += 1
+
+## Shabti-Tausch beim Händler: wird zum Gold-Shabti mit „Blattgold“ [B vR 0:40:36];
+## Werte mindestens wie ein Gold-Shabti vom Markt, schlechte Eigenschaften fallen weg (Gold hat nur gute [V Profile]) [A].
+static func make_gold(sh: Dictionary) -> void:
+	var tier := Cfg.SHABTI_TIERS.size() - 1
+	sh.tier = tier
+	for k in ["str", "spd", "sta", "skl"]:
+		sh[k] = maxi(int(sh[k]), int(Cfg.SHABTI_STAT_RANGE[tier][0]))
+	sh.traits = (sh.get("traits", []) as Array).filter(func(t): return bool(Cfg.SHABTI_TRAITS.get(t, {}).get("good", true)))
+	if not has_trait(sh, Cfg.SWAP_TRAIT):
+		sh.traits.append(Cfg.SWAP_TRAIT)
 
 ## Name säubern: Leerraum weg, höchstens SHABTI_NAME_MAX Zeichen; "" = ungültig.
 static func clean_name(s: String) -> String:
@@ -161,7 +177,7 @@ static func clay_cap(ws: WorldState, sh: Dictionary) -> int:
 
 ## Zeit zum Lehm-/Tonschöpfen an der Grube (Lehmgräber: doppelt so schnell)
 static func scoop_time(sh: Dictionary) -> float:
-	return Cfg.SHABTI_SCOOP_TIME * (0.5 if has_trait(sh, "lehmgraeber") else 1.0)
+	return Cfg.SHABTI_SCOOP_TIME * (0.5 if has_trait(sh, "lehmgraeber") else 1.0) / trait_mult(sh, "schoepfen")
 
 ## Arbeit lässt Ausdauer und Fähigkeit wachsen [V: "Rest wächst mit der Arbeit"].
 ## Erfahrung in halben Punkten (2 je Arbeitsschritt), damit „50 % schneller“ ganzzahlig bleibt.
@@ -193,7 +209,7 @@ static func learn_trait(sh: Dictionary) -> float:
 
 ## Wirkung der Eigenschaften an einem Arbeitsplatz (Art = Gebäudetyp) [V].
 static func trait_mult(sh: Dictionary, kind: String) -> float:
-	var m := 1.0
+	var m := Cfg.SWAP_GOLD_WORK if has_trait(sh, Cfg.SWAP_TRAIT) else 1.0   # Blattgold: überall [B vR]
 	if has_trait(sh, "feine_haende") and kind in ["polierstein", "polierrad", "glasurofen", "goldtiegel"]:
 		m *= Cfg.TRAIT_FINE
 	if has_trait(sh, "thoths_hand") and kind == "schreiberbank":
@@ -872,7 +888,7 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 	sh.act = "bow"
 	if float(sh.timer) > 0.0:
 		return
-	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid) / (1.5 if has_trait(sh, "meistermaurer") else 1.0)
+	sh.timer = Cfg.SHABTI_PLACE_INTERVAL / work_mult(ws, sid) / (1.5 if has_trait(sh, "meistermaurer") else 1.0) / trait_mult(sh, "bauen")
 	var mat: int = load.pop_back()
 	ws.apply_place(cell, mat)
 	ws.shabti_placed += 1

@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.67)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 957/957, 0 Fehler (neu: Shabti-Tausch, Blattgold, Feilscherglück, Konsole lehnt Tausch ab) |
+| Netzwerk (2 Instanzen) | ✅ 228/228, gleicher Hash bei Host und Gast, fails=0 |
+| EXE | gebündelt, zuletzt 0.9.66 (226/226) |
+| Screenshot | Kartenmenü ✅ (`build/shots/trader0967.png`); Gold-Figur und HUD-Lieferanzeige nicht geprüft |
+
 ## Testbericht – 06.12.2026 (Version 0.9.66)
 
 | Test | Ergebnis |

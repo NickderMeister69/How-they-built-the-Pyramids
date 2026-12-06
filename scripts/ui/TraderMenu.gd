@@ -90,6 +90,8 @@ static func need_noun(k: String) -> String:
 		return "Goldplättchen"
 	if k == "clay":
 		return "kg Ton"
+	if k == "shabti":
+		return "Shabti (in den Armen)"
 	return {1: "Lehmziegel", 2: "polierte Ziegel", 3: "glasierte Ziegel", 4: "goldene Ziegel", 5: "geschnitzte Ziegel"}.get(int(k.substr(1)), "Ziegel")
 
 func _card(i: int, offer: Dictionary, active: bool) -> PanelContainer:
@@ -237,3 +239,16 @@ class _CardIcon extends Control:
 				draw_rect(Rect2(c.x - 24, c.y - 12, 48, 7), Color(0.88, 0.58, 0.12))
 				draw_line(c + Vector2(6, -12), c + Vector2(20, -30), Color(0.7, 0.5, 0.3), 3)
 				draw_circle(c + Vector2(21, -31), 5, Color(0.88, 0.58, 0.12))
+			"shabti_gold":   # Tonfigur → Pfeil → Goldfigur
+				for side in [[-22.0, Cfg.SHABTI_TIER_COLORS[0]], [22.0, gold]]:
+					var x: float = side[0]
+					draw_rect(Rect2(c.x + x - 8, c.y - 12, 16, 34), side[1])
+					draw_circle(c + Vector2(x, -18), 8, side[1])
+				draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -4), c + Vector2(6, 4), c + Vector2(-6, 12)]), blue)
+			"gong":   # Holzrahmen mit Bronzescheibe
+				var wood := Color(0.45, 0.28, 0.15)
+				draw_rect(Rect2(c.x - 30, c.y - 30, 6, 60), wood)
+				draw_rect(Rect2(c.x + 24, c.y - 30, 6, 60), wood)
+				draw_rect(Rect2(c.x - 30, c.y - 32, 60, 6), wood)
+				draw_circle(c + Vector2(0, 4), 18, Color(0.8, 0.55, 0.2))
+				draw_circle(c + Vector2(0, 4), 7, gold)

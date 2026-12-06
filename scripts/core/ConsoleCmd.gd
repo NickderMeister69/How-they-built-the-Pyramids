@@ -61,6 +61,8 @@ static func run(ws: WorldState, line: String) -> Dictionary:
 			var id := str(args[0])
 			if not Cfg.TRADER_CARDS.has(id):
 				return _r(cmd, false, "Diese Karte gibt es nicht: „%s“. Die Kürzel zeigt „karten“." % id)
+			if id == "shabti_tausch":   # wirkt erst beim Abliefern des Shabti am Kai, per Befehl gäbe es nichts
+				return _r(cmd, false, "„%s“ wirkt nur beim Handel am Kai (Shabti abliefern)." % Cfg.TRADER_CARDS[id].name)
 			if not ws.trader_grant(id):
 				return _r(cmd, false, "„%s“ hat das Team schon (oder auf höchster Stufe)." % Cfg.TRADER_CARDS[id].name)
 			var r2 := _r(cmd, true, "„%s“ gratis bekommen." % Cfg.TRADER_CARDS[id].name)

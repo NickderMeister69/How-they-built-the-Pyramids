@@ -458,6 +458,20 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		var tp := world.state.ensure_player(sender)
 		tp.stack = [Cfg.MAT_GOLD, Cfg.MAT_GOLD]
 		world._send_inv(sender)
+	elif text == "TEST_SWAP":
+		# 0.9.67: Shabti in die Arme des Gasts, Shabti-Tausch als angenommene Karte
+		var sp := world.state.ensure_player(sender)
+		ShabtiSim.refresh_offers(world.state)   # Platz 0 kann schon verkauft sein
+		var sid := ShabtiSim.buy(world.state, 0, WorldState.KAI_POS)
+		world.state.shabti[sid].carried_by = sender
+		(sp.carried as Array).append(sid)
+		world.ev_shabti_add.rpc(sid, world.state.shabti[sid], world.state.coins, world.state.offers)
+		world._send_inv(sender)
+		world.state.trader.merge({"here": true, "t": Cfg.TRADER_ORDER_STAY, "offers": [{"id": "shabti_tausch", "coins": 1300, "need": {"shabti": 1}}], "active": 0, "got": {}}, true)
+		world.ev_trader.rpc(world.state.trader)
+	elif text == "TEST_FAVOR":
+		world.state.trader_grant("segen_haendler")
+		world.ev_trader_reward.rpc("segen_haendler", world.state.trader_perks())
 	elif text == "TEST_FINISH":
 		# Alles außer der Spitze setzen (auch unter Gebäuden), Host-Spieler auf den Gipfel stellen
 		var ws := world.state
@@ -991,6 +1005,23 @@ func _trader_run() -> void:
 	await wait(0.5)
 	check(int(world.state.trader.active) >= 0 and int(world.state.trader.got.get("m4", 0)) == 2 and (inv().stack as Array).is_empty(),
 		"Glutnadel angenommen, 2 goldene Ziegel von Hand am Kai abgegeben")
+	# 0.9.67: Shabti-Tausch – der Shabti in den Armen wird am Kai zum Gold-Shabti
+	world.req_chat.rpc_id(1, "TEST_SWAP")
+	await wait(0.6)
+	var carried: Array = inv().get("carried", [])
+	var ss := int(carried[0]) if carried.size() > 0 else -1
+	world.req_kai_deliver.rpc_id(1, kai)
+	await wait(0.6)
+	check(ss >= 0 and world.state.shabti.has(ss) and int(world.state.shabti[ss].tier) == Cfg.SHABTI_TIERS.size() - 1
+		and ShabtiSim.has_trait(world.state.shabti[ss], Cfg.SWAP_TRAIT) and int(world.state.trader.active) == -1
+		and (inv().get("carried", []) as Array).has(ss) and shabti_views_tier(ss) == Cfg.SHABTI_TIERS.size() - 1,
+		"Shabti-Tausch am Kai: Gold-Shabti mit Blattgold beim Gast, Handel fertig, Figur neu gebaut (sid %d, Stufe %s, aktiv %d, Arme %s, Figur %d)"
+		% [ss, str(world.state.shabti.get(ss, {}).get("tier", "-")), int(world.state.trader.active), str(inv().get("carried", [])), shabti_views_tier(ss)])
+	world.req_shabti_drop.rpc_id(1, (world.state.objects[kai].pos as Vector3) + Vector3(2.0, 0, 3.0))
+	await wait(0.4)
+
+func shabti_views_tier(sid: int) -> int:
+	return int(world.shabti_views[sid].data.get("tier", -1)) if world.shabti_views.has(sid) else -1
 
 func _reroll_run() -> void:
 	var m := _first("schabti_markt")
@@ -1011,6 +1042,17 @@ func _reroll_run() -> void:
 	check(world.state.coins == c0 - cost and str(world.state.offers) != before and spec_ok and world.state.gong_n == gong0 + 1
 		and ShabtiSim.gong_cost(world.state) == int(round(cost * Cfg.SHABTI_GONG_GROWTH)),
 		"Gong geläutet: −%d Münzen, 3 neue Gesichter mit Spezialgebiet, nächstes Läuten teurer (beim Gast)" % cost)
+	# 0.9.67: Feilscherglück – 10 Minuten Gong gratis
+	world.req_chat.rpc_id(1, "TEST_FAVOR")
+	await wait(0.5)
+	var c1 := world.state.coins
+	var g1 := world.state.gong_n
+	var before2 := str(world.state.offers)
+	var free0 := ShabtiSim.gong_cost(world.state)
+	world.req_shabti_gong.rpc_id(1)
+	await wait(0.6)
+	check(free0 == 0 and world.state.coins == c1 and world.state.gong_n == g1 and str(world.state.offers) != before2,
+		"Feilscherglück: Gong gratis, neue Gesichter, Preis steigt nicht (beim Gast)")
 
 ## 0.9.3 Steinrampe: bauen (Richtung rastet ein), Figur steht auf der Schräge, nichts darf auf die Rampe.
 func _ramp_run() -> void:

@@ -205,6 +205,7 @@ func _initialize() -> void:
 	_v0911_tests()
 	_plan_icon_tests()
 	_trader0917_tests()
+	_trader0967_tests()
 	_provision0918_tests()
 	_traits0919_tests()
 	_serve0921_tests()
@@ -559,12 +560,74 @@ func _serve0921_tests() -> void:
 	check(vm.contains("d.get(\"left\""), "Kiste in der Hand zeigt die übrigen Flaschen")
 
 ## 0.9.17: weitere Händlerkarten aus der zweiten Videoauswertung
+## 0.9.67: Händlerkarten Shabti-Tausch (Goldene Wandlung) und Gunst des Händlers (Feilscherglück) [V/B vR]
+func _trader0967_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Händler 0.9.67")
+	ws.ensure_player("Anna")
+	ws.ensure_player("Ben")
+	if ws.kai_id() < 0:
+		ws.add_object("nilkai", Vector3(30, 0, -40), 0.0)
+	check(not ws.trader_card_useful("shabti_tausch"), "Shabti-Tausch: ohne Shabti im Team nicht im Angebot")
+	ShabtiSim.refresh_offers(ws)
+	var a := ShabtiSim.buy(ws, 0, Vector3(30, 0, -45))
+	var b := ShabtiSim.buy(ws, 0, Vector3(30, 0, -45))
+	var sa: Dictionary = ws.shabti[a]
+	sa.merge({"tier": 0, "str": 2, "spd": 9, "sta": 3, "skl": 4, "traits": ["lehmgraeber", "traege"]}, true)
+	check(ws.trader_card_useful("shabti_tausch"), "Shabti-Tausch: mit Shabti im Team im Angebot")
+	ws.forced_offers = ["shabti_tausch"]
+	var offs := ws.trader_offers(ws.rng)
+	ws.forced_offers = []
+	check(offs.size() == 1 and int(offs[0].need.get("shabti", 0)) == 1, "Shabti-Tausch: Preis enthält genau 1 Shabti [V vR]")
+	ws.trader.merge({"here": true, "offers": offs.duplicate(true), "active": 0, "got": {}}, true)
+	check(ws.trader_swap_shabti("Anna") == -1 and ws.trader_missing().has("shabti"), "Ohne Shabti in den Armen wird nichts getauscht")
+	ws.players["Anna"].carried = [a, b]
+	check(ws.trader_swap_shabti("Ben") == -1, "Nur der Träger selbst kann seinen Shabti tauschen")
+	var pol0 := ShabtiSim.trait_mult(sa, "polierstein")
+	var scoop0 := ShabtiSim.scoop_time(sa)
+	check(ws.trader_swap_shabti("Anna") == a, "Der nächste Shabti in den Armen wird getauscht")
+	check(int(sa.tier) == Cfg.SHABTI_TIERS.size() - 1 and int(sa.str) == 8 and int(sa.spd) == 9 and ShabtiSim.has_trait(sa, Cfg.SWAP_TRAIT)
+		and not ShabtiSim.has_trait(sa, "traege") and ShabtiSim.has_trait(sa, "lehmgraeber"),
+		"Gold-Shabti: Material Gold, Werte mindestens Goldniveau, schlechte Eigenschaften weg, Blattgold dazu [A]")
+	check(is_equal_approx(ShabtiSim.trait_mult(sa, "polierstein"), pol0 * Cfg.SWAP_GOLD_WORK) and is_equal_approx(ShabtiSim.scoop_time(sa), scoop0 / Cfg.SWAP_GOLD_WORK)
+		and is_equal_approx(ShabtiSim.trait_mult(sa, "handkurbel"), Cfg.SWAP_GOLD_WORK), "Blattgold: überall 20 % besser [B vR]")
+	check(ws.players["Anna"].carried == [a, b], "Der Gold-Shabti bleibt in den Armen")
+	check(ws.trader_swap_shabti("Anna") == -1 and ws.trader_missing().is_empty() and ws.trader_complete() == "shabti_tausch",
+		"Ein Shabti reicht: Handel abgeschlossen, kein zweiter Tausch")
+	check(ws.trader_card_useful("shabti_tausch"), "Zweiter Shabti ohne Blattgold: Karte bleibt im Angebot")
+	ws.trader.merge({"offers": offs.duplicate(true), "active": 0, "got": {}}, true)
+	check(ws.trader_swap_shabti("Anna") == b and ShabtiSim.has_trait(ws.shabti[b], Cfg.SWAP_TRAIT), "Mehrere in den Armen: der vergoldete wird übersprungen")
+	check(not ws.trader_card_useful("shabti_tausch"), "Alle Shabti vergoldet: Karte nicht mehr im Angebot")
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(ShabtiSim.has_trait(back.shabti[a], Cfg.SWAP_TRAIT) and int(back.shabti[a].tier) == Cfg.SHABTI_TIERS.size() - 1, "Gold-Shabti wird gespeichert")
+	var market_gold := false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 300:
+		market_gold = market_gold or Cfg.SWAP_TRAIT in ShabtiSim.gen_offer(ws, rng).traits
+	check(not market_gold, "Blattgold gibt es nie auf dem Markt")
+	# Feilscherglück: Gong gratis, ein freier Schlag macht den Gong nicht teurer
+	ws.gong_n = 2
+	var gc := ShabtiSim.gong_cost(ws)
+	check(gc > 0 and ws.trader_card_useful("segen_haendler") and ws.trader_grant("segen_haendler") and ShabtiSim.gong_cost(ws) == 0, "Feilscherglück: Gong gratis [V vR]")
+	ShabtiSim.ring_gong(ws)
+	check(ws.gong_n == 2, "Freier Gongschlag zählt nicht für den Preis [A]")
+	var guest := WorldState.new()
+	guest.play_time = ws.play_time
+	guest.gong_n = ws.gong_n
+	guest.set_trader_perks(JSON.parse_string(JSON.stringify(ws.trader_perks())))
+	check(ShabtiSim.gong_cost(guest) == 0, "Gäste sehen den Gong gratis")
+	ws.play_time += Cfg.BOON_TIME + 1.0
+	check(ShabtiSim.gong_cost(ws) == gc, "Nach 10 Minuten kostet der Gong wieder [V]")
+
 func _trader0917_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Händler 0.9.17")
 	ws.ensure_player("Anna")
 	if ws.kai_id() < 0:
 		ws.add_object("nilkai", Vector3(30, 0, -40), 0.0)   # 0.9.18: die Proviant-Kiste braucht einen Kai
+	ShabtiSim.refresh_offers(ws)
+	ShabtiSim.buy(ws, 0, Vector3(30, 0, -45))   # 0.9.67: der Shabti-Tausch braucht einen Shabti im Team
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	# Drei verschiedene Karten je Besuch, alle Karten kommen irgendwann vor
@@ -3533,6 +3596,7 @@ func _console_tests() -> void:
 	ConsoleCmd.run(ws, "karte sonnenobelisk")
 	check(ws.blueprints.has("sonnenobelisk") and ws.plan_available("sonnenobelisk"), "karte sonnenobelisk: Bauplan freigeschaltet")
 	check(not ConsoleCmd.run(ws, "karte gibtsnicht").ok, "Unbekannte Karte: abgelehnt")
+	check(not ConsoleCmd.run(ws, "karte shabti_tausch").ok, "Shabti-Tausch per Konsole abgelehnt (wirkt nur beim Abliefern)")
 	r = ConsoleCmd.run(ws, "karten")
 	check(r.ok and str(r.text).contains("goldhandschuhe") and str(r.text).contains("sonnenobelisk"), "karten listet alle Kürzel")
 	check(ConsoleCmd.run(ws, "befreien").action == "free" and ConsoleCmd.run(ws, "speichern").action == "save"
