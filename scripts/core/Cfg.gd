@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.70"
+const GAME_VERSION := "0.9.71"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 81   # 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 82   # 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -773,7 +773,9 @@ const TRAIT_OX_WORK := 1.10         # [V] mahlt, schaukelt, siebt +10 %
 const TRAIT_HEAVY := 1.10           # [V vG 1:14:55] kurbelt und mahlt +10 %
 const TRAIT_STOKE := 0.10           # [V] Hellwach +10 % / Schlafmütze −10 % beim Schüren und Pusten
 const TRAIT_FORGET_WORK := 0.92     # [V] Schusselig: an Maschinen −8 %
-const TRAIT_WET_WORK := 0.6         # [V vG 0:34:36 „40 % schlechter“] Wasserscheu an Strömungsrad, Schlammschöpfrad, Waschpfanne, Schüttelsieb
+const TRAIT_SIEGE := 1.25            # [V vI 0:27:06 „Fires siege engines 25 % faster“] Falkenauge an der Ziegelblide (0.9.71)
+const SIEGE_TYPES := ["ziegeltribok", "tonkatapult"]   # Wurfmaschinen [V v3 0:30:06 „Tribok oder Katapult“]
+const TRAIT_WET_WORK := 0.6        # [V vG 0:34:36 „40 % schlechter“] Wasserscheu an Strömungsrad, Schlammschöpfrad, Waschpfanne, Schüttelsieb
 const TRAIT_WET_CLAY := 0.75        # [A] Wasserscheu trägt weniger Lehm (Menge im Video nicht genannt)
 const TRAIT_LEARN := [0.5, 1.0, 1.5]   # [V] Begriffsstutzig / normal / Wissbegierig
 const TRAIT_WAGE := [0.5, 1.0, 2.0]    # [V „halbe / doppelte Ration“, A: Ration = Lohn]
@@ -960,7 +962,7 @@ const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Mer
 	"Bener", "Djehuti", "Khui", "Nakht", "Merit", "Paser", "Teti", "Sitre", "Henut", "Rumathra", "Kawab", "Hesy", "Neferu", "Satamun"]
 ## Eigenschaften nach Video [V REFERENZ_VIDEOS „Shabti-Eigenschaften“], eigene Namen und Texte (NAMENSLISTE).
 ## "opp": schließt sich mit dieser Eigenschaft aus. Nicht übernommen, weil das Spiel die Mechanik nicht hat:
-## Wurfmaschinen-Tempo, Federgewicht (halb so schwer in den Armen), Scheu vor Wurfmaschinen (siehe DEVELOPMENT_STATUS).
+## Federgewicht (halb so schwer in den Armen) (siehe DEVELOPMENT_STATUS). Wurfmaschinen-Eigenschaften seit 0.9.71.
 const SHABTI_TRAITS := {
 	"feine_haende": {"name": "Zartgefühl", "good": true, "desc": "Poliert, mahlt, schürt und pustet 25 % besser"},
 	"vorsaenger": {"name": "Taktgeber", "good": true, "opp": "noergler", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
@@ -981,6 +983,9 @@ const SHABTI_TRAITS := {
 	"wasserscheu": {"name": "Wasserscheu", "good": false, "desc": "Arbeitet an Strömungsrad, Schlammschöpfrad, Waschpfanne und Schüttelsieb 40 % schlechter und trägt ein Viertel weniger Lehm"},   # [V vG 0:34:36, Lehm-Menge A] (0.9.29)
 	"kurze_beine": {"name": "Trippelschritt", "good": false, "opp": "flinke_fuesse", "desc": "Läuft 25 % langsamer, treibt Treträder und Strömungsrad 15 % schwächer an"},   # [V vG 1:32:03] (0.9.46)
 	"schwindelkopf": {"name": "Schwindelkopf", "good": false, "desc": "Arbeitet nicht oberhalb der 3. Pyramidenschicht"},
+	# 0.9.71: Wurfmaschinen [V vI 0:27:06 „Eye of Horus“, v3 0:30:06 „Gun-Shy“], Namen und Texte eigen
+	"falkenauge": {"name": "Falkenauge", "good": true, "opp": "schreckhaft", "desc": "Lädt die Ziegelblide 25 % schneller nach"},
+	"schreckhaft": {"name": "Schreckhaft", "good": false, "opp": "falkenauge", "desc": "Geht nicht an Wurfmaschinen – das Krachen ist ihm zu laut"},
 	"goldglanz": {"name": "Blattgold", "good": true, "swap": true, "desc": "Nur durch einen Tausch beim Händler: arbeitet überall 20 % besser"},   # [B vR 0:40:36] (0.9.67), nie auf dem Markt
 	"schwerer_bau": {"name": "Kräftiger Bau", "good": true, "desc": "Treibt Handkurbeln an und schleift am Schleifrad 10 % kräftiger; wiegt in den Armen wie zwei"},   # [V vG 1:14:55, Name und Text eigen] (0.9.53)   # Name [V v3 0:30:08, v5 0:30:42], Wirkung [A Webquelle] (0.9.49)
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut

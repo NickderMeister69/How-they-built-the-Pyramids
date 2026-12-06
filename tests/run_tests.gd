@@ -3083,6 +3083,17 @@ func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:
 	var sid := ShabtiSim.buy(ws, 0, o.pos + Vector3(1, 0, 0))
 	ws.shabti[sid].job = tri
 	check(MachineSim.tribok_interval(ws, tri) < Cfg.TRIBOK_INTERVAL * 0.6, "Ein Schütze lädt schneller nach (alle %.1f s)" % MachineSim.tribok_interval(ws, tri))
+	# 0.9.71: Falkenauge lädt 25 % schneller [V], Schreckhaft geht nicht an Wurfmaschinen [V]
+	var plain := MachineSim.tribok_interval(ws, tri)
+	var plain_b := MachineSim.crew_bonus(ws, tri)
+	ws.shabti[sid].traits = ["falkenauge"]
+	check(is_equal_approx(MachineSim.crew_bonus(ws, tri), plain_b * Cfg.TRAIT_SIEGE) and MachineSim.tribok_interval(ws, tri) < plain,
+		"Falkenauge: Schütze zählt ×1,25, Blide lädt schneller (%.2f → %.2f s)" % [plain, MachineSim.tribok_interval(ws, tri)])
+	check(is_equal_approx(ShabtiSim.trait_mult({"traits": ["falkenauge"]}, "polierrad"), 1.0), "Falkenauge wirkt nur an Wurfmaschinen")
+	ws.shabti[sid].traits = []
+	check(ShabtiSim.gun_shy({"traits": ["schreckhaft"]}, o) and ShabtiSim.gun_shy({"traits": ["schreckhaft"]}, {"type": "tonkatapult"})
+		and not ShabtiSim.gun_shy({"traits": ["schreckhaft"]}, {"type": "polierrad"}) and not ShabtiSim.gun_shy({"traits": []}, o), "Schreckhaft: nicht an Blide und Lehmschleuder, sonst überall")
+	check(str(Cfg.SHABTI_TRAITS.falkenauge.opp) == "schreckhaft" and not bool(Cfg.SHABTI_TRAITS.schreckhaft.good), "Falkenauge und Schreckhaft schließen sich aus")
 	var saved := WorldState.from_dict(ws.to_dict())
 	check(int(saved.objects[tri].up.salve) == 1 and int(saved.objects[tri].up.crew) == 1, "Tribok-Stufen bleiben beim Speichern erhalten")
 

@@ -4,6 +4,9 @@
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
 
+## Testbericht 0.9.71
+- Logik 986/986 (4 neue Prüfungen in `_tribok_upgrade_tests()`: Falkenauge ×1,25 an der Blide und nur dort, Schreckhaft nicht an Wurfmaschinen, schließen sich aus). Netzwerk/EXE nicht neu (gebündelt bei 0.9.75). Nicht von Hand geprüft: Hinweistext beim Einsetzen eines schreckhaften Shabti.
+
 ## Testbericht 0.9.70
 - Logik 982/982 (5 neue Prüfungen in `_grand_tests()`: Freischaltung). Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 3609337586, fails=0). EXE 228/228 (Hash 2358636475, fails=0). Gilt gebündelt für 0.9.69–0.9.70. Nicht per Bild geprüft: Hauptmenü mit gesperrtem Eintrag.
 

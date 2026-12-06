@@ -1,6 +1,10 @@
 # Entwicklungsstand
 
-**Version 0.9.70 · 06.12.2026 · Große Pyramide erst nach gekrönter Pyramide**
+**Version 0.9.71 · 06.12.2026 · Shabti-Eigenschaften für Wurfmaschinen**
+
+## Neu in 0.9.71 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.75)
+- Shabti bedienen die Ziegelblide schon seit 0.9.51 (Schützenplätze). Neu sind die zwei Original-Eigenschaften dazu, mit eigenen Namen: **Falkenauge** (Eye of Horus, lädt 25 % schneller nach [V vI 0:27:06]) und **Schreckhaft** (Gun-Shy, lässt sich nicht an Ziegelblide oder Lehmschleuder einsetzen [V v3 0:30:06]; ob er auch Abstand hält, ist nicht belegt [A]). Die beiden schließen sich aus.
+- Logik 986/986 (4 neue Prüfungen in `_tribok_upgrade_tests()`). Netzwerk und EXE nicht neu getestet (nur alle 5 Versionen, Nick).
 
 ## Neu in 0.9.70 (Logik, Netzwerk und EXE getestet)
 - Große Pyramide erst nach einer gekrönten normalen Pyramide wählbar [B vR 1:02/8:03/51:52], Entscheidung von Nick 06.12.2026. Merker `Settings.grand_unlocked` (settings.cfg, Abschnitt game) wird in `World.ev_crowned` gesetzt (Host und Gäste, Meldung „Große Pyramide freigeschaltet“). Ältere Spielstände zählen mit: Hauptmenü prüft beim Öffnen von „Neue Welt“ `SaveSystem.classic_crowned(SaveSystem.list_worlds())` (neu `SaveSystem.is_crowned`, Feld „crowned“). Gesperrt: Eintrag ausgegraut. Beitreten in eine große Welt bleibt immer möglich; Testläufe (--autotest) schreiben die Einstellungen nicht.
@@ -1164,7 +1168,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 18. ~~**Aus der Videoauswertung 0.9.29, noch zu entscheiden (Nick)**~~ – erledigt (06.12.2026 abgehakt, alles entschieden):
     - ~~Wagen/Karren~~: schon seit 0.9.32 als Ziegelwagen nach Original (60 × 1,3, 30 Ziegel, Upgrades).
     - ~~Polierstein nach Original umbauen~~: erledigt in 0.9.39.
-    - Eigenschaften rund um Wurfmaschinen („Eye of Horus“, „Gun-Shy“) bleiben draußen, solange Shabti keine Wurfmaschinen bedienen.
+    - ~~Eigenschaften rund um Wurfmaschinen („Eye of Horus“, „Gun-Shy“)~~: seit 0.9.71 als Falkenauge und Schreckhaft (Nick: Shabti sollen Wurfmaschinen bedienen – tun sie seit 0.9.51 an der Ziegelblide).
 9. ~~**Teeküche – Rest**~~ – abgehakt 06.12.2026 (Rezepte nicht belegt, bleiben [A]) (seit 0.9.7 gebaut): Gerste, Ziegenmilch und Sirup gibt es seit 0.9.17 beim Händler [V]. Welche Rezepte Gerste und Ziegenmilch ergeben, ist nicht belegt. Zwiebeln/Rettich und Honig sind weiter nicht belegt. Im Original zeigt sich die Wirkung der Rätselbrühe je Glas, bei uns wird sie einmal beim Brauen gewürfelt. Welche Zutaten im Original welches Getränk ergeben, ist nicht belegt (bei uns [A]). ~~Freunde direkt aus der Hand bedienen~~: seit 0.9.21 wie bei der Kiste [A, belegt nur für die Kiste].
 
 10. ~~Eigene Namen~~ – abgehakt (Gegenprüfung läuft bei jeder Videoauswertung mit): umgesetzt in 0.9.10 (Liste und Abweichungen in `docs/NAMENSLISTE.md`). Offen bleibt nur, Texte, die nicht in `docs/REFERENZ_VIDEOS.md` zitiert sind, bei künftigen Videoauswertungen weiter gegenzuprüfen.

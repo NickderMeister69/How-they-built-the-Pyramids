@@ -32,6 +32,8 @@ Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle
 | Wasserscheu | schlecht | Arbeitet an Strömungsrad, Schlammschöpfrad, Waschpfanne und Schüttelsieb 40 % schlechter und trägt ein Viertel weniger Lehm. |
 | Trippelschritt | schlecht | Läuft 25 % langsamer, treibt Treträder und Strömungsrad 15 % schwächer an. |
 | Schwindelkopf | schlecht | Arbeitet nicht oberhalb der 3. Pyramidenschicht. |
+| Falkenauge | gut | Lädt die Ziegelblide 25 % schneller nach. |
+| Schreckhaft | schlecht | Geht nicht an Wurfmaschinen – das Krachen ist ihm zu laut. |
 | Blattgold | gut | Nur durch einen Tausch beim Händler: arbeitet überall 20 % besser. |
 | Kräftiger Bau | gut | Treibt Handkurbeln an und schleift am Schleifrad 10 % kräftiger; wiegt in den Armen wie zwei. |
 
@@ -47,4 +49,4 @@ Der Shabti-Markt öffnet ab 400 Ziegeln. Er hat 3 Angebote und wechselt sie alle
 | Kraftsportler | Trainiert an Hantelbank und Laufband 100 % schneller. |
 | Tretradläufer | Dreht das Tretrad 50 % schneller. |
 
-Erzeugt aus den Spieldaten, Version 0.9.70 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.71 (`tools\docs.ps1`). Nicht von Hand ändern.

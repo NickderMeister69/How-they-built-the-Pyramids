@@ -227,6 +227,8 @@ static func trait_mult(sh: Dictionary, kind: String) -> float:
 		m *= Cfg.TRAIT_FORGET_WORK
 	if has_trait(sh, "wasserscheu") and kind in ["wasserrad", "schlammrad", "siebschale", "wiegesieb"]:
 		m *= Cfg.TRAIT_WET_WORK
+	if has_trait(sh, "falkenauge") and kind in Cfg.SIEGE_TYPES:
+		m *= Cfg.TRAIT_SIEGE
 	return m
 
 ## Taktgeber und Miesepeter wirken auf alle anderen am selben Platz [V]. crew: Shabti-Datensätze am Platz.
@@ -479,6 +481,10 @@ static func _rack_needs_clay(o: Dictionary) -> bool:
 ## Schwindelkopf (0.9.49): Arbeitsplatz liegt höher als Schicht 3 [A].
 static func too_high(sh: Dictionary, o: Dictionary) -> bool:
 	return has_trait(sh, "schwindelkopf") and (o.pos as Vector3).y > Cfg.TRAIT_HEIGHT_LAYERS * Cfg.BRICK + 0.5
+
+## Schreckhaft (0.9.71): geht nicht an Wurfmaschinen [V v3 0:30:06]; Abstand drumherum nicht belegt [A: nur der Platz selbst].
+static func gun_shy(sh: Dictionary, o: Dictionary) -> bool:
+	return has_trait(sh, "schreckhaft") and str(o.type) in Cfg.SIEGE_TYPES
 
 ## Arbeitsradius eines Arbeitsposten nach Stufe [V vG 0:41:01 „14 m → 18 m“],
 ## per Regler „Arbeitsbereich“ (area) auf 4 m bis dahin verkleinerbar [V]; ohne Regler der volle Radius.
