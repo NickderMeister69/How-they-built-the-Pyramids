@@ -1,7 +1,12 @@
 # Entwicklungsstand
 
-**Version 0.9.64 · 06.12.2026 · Prestige-Multiplikatoren aus Video vR**
+**Version 0.9.65 · 06.12.2026 · Zierband 250 je Ziegel (Video vR)**
 
+## Neu in 0.9.65 (Logik getestet)
+- Bildauswertung vR durch den Agenten (`docs/REFERENZ_VIDEOS.md`, „vR – Bildauswertung durch den Agenten“): Zierband zählt jetzt 250 je Ziegel der Reihe [V vR 0:48:14: 336 Ziegel → +84.000] statt festen 7.500 (bei 30 Ziegeln unverändert). Koloss 6.000 jetzt [V]. Protokoll 76. Logik 930/930.
+- Neu gesehen, noch nicht gebaut: „Goldener Ring“ und „Gravierter Fries“ als eigene Posten im Architektentisch; Händlerkarten Honig 1.550 / Sirup 1.650 (Mittagsherd-Freischaltung), Shabti-Tausch 1.300 + 1 Shabti, Sun of Ra 1.050, Vergoldete Handschuhe 4.600; Pharaos Eile ×1,5 (Rechnung unklar); Gunst des Händlers.
+
+## Neu in 0.9.64 (Logik getestet)
 ## Neu in 0.9.64 (Logik getestet)
 - Bekanntes Problem: Spielstände aus 0.9.63 und älter laden `tribok_placed`/`tauben_placed` mit 0; schon geworfene Ziegel zählen für Schleuderkunst/Federpost nicht mit.
 - Goldchance 0,5 % von [V] auf [B] herabgestuft (nur Aussage im Video).

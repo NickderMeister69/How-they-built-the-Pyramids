@@ -32,6 +32,13 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.65)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 930/930, 0 Fehler (Zierband 30 Ziegel = 7.500 unverändert) |
+| Netzwerk / EXE | gebündelt, zuletzt 0.9.63 (226/226) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.64)
 
 | Test | Ergebnis |

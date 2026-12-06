@@ -13,7 +13,7 @@ const GILDED_CAP := 7500          # [V] goldener Schlussstein
 ## Friesziegel = geschnitzter Ziegel [B: orange Glyphenziegel bilden Bänder, v2 1:03:59]. Die Reihe läuft am
 ## Außenring einer Schicht und darf um Ecken biegen [B: leuchtendes L-förmiges Band auf der Pyramide].
 ## Fester Wert und Mindestlänge sind [A] (im Video nur ein Fall mit 30 Ziegeln).
-const FRIEZE_BONUS := 7500        # [V]
+const FRIEZE_BONUS := 250         # [V] je Ziegel der Reihe: „+250 pro Ziegel“, 336 Ziegel → +84.000 [vR 0:48:14]; 30 Ziegel → 7.500 [v2 1:14:04]
 const FRIEZE_MIN := 20            # [A]
 const HANDMADE_SHARE := 0.9       # [V] „90 % von Hand gesetzt“
 const HANDMADE_MULT := 1.15       # [V]
@@ -78,7 +78,7 @@ static func compute(ws: WorldState) -> Dictionary:
 			"%s Schnitzereien in den Mauern · Qualität im Schnitt %d" % [fmt(int(count[Cfg.MAT_CARVED])), avg]))
 	var fr := frieze(ws)
 	if int(fr.len) >= FRIEZE_MIN:
-		items.append(_item("zierband", "Zierband", "", FRIEZE_BONUS, 1.0,
+		items.append(_item("zierband", "Zierband", "", int(fr.len) * FRIEZE_BONUS, 1.0,
 			"%d geschnitzte Ziegel am Stück rund um Schicht %d" % [int(fr.len), int(fr.layer) + 1]))
 	for a in AWARDS:
 		var best := _best(ws, str(a[3]))
