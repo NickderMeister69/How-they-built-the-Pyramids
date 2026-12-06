@@ -24,7 +24,7 @@ func _ready() -> void:
 		if not _args.has("autotest"):
 			ws = SaveSystem.load_world(_args.host)
 		if ws == null:
-			ws = WorldState.new()
+			ws = WorldState.new(int(_args.get("layers", Cfg.LAYERS_CLASSIC)))   # --layers 43: Große Pyramide (Tests)
 			ws.setup_new_world(_args.host)
 		start_host(ws)
 	elif _args.has("join"):

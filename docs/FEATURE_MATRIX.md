@@ -30,7 +30,7 @@ Stand: 01.12.2026 · Referenz: *How They Built the Pyramids* (Pattez Games, Rele
 | Perspektive | Ego-Perspektive, schwebende Hände mit Werkzeug | S (Tag „First-Person“), B | ✅ |
 | Pyramide | 26 Ebenen, 23.426 Ziegel, „65 m“ | S | ✅ 26 Ebenen / 23.426 Einzelziegel (Höhe s. unverifiziert) |
 | Pyramidengeometrie | Ebene 1 = 2.601 Ziegel (51×51), Ebene 2 = 2.401 (49×49), Summe 5.002; Ebene 1 hat 200 Außenziegel, Ebene 2 192 | G (rechnerisch exakt konsistent mit 23.426 = 1²+3²+…+51²) | ✅ exakt so modelliert |
-| Große Pyramide | 43 Ebenen, 105.995 Ziegel, bis 16 Spieler (Patch 0.42) | G, W | 🟡 Geometrie wählbar, Spielerlimit 8 |
+| Große Pyramide | 43 Ebenen, 105.995 Ziegel, bis 16 Spieler (Patch 0.42) | G, W | 🟡 Geometrie wählbar, Spielerlimit 8; seit 0.9.69 getestet: Logik, Beitritt, Bild; Freischaltung nach fertiger Pyramide fehlt [B] |
 | Ziegelherstellung | Nilschlamm/Lehm → Ziegel, Qualität verbessern | S | ✅ Grundkette |
 | Startausrüstung | Lehmschale + Lehmformen | W (mehrere Quellen übereinstimmend) | ✅ |
 | Lehmform | Starter-Form braucht 600 g Lehm, trocknet bis „Fertig“, LMB nimmt Ziegel | W (übereinstimmend) | ✅ |

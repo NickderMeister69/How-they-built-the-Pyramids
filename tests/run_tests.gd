@@ -2534,6 +2534,43 @@ func _ending_tests() -> void:
 	check(back2.packup_active() and int(back2.crowned.things0) == n0, "Lagerabbau-Stand wird gespeichert")
 	check(Prestige.roll_name(RandomNumberGenerator.new(), "Nick") != "", "Namensvorschlag für die Pyramide")
 	_frieze_tests()
+	_grand_tests()
+
+## 0.9.69: Große Pyramide (43 Schichten) – bisher nur die Geometrie geprüft [V vR 0:30:03: 105.995 Ziegel, Schicht 1 = 85 × 85, Schicht 3 = 81 × 81]
+func _grand_tests() -> void:
+	var g := WorldState.new(Cfg.LAYERS_GRAND)
+	g.setup_new_world("Groß")
+	var lay := g.layout
+	check(lay.layers == 43 and lay.total == 105995 and g.placed.size() == 105995 and g.layer_counts.size() == 43, "Große Pyramide: 43 Schichten, 105.995 Plätze")
+	check(lay.layer_size(0) == 7225 and lay.layer_size(2) == 6561, "Schicht 1 = 7.225 (85 × 85), Schicht 3 = 6.561 (81 × 81) [V vR]")
+	check(Cfg.layer_value(42, 43) == Cfg.CAPSTONE_VALUE and Cfg.layer_value(0, 43) == 1, "Ziegelwert: Schicht 1 = 1, Spitze = %d" % Cfg.CAPSTONE_VALUE)
+	# Startgebäude liegen nicht auf der (verschobenen) Grundfläche
+	var half := lay.base_side * Cfg.BRICK * 0.5
+	var on_pyr := []
+	for oid in g.objects:
+		var p: Vector3 = g.objects[oid].pos
+		if absf(p.x - lay.center.x) < half and absf(p.z - lay.center.z) < half:
+			on_pyr.append(str(g.objects[oid].type))
+	check(on_pyr.is_empty(), "Kein Startgebäude auf der Großen Pyramide %s" % str(on_pyr))
+	# Setzen, Speichern, Laden, Snapshot für Gäste
+	var c0 := lay.cell_id(0, 10, 10)
+	g.apply_place(c0, Cfg.MAT_PLAIN)
+	check(g.placed_count == 1 and g.layer_counts[0] == 1 and not g.can_place(g.capstone_id()), "Ziegel setzen geht, die Spitze nicht")
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(g.to_dict())))
+	check(back.layout.layers == 43 and back.placed_count == 1 and int(back.placed[c0]) == Cfg.MAT_PLAIN, "Große Pyramide speichern und laden")
+	var cl := WorldState.from_dict(g.to_client_dict())
+	check(cl.layout.layers == 43 and cl.placed.size() == 105995 and int(cl.placed[c0]) == Cfg.MAT_PLAIN, "Snapshot für Gäste trägt die Große Pyramide")
+	# Ganzer Außenring Schicht 1 = 336 Ziegel wie im Video → Gravierter Fries 336 × 180 = 60.480 [V vR 0:48:14]
+	var ring := Prestige.ring_ids(lay, 0)
+	check(ring.size() == 336, "Außenring Schicht 1 der Großen Pyramide: 336 Ziegel (%d) [V vR]" % ring.size())
+	for id in ring:
+		if int(g.placed[id]) == 0:
+			g.apply_place(id, Cfg.MAT_CARVED)
+	var fries := 0
+	for it in Prestige.compute(g).items:
+		if str(it.key) == "fries":
+			fries = int(it.value)
+	check(fries == 60480, "Gravierter Fries auf der Großen Pyramide: 60.480 wie im Video (%d)" % fries)
 
 ## Zierband (Original „Frieze Master“, v2 1:14:04: „30 frieze bricks in a row on layer 6“, +7.500)
 func _frieze_tests() -> void:

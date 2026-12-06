@@ -333,6 +333,11 @@ static func box(parent: Node3D, size: Vector3, pos: Vector3, material: Material,
 	parent.add_child(body)
 	return body
 
+## Liegt (x, z) auf der Grundfläche der Pyramide (plus Rand in m)?
+static func in_pyramid_area(layout: PyramidLayout, x: float, z: float, margin := 0.0) -> bool:
+	var half := layout.base_side * Cfg.BRICK * 0.5 + margin
+	return absf(x - layout.center.x) < half and absf(z - layout.center.z) < half
+
 static func build(world: Node3D, layout: PyramidLayout = null) -> void:
 	_lighting(world)
 	var env := Node3D.new()
@@ -413,6 +418,8 @@ static func build(world: Node3D, layout: PyramidLayout = null) -> void:
 		var px := cos(a) * r
 		var pz := sin(a) * r
 		if absf(pz - RIVER_Z) < 10.0 or (absf(px) < 90 and pz > -100 and pz < 90):
+			continue
+		if layout and in_pyramid_area(layout, px, pz, 8.0):   # 0.9.69: Große Pyramide reicht über die alte Sperrzone hinaus
 			continue
 		_rock(env, Vector3(px, height_at(px, pz), pz), rng.randf_range(0.6, 2.4), rng)
 	# Tafelberge am Horizont

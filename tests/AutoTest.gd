@@ -1488,7 +1488,7 @@ func _join_only() -> void:
 		for i in 80:   # 40 s: sieben Gäste laden gleichzeitig
 			await wait(0.5)
 			_max_roster = maxi(_max_roster, world.roster.size())
-		print("HOST_MAX_ROSTER %d placed=%d" % [_max_roster, world.state.placed_count])
+		print("HOST_MAX_ROSTER %d placed=%d layers=%d" % [_max_roster, world.state.placed_count, world.state.layout.layers])
 		get_tree().quit()
 		return
 	await world.synced_changed
@@ -1498,7 +1498,8 @@ func _join_only() -> void:
 	for i in 20:
 		me().global_position += Vector3(0.05, 0, 0)
 		await wait(0.05)
-	print("CLIENT %s roster=%d players=%d" % [world.my_name(), world.roster.size(), world.players_root.get_child_count()])
+	print("CLIENT %s roster=%d players=%d layers=%d total=%d placed=%d" % [world.my_name(), world.roster.size(), world.players_root.get_child_count(),
+		world.state.layout.layers, world.state.layout.total, world.state.placed.size()])
 	await wait(4.0)
 	get_tree().quit()
 
