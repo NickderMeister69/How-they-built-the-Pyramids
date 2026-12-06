@@ -2,7 +2,14 @@
 
 **Version 0.9.55 · 06.12.2026 · Arbeitsposten-Upgrades 2/3/4/6 Plätze und 14/18/24 m, Tontrichter-Upgrades nach Video**
 
-## Neu in 0.9.56 (Logik getestet)
+## Neu in 0.9.57 (Logik getestet)
+- Videoauswertung `build/video_frames/0957/BERICHT_0957.md` (vS 0:31–0:51, vG 0:10–1:11, v5 1:12–3:06 grob).
+- **Standventilator-Upgrades** [V v5 2:47:25–32 „LEVEL 3/7“]: Fächerkraft +100/+150/+200 % für 60/250 [V], Stufe 4 +250 % für 800 [A]; Windreichweite 4,5/5/5,5/6,5 m für 100 [A]/200/800 [V]. Trockenbonus, Kegel, Kegelanzeige und Tooltip nutzen die Stufe; F öffnet das Upgrade-Fenster.
+- **Tontrichter-Kapazität** 40 → 80 kg für 900 [V v5 1:43:29]; Stufe 4 120 kg für 2.500 [A].
+- Nicht gefunden: Druckerpresse/Siebschale/Lehmbagger ab Stufe 2, Arbeitsposten-Preise 3 → 4 und 18 → 24 m, Lehmtrichter-Grundpreis, Formen auf Bändern, Tonschöpfer-Werte.
+- Protokoll 68, SAVE_VERSION 11. Logik 897/897. Netzwerk/EXE folgen gebündelt.
+
+## Neu in 0.9.56 (Logik getestet, Netzwerk 226/226)
 - **Arbeitsbereich ab Bau 6 m** [V v2 1:06:53 „Arbeitsbereich 6 m“, 1:06:56 „within 6 m“]: Ein neuer Arbeitsposten bekommt `area = 6` (`Cfg.POST_AREA_START`); mit dem Regler bis zum gekauften Radius erweiterbar. Alte Spielstände ohne Feld behalten den vollen Radius.
 - Protokoll 67, SAVE_VERSION 11. Logik 893/893. Netzwerk- und EXE-Test laufen ab jetzt gebündelt alle paar Versionen (Nick, 06.12.2026).
 

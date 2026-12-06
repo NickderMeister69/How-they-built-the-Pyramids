@@ -107,7 +107,7 @@ func _show_fan_cones(w: World, extra: Array, fill_on := true) -> void:
 	var fans := extra.duplicate()
 	for o in w.state.objects.values():
 		if o.type == "fan":
-			fans.append([o.pos, float(o.rot)])
+			fans.append([o.pos, float(o.rot), float(MachineSim.level_value_of("fan", o, "range"))])
 	var im := _cones.mesh as ImmediateMesh
 	im.clear_surfaces()
 	_cones.visible = not fans.is_empty()
@@ -121,7 +121,7 @@ func _show_fan_cones(w: World, extra: Array, fill_on := true) -> void:
 		var c: Vector3 = (f[0] as Vector3) + Vector3(0, 0.06, 0)
 		for i in SEG:
 			# Sektor (nur beim Planen gefüllt), dann Scheibe am Fuß
-			for pair in ([[Cfg.FAN_RANGE, half], [0.8, PI]] if fill_on else [[0.8, PI]]):
+			for pair in ([[f[2], half], [0.8, PI]] if fill_on else [[0.8, PI]]):
 				var a0: float = f[1] - pair[1] + 2.0 * pair[1] * i / SEG
 				var a1: float = f[1] - pair[1] + 2.0 * pair[1] * (i + 1) / SEG
 				for v in [c, c + Vector3(sin(a0), 0, cos(a0)) * pair[0], c + Vector3(sin(a1), 0, cos(a1)) * pair[0]]:
@@ -135,7 +135,7 @@ func _show_fan_cones(w: World, extra: Array, fill_on := true) -> void:
 		var pts := [c]
 		for i in SEG + 1:
 			var a: float = f[1] - half + 2.0 * half * i / SEG
-			pts.append(c + Vector3(sin(a), 0, cos(a)) * Cfg.FAN_RANGE)
+			pts.append(c + Vector3(sin(a), 0, cos(a)) * float(f[2]))
 		pts.append(c)
 		for i in pts.size() - 1:
 			im.surface_set_color(edge)

@@ -1191,7 +1191,7 @@ func fan_rate_at(pos: Vector3) -> float:
 			"fan", "blasebalg":
 				if _in_cone(o, pos):
 					if o.type == "fan":
-						bonuses.append(Cfg.FAN_DRY_BONUS)
+						bonuses.append(float(MachineSim.level_value_of("fan", o, "power")))
 					else:
 						var rpm := PowerSim.rpm_of(self, oid)
 						if rpm > 0.0:
@@ -1210,7 +1210,7 @@ func fan_rate_at(pos: Vector3) -> float:
 func _in_cone(o: Dictionary, pos: Vector3) -> bool:
 	var to: Vector3 = pos - o.pos
 	to.y = 0
-	if to.length() > (float(MachineSim.level_value_of("blasebalg", o, "cone")) if o.type == "blasebalg" else Cfg.FAN_RANGE):
+	if to.length() > (float(MachineSim.level_value_of("blasebalg", o, "cone")) if o.type == "blasebalg" else float(MachineSim.level_value_of("fan", o, "range"))):
 		return false
 	return to.length() < 0.5 or Vector3(sin(o.rot), 0, cos(o.rot)).dot(to.normalized()) > Cfg.FAN_CONE_DOT
 

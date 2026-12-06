@@ -1627,7 +1627,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				if (data.bricks as Array).size() > 0:
 					t.lines.append(["E", "Ziegel nehmen"])
 		"fan":
-			t.sub = "Trocknung +100 % vor ihm"
+			t.sub = "Trocknung +%d %% · %s m vor ihm" % [int(round(float(MachineSim.level_value_of("fan", data, "power")) * 100.0)), PowerSim._n(MachineSim.level_value_of("fan", data, "range"))]
 		"polierstein":
 			var caps := WorldState.polish_caps(data)
 			t.sub = "Lehm %d / %d → poliert %d / %d · nur Lehmziegel, polierte zahlen ×2" % [int(data.mud), caps[0], int(data.pol), caps[1]]

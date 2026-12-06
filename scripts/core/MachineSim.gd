@@ -211,6 +211,11 @@ const UPGRADES := {
 		"takt": {"name": "Wurftakt", "text": "Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen.", "levels": Cfg.HOPPER_INTERVAL, "costs": Cfg.HOPPER_INTERVAL_COST, "fmt": "s"},
 		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht der Ton leere Formen.", "levels": Cfg.HOPPER_REACH, "costs": Cfg.HOPPER_REACH_COST, "fmt": "m"},
 	},
+	# 0.9.57 [V v5 2:47:25–32 „LEVEL 3/7“] – Texte eigen
+	"fan": {
+		"power": {"name": "Fächerkraft", "text": "Zusätzliches Trockentempo für Formen im Luftstrom.", "levels": Cfg.FAN_POWER, "costs": Cfg.FAN_POWER_COST, "fmt": "dry"},
+		"range": {"name": "Windreichweite", "text": "Wie weit der Luftstrom reicht.", "levels": Cfg.FAN_RANGES, "costs": Cfg.FAN_RANGE_COST, "fmt": "m"},
+	},
 	# 0.9.32 [V vT 0:29:00] – Texte eigen
 	"blasebalg": {
 		"draft": {"name": "Luftstrom", "text": "Wie kräftig er pustet: mehr Trockenbonus für die Formen vor ihm und schnellere Glut im Schmelztiegel.", "levels": Cfg.BLASEBALG_DRAFT, "costs": Cfg.BLASEBALG_DRAFT_COST, "fmt": "mult"},
@@ -325,6 +330,7 @@ static func value_text(type: String, key: String, lvl: int) -> String:
 		"seats": return ("%d Platz" if int(v) == 1 else "%d Plätze") % int(v)
 		"mats": return ("%d Matte" if int(v) == 1 else "%d Matten") % int(v)
 		"pct": return "%d %%/s" % int(round(float(v) * 100.0))
+		"dry": return "+%d %% Trocknen" % int(round(float(v) * 100.0))
 		"m": return "%s m" % PowerSim._n(v)
 		"chips": return "%d Goldsplitter" % int(v)
 	return str(v)

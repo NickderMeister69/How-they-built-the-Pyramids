@@ -68,9 +68,15 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Lehmtrichter
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Fassung | So viel Ton passt in den Trichter. | 20 kg → 40 kg → 60 kg → 80 kg | 200 / 600 / 1.500 |
+| Fassung | So viel Ton passt in den Trichter. | 20 kg → 40 kg → 80 kg → 120 kg | 200 / 900 / 2.500 |
 | Wurftakt | Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen. | 0,6 s → 0,45 s → 0,3 s → 0,2 s | 250 / 1.000 / 3.500 |
 | Wurfweite | Bis zu dieser Entfernung erreicht der Ton leere Formen. | 3,5 m → 4,5 m → 6 m | 300 / 1.200 |
+
+## Wedelständer
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Fächerkraft | Zusätzliches Trockentempo für Formen im Luftstrom. | +100 % Trocknen → +150 % Trocknen → +200 % Trocknen → +250 % Trocknen | 60 / 250 / 800 |
+| Windreichweite | Wie weit der Luftstrom reicht. | 4,5 m → 5 m → 5,5 m → 6,5 m | 100 / 200 / 800 |
 
 ## Topfblasebalg
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -140,4 +146,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.56 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.57 (`tools\docs.ps1`). Nicht von Hand ändern.

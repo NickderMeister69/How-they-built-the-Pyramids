@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.56"
+const GAME_VERSION := "0.9.57"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 67   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 68   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -115,7 +115,12 @@ const MOLDS_PER_RACK := 4           # [V] "Formenregal ×4"
 const DRY_TIME := 20.0              # [A]
 const BLOW_MULT := 3.0              # [A] Pusten (RMB) – "damit es schneller trocknet" [V]
 const FAN_DRY_BONUS := 1.0          # [V] "Standventilator +100 %"
-const FAN_RANGE := 4.5              # [V v5 0:16:04 „4.5 m“]
+const FAN_RANGE := 4.5              # [V v5 0:16:04 „4.5 m“] Grundreichweite (Stufe 1)
+## Upgrades (0.9.57) [V v5 2:47:25–32, „LEVEL 3/7“, je Wert LEVEL x/4]
+const FAN_POWER := [1.0, 1.5, 2.0, 2.5]           # [V +100 → +150 % für 60, +150 → +200 % für 250; A Stufe 4]
+const FAN_POWER_COST := [60, 250, 800]            # [V 60, 250; A 800]
+const FAN_RANGES := [4.5, 5.0, 5.5, 6.5]          # [V 4,5 (v5 0:16:04), 5 m (Tooltip 2:47:25), 5,5 → 6,5 für 800]
+const FAN_RANGE_COST := [100, 200, 800]           # [A 100; V 200, 800]
 const FAN_CONE_DOT := 0.5           # [A] Kegel ±60° (Bild v5 0:16:04 wirkt eher wie ±45°, nicht messbar)
 const HOPPER_CAP_G := 20000         # [V] „Schluckt 20 kg Ton“, Tooltip „Ton 5.8 / 20 kg“
 const LEHMHAUFEN_CAP_G := 40000     # [V] „Lagert 40 kg Ton“
@@ -138,8 +143,8 @@ const HOPPER_FEED_G_PER_S := 300.0  # [A]
 ## Upgrade-Reihen (0.9.31) [V vG 1:51:12, v5 0:59:02 Tontrichter „LEVEL 1/9“; v5 1:18:00 Lagerhaus; vI 0:15:36 / vG 1:30:24 Lehmhaufen].
 ## Nur der erste Schritt je Wert ist belegt, die weiteren Stufen sind [A].
 ## 0.9.55 [V vG 2:07:13–19]: Kapazität 4 Stufen, Wurfweite 3 Stufen (zusammen weiter LEVEL x/9).
-const HOPPER_CAP_KG := [20, 40, 60, 80]            # [V 4 Stufen, 20 → 40 kg für 200; A 60/80]
-const HOPPER_CAP_COST := [200, 600, 1500]          # [V 200; A]
+const HOPPER_CAP_KG := [20, 40, 80, 120]           # [V 4 Stufen, 20 → 40 für 200 (vG), 40 → 80 für 900 (v5 1:43:29); A 120]
+const HOPPER_CAP_COST := [200, 900, 2500]          # [V 200, 900; A 2.500]
 const HOPPER_INTERVAL := [0.6, 0.45, 0.3, 0.2]     # Wurfintervall s [V alle Stufen]; bei uns: Füllrate × 0,6 / Intervall
 const HOPPER_INTERVAL_COST := [250, 1000, 3500]    # [V]
 const HOPPER_REACH := [3.5, 4.5, 6.0]              # Wurfweite m [V]

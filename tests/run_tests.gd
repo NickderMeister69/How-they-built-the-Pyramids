@@ -159,6 +159,7 @@ func _initialize() -> void:
 	_video_0953_tests()
 	_v0954_tests()
 	_v0955_tests()
+	_v0957_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -2748,6 +2749,21 @@ func _v0955_tests() -> void:
 		"Tontrichter: Kapazität 4 Stufen, Wurfweite 3, zusammen LEVEL x/9 [V]")
 	check(MachineSim.upgrade_cost("hopper", "takt", 1) == 1000 and MachineSim.upgrade_cost("hopper", "takt", 2) == 3500 and is_equal_approx(float(Cfg.HOPPER_INTERVAL[3]), 0.2)
 		and MachineSim.upgrade_cost("hopper", "weite", 1) == 1200 and is_equal_approx(float(Cfg.HOPPER_REACH[2]), 6.0), "Tontrichter: Wurftakt 0,3 s für 1.000, 0,2 s für 3.500, Wurfweite 6 m für 1.200 [V]")
+
+## 0.9.57: Ventilator-Upgrades [V v5 2:47:25–32], Tontrichter-Kapazität 40 → 80 kg [V v5 1:43:29].
+func _v0957_tests() -> void:
+	check(MachineSim.max_level("fan") == 7 and MachineSim.upgrade_cost("fan", "power", 0) == 60 and MachineSim.upgrade_cost("fan", "power", 1) == 250
+		and MachineSim.upgrade_cost("fan", "range", 2) == 800, "Ventilator: LEVEL x/7, Fächerkraft 60/250, Reichweite 5,5 → 6,5 m für 800 [V]")
+	check(MachineSim.upgrade_cost("hopper", "cap", 1) == 900 and int(Cfg.HOPPER_CAP_KG[2]) == 80, "Tontrichter: 40 → 80 kg für 900 [V]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Fan57")
+	var fan := ws.add_object("fan", Vector3(0, 0, 40), 0.0)
+	var f: Dictionary = ws.objects[fan]
+	var at5 := Vector3(0, 0, 45.2)   # 5,2 m vor dem Ventilator
+	check(is_equal_approx(ws.fan_rate_at(Vector3(0, 0, 42)), 2.0) and is_equal_approx(ws.fan_rate_at(at5), 1.0), "Stufe 1: +100 %, 4,5 m – Form in 5,2 m bekommt nichts")
+	f.up.power = 2
+	f.up.range = 2
+	check(is_equal_approx(ws.fan_rate_at(Vector3(0, 0, 42)), 3.0) and is_equal_approx(ws.fan_rate_at(at5), 3.0), "Stufe 3/3: +200 %, 5,5 m erreicht die Form [V]")
 
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:
