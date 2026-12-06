@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.58"
+const GAME_VERSION := "0.9.59"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 69   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 70   # 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -135,9 +135,9 @@ const TONSCHOEPFER_DIG_COST := [3000, 6000, 10000]   # [V 3.000; A Rest]
 const TONSCHOEPFER_TROG_KG := [40, 80, 120]          # [V 40 → 80 kg; A 120]
 const TONSCHOEPFER_TROG_COST := [1500, 3500]         # [V 1.500; A Rest]
 const TONSCHOEPFER_RANGE := [3.5, 4.5, 6.0]          # [V 3,5 m frisch gebaut (v5 2:52:52), 4,5 → 6 m]
-const TONSCHOEPFER_RANGE_COST := [600, 1200]         # [A 600; V 1.200]
-const TONSCHOEPFER_INTERVAL := [0.4, 0.25, 0.15]     # [A 0,4; V 0,25 → 0,15 s]
-const TONSCHOEPFER_INTERVAL_COST := [1000, 3000]     # [A 1.000; V 3.000]
+const TONSCHOEPFER_RANGE_COST := [300, 1200]         # [V vI 1:42:06 300; V 1.200]
+const TONSCHOEPFER_INTERVAL := [0.4, 0.25, 0.15]     # [V vI 1:42:06 0,4 → 0,25; V 0,25 → 0,15 s]
+const TONSCHOEPFER_INTERVAL_COST := [800, 3000]      # [V vI 1:42:06 800; V 3.000]
 const HOPPER_RANGE := 3.5           # [B]
 const HOPPER_FEED_G_PER_S := 300.0  # [A]
 ## Upgrade-Reihen (0.9.31) [V vG 1:51:12, v5 0:59:02 Tontrichter „LEVEL 1/9“; v5 1:18:00 Lagerhaus; vI 0:15:36 / vG 1:30:24 Lehmhaufen].
@@ -309,22 +309,27 @@ const BASTET_MULT := 1.5              # [A] Formen in der Nähe trocknen schnell
 const TONKATAPULT_CAP_G := 40000      # [A] fasst 40 kg Ton
 const TONKATAPULT_INTERVAL := 6.0     # [A] s zwischen zwei Würfen
 const TONKATAPULT_RANGE := 10.0       # [A] m
-const TRIBOK_CAP := 20                # [A] Ziegel im Korb
+const TRIBOK_CAP := 60                # [V v5 0:51:27 „60 / 60 Ziegel“ auf Stufe 1]
 const TRIBOK_INTERVAL := 5.0          # [A] s zwischen zwei Salven
-const TRIBOK_SALVO := 5               # [A] Ziegel pro Salve
-const TRIBOK_RANGE := 30.0            # [A] m
+const TRIBOK_SALVO := 12              # [V v5 0:51:27 „Salve abfeuern (bis zu 12)“]
+const TRIBOK_RANGE := 63.0            # [V v5 0:51:27 „Salvenreichweite 63 m“]
 ## Tribok-Upgrades [V vS 0:48:04 „LEVEL 1/9“: je Wert 3 Stufen; Stufe 1→2 belegt, 2→3 A]
-const TRIBOK_CAP_MULT := [1.0, 1.5, 2.0]          # [V ×1 → ×1,5, A Rest]
-const TRIBOK_CAP_COST := [1000, 3000]             # [V 1.000, A]
-const TRIBOK_SALVO_MULT := [1.0, 1.5, 2.0]        # [V ×1 → ×1,5, A Rest]
+const TRIBOK_CAP_MULT := [1.0, 1.5, 2.5]          # [V ×1 → ×1,5; vI 1:32:21 ×1,5 → ×2,5]
+const TRIBOK_CAP_COST := [1000, 3500]             # [V 1.000; vI 1:32:21 3.500]
+const TRIBOK_SALVO_MULT := [1.0, 1.5, 2.0]        # [V ×1 → ×1,5; vI 1:32:21 Spitze ×2]
 const TRIBOK_SALVO_COST := [600, 1800]            # [V 600, A]
 const TRIBOK_SEATS := [2, 3, 4]                   # [V „2 Schützen → 3“, „bis 4 mit Verbesserung“]
 const TRIBOK_SEAT_COST := [2000, 5000]            # [V 2.000, A]
-const TRIBOK_RANGE_MULT := [1.0, 1.3, 1.6]        # [V ×1 → ×1,3, A Rest]
+const TRIBOK_RANGE_MULT := [1.0, 1.3, 1.65]       # [V ×1 → ×1,3; vI 1:32:21 Spitze ×1,65]
 const TRIBOK_RANGE_COST := [3000, 6000]           # [V 3.000, A]
-const TAUBEN_CAP := 20                # [A] Ziegel im Schlag
+const TAUBEN_CAP := 24                # [B vI 1:45:13 „72 / 72“ bei Fassung ×3]
 const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
-const TAUBEN_RANGE := 45.0            # [A] m
+const TAUBEN_RANGE := 54.0            # [B vI 1:45:13 „54 m“, Ziffern halb verdeckt]
+## Brieftaubenturm-Upgrades [V vI 1:44:03 „LEVEL 3/5“: Schwarm ×1,5 → ×2,2 für 6.000, Fassung ×2 → ×3 für 5.000; erste Stufe A]
+const TAUBEN_FLOCK := [1.0, 1.5, 2.2]
+const TAUBEN_FLOCK_COST := [2500, 6000]       # [A 2.500; V 6.000]
+const TAUBEN_CAP_MULT := [1.0, 2.0, 3.0]
+const TAUBEN_CAP_COST := [2000, 5000]         # [A 2.000; V 5.000]
 const RAMP_LEN := 3                   # [V] Steinrampe: „drei Blöcke lang“ (Felder à 2,5 m), steigt eine Stufe
 ## Baugerüste [V vS 1:04, 1:16–1:23; v5 3:02–3:07]: Holzdeck auf Höhe einer Stufenoberkante, ragt über die Kante
 ## hinaus, Pfosten bis auf die tieferen Stufen. Größe in Feldern [B] grob aus den Bildern: x = entlang der Kante,
@@ -591,11 +596,11 @@ const PLANS := {
 		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt sie auf einen Schlag alle leeren Formen in 10 m – findet sie keine, wirft sie den Ton in eine Waschpfanne oder ein Schüttelsieb (Werte geschätzt)."},
 	"taubenschlag": {"name": "Brieftaubenturm", "cat": "spass", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 3000,   # [V v5 2:24:46 / 2:26:06: 2.000 → 2.800]
 		"short": "Brieftauben bringen Ziegel Stück für Stück nach oben.",
-		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 45 m (Werte geschätzt)."},
+		"desc": "Fasst 24 Ziegel (von Hand, Band oder Greifarm). Alle 2 s trägt eine Taube einen Ziegel auf die nächste freie Stelle der Pyramide in 54 m. Upgrades: Schwarm und Fassung."},
 	# --- Pyramide [V v5 0:25:00] --------------------------------------------------------------
 	"ziegeltribok": {"name": "Ziegelblide", "cat": "pyramide", "also": "spass", "cost": 1000, "step": 0, "mult": 1.4, "unlock": 1200,   # [V vT 0:29:10 1.000 bei 0, 1:05:06 1.400 bei 1 → x1,4; vT (04.12.2026) neuer als v5 (28.11.2026, 1.400/1.960); vI ebenfalls 1.000]
 		"short": "Wirft ganze Ziegelladungen auf die Pyramide.",
-		"desc": "Fasst 20 Ziegel (von Hand, Band oder Greifarm). Alle 5 s schleudert sie eine Salve aus 5 Ziegeln auf freie Stellen der Pyramide in 30 m (Werte geschätzt)."},
+		"desc": "Fasst 60 Ziegel (von Hand, Band oder Greifarm). Schleudert Salven aus bis zu 12 Ziegeln auf freie Stellen der Pyramide in 63 m; Schützen laden schneller nach."},
 	# Steinrampe [V v5 0:25:00: Preis 25, „eine Stufe hoch, drei Blöcke lang“, Karren fahren hinauf, Zickzack]; Preisaufschlag [A]
 	"steinrampe": {"name": "Stufenrampe", "cat": "pyramide", "cost": 25, "step": 0, "mult": 1.02, "unlock": 0, "grid": true,
 		"short": "Ein schräger Steinweg eine Stufe hinauf – auch mit Karren.",

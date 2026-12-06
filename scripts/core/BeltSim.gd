@@ -344,6 +344,8 @@ static func cap_of(type: String, o: Dictionary) -> int:
 		return int(MachineSim.level_value_of(type, o, "cap"))
 	if type == "ziegeltribok":
 		return MachineSim.tribok_cap(o)
+	if type == "taubenschlag":
+		return MachineSim.tauben_cap(o)
 	return capacity(type)
 
 static func capacity(type: String) -> int:

@@ -1749,7 +1749,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 				var iv := MachineSim.tribok_interval(ws, oid) if ws.objects.has(oid) else Cfg.TRIBOK_INTERVAL
 				t.sub = "%d / %d Ziegel · Salve aus %d alle %s s in %s m" % [nb, BeltSim.cap_of(type, data), MachineSim.tribok_salvo(data), PowerSim._n(snappedf(iv, 0.1)), PowerSim._n(MachineSim.tribok_range(data))]
 			else:
-				t.sub = "%d / %d Ziegel · eine Taube alle 2 s in %s m" % [nb, BeltSim.capacity(type), PowerSim._n(Cfg.TAUBEN_RANGE)]
+				t.sub = "%d / %d Ziegel · eine Taube alle %s s in %s m" % [nb, BeltSim.cap_of(type, data), PowerSim._n(snappedf(MachineSim.tauben_interval(data), 0.1)), PowerSim._n(Cfg.TAUBEN_RANGE)]
 			if nb == 0:
 				t.sub += " · Braucht Ziegel"
 			if stack_n > 0 and tool == Player.TOOL_HANDS:

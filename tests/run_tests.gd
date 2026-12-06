@@ -161,6 +161,7 @@ func _initialize() -> void:
 	_v0955_tests()
 	_v0957_tests()
 	_v0958_tests()
+	_v0959_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -2777,20 +2778,37 @@ func _v0958_tests() -> void:
 	check(Cfg.PERSONAL_UPGRADES.amphore.vals[3] == 16 and int(Cfg.BOWL_LEVELS[3][1]) == 900 and is_equal_approx(float(Cfg.BOWL_LEVELS[3][2]), 0.13)
 		and Cfg.upgrade_unlock(Cfg.PERSONAL_UPGRADES.amphore, 2) == 5002, "Amphore Stufe III: 16 kg, 900 g alle 0,13 s, frei ab 5.002 Ziegeln [V]")
 
+## 0.9.59: Videoauswertung vI/v5 – Tribok-Spitzen, Brieftaubenturm-Upgrades, Lehmbagger-Preise.
+func _v0959_tests() -> void:
+	check(Cfg.TRIBOK_CAP_MULT[2] == 2.5 and Cfg.TRIBOK_CAP_COST[1] == 3500 and is_equal_approx(Cfg.TRIBOK_RANGE_MULT[2], 1.65),
+		"Tribok: Korb ×1,5 → ×2,5 für 3.500, Reichweite Spitze ×1,65 [V vI 1:32:21]")
+	check(MachineSim.upgrade_cost("tonschoepfer", "weite", 0) == 300 and MachineSim.upgrade_cost("tonschoepfer", "takt", 0) == 800,
+		"Lehmbagger: Gussweite 300, Wurftakt 800 [V vI 1:42:06]")
+	var ws := WorldState.new()
+	var tb := ws.add_object("taubenschlag", Vector3(30, 0, 30), 0.0)
+	var o: Dictionary = ws.objects[tb]
+	check(MachineSim.max_level("taubenschlag") == 5 and BeltSim.cap_of("taubenschlag", o) == 24 and is_equal_approx(MachineSim.tauben_interval(o), 2.0),
+		"Brieftaubenturm: LEVEL 1/5, 24 Ziegel, alle 2 s")
+	o.up.cap = 2
+	o.up.schwarm = 2
+	check(BeltSim.cap_of("taubenschlag", o) == 72 and is_equal_approx(MachineSim.tauben_interval(o), 2.0 / 2.2)
+		and MachineSim.upgrade_cost("taubenschlag", "schwarm", 1) == 6000 and MachineSim.upgrade_cost("taubenschlag", "cap", 1) == 5000,
+		"Brieftaubenturm voll: 72 Ziegel, Schwarm ×2,2; letzte Stufen 6.000 / 5.000 [V vI 1:44:03, 1:45:13]")
+
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:
 	var o: Dictionary = ws.objects[tri]
 	check(MachineSim.max_level("ziegeltribok") == 9 and MachineSim.total_level(o) == 0, "Tribok: LEVEL 1/9 wie im Video")
 	check(MachineSim.upgrade_cost("ziegeltribok", "cap", 0) == 1000 and MachineSim.upgrade_cost("ziegeltribok", "salve", 0) == 600
 		and MachineSim.upgrade_cost("ziegeltribok", "crew", 0) == 2000 and MachineSim.upgrade_cost("ziegeltribok", "weite", 0) == 3000, "Tribok-Preise 1.000 / 600 / 2.000 / 3.000 [V]")
-	check(BeltSim.cap_of("ziegeltribok", o) == 20 and MachineSim.tribok_salvo(o) == 5 and is_equal_approx(MachineSim.tribok_range(o), 30.0)
-		and MachineSim.slots(o) == 2 and is_equal_approx(MachineSim.tribok_interval(ws, tri), Cfg.TRIBOK_INTERVAL), "Tribok Stufe 1: 20 Ziegel, Salve 5, 30 m, 2 Schützenplätze, ohne Schützen alle 5 s")
+	check(BeltSim.cap_of("ziegeltribok", o) == 60 and MachineSim.tribok_salvo(o) == 12 and is_equal_approx(MachineSim.tribok_range(o), 63.0)
+		and MachineSim.slots(o) == 2 and is_equal_approx(MachineSim.tribok_interval(ws, tri), Cfg.TRIBOK_INTERVAL), "Tribok Stufe 1: 60 Ziegel, Salve 12, 63 m [V], 2 Schützenplätze, ohne Schützen alle 5 s")
 	o.up.cap = 1
 	o.up.salve = 1
 	o.up.weite = 1
 	o.up.crew = 1
-	check(BeltSim.cap_of("ziegeltribok", o) == 30 and MachineSim.tribok_salvo(o) == 8 and is_equal_approx(MachineSim.tribok_range(o), 39.0) and MachineSim.slots(o) == 3,
-		"Tribok Stufe 2: Korb ×1,5 = 30, Salve ×1,5 = 8, Reichweite ×1,3 = 39 m, 3 Schützen")
+	check(BeltSim.cap_of("ziegeltribok", o) == 90 and MachineSim.tribok_salvo(o) == 18 and is_equal_approx(MachineSim.tribok_range(o), 81.9) and MachineSim.slots(o) == 3,
+		"Tribok Stufe 2: Korb ×1,5 = 90, Salve ×1,5 = 18, Reichweite ×1,3 = 81,9 m, 3 Schützen")
 	ws.offers = [{"name": "Tjeti", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 100}]
 	var sid := ShabtiSim.buy(ws, 0, o.pos + Vector3(1, 0, 0))
 	ws.shabti[sid].job = tri

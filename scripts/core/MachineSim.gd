@@ -245,6 +245,11 @@ const UPGRADES := {
 		"crew": {"name": "Schützen", "text": "Shabti, die ihn bedienen und schneller nachladen. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …).", "levels": Cfg.TRIBOK_SEATS, "costs": Cfg.TRIBOK_SEAT_COST, "fmt": "seats"},
 		"weite": {"name": "Reichweite", "text": "Wie weit seine Salven fliegen.", "levels": Cfg.TRIBOK_RANGE_MULT, "costs": Cfg.TRIBOK_RANGE_COST, "fmt": "mult"},
 	},
+	# 0.9.59 [V vI 1:44:03 „LEVEL 3/5“] – Texte eigen
+	"taubenschlag": {
+		"schwarm": {"name": "Schwarm", "text": "Wie oft seine Tauben losfliegen.", "levels": Cfg.TAUBEN_FLOCK, "costs": Cfg.TAUBEN_FLOCK_COST, "fmt": "mult"},
+		"cap": {"name": "Fassung", "text": "So viele Ziegel hält der Turm.", "levels": Cfg.TAUBEN_CAP_MULT, "costs": Cfg.TAUBEN_CAP_COST, "fmt": "mult"},
+	},
 	"karren": {
 		"cap": {"name": "Ladefläche", "text": "So viele Ziegel passen in den Wagen.", "levels": Cfg.TROLLEY_CAP, "costs": Cfg.TROLLEY_CAP_COST, "fmt": "bricks"},
 		"wheels": {"name": "Räder", "text": "Wie flott du ihn schiebst.", "levels": Cfg.TROLLEY_WHEELS, "costs": Cfg.TROLLEY_WHEELS_COST, "fmt": "mult"},
@@ -302,6 +307,13 @@ static func tribok_salvo(o: Dictionary) -> int:
 
 static func tribok_range(o: Dictionary) -> float:
 	return Cfg.TRIBOK_RANGE * float(level_value_of("ziegeltribok", o, "weite"))
+
+## Brieftaubenturm nach Stufe: Fassung und Takt (Schwarm ×n = n-mal so oft).
+static func tauben_cap(o: Dictionary) -> int:
+	return int(round(Cfg.TAUBEN_CAP * float(level_value_of("taubenschlag", o, "cap"))))
+
+static func tauben_interval(o: Dictionary) -> float:
+	return Cfg.TAUBEN_INTERVAL / float(level_value_of("taubenschlag", o, "schwarm"))
 
 static func tribok_interval(ws: WorldState, oid: int) -> float:
 	return Cfg.TRIBOK_INTERVAL / (1.0 + crew_bonus(ws, oid))

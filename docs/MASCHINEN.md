@@ -54,8 +54,8 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Grabkraft | Wie viel Ton er bei gleicher Drehzahl holt (×1 = 1,2 kg/s bei 16 U/min). | ×1 → ×1,5 → ×2 → ×2,6 | 3.000 / 6.000 / 10.000 |
 | Tonkasten | So viel gegrabener Ton wartet darin auf den nächsten Wurf. | 40 kg → 80 kg → 120 kg | 1.500 / 3.500 |
-| Wurfweite | Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter. | 3,5 m → 4,5 m → 6 m | 600 / 1.200 |
-| Wurftakt | Pause zwischen zwei Würfen aus dem Kasten. | 0,4 s → 0,25 s → 0,15 s | 1.000 / 3.000 |
+| Wurfweite | Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter. | 3,5 m → 4,5 m → 6 m | 300 / 1.200 |
+| Wurftakt | Pause zwischen zwei Würfen aus dem Kasten. | 0,4 s → 0,25 s → 0,15 s | 800 / 3.000 |
 
 ## Schlammschöpfrad
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -125,10 +125,16 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Ziegelblide
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Korb | So viele Ziegel nimmt er auf. | ×1 → ×1,5 → ×2 | 1.000 / 3.000 |
+| Korb | So viele Ziegel nimmt er auf. | ×1 → ×1,5 → ×2,5 | 1.000 / 3.500 |
 | Salve | Ziegel, die er auf einmal schleudert. | ×1 → ×1,5 → ×2 | 600 / 1.800 |
 | Schützen | Shabti, die ihn bedienen und schneller nachladen. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 2.000 / 5.000 |
-| Reichweite | Wie weit seine Salven fliegen. | ×1 → ×1,3 → ×1,6 | 3.000 / 6.000 |
+| Reichweite | Wie weit seine Salven fliegen. | ×1 → ×1,3 → ×1,65 | 3.000 / 6.000 |
+
+## Brieftaubenturm
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Schwarm | Wie oft seine Tauben losfliegen. | ×1 → ×1,5 → ×2,2 | 2.500 / 6.000 |
+| Fassung | So viele Ziegel hält der Turm. | ×1 → ×2 → ×3 | 2.000 / 5.000 |
 
 ## Ziegelwagen
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -146,4 +152,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.58 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.59 (`tools\docs.ps1`). Nicht von Hand ändern.

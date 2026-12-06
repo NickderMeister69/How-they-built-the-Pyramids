@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.55 · 06.12.2026 · Arbeitsposten-Upgrades 2/3/4/6 Plätze und 14/18/24 m, Tontrichter-Upgrades nach Video**
+**Version 0.9.59 · 06.12.2026 · Tribok-Grundwerte und Brieftaubenturm-Upgrades nach Video**
+
+## Neu in 0.9.59 (Logik getestet)
+- Videoauswertung `build/video_frames/0959/BERICHT_0959.md` (v5 0:00–1:12, vG ab 1:11, vI ab 1:21).
+- Ziegelblide: 60 Ziegel, Salve bis 12, 63 m [V v5 0:51:27] (vorher 20/5/30 m [A]); Korb ×1,5 → ×2,5 für 3.500, Reichweite Spitze ×1,65 [V vI 1:32:21].
+- Brieftaubenturm: Upgrades Schwarm ×1/1,5/2,2 und Fassung ×1/2/3 (LEVEL 1/5), letzte Stufen 6.000 / 5.000 [V vI 1:44:03], erste Stufen 2.500 / 2.000 [A]; Grundwerte 24 Ziegel und 54 m [B vI 1:45:13].
+- Lehmbagger: Gussweite 3,5 → 4,5 m kostet 300, Wurftakt 0,4 → 0,25 s kostet 800 [V vI 1:42:06].
+- Offen: Basarkarte „Hebegurt“ (Trainings-XP ×4 für 300, v5 0:36:16) ist vermutlich eine ältere Fassung der Kupfergewichte – nicht übernommen. Tribok-Takt 4,3 s bei 2 Schützen [V] noch nicht nachgerechnet.
+- Protokoll 70. Logik 905/905. Netzwerk/EXE: beim nächsten gebündelten Lauf.
 
 ## Neu in 0.9.58 (getestet)
 - Videoauswertung `build/video_frames/0958/BERICHT_0958.md` (v5 Drehzahlräder, Basar, Nilhändler).

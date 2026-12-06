@@ -542,3 +542,11 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 - Ziegelbasar [V v5 1:13:43, 2:36:12]: Geschmierte Rollen II (50 %) 1.500, III 75 % MAXIMUM; Lange Arme II 15 m für 100; Tonfass LEVEL 2/6 „Trag 16 kg Ton, schöpf 900 g alle 0,13 s“, freigeschaltet bei 5.002 Ziegeln.
 - Nilhändler Tiye [V v5 2:28:34]: Karten wie bekannt (Handschuhe, Almanach, Obelisk), Abfahrt 3:42.
 - Nicht gefunden: Formen auf Bändern (v2 komplett, vS 0:00–0:31 und 0:51–1:24, vG 1:22–2:19, v5 2:56–3:21), Stufe 2+ von Druckerpresse, Polierrad, Tonschöpfer, Schlammrad 3–5, Goldtiegel, Siebschale; Ton pro Wurf, Wurftakt und zweiter Shabti am Tonschöpfer.
+
+## Videoauswertung 0.9.59 (06.12.2026, Bericht `build/video_frames/0959/BERICHT_0959.md`)
+- vI 1:32:21 Ziegelblide LEVEL 6/9: Korb ×1,5 → ×2,5 für 3.500; Salve Spitze ×2; Reichweite Spitze ×1,65; Schützen 2 → 3 für 2.000; Gewichte ×1, +0,6, +0,4, +0,3 [V].
+- v5 0:51:27 Ziegelblide-Tooltip auf Stufe 1: 60/60 Ziegel, Salvenreichweite 63 m, Schützen 2/2, alle 4,3 s, Salve bis zu 12 [V].
+- vI 1:44:03 Brieftaubenturm LEVEL 3/5: Schwarm ×1,5 → ×2,2 für 6.000, Fassung ×2 → ×3 für 5.000 [V]; 1:45:13 voll ausgebaut 72/72 Ziegel, 54 m (halb verdeckt) [B].
+- vI 1:42:06 Lehmbagger LEVEL 1/10: Gussweite 3,5 → 4,5 m 300, Wurftakt 0,4 → 0,25 s 800 [V]; zweites Exemplar kostete 4.500 (Folgefaktor ×1,5?) [B].
+- vG 1:57:15 Schlammrad bei Besitz 2: 781 (Faktor 1,25 bestätigt) [V]. v5 0:36:16 Basarkarte Trainings-XP ×4 Stufe I 300 [V] (nicht übernommen).
+- vI 1:30:24 Zahnradhand: Tablett 24 Ziegel, Welle 27 U/min → ×1,69 [V].

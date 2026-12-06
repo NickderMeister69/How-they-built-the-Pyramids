@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.59)
+- 0.9.59: Ziegelblide 60 Ziegel / Salve 12 / 63 m, Korb-Spitze ×2,5 (3.500), Reichweite ×1,65 [V]; Brieftaubenturm-Upgrades Schwarm/Fassung [V vI 1:44]; Lehmbagger-Preise 300/800 [V]. Logik 905/905; Netzwerk/EXE zuletzt 0.9.58.
+- **Nächster Schritt:** gebündelter Testlauf (nettest, build, exetest) nach 1–2 weiteren Aufgaben. Noch nicht als Einzelbild geprüft (Liste in BERICHT_0959.md): Baupläne/Basar in v5 0:06–1:08, vG 1:40–1:58, v3 komplett, vI vor 1:21.
+
 ## Stand (06.12.2026 – 0.9.58)
 - 0.9.58: Drehzahlräder stufenlos (Raster 0,25), Basar: Talgachsen II 1.500, Greifzange II 100, Amphore III 16 kg ab 5.002 [V v5]. Logik 901/901, Netzwerk 226/226, EXE 226/226 (gebündelt 0.9.56–0.9.58).
 - **Nächster Schritt:** nicht durchgesehen: v5 0:00–1:12 (Bögen 1–7), vG ab 1:11, v2/v3/vI für restliche Upgrade-Stufen; Preise der Drehzahlräder-Stufen 2/3 offen. Nächster gebündelter Testlauf nach 3–4 Aufgaben.

@@ -1359,7 +1359,7 @@ func tick(dt: float) -> Array:
 			# Tribok: Salven auf die Pyramide; Taubenschlag: einzelne Ziegel [V]
 			var tribok: bool = o.type == "ziegeltribok"
 			o.wt = float(o.get("wt", 0.0)) + dt
-			if float(o.wt) >= (MachineSim.tribok_interval(self, oid) if tribok else Cfg.TAUBEN_INTERVAL):
+			if float(o.wt) >= (MachineSim.tribok_interval(self, oid) if tribok else MachineSim.tauben_interval(o)):
 				o.wt = 0.0
 				var n := mini((o.bricks as Array).size(), MachineSim.tribok_salvo(o) if tribok else 1)
 				var cells := throw_targets(o.pos, MachineSim.tribok_range(o) if tribok else Cfg.TAUBEN_RANGE, n)

@@ -1343,7 +1343,7 @@ func _fun_run() -> void:
 		var ct := world.state.coins
 		world.req_machine_upgrade.rpc_id(1, tri, "salve")
 		await wait(0.6)
-		check(int(world.state.objects[tri].up.salve) == 1 and MachineSim.tribok_salvo(world.state.objects[tri]) == 8 and world.state.coins == ct - 600,
+		check(int(world.state.objects[tri].up.salve) == 1 and MachineSim.tribok_salvo(world.state.objects[tri]) == 18 and world.state.coins == ct - 600,
 			"Tribok-Salve aufgerüstet: Gast sieht Salve aus 8, Teamkasse −600 (%d)" % (ct - world.state.coins))
 	# Maurermeißel: obersten Ziegel herausschlagen
 	var top := -1
