@@ -314,7 +314,18 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 - Sarı-Kola-Restzeit direkt nach dem Trinken 3:14, dann sekündlich fallend (vI 0:47:57) [B] → Dauer ≈ 3:15. Später 2:33 (vI 0:48:17) und 1:35 (0:48:40) – Uhr fällt schneller als die Videozeit, vermutlich Schnitt.
 - Nichts gefunden: Händlerkarten Zwiebeln/Rettich und Honig, Shabti trinken aus Tablett/Kiste, Stufe 2+ von Druckerpresse/Glasurofen/Tonschöpfer.
 
-**Nicht durchgesehen:** vG komplett (außer früher genannten Stellen), vS 0:31–1:02, v3 nur im 20-s-Raster. Höhere Upgrade-Stufen könnten dort noch auftauchen.
+**Auswertung vG komplett, vS 0:31–1:02, v3 0:20–0:56 (06.12.2026, 0.9.51; Bericht `build/video_frames/0951/BERICHT_0951.md`):**
+- Polierrad LEVEL 1/8 (vG 1:44:50) [V]: Polierzeit „2 s/brick → 1.4 s/brick“ für 600; Behälter ×1 → ×2 für 300; Mannschaft 2 → 3 Plätze für 2.500; Crew bis 4. (Cfg hatte 1.200/600 als [A], korrigiert in 0.9.51.)
+- Ziegeltribok LEVEL 1/9 (vS 0:48:04) [V]: Kapazität ×1 → ×1,5 für 1.000; Salve ×1 → ×1,5 für 600; Schützen 2 → 3 für 2.000; Reichweite ×1 → ×1,3 für 3.000; Crew bis 4. Stufe 2 → 3 nicht gesehen, bei uns [A].
+- Bauplankarte Schilfband (vG 1:30:30) [V]: „Zieh eine Linie; Ziegel, Ton und Formen fahren darauf.“ – Ton und Formen auf Bändern sind als Kartentext belegt, im Bild nicht gesehen (offen).
+- Sortierer-Fenster (vG 1:42:20) [V]: Filterliste Lehmziegel, Polierte, Glasierte, Goldene Ziegel, Ton, Goldplättchen, „Alles andere“, Geschlossen; Ausgänge GERADEAUS/LINKS/RECHTS; „Jeder Ausgang nimmt alles: Der Sortierer verteilt der Reihe nach, wie ein Teiler“. Preise vG 1:30:30/1:42:30: Teiler je 40, Zusammenführer je 40, Sortierer je 90 (Schilfband 3, Rampe 15 bekannt).
+- Lehmhaufen-Tooltip (vG 0:58:40) [V]: gespeist von Förderbändern, Schlammrad-Rinne oder Shabti auf Schlamm; „Ton 0 / 40 kg“.
+- Glasierter Ziegel 5 Münzen (vS 0:47:58 „1 glasiert 1/7 = 5 Münzen“; vS 0:57:30 „4 glasiert = 20“) [V]; poliert 2 je Stück bekannt.
+- Schreiberbank-Abriss +450 bei Baupreis 900 (vG 1:30:34) [V] – bestätigt halbe Erstattung.
+- Bestätigungen: Bauplan „Ton und Formen“ mit Nil-Schlammrad 781 = 500 × 1,25² (vG 1:57:20); Veredeln-Seite Polierstein 80, Polierrad 1.215 bei 1 im Besitz, Schreiberbank 900 (vG 1:30:44).
+- Kein Befund: Stufe 2+ eines Schlammrad-, Band- oder Maschinenfensters; neue Händlerkarten (nur bekannter Sun-of-Ra-Besuch vS 0:58:30, Schabti-Markt vS 1:00:30).
+
+**Nicht durchgesehen (laut Bericht 0951):** Arbeitsposten-Fenster vG ~0:41, Baupläne-Seiten Antrieb/Gold/Transport vG, Ziegelbasar vG (1:40, 1:56) / vS (0:35) / v3 (0:30–0:50), Schabti-Profile vG 1:03–1:20, Glasurofen-Fenster vS ~1:00:30, Förderbänder-Seite vS, Siebschale v3 ~0:53:20, Antrieb-Seite vS 0:31:30; vS 0:00–0:31 und 1:02–1:24, v3 0:00–0:20 nicht erneut gesichtet. Fenster unter 40 s Öffnungsdauer können fehlen.
 
 ## Händler am Nil-Kai, Mittagsherd-Rezepte, Shabti-Eigenschaften (ausgewertet nach 0.9.8)
 Agent `video-auswertung` (Sonnet), alle 6 Videos im 6-s-Raster per OCR, Treffer im Einzelbild nachgelesen, rund um Händlerankünfte 2–4 s. Zeitstempel ±3 s. Belegbilder: `build\video_frames\treffer5\belege\` (Name = Kürzel_h_mm_ss). Zitate nur als Beleg, nicht ins Spiel übernehmen.

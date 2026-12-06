@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.51)
+- 0.9.51: Videoauswertung vG komplett, vS 0:31–1:02, v3 0:20–0:56 (`build/video_frames/0951/BERICHT_0951.md`). Polierrad Stufe 1 Polierzeit 600 / Behälter 300 [V]; Ziegeltribok mit Upgrades (Korb, Salve, Schützen, Reichweite, LEVEL x/9) und Shabti-Schützen, Stufe 2→3 [A]; glasierter Ziegel 5 Münzen [V]. Protokoll 62, SAVE_VERSION 11. Logik 869/869, Netzwerk 223/223, EXE 223/223.
+- **Nächster Schritt:** die im Bericht als nicht durchgesehen gelisteten Fenster gezielt in Einzelbildern auswerten (Arbeitsposten vG ~0:41, Ziegelbasar vG/vS/v3, Glasurofen vS ~1:00:30, Siebschale v3 ~0:53:20, Antrieb-Seiten); dabei auf Stufe 2+ und neue Händlerkarten achten.
+
 ## Stand (06.12.2026 – 0.9.50)
 - 0.9.50: Videoauswertung der ungesehenen Abschnitte (`build/video_frames/0950/BERICHT_0950.md`). Schlammrad-Schöpfleistung Stufe 1 kostet 500 [V], Perlbrause wirkt 3:15 [B]. Protokoll 61. Logik 862/862, Netzwerk 222/222, EXE 222/222. Committet und gepusht.
 - **Nächster Schritt:** Noch nicht gesichtet: vG komplett, vS 0:31–1:02, v3 nur grob. Dort nach Formen auf Bändern, Stufe 2+ der Upgrades und Händlerkarten suchen. Sonst brauchen die offenen Punkte Nicks Entscheidung.

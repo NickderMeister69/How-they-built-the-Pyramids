@@ -624,7 +624,7 @@ func build_hint(w: World, type: String, pos: Vector3, rot: float) -> String:
 			var r := w.state.fan_rate_at(pos)
 			return "Hier trocknet es ×%s schneller" % PowerSim._n(r) if r > 1.0 else "Hier hilft nichts beim Trocknen"
 		"ziegeltribok", "taubenschlag":
-			return "Wurfweite %s m" % PowerSim._n(Cfg.TRIBOK_RANGE)
+			return "Wurfweite %s m" % PowerSim._n(Cfg.TRIBOK_RANGE if type == "ziegeltribok" else Cfg.TAUBEN_RANGE)
 	return str(Cfg.PLANS[type].get("short", ""))
 
 ## Baugerüst: Zielpunkt aus WorldState.deck_aim (Stufenoberseite → dieses Feld, Stufenwand → Oberkante dieser Stufe). Die Lage rechnet WorldState.deck_place aus – derselbe Weg wie beim Server.

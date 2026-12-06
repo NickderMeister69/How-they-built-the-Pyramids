@@ -228,6 +228,13 @@ const UPGRADES := {
 		"zeit": {"name": "Schrubbzeit", "text": "Wie lange du an einem Ziegel reibst, bis er glänzt.", "levels": Cfg.POLIERSTEIN_SCRUB, "costs": Cfg.POLIERSTEIN_SCRUB_COST, "fmt": "s"},
 		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.POLIERSTEIN_SEATS, "costs": Cfg.POLIERSTEIN_SEAT_COST, "fmt": "seats"},
 	},
+	# 0.9.51 [V vS 0:48:04 „LEVEL 1/9“] – Texte eigen
+	"ziegeltribok": {
+		"cap": {"name": "Korb", "text": "So viele Ziegel nimmt er auf.", "levels": Cfg.TRIBOK_CAP_MULT, "costs": Cfg.TRIBOK_CAP_COST, "fmt": "mult"},
+		"salve": {"name": "Salve", "text": "Ziegel, die er auf einmal schleudert.", "levels": Cfg.TRIBOK_SALVO_MULT, "costs": Cfg.TRIBOK_SALVO_COST, "fmt": "mult"},
+		"crew": {"name": "Schützen", "text": "Shabti, die ihn bedienen und schneller nachladen. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …).", "levels": Cfg.TRIBOK_SEATS, "costs": Cfg.TRIBOK_SEAT_COST, "fmt": "seats"},
+		"weite": {"name": "Reichweite", "text": "Wie weit seine Salven fliegen.", "levels": Cfg.TRIBOK_RANGE_MULT, "costs": Cfg.TRIBOK_RANGE_COST, "fmt": "mult"},
+	},
 	"karren": {
 		"cap": {"name": "Ladefläche", "text": "So viele Ziegel passen in den Wagen.", "levels": Cfg.TROLLEY_CAP, "costs": Cfg.TROLLEY_CAP_COST, "fmt": "bricks"},
 		"wheels": {"name": "Räder", "text": "Wie flott du ihn schiebst.", "levels": Cfg.TROLLEY_WHEELS, "costs": Cfg.TROLLEY_WHEELS_COST, "fmt": "mult"},
@@ -276,6 +283,19 @@ static func clay_cap_g(type: String, o: Dictionary) -> int:
 	return 0
 
 ## Tontrichter: Reichweite (m) und Füllrate (g/s) nach Stufe [V Intervall 0,6 → 0,45 s, A: Rate ∝ 1 / Intervall].
+## Ziegeltribok nach Stufe: Korb, Salve, Reichweite; Schützen verkürzen die Pause [A wie Glasurofen, wirft auch allein].
+static func tribok_cap(o: Dictionary) -> int:
+	return int(round(Cfg.TRIBOK_CAP * float(level_value_of("ziegeltribok", o, "cap"))))
+
+static func tribok_salvo(o: Dictionary) -> int:
+	return int(round(Cfg.TRIBOK_SALVO * float(level_value_of("ziegeltribok", o, "salve"))))
+
+static func tribok_range(o: Dictionary) -> float:
+	return Cfg.TRIBOK_RANGE * float(level_value_of("ziegeltribok", o, "weite"))
+
+static func tribok_interval(ws: WorldState, oid: int) -> float:
+	return Cfg.TRIBOK_INTERVAL / (1.0 + crew_bonus(ws, oid))
+
 static func hopper_reach(o: Dictionary) -> float:
 	return float(level_value_of("hopper", o, "weite"))
 

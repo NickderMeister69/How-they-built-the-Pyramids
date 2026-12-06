@@ -342,6 +342,8 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 static func cap_of(type: String, o: Dictionary) -> int:
 	if type == "lager":
 		return int(MachineSim.level_value_of(type, o, "cap"))
+	if type == "ziegeltribok":
+		return MachineSim.tribok_cap(o)
 	return capacity(type)
 
 static func capacity(type: String) -> int:

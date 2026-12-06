@@ -1,6 +1,17 @@
 # Entwicklungsstand
 
-**Version 0.9.50 · 06.12.2026 · Videoauswertung ungesehener Abschnitte**
+**Version 0.9.51 · 06.12.2026 · Videoauswertung vG/vS/v3, Polierrad-Preise, Ziegeltribok-Upgrades**
+
+## Neu in 0.9.51 (getestet)
+- Videoauswertung vG komplett, vS 0:31–1:02, v3 0:20–0:56, Bericht `build/video_frames/0951/BERICHT_0951.md`, Funde in `docs/REFERENZ_VIDEOS.md`.
+- Polierrad-Preise Stufe 1 korrigiert: Polierzeit 1.200 → 600 [V vG 1:44:50], Behälter 600 → 300 [V]; Mannschaft 2.500 stimmte.
+- Ziegeltribok hat jetzt Upgrades (LEVEL x/9): Korb, Salve, Schützen, Reichweite, je 3 Stufen. Stufe 1 [V vS 0:48:04]: Korb ×1 → ×1,5 für 1.000, Salve ×1 → ×1,5 für 600, Schützen 2 → 3 für 2.000, Reichweite ×1 → ×1,3 für 3.000. Stufe 2 → 3 [A]: Korb/Salve ×2 für 3.000/1.800, Schützen 4 für 5.000, Reichweite ×1,6 für 6.000.
+- Shabti-Schützen am Tribok (2 Plätze, mit Upgrade 3/4): verkürzen die Salvenpause wie beim Glasurofen (5 s ÷ (1 + Mannschaftsbonus)) [A]; er wirft auch ohne Schützen. Tooltip zeigt Korb/Salve/Pause/Reichweite und „F Upgrades“.
+- Glasierter Ziegel = 5 Münzen jetzt [V vS 0:47:58].
+- Nebenbei: Bau-Vorschau des Taubenschlags zeigte die Tribok-Reichweite, korrigiert.
+- Protokoll 62, SAVE_VERSION unverändert 11 (alte Spielstände bekommen die Tribok-Stufen beim Laden). Kein Screenshot.
+- Logik 869/869, Netzwerk 223/223 (neu: Tribok-Salve-Upgrade beim Gast), EXE-Test 223/223.
+- Offen: Tribok Stufe 2 → 3 und Polierzeit Stufe 3/4 nur [A]; Formen bzw. Tonklumpen auf Bändern laut Kartentext belegt, nie im Bild gesehen; nicht durchgesehene Fenster (Arbeitsposten vG ~0:41, Ziegelbasar vG/vS/v3, Glasurofen vS, Siebschale v3, Antrieb-Seiten) wären der nächste Auswerteschritt.
 
 ## Neu in 0.9.50 (getestet)
 - Videoauswertung der bisher ungesehenen Abschnitte (v5 0:00–1:33, v2 0:00–0:50, vI 0:47–1:03 und 1:16–1:24, Teile von v3/vS), Bericht `build/video_frames/0950/BERICHT_0950.md`, Funde in `docs/REFERENZ_VIDEOS.md`.

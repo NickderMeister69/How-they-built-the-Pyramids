@@ -5,8 +5,8 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Schleifrad
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Polierzeit | Wie lange ein Ziegel am Rad braucht. | 2 s/Ziegel → 1,4 s/Ziegel → 0,9 s/Ziegel → 0,6 s/Ziegel | 1.200 / 2.500 / 4.000 |
-| Behälter | Ziegel, die Ein- und Ausgang fassen. | ×1 → ×2 → ×4 | 600 / 1.200 |
+| Polierzeit | Wie lange ein Ziegel am Rad braucht. | 2 s/Ziegel → 1,4 s/Ziegel → 0,9 s/Ziegel → 0,6 s/Ziegel | 600 / 2.500 / 4.000 |
+| Behälter | Ziegel, die Ein- und Ausgang fassen. | ×1 → ×2 → ×4 | 300 / 1.200 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 2.500 / 5.000 |
 
 ## Goldschmelze
@@ -110,6 +110,14 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Schrubbzeit | Wie lange du an einem Ziegel reibst, bis er glänzt. | 0,35 s → 0,28 s | 150 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 1 Platz → 2 Plätze | 250 |
 
+## Ziegelblide
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Korb | So viele Ziegel nimmt er auf. | ×1 → ×1,5 → ×2 | 1.000 / 3.000 |
+| Salve | Ziegel, die er auf einmal schleudert. | ×1 → ×1,5 → ×2 | 600 / 1.800 |
+| Schützen | Shabti, die ihn bedienen und schneller nachladen. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 2.000 / 5.000 |
+| Reichweite | Wie weit seine Salven fliegen. | ×1 → ×1,3 → ×1,6 | 3.000 / 6.000 |
+
 ## Ziegelwagen
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
@@ -126,4 +134,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.50 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.51 (`tools\docs.ps1`). Nicht von Hand ändern.

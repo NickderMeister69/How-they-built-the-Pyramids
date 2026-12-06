@@ -370,7 +370,7 @@ static func job_slots(type: String) -> int:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS
 		"polierstein": return 2   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
-		"polierrad", "goldtiegel", "wiegesieb": return 4   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
+		"polierrad", "goldtiegel", "wiegesieb", "ziegeltribok": return 4   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"glasurofen": return 3
 		"wasserrad": return 2
 		"siebschale": return 2

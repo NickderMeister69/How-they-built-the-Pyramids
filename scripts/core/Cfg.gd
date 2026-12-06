@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.50"
+const GAME_VERSION := "0.9.51"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 61   # 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 62   # 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -41,7 +41,7 @@ const MAT_POLISHED := 2
 const MAT_GLAZED := 3
 const MAT_GOLD := 4
 const MAT_CARVED := 5
-const MAT_COIN_MULT := {1: 1, 2: 2, 3: 5, 4: 30, 5: 3}   # [B]; geschnitzt ×3 [V Schreiberbank]
+const MAT_COIN_MULT := {1: 1, 2: 2, 3: 5, 4: 30, 5: 3}   # [B]; glasiert 5 [V vS 0:47:58]; geschnitzt ×3 [V Schreiberbank]
 const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel", 5: "geschnitzter Ziegel", 9: "Tonklumpen", 10: "Goldsplitter"}
 ## Ton auf Bändern [V Lehmhaufen „Bänder füllen es und tragen ihn ab“]: ein Klumpen = CLAY_LUMP_G Gramm [A]. Kein Ziegel – nie in Stapel oder Pyramide.
 const MAT_CLAY := 9
@@ -301,6 +301,15 @@ const TRIBOK_CAP := 20                # [A] Ziegel im Korb
 const TRIBOK_INTERVAL := 5.0          # [A] s zwischen zwei Salven
 const TRIBOK_SALVO := 5               # [A] Ziegel pro Salve
 const TRIBOK_RANGE := 30.0            # [A] m
+## Tribok-Upgrades [V vS 0:48:04 „LEVEL 1/9“: je Wert 3 Stufen; Stufe 1→2 belegt, 2→3 A]
+const TRIBOK_CAP_MULT := [1.0, 1.5, 2.0]          # [V ×1 → ×1,5, A Rest]
+const TRIBOK_CAP_COST := [1000, 3000]             # [V 1.000, A]
+const TRIBOK_SALVO_MULT := [1.0, 1.5, 2.0]        # [V ×1 → ×1,5, A Rest]
+const TRIBOK_SALVO_COST := [600, 1800]            # [V 600, A]
+const TRIBOK_SEATS := [2, 3, 4]                   # [V „2 Schützen → 3“, „bis 4 mit Verbesserung“]
+const TRIBOK_SEAT_COST := [2000, 5000]            # [V 2.000, A]
+const TRIBOK_RANGE_MULT := [1.0, 1.3, 1.6]        # [V ×1 → ×1,3, A Rest]
+const TRIBOK_RANGE_COST := [3000, 6000]           # [V 3.000, A]
 const TAUBEN_CAP := 20                # [A] Ziegel im Schlag
 const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
 const TAUBEN_RANGE := 45.0            # [A] m
@@ -801,10 +810,10 @@ const WORK_STEP := {"siebschale": 0.45}
 const WORK_SEAT_H := 0.86
 # --- Veredeln [V v5 1:37:50 Polierrad-Upgrades] -------------------------------------
 const POLIERRAD_TIME := [2.0, 1.4, 0.9, 0.6]          # s pro Ziegel je Stufe [V 1.4→0.9, A Rest]
-const POLIERRAD_TIME_COST := [1200, 2500, 4000]       # [V 2.500, A]
+const POLIERRAD_TIME_COST := [600, 2500, 4000]        # [V 600 vG 1:44:50, V 2.500, A]
 const POLIERRAD_BIN := [1, 2, 4]                      # Behälter-Faktor [V ×2→×4]
 const POLIERRAD_BIN_BASE := 40                        # [V 160 bei ×4]
-const POLIERRAD_BIN_COST := [600, 1200]               # [V 1.200, A]
+const POLIERRAD_BIN_COST := [300, 1200]               # [V 300 vG 1:44:50, V 1.200]
 const POLIERRAD_SEATS := [2, 3, 4]                    # [V „2 seats → 3 Plätze“, „up to 4“]
 const POLIERRAD_SEAT_COST := [2500, 5000]             # [V 2.500, A]
 const POLIERRAD_SEAT_WEIGHT := [1.0, 0.6, 0.4, 0.3]   # [V „×1, +0,6, +0,4, …“; +0,3 belegt am Glasurofen vI 1:25:20]

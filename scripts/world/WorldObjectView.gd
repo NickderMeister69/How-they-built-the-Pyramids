@@ -1745,11 +1745,18 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 		"ziegeltribok", "taubenschlag":
 			var nb := (data.bricks as Array).size()
 			var tri: bool = type == "ziegeltribok"
-			t.sub = "%d / %d Ziegel · %s in %s m" % [nb, BeltSim.capacity(type), "Salve aus 5 alle 5 s" if tri else "eine Taube alle 2 s", PowerSim._n(Cfg.TRIBOK_RANGE if tri else Cfg.TAUBEN_RANGE)]
+			if tri:
+				var iv := MachineSim.tribok_interval(ws, oid) if ws.objects.has(oid) else Cfg.TRIBOK_INTERVAL
+				t.sub = "%d / %d Ziegel · Salve aus %d alle %s s in %s m" % [nb, BeltSim.cap_of(type, data), MachineSim.tribok_salvo(data), PowerSim._n(snappedf(iv, 0.1)), PowerSim._n(MachineSim.tribok_range(data))]
+			else:
+				t.sub = "%d / %d Ziegel · eine Taube alle 2 s in %s m" % [nb, BeltSim.capacity(type), PowerSim._n(Cfg.TAUBEN_RANGE)]
 			if nb == 0:
 				t.sub += " · Braucht Ziegel"
 			if stack_n > 0 and tool == Player.TOOL_HANDS:
 				t.lines.append(["Linksklick", "Ziegel hineinlegen"])
+			if tri:
+				t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+				MachineModels._upgrade_tip(self, ws, t)
 		"tonkatapult":
 			t.sub = "%s / %s kg Ton · klatscht alle 6 s Ton in alle leeren Formen in 10 m" % [PowerSim._n(int(data.clay) / 1000.0), PowerSim._n(Cfg.TONKATAPULT_CAP_G / 1000.0)]
 			if tool == Player.TOOL_BOWL:

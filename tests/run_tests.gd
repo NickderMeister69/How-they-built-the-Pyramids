@@ -1413,6 +1413,7 @@ func _machine_tests() -> void:
 	check(absf(MachineSim.crew_bonus(ws, rad) - 2.0) < 0.01, "Mannschaft-Upgrade: dritter Platz +0,4")
 	check(MachineSim.upgrade_cost("polierrad", "zeit", 1) == 2500 and MachineSim.upgrade_cost("polierrad", "bin", 1) == 1200 and MachineSim.upgrade_cost("polierrad", "crew", 0) == 2500,
 		"Upgrade-Preise wie im Video (2.500 / 1.200 / 2.500)")
+	check(MachineSim.upgrade_cost("polierrad", "zeit", 0) == 600 and MachineSim.upgrade_cost("polierrad", "bin", 0) == 300, "Polierrad Stufe 1: Polierzeit 600, Behälter 300 [V vG 1:44:50]")
 	check(MachineSim.value_text("polierrad", "zeit", 2) == "%s s/Ziegel" % PowerSim._n(0.9), "Polierzeit-Stufe 3 = 0,9 s")
 	check(MachineSim.max_level("polierrad") == 8 and MachineSim.max_level("goldtiegel") == 11, "LEVEL x/8 (Schleifrad) und x/11 (Tiegel) wie im Video")
 	# Bänder: Band in das Rad füllt den Eingang, Band aus dem Rad leert den Ausgang
@@ -2641,6 +2642,7 @@ func _throw_tests() -> void:
 	ws.objects[tri].bricks = []
 	ws.tick(Cfg.TAUBEN_INTERVAL + 0.1)
 	check(ws.placed_count == p0 + 1 and (ws.objects[tb].bricks as Array).size() == 2, "Brieftaubenturm: eine Taube trägt einen Ziegel auf die Pyramide [V]")
+	_tribok_upgrade_tests(ws, tri)
 	# Maurermeißel: nur freie obere Ziegel
 	var lay := ws.layout
 	var full := WorldState.new()
@@ -2652,6 +2654,27 @@ func _throw_tests() -> void:
 	check(not full.can_chisel(a) and full.can_chisel(above), "Meißel: nur Ziegel, auf denen nichts liegt")
 	check(full.chisel(above) and full.chisel(a) and full.placed_count == 0 and full.layer_counts[0] == 0, "Meißel schlägt Ziegel heraus, der Ziegel ist weg [V]")
 	check(Cfg.PLANS.ziegeltribok.cat == "pyramide" and Cfg.PLANS.ziegeltribok.also == "spass" and Cfg.PLANS.meissel.cat == "pyramide", "Tribok in „Pyramide“ und „Spaß und Chaos“, Meißel in „Pyramide“ [V]")
+
+## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
+func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:
+	var o: Dictionary = ws.objects[tri]
+	check(MachineSim.max_level("ziegeltribok") == 9 and MachineSim.total_level(o) == 0, "Tribok: LEVEL 1/9 wie im Video")
+	check(MachineSim.upgrade_cost("ziegeltribok", "cap", 0) == 1000 and MachineSim.upgrade_cost("ziegeltribok", "salve", 0) == 600
+		and MachineSim.upgrade_cost("ziegeltribok", "crew", 0) == 2000 and MachineSim.upgrade_cost("ziegeltribok", "weite", 0) == 3000, "Tribok-Preise 1.000 / 600 / 2.000 / 3.000 [V]")
+	check(BeltSim.cap_of("ziegeltribok", o) == 20 and MachineSim.tribok_salvo(o) == 5 and is_equal_approx(MachineSim.tribok_range(o), 30.0)
+		and MachineSim.slots(o) == 2 and is_equal_approx(MachineSim.tribok_interval(ws, tri), Cfg.TRIBOK_INTERVAL), "Tribok Stufe 1: 20 Ziegel, Salve 5, 30 m, 2 Schützenplätze, ohne Schützen alle 5 s")
+	o.up.cap = 1
+	o.up.salve = 1
+	o.up.weite = 1
+	o.up.crew = 1
+	check(BeltSim.cap_of("ziegeltribok", o) == 30 and MachineSim.tribok_salvo(o) == 8 and is_equal_approx(MachineSim.tribok_range(o), 39.0) and MachineSim.slots(o) == 3,
+		"Tribok Stufe 2: Korb ×1,5 = 30, Salve ×1,5 = 8, Reichweite ×1,3 = 39 m, 3 Schützen")
+	ws.offers = [{"name": "Tjeti", "tier": 0, "str": 3, "spd": 3, "sta": 3, "skl": 5, "traits": [], "price": 100}]
+	var sid := ShabtiSim.buy(ws, 0, o.pos + Vector3(1, 0, 0))
+	ws.shabti[sid].job = tri
+	check(MachineSim.tribok_interval(ws, tri) < Cfg.TRIBOK_INTERVAL * 0.6, "Ein Schütze lädt schneller nach (alle %.1f s)" % MachineSim.tribok_interval(ws, tri))
+	var saved := WorldState.from_dict(ws.to_dict())
+	check(int(saved.objects[tri].up.salve) == 1 and int(saved.objects[tri].up.crew) == 1, "Tribok-Stufen bleiben beim Speichern erhalten")
 
 func _empty_molds(ws: WorldState, rack: int) -> int:
 	var n := 0

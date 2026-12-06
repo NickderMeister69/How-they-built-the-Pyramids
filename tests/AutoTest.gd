@@ -1315,6 +1315,14 @@ func _fun_run() -> void:
 		check((world.state.objects[tri].bricks as Array).size() == 4, "4 Ziegel in den Tribok gelegt (Client) [%d im Tribok, %d im Stapel, Abstand %.1f]" % [(world.state.objects[tri].bricks as Array).size(), (inv().stack as Array).size(), (me().global_position + Vector3(0, 1.6, 0)).distance_to(world.state.objects[tri].pos)])
 		await wait(Cfg.TRIBOK_INTERVAL + Cfg.THROW_FLIGHT + 1.0)
 		check(world.state.placed_count >= p0 + 4 and (world.state.objects[tri].bricks as Array).is_empty(), "Tribok-Salve beim Gast auf der Pyramide (+%d)" % (world.state.placed_count - p0))
+		# 0.9.51: Tribok-Upgrade „Salve“ für 600 aus der Teamkasse [V vS 0:48:04]
+		world.req_chat.rpc_id(1, "TEST_COINS")
+		await wait(0.4)
+		var ct := world.state.coins
+		world.req_machine_upgrade.rpc_id(1, tri, "salve")
+		await wait(0.6)
+		check(int(world.state.objects[tri].up.salve) == 1 and MachineSim.tribok_salvo(world.state.objects[tri]) == 8 and world.state.coins == ct - 600,
+			"Tribok-Salve aufgerüstet: Gast sieht Salve aus 8, Teamkasse −600 (%d)" % (ct - world.state.coins))
 	# Maurermeißel: obersten Ziegel herausschlagen
 	var top := -1
 	var lay := world.state.layout

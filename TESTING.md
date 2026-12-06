@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.51)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 869/869, 0 Fehler (neu: Polierrad-Stufe-1-Preise 600/300, Tribok-Upgrades und Schützen, glasierter Ziegel 5 Münzen) |
+| 2-Instanzen-Netzwerktest | ✅ 223/223 (neu: Tribok-Salve-Upgrade beim Gast) |
+| Build + EXE-Netzwerktest | ✅ 223/223 (EXE 0.9.51.0) |
+| Screenshot | – nicht gemacht (keine neue Grafik) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.50)
 
 | Test | Ergebnis |
