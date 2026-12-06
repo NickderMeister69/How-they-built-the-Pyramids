@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.53 · 06.12.2026 · Eigene XP-Kurve für Shabti, Eigenschaft „Kräftiger Bau“, Greifarm ab 3.200**
+**Version 0.9.54 · 06.12.2026 · Regler „Arbeitsbereich“, Kräftiger Bau zählt wie zwei, Arbeits-XP nach Shabti-Kurve**
+
+## Neu in 0.9.54 (getestet)
+- Regler „Arbeitsbereich“ am Arbeitsposten (Fenster mit F): 4 m bis zum gekauften Radius [V]; ohne Regler gilt der volle Radius. Der Server prüft und begrenzt (`req_post_area`). Feld `area` am Objekt, wird mitgespeichert (SAVE_VERSION bleibt 11).
+- „Kräftiger Bau“ zählt in den Armen wie zwei Shabti [V v2 0:10:30]. Neu: getragene Shabti bremsen den Spieler, 5 % je Shabti [A], nie unter halbes Tempo [A] (`Cfg.CARRY_SHABTI_SLOW`, `CARRY_SHABTI_MIN`, `TRAIT_HEAVY_ARMS`, `WorldState.arms_weight`). „Federgewicht“ (zählt halb) gibt es im Spiel weiter nicht.
+- Ausdauer/Fähigkeit wachsen nach derselben XP-Kurve wie das Training (`Cfg.shabti_xp_need`, z. B. Wert 5 → 218 XP); jeder Arbeitsschritt bringt 4 XP [A] (vorher 12 Schritte × Wert). Das Profil zeigt beim nächsten wachsenden Wert „(x / y XP)“.
+- Protokoll 65, SAVE_VERSION 11. Screenshot `build/shots/v0954_bereich.png` geprüft.
+- Logik 889/889, Netzwerk 225/225 (HOST_HASH = CLIENT_HASH 2558069283, fails=0), EXE 225/225 (Hash 465629602, fails=0).
+- Bauplantext Arbeitsposten an die Upgrades angeglichen: 2 Plätze, mit Upgrades bis 5 [V „LEVEL 1/4“].
 
 ## Neu in 0.9.53 (getestet)
 - Nachgeholte Fenster (vG Antrieb, vS Förderbänder, vG Shabti-Profile 1:03–1:20, Transport-Schwellen), Bericht `build/video_frames/0953/BERICHT_0953.md`, Funde in `docs/REFERENZ_VIDEOS.md`.
@@ -11,7 +19,7 @@
 - Nicht übernommen (zu wenige Proben): Wertespannen Fayence 4–7 (bei uns 4–8), Marktpreise einzelner Profile.
 - Protokoll 64, SAVE_VERSION 11. Kein Screenshot.
 - Logik 880/880, Netzwerk 224/224, EXE-Test 224/224.
-- Offen (Nicks Entscheidung): Regler „Arbeitsbereich“ am Arbeitsposten; „zählt beim Tragen wie zwei“ für Kräftiger Bau; Arbeits-XP von Ausdauer/Fähigkeit an die neue Kurve angleichen.
+- Die drei offenen Fragen (Arbeitsbereich-Regler, zählt wie zwei, Arbeits-XP angleichen) hat Nick am 06.12.2026 mit Ja beantwortet, umgesetzt in 0.9.54.
 
 ## Neu in 0.9.52 (getestet)
 - Nachgeholte Fenster aus 0.9.51 (vG, vS, v3), Bericht `build/video_frames/0952/BERICHT_0952.md`, Funde in `docs/REFERENZ_VIDEOS.md`. Korrektur zur Zeitlesung: Ein Bogenfeld mit Start S und Schritt T zeigt das Bild bei S + k·T + T/2.

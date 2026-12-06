@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.54)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 889/889, 0 Fehler (neu: Arbeitsbereich-Regler, Tragegewicht/Bremse, XP-Kurve für Ausdauer/Fähigkeit) |
+| 2-Instanzen-Netzwerktest | ✅ 225/225, HOST_HASH = CLIENT_HASH 2558069283, fails=0 (neu: Gast stellt Arbeitsbereich ein) |
+| Build + EXE-Netzwerktest | EXE 225/225, HOST_HASH = CLIENT_HASH 465629602, fails=0 |
+| Screenshot | ✅ `build/shots/v0954_bereich.png` geprüft |
+
 ## Testbericht – 06.12.2026 (Version 0.9.53)
 
 | Test | Ergebnis |

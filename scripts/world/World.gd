@@ -1955,6 +1955,21 @@ func req_post_mode(oid: int) -> void:
 			state.shabti[sid].tgt = -1
 	_send_obj(oid)
 
+## Regler „Arbeitsbereich“ [V]: 4 m bis zum gekauften Radius.
+@rpc("any_peer", "call_local", "reliable")
+func req_post_area(oid: int, r: float) -> void:
+	if not is_server() or not state.objects.has(oid):
+		return
+	var s := _sender()
+	var o: Dictionary = state.objects[oid]
+	if name_of(s) == "" or o.type != "arbeitsposten" or not _near(s, o.pos, 12.0) or is_nan(r):
+		return
+	o.area = clampf(roundf(r), Cfg.POST_AREA_MIN, float(MachineSim.level_value_of("arbeitsposten", o, "radius")))
+	for sid in state.shabti:
+		if int(state.shabti[sid].job) == oid:
+			state.shabti[sid].tgt = -1
+	_send_obj(oid)
+
 func _tick_shabti(delta: float) -> void:
 	_shabti_t += delta
 	if _shabti_t < ShabtiSim.TICK:

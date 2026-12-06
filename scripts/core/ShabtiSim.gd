@@ -167,11 +167,19 @@ static func scoop_time(sh: Dictionary) -> float:
 ## Erfahrung in halben Punkten (2 je Arbeitsschritt), damit „50 % schneller“ ganzzahlig bleibt.
 static func work_done(ws: WorldState, sh: Dictionary, ev: Array, sid: int) -> void:
 	sh.wxp = int(sh.get("wxp", 0)) + int(round(2.0 * learn_trait(sh))) * learn_mult(ws)
-	var stat := "skl" if int(sh.skl) <= int(sh.sta) else "sta"
-	if int(sh.wxp) >= 2 * Cfg.SHABTI_WORK_XP * int(sh[stat]):
+	var stat := work_stat(sh)
+	if int(sh.wxp) * Cfg.SHABTI_WORK_XP >= 2 * Cfg.shabti_xp_need(int(sh[stat])):   # 0.9.54: dieselbe Kurve wie das Training
 		sh.wxp = 0
 		sh[stat] = int(sh[stat]) + 1
 		ev.append(["feed", "%s: %s %d" % [sh.name, "Fähigkeit" if stat == "skl" else "Ausdauer", int(sh[stat])]])
+
+## Welcher Wert als Nächstes durch Arbeit wächst (der kleinere, bei Gleichstand Fähigkeit).
+static func work_stat(sh: Dictionary) -> String:
+	return "skl" if int(sh.skl) <= int(sh.sta) else "sta"
+
+## Arbeits-Erfahrung in XP (wxp zählt halbe Arbeitsschritte).
+static func work_xp(sh: Dictionary) -> int:
+	return int(sh.get("wxp", 0)) * Cfg.SHABTI_WORK_XP / 2
 
 ## Segen vom Händler: Shabti lernen doppelt so schnell [V].
 static func learn_mult(ws: WorldState) -> int:
@@ -456,9 +464,12 @@ static func _rack_needs_clay(o: Dictionary) -> bool:
 static func too_high(sh: Dictionary, o: Dictionary) -> bool:
 	return has_trait(sh, "schwindelkopf") and (o.pos as Vector3).y > Cfg.TRAIT_HEIGHT_LAYERS * Cfg.BRICK + 0.5
 
-## Arbeitsradius eines Arbeitsposten nach Stufe [V vG 0:41:01 „14 m → 18 m“].
+## Arbeitsradius eines Arbeitsposten nach Stufe [V vG 0:41:01 „14 m → 18 m“],
+## per Regler „Arbeitsbereich“ (area) auf 4 m bis dahin verkleinerbar [V]; ohne Regler der volle Radius.
 static func post_range(post: Dictionary) -> float:
-	return float(MachineSim.level_value_of("arbeitsposten", post, "radius"))
+	var mx := float(MachineSim.level_value_of("arbeitsposten", post, "radius"))
+	var a := float(post.get("area", 0.0))
+	return clampf(a, Cfg.POST_AREA_MIN, mx) if a > 0.0 else mx
 
 static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3, max_layers := 999, rng: float = Cfg.SHABTI_POST_RANGE) -> int:
 	var lay := ws.layout

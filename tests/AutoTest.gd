@@ -565,6 +565,14 @@ func _shabti_run() -> void:
 	await wait(0.6)
 	check(is_equal_approx(ShabtiSim.post_range(world.state.objects[post]), 18.0) and world.state.coins == cp - 300,
 		"Arbeitsposten-Radius aufgerüstet: Gast sieht 18 m, Teamkasse −300 (%d)" % (cp - world.state.coins))
+	# 0.9.54: Regler Arbeitsbereich [V] – Server begrenzt auf 4 m bis Radius
+	world.req_post_area.rpc_id(1, post, 2.0)
+	await wait(0.4)
+	var a_lo := ShabtiSim.post_range(world.state.objects[post])
+	world.req_post_area.rpc_id(1, post, 99.0)
+	await wait(0.4)
+	check(is_equal_approx(a_lo, 4.0) and is_equal_approx(ShabtiSim.post_range(world.state.objects[post]), 18.0),
+		"Arbeitsbereich-Regler: 2 m → 4 m, 99 m → 18 m (%.0f)" % a_lo)
 	# Shabti aufheben und zuweisen
 	await goto((world.state.shabti[sid].pos as Vector3) + Vector3(0, 0.1, 1.5))
 	world.req_shabti_pick.rpc_id(1, sid)

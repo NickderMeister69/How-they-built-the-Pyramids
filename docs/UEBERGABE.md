@@ -2,6 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.54)
+- 0.9.54 (Nick: alle drei offenen Fragen mit Ja): Regler „Arbeitsbereich“ am Arbeitsposten (F-Fenster, 4 m bis gekaufter Radius [V], ohne Regler voller Radius, Server begrenzt per `req_post_area`, Feld `area`, SAVE_VERSION bleibt 11); „Kräftiger Bau“ zählt in den Armen wie zwei Shabti [V v2 0:10:30], getragene Shabti bremsen 5 % je Shabti, nie unter halbes Tempo [A] (`Cfg.CARRY_SHABTI_SLOW/MIN`, `TRAIT_HEAVY_ARMS`, `WorldState.arms_weight`); Ausdauer/Fähigkeit wachsen nach der Shabti-XP-Kurve, 4 XP je Arbeitsschritt [A], Profil zeigt „(x / y XP)“. Protokoll 65. Logik 889/889, Netzwerk 225/225 (Hash 2558069283), Screenshot `build/shots/v0954_bereich.png`. EXE 225/225, HOST_HASH = CLIENT_HASH 465629602, fails=0.
+- **Nächster Schritt:** Videoauswertung ist durch; offene Aufgaben in `DEVELOPMENT_STATUS.md` abarbeiten.
+- Bauplantext Arbeitsposten angeglichen: 2 Plätze, mit Upgrades bis 5.
+
 ## Stand (06.12.2026 – 0.9.53)
 - 0.9.53: nachgeholte Fenster (`build/video_frames/0953/BERICHT_0953.md`). Shabti-XP-Kurve [V vG 1:10–1:15] (Wert 2→147 … 10→301, sonst ≈ 16 + 90·√Wert [A]); neue Eigenschaft „Kräftiger Bau“ (kurbelt/schleift 10 % kräftiger [V vG 1:14:55]); Greifarm frei ab 3.200 [V vG 0:57:00], alte Angabe 3.800 als falsch korrigiert. Protokoll 64, SAVE_VERSION 11. Logik 880/880, Netzwerk 224/224, EXE 224/224.
 - **Nächster Schritt:** Videoauswertung ist bis auf Kleinigkeiten durch. Offen, von Nick zu entscheiden: Regler „Arbeitsbereich“ am Arbeitsposten, „zählt beim Tragen wie zwei“ für Kräftiger Bau, Arbeits-XP von Ausdauer/Fähigkeit an die neue Kurve angleichen.

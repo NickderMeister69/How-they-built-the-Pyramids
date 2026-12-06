@@ -74,6 +74,8 @@ func _refresh() -> void:
 	_body.add_child(cols)
 	for key in MachineSim.UPGRADES[o.type]:
 		cols.add_child(_column(o, key))
+	if o.type == "arbeitsposten":
+		_area_row(o)
 	# Crew [V „CREW 2/2 · +138 % · up to 4 mit einer Verbesserung“]
 	var seat_lv := MachineSim.upgrade_levels(o.type, "crew")
 	if seat_lv.is_empty():
@@ -171,6 +173,30 @@ func _column(o: Dictionary, key: String) -> Control:
 	bc.add_child(b)
 	vb.add_child(bc)
 	return pc
+
+## Regler „Arbeitsbereich“ [V]: wie weit die Shabti dieses Postens höchstens gehen (4 m bis Radius).
+func _area_row(o: Dictionary) -> void:
+	var mx := float(MachineSim.level_value_of("arbeitsposten", o, "radius"))
+	var lbl := Ui.label("", 16)
+	var show := func(v: float): lbl.text = "Arbeitsbereich: %d m von %d m" % [int(v), int(mx)]
+	show.call(ShabtiSim.post_range(o))
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(lbl)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(Ui.label("%d m" % int(Cfg.POST_AREA_MIN), 14))
+	var sl := HSlider.new()
+	sl.custom_minimum_size = Vector2(440, 24)
+	sl.min_value = Cfg.POST_AREA_MIN
+	sl.max_value = mx
+	sl.step = 1
+	sl.value = ShabtiSim.post_range(o)
+	sl.value_changed.connect(func(v):
+		show.call(v)
+		world.req_post_area.rpc_id(1, oid, float(v)))
+	row.add_child(sl)
+	row.add_child(Ui.label("%d m" % int(mx), 14))
+	_body.add_child(row)
 
 func _center(l: Label) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

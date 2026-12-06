@@ -640,7 +640,16 @@ func move_mult(pname: String) -> float:
 		m *= Cfg.HORN_WALK_MULT
 	if shoes:
 		m *= Cfg.SHOES_WALK_MULT
+	m *= maxf(Cfg.CARRY_SHABTI_MIN, 1.0 - Cfg.CARRY_SHABTI_SLOW * arms_weight(pname))
 	return m * HerdSim.walk_mult(self, pname)
+
+## Gewicht der getragenen Shabti: jeder zählt 1, Kräftiger Bau zählt 2 [V].
+func arms_weight(pname: String) -> float:
+	var w := 0.0
+	for sid in ensure_player(pname).get("carried", []):
+		if shabti.has(int(sid)):
+			w += Cfg.TRAIT_HEAVY_ARMS if ShabtiSim.has_trait(shabti[int(sid)], "schwerer_bau") else 1.0
+	return w
 
 func xp_mult() -> int:
 	return int(Cfg.TEAM_UPGRADES.bronzehanteln.vals[team_lvl("bronzehanteln")])

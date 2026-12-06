@@ -157,6 +157,7 @@ func _initialize() -> void:
 	_shabti_tests()
 	_video_0952_tests()
 	_video_0953_tests()
+	_v0954_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -2694,6 +2695,42 @@ func _video_0953_tests() -> void:
 	ws.shabti[sid].job = hk
 	var out := PowerSim.source_output(ws, hk)
 	check(is_equal_approx(float(out[0]), 8.8) and is_equal_approx(float(out[1]), 70.4), "Handkurbel mit Kräftigem Bau: 8,8 U/min, 70,4 Belastung (%s)" % str(out))
+
+## 0.9.54: Regler Arbeitsbereich, Kräftiger Bau wiegt wie zwei, Arbeits-XP nach der Shabti-Kurve.
+func _v0954_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Bereich54")
+	var pid := ws.add_object("arbeitsposten", Vector3(0, 0, 40), 0.0)
+	var p: Dictionary = ws.objects[pid]
+	var near := ws.add_object("crate", Vector3(8, 0, 40), 0.0)
+	var all := func(_c): return true
+	check(is_equal_approx(ShabtiSim.post_range(p), 14.0), "Ohne Regler gilt der volle Radius (14 m)")
+	p.area = 6.0
+	check(is_equal_approx(ShabtiSim.post_range(p), 6.0) and ShabtiSim._nearest(ws, p.pos, p, ShabtiSim.STORES, all) == -1, "Arbeitsbereich 6 m: Kiste in 8 m außer Reichweite")
+	p.area = 1.0
+	check(is_equal_approx(ShabtiSim.post_range(p), Cfg.POST_AREA_MIN), "Arbeitsbereich nie unter 4 m [V]")
+	p.area = 30.0
+	check(is_equal_approx(ShabtiSim.post_range(p), 14.0) and ShabtiSim._nearest(ws, p.pos, p, ShabtiSim.STORES, all) == near, "Arbeitsbereich nie über den gekauften Radius")
+	# Kräftiger Bau zählt in den Armen wie zwei [V v2 0:10:30]
+	ws.offers = [{"name": "A", "tier": 1, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": [], "price": 10},
+		{"name": "B", "tier": 1, "str": 3, "spd": 3, "sta": 3, "skl": 3, "traits": ["schwerer_bau"], "price": 10}]
+	var m0 := ws.move_mult("Nick")
+	var a := ShabtiSim.buy(ws, 0, Vector3.ZERO)
+	var b := ShabtiSim.buy(ws, 1, Vector3.ZERO)
+	(ws.ensure_player("Nick").carried as Array).append(a)
+	check(is_equal_approx(ws.arms_weight("Nick"), 1.0) and is_equal_approx(ws.move_mult("Nick"), m0 * 0.95), "Ein Shabti in den Armen: 5 % langsamer [A]")
+	(ws.ensure_player("Nick").carried as Array).append(b)
+	check(is_equal_approx(ws.arms_weight("Nick"), 3.0) and is_equal_approx(ws.move_mult("Nick"), m0 * 0.85), "Kräftiger Bau zählt wie zwei [V]")
+	for i in 20:
+		(ws.ensure_player("Nick").carried as Array).append(b)
+	check(is_equal_approx(ws.move_mult("Nick"), m0 * Cfg.CARRY_SHABTI_MIN), "Nie langsamer als halbes Tempo [A]")
+	# Arbeits-XP: Wert 5 braucht 218 XP = 55 Arbeitsschritte zu 4 XP
+	var sh := {"name": "T", "skl": 5, "sta": 6, "traits": [], "wxp": 0}
+	for i in 54:
+		ShabtiSim.work_done(ws, sh, [], 0)
+	check(int(sh.skl) == 5 and ShabtiSim.work_xp(sh) == 216, "Nach 54 Schritten noch Fähigkeit 5 (216/218 XP)")
+	ShabtiSim.work_done(ws, sh, [], 0)
+	check(int(sh.skl) == 6 and int(sh.wxp) == 0, "Schritt 55: Fähigkeit 6 – gleiche Kurve wie im Profil [V]")
 
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:

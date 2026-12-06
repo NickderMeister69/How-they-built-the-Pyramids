@@ -242,6 +242,8 @@ func _stats_grid(sh: Dictionary, show_xp: bool) -> GridContainer:
 		var txt := "%d  %s" % [val, "■".repeat(mini(val, 12))]
 		if show_xp and r[1] in ["str", "spd"] and int(sh.get("xp", 0)) > 0:
 			txt += "  (%d / %d XP)" % [int(sh.xp) / 10, Cfg.shabti_xp_need(val)]
+		elif show_xp and r[1] == ShabtiSim.work_stat(sh) and int(sh.get("wxp", 0)) > 0:
+			txt += "  (%d / %d XP)" % [ShabtiSim.work_xp(sh), Cfg.shabti_xp_need(val)]
 		g.add_child(Ui.label(txt, 15, Color(0.98, 0.85, 0.55)))
 	return g
 

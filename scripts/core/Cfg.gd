@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.53"
+const GAME_VERSION := "0.9.54"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 64   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 65   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -462,7 +462,7 @@ const PLANS := {
 		"short": "Ein Schiebewagen für 30 Ziegel – mit F mehr.", "desc": "E schiebt den Wagen. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Wagen auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Wagen."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 250, "step": 0, "mult": 1.2, "unlock": 400,   # [V v5 0:23:36 250, v3 0:16:08 300 bei 1]
 		"short": "Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide.",
-		"desc": "Setz bis zu 4 Shabti an den Posten. E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
+		"desc": "Setz Shabti an den Posten (2 Plätze, mit Upgrades bis zu 5). E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
 	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 0, "mult": 1.1, "unlock": 0, "grid": true,
 		"short": "Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein.", "desc": "Linksklick legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
 	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 300, "step": 0, "mult": 1.4, "unlock": 1000, "grid": true,   # [V v3 0:16:08 und vG 0:43:00 300 bei 0, v5 420 bei 1] → ×1,4 [B]
@@ -716,6 +716,7 @@ const POST_SEATS := [2, 3, 4, 5]                    # [V 2 → 3, A Rest]
 const POST_SEAT_COST := [250, 600, 1500]            # [V 250, A]
 const POST_RADIUS := [14.0, 18.0, 22.0]             # [V 14 → 18 m, A Rest]
 const POST_RADIUS_COST := [300, 900]                # [V 300, A]
+const POST_AREA_MIN := 4.0                          # [V] Regler „Arbeitsbereich“ ab 4 m bis zum gekauften Radius
 const SHABTI_PLACE_INTERVAL := 0.8                  # [A] Sekunden pro Ziegel
 const SHABTI_SCOOP_TIME := 1.2                      # [A]
 # Shabti-Eigenschaften [V Wirkung laut Profiltext, REFERENZ_VIDEOS „Shabti-Eigenschaften“]
@@ -912,12 +913,16 @@ const TIEGEL_BELLOWS_HEAT_RATE := 0.10         # [A] je Sekunde × Luftzug (0.9.
 const TIEGEL_BIN_BASE := 10                    # [V „40 to gild“ bei ×4]
 const TIEGEL_CREW_TEMPO := 0.6                 # [V +127 % Mannschaft → ×1,76 Tempo]                     # s, solange gilt ein Kurbel-Impuls
 const BELT_KINDS := ["schilfband", "rampe", "splitter", "merger", "sortierer", "rollsteig"]
-const SHABTI_WORK_XP := 12                          # [A] Arbeitsschritte je Ausdauer/Fähigkeit-Punkt (×Stufe)
+const SHABTI_WORK_XP := 4                           # [A] XP je Arbeitsschritt für Ausdauer/Fähigkeit; Schwelle = shabti_xp_need (0.9.54, vorher 12 Schritte × Wert)
+## Shabti in den Armen [V REFERENZ „Heavy-Boned zählt in den Armen als zwei (bremst wie zwei)“ v2 0:10:30]; Bremse je Shabti [A]
+const CARRY_SHABTI_SLOW := 0.05                     # [A] je getragenem Shabti 5 % langsamer
+const CARRY_SHABTI_MIN := 0.5                       # [A] nie langsamer als halbes Tempo
+const TRAIT_HEAVY_ARMS := 2.0                       # [V] Kräftiger Bau zählt wie zwei
 const SHABTI_NAMES := ["Kha", "Iti", "Tamit", "Webkhet", "Ahmose", "Nefer", "Meritaten", "Sennefer", "Hapu", "Ipi",
 	"Bener", "Djehuti", "Khui", "Nakht", "Merit", "Paser", "Teti", "Sitre", "Henut", "Rumathra", "Kawab", "Hesy", "Neferu", "Satamun"]
 ## Eigenschaften nach Video [V REFERENZ_VIDEOS „Shabti-Eigenschaften“], eigene Namen und Texte (NAMENSLISTE).
 ## "opp": schließt sich mit dieser Eigenschaft aus. Nicht übernommen, weil das Spiel die Mechanik nicht hat:
-## Wurfmaschinen-Tempo, Gewicht in den Armen, Scheu vor Wurfmaschinen (siehe DEVELOPMENT_STATUS).
+## Wurfmaschinen-Tempo, Federgewicht (halb so schwer in den Armen), Scheu vor Wurfmaschinen (siehe DEVELOPMENT_STATUS).
 const SHABTI_TRAITS := {
 	"feine_haende": {"name": "Zartgefühl", "good": true, "desc": "Poliert, mahlt, schürt und pustet 25 % besser"},
 	"vorsaenger": {"name": "Taktgeber", "good": true, "opp": "noergler", "desc": "Jeder andere Shabti am selben Arbeitsplatz arbeitet 10 % besser"},
@@ -938,7 +943,7 @@ const SHABTI_TRAITS := {
 	"wasserscheu": {"name": "Wasserscheu", "good": false, "desc": "Arbeitet an Strömungsrad, Schlammschöpfrad, Waschpfanne und Schüttelsieb 40 % schlechter und trägt ein Viertel weniger Lehm"},   # [V vG 0:34:36, Lehm-Menge A] (0.9.29)
 	"kurze_beine": {"name": "Trippelschritt", "good": false, "opp": "flinke_fuesse", "desc": "Läuft 25 % langsamer, treibt Treträder und Strömungsrad 15 % schwächer an"},   # [V vG 1:32:03] (0.9.46)
 	"schwindelkopf": {"name": "Schwindelkopf", "good": false, "desc": "Arbeitet nicht oberhalb der 3. Pyramidenschicht"},
-	"schwerer_bau": {"name": "Kräftiger Bau", "good": true, "desc": "Treibt Handkurbeln an und schleift am Schleifrad 10 % kräftiger"},   # [V vG 1:14:55, Name und Text eigen] (0.9.53)   # Name [V v3 0:30:08, v5 0:30:42], Wirkung [A Webquelle] (0.9.49)
+	"schwerer_bau": {"name": "Kräftiger Bau", "good": true, "desc": "Treibt Handkurbeln an und schleift am Schleifrad 10 % kräftiger; wiegt in den Armen wie zwei"},   # [V vG 1:14:55, Name und Text eigen] (0.9.53)   # Name [V v3 0:30:08, v5 0:30:42], Wirkung [A Webquelle] (0.9.49)
 	# Spezialgebiete [A, Spielerwunsch 0.8.6]: jedes Marktangebot kann eine Sache besonders gut
 	"lehmgraeber": {"name": "Lehmgräber", "good": true, "spec": true, "desc": "Schöpft Lehm und Ton 100 % schneller und läuft dabei 30 % flinker"},
 	"krugtraeger": {"name": "Krugträger", "good": true, "spec": true, "desc": "Trägt 50 % mehr Lehm pro Gang"},
