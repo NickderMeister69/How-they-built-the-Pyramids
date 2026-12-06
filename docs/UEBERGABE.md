@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.58)
+- 0.9.58: Drehzahlräder stufenlos (Raster 0,25), Basar: Talgachsen II 1.500, Greifzange II 100, Amphore III 16 kg ab 5.002 [V v5]. Logik 901/901, Netzwerk 226/226, EXE 226/226 (gebündelt 0.9.56–0.9.58).
+- **Nächster Schritt:** nicht durchgesehen: v5 0:00–1:12 (Bögen 1–7), vG ab 1:11, v2/v3/vI für restliche Upgrade-Stufen; Preise der Drehzahlräder-Stufen 2/3 offen. Nächster gebündelter Testlauf nach 3–4 Aufgaben.
+
 ## Stand (06.12.2026 – 0.9.57)
 - 0.9.57: Standventilator-Upgrades (Fächerkraft, Windreichweite) [V v5 2:47], Tontrichter 40 → 80 kg für 900 [V]. Logik 897/897. Netzwerk/EXE seit 0.9.56 nicht gelaufen (0.9.56 Netzwerk 226/226) – beim nächsten gebündelten Lauf: nettest, build, exetest.
 - **Nächster Schritt:** noch nicht ausgelesen: v5 Drehzahlräder 1:30–1:33, Ziegelbasar 1:13:50 und 2:36:23, Nilhändler 2:28:34; nicht durchgesehen: v5 0:00–1:12 (Bögen 1–7), vG ab 1:11, v2/v3/vI. Hinweis des Agenten: Bogen-Zeitstempel weichen 1–6 s ab, Fenster mit Mini-Bogen (Step 1) suchen.

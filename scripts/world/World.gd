@@ -1652,14 +1652,12 @@ func req_gear_ratio(k: int, ratio: float) -> void:
 	if name_of(s) == "" or not _near(s, BeltSim.tile_center(state, k), 10.0):
 		return
 	var t: Dictionary = state.shafts[k]
-	var allowed: Array = Cfg.GEAR_RATIOS[int(t.get("st", 0))]
-	for r in allowed:
-		if absf(float(r) - ratio) < 0.001:
-			t.r = float(r)
-			ev_shaft.rpc(k, t)
-			ev_sfx.rpc("gear", BeltSim.tile_center(state, k))
-			_power_t = 1.0
-			return
+	if is_nan(ratio) or ratio <= 0.0:
+		return
+	t.r = PowerSim.gear_clamp(int(t.get("st", 0)), ratio)
+	ev_shaft.rpc(k, t)
+	ev_sfx.rpc("gear", BeltSim.tile_center(state, k))
+	_power_t = 1.0
 
 @rpc("any_peer", "call_local", "reliable")
 func req_gear_upgrade(k: int) -> void:

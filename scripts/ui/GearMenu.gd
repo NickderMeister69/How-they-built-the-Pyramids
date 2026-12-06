@@ -56,15 +56,12 @@ func _refresh() -> void:
 	row.add_child(Ui.label(PowerSim.ratio_text(float(ratios[0])), 16))
 	var sl := HSlider.new()
 	sl.custom_minimum_size = Vector2(440, 24)
-	sl.min_value = 0
-	sl.max_value = ratios.size() - 1
-	sl.step = 1
-	var idx := 0
-	for i in ratios.size():
-		if absf(float(ratios[i]) - r) < 0.001:
-			idx = i
-	sl.value = idx
-	sl.value_changed.connect(func(v): world.req_gear_ratio.rpc_id(1, key, float(ratios[int(v)])))
+	# stufenlos im Raster 0,25 [V v5 1:30:10 „×1.75“]
+	sl.min_value = PowerSim.gear_s(float(ratios[0]))
+	sl.max_value = PowerSim.gear_s(float(ratios[-1]))
+	sl.step = 0.25
+	sl.value = PowerSim.gear_s(r)
+	sl.value_changed.connect(func(v): world.req_gear_ratio.rpc_id(1, key, PowerSim.gear_r(float(v))))
 	row.add_child(sl)
 	row.add_child(Ui.label(PowerSim.ratio_text(float(ratios[-1])), 16))
 	_body.add_child(row)

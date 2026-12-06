@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.57"
+const GAME_VERSION := "0.9.58"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 68   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 69   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -166,8 +166,8 @@ const POLISH_MAX_RATE := 0.4        # [A] Fortschritt pro Sekunde: Schreiberbank
 
 ## Lehmschale/Amphore je Stufe: Kapazität g, Schöpfmenge g, Intervall s. [V] Stufe 2: 8 kg, 600 g / 0,14 s
 const BOWL_LEVELS := [
-	[1000, 150, 0.25], [3000, 375, 0.15], [8000, 600, 0.14], [12000, 800, 0.12],   # Stufe 1: 3 kg, 375 g / 0,15 s [V vG 0:07:12]
-	[16000, 1000, 0.1], [24000, 1300, 0.1], [32000, 1600, 0.1]]
+	[1000, 150, 0.25], [3000, 375, 0.15], [8000, 600, 0.14], [16000, 900, 0.13],   # Stufe 1: 3 kg, 375 g / 0,15 s [V vG 0:07:12]; Stufe 3: 16 kg, 900 g / 0,13 s [V v5 1:13:43]
+	[24000, 1100, 0.12], [32000, 1300, 0.11], [40000, 1600, 0.1]]   # [A]
 
 # --- Spieler ------------------------------------------------------------
 const INTERACT_REACH := 4.0
@@ -673,7 +673,7 @@ const TEAM_UPGRADES := {
 		"text": "Formen trocknen um %s %% schneller.", "vals": [0, 20, 40, 60, 80, 100]},
 	"shabti_zauber": {"name": "Belebungsformel", "max": 3, "costs": [600, 1800, 5000],
 		"text": "Shabti: +%s %% Tempo und Traglast.", "vals": [0, 25, 50, 75]},
-	"geschmierte_rollen": {"name": "Talgachsen", "max": 3, "costs": [400, 1200, 3600],
+	"geschmierte_rollen": {"name": "Talgachsen", "max": 3, "costs": [400, 1500, 3600],   # [V I 400, II 1.500 für 50 % (v5 1:13:43), III 75 % MAXIMUM (v5 2:36:12); Preis III A]
 		"text": "Förderbänder: +%s %% Tempo.", "vals": [0, 25, 50, 75]},
 	"weite_reichweite": {"name": "Wurfarm", "max": 4, "costs": [300, 1200, 2000, 5000],   # [V vT 1:00:38 Stufe II 1.200 für 15 m]
 		"text": "Wurfweite für Ziegel: %s m · Setzweite +1,5 m.", "vals": [9, 12, 15, 18, 21]},
@@ -681,9 +681,9 @@ const TEAM_UPGRADES := {
 const PERSONAL_UPGRADES := {
 	"handfaecher": {"name": "Palmwedel", "max": 2, "costs": [15, 150],
 		"text": "Rechte Maustaste: Formen vor dir trocknen beim Fächeln %s-mal so schnell.", "vals": [0, 2.5, 4]},
-	"amphore": {"name": "Amphore", "max": 6, "costs": [35, 250, 900, 2500, 6000, 15000],   # [V vG 0:07:12 Stufe I 35 (3 kg), vT 250]
-		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 12, 16, 24, 32]},
-	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 200, 450, 3000], "unlocks": [0, 0, 0, 7211],   # [V vS 0:35:24 Stufe IV gesperrt bis 7.211; V vS 0:35:15 Stufe III 450]
+	"amphore": {"name": "Amphore", "max": 6, "costs": [35, 250, 900, 2500, 6000, 15000], "unlocks": [0, 0, 5002],   # [V vG 0:07:12 Stufe I 35 (3 kg), vT 250; v5 1:13:43 Stufe III 16 kg, frei ab 5.002; Preis III und Rest A]
+		"text": "Fasst %s kg Ton.", "vals": [1, 3, 8, 16, 24, 32, 40]},
+	"lange_arme": {"name": "Greifzange", "max": 4, "costs": [25, 100, 450, 3000], "unlocks": [0, 0, 0, 7211],   # [V v5 2:36:12 Stufe II 100 für 15 m]   # [V vS 0:35:24 Stufe IV gesperrt bis 7.211; V vS 0:35:15 Stufe III 450]
 		"text": "Setzweite für Ziegel: %s m.", "vals": [6, 10, 15, 22, 30]},   # [V Stufe I 10 m, vS 0:35:15 Stufe III 22 m, vT 1:00:38 Stufe IV 30 m; II A]
 	"zus_haende": {"name": "Doppelgriff", "max": 4, "costs": [300, 1200, 4000, 45000], "unlocks": [120, 0, 0, 0],   # [V vT 1:00:38 Stufe IV 45.000; vG 0:07:12 frei ab 120 Ziegeln]
 		"text": "%s Ziegel pro Klick (nur aus deinem eigenen Stapel).", "vals": [1, 2, 3, 4, 5]},

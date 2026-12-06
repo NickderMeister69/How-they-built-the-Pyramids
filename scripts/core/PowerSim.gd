@@ -487,6 +487,19 @@ static func _n(v) -> String:
 	var one := snappedf(f, 0.1)
 	return str(one if absf(f - one) < 0.005 else snappedf(f, 0.01)).replace(".", ",")   # ×1,08 bleibt ×1,08
 
+## Stufenloser Regler der Drehzahlräder [V v5 1:30:10 „Auf ×1.75 gesetzt“]: Reglerwert s ≥ 0 → ×(1+s), s < 0 → ÷(1−s), Raster 0,25 [A].
+static func gear_r(s: float) -> float:
+	s = snappedf(s, 0.25)
+	return 1.0 + s if s >= 0.0 else 1.0 / (1.0 - s)
+
+static func gear_s(r: float) -> float:
+	return r - 1.0 if r >= 1.0 else 1.0 - 1.0 / r
+
+## Erlaubte Übersetzung für Stufe st (auf das Raster gerundet und auf die Grenzen der Stufe begrenzt).
+static func gear_clamp(st: int, r: float) -> float:
+	var lim: Array = Cfg.GEAR_RATIOS[st]
+	return gear_r(clampf(gear_s(r), gear_s(float(lim[0])), gear_s(float(lim[-1]))))
+
 static func ratio_text(r: float) -> String:
 	if r >= 1.0:
 		return "×%s" % _n(r)

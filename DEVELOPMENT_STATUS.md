@@ -2,7 +2,14 @@
 
 **Version 0.9.55 · 06.12.2026 · Arbeitsposten-Upgrades 2/3/4/6 Plätze und 14/18/24 m, Tontrichter-Upgrades nach Video**
 
-## Neu in 0.9.57 (Logik getestet)
+## Neu in 0.9.58 (getestet)
+- Videoauswertung `build/video_frames/0958/BERICHT_0958.md` (v5 Drehzahlräder, Basar, Nilhändler).
+- **Drehzahlräder stufenlos** [V v5 1:30:10 „Auf ×1.75 gesetzt“, „8 → 14 U/min · 128 → 73 Belastung“]: Regler im Raster 0,25 [A] innerhalb der Grenzen der Stufe (÷2…×3, ÷4…×5, ÷8…×8). Server rundet und begrenzt (`PowerSim.gear_clamp`).
+- **Basar** [V v5 1:13:43, 2:36:12]: Talgachsen II 1.500 (vorher 1.200 A); Greifzange II 100 für 15 m (vorher 200 A); Amphore Stufe III 16 kg, 900 g alle 0,13 s, frei ab 5.002 Ziegeln (vorher 12 kg A), höhere Stufen 24/32/40 kg [A].
+- Nilhändler-Karten bei v5 2:28:34 stimmen mit der Referenz.
+- Protokoll 69, SAVE_VERSION 11. Logik 901/901, Netzwerk 226/226 (Hash 49379676, fails=0), EXE 226/226 (Hash 1865633318, fails=0) – gilt gebündelt für 0.9.56–0.9.58.
+
+## Neu in 0.9.57 (getestet mit 0.9.58)
 - Videoauswertung `build/video_frames/0957/BERICHT_0957.md` (vS 0:31–0:51, vG 0:10–1:11, v5 1:12–3:06 grob).
 - **Standventilator-Upgrades** [V v5 2:47:25–32 „LEVEL 3/7“]: Fächerkraft +100/+150/+200 % für 60/250 [V], Stufe 4 +250 % für 800 [A]; Windreichweite 4,5/5/5,5/6,5 m für 100 [A]/200/800 [V]. Trockenbonus, Kegel, Kegelanzeige und Tooltip nutzen die Stufe; F öffnet das Upgrade-Fenster.
 - **Tontrichter-Kapazität** 40 → 80 kg für 900 [V v5 1:43:29]; Stufe 4 120 kg für 2.500 [A].

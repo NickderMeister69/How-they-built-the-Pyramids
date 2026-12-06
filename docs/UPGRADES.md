@@ -37,7 +37,7 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 400 | Förderbänder: +25 % Tempo. |
-| II | 1.200 | Förderbänder: +50 % Tempo. |
+| II | 1.500 | Förderbänder: +50 % Tempo. |
 | III | 3.600 | Förderbänder: +75 % Tempo. |
 
 ### Wurfarm
@@ -67,10 +67,10 @@ Ohne Upgrade: Fasst 1 kg Ton.
 |---|---|---|
 | I | 35 | Fasst 3 kg Ton. |
 | II | 250 | Fasst 8 kg Ton. |
-| III | 900 | Fasst 12 kg Ton. |
-| IV | 2.500 | Fasst 16 kg Ton. |
-| V | 6.000 | Fasst 24 kg Ton. |
-| VI | 15.000 | Fasst 32 kg Ton. |
+| III | 900 | Fasst 16 kg Ton. |
+| IV | 2.500 | Fasst 24 kg Ton. |
+| V | 6.000 | Fasst 32 kg Ton. |
+| VI | 15.000 | Fasst 40 kg Ton. |
 
 ### Greifzange
 Ohne Upgrade: Setzweite für Ziegel: 6 m.
@@ -78,7 +78,7 @@ Ohne Upgrade: Setzweite für Ziegel: 6 m.
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 25 | Setzweite für Ziegel: 10 m. |
-| II | 200 | Setzweite für Ziegel: 15 m. |
+| II | 100 | Setzweite für Ziegel: 15 m. |
 | III | 450 | Setzweite für Ziegel: 22 m. |
 | IV | 3.000 | Setzweite für Ziegel: 30 m. |
 
@@ -92,4 +92,4 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.57 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.58 (`tools\docs.ps1`). Nicht von Hand ändern.

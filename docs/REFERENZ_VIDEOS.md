@@ -536,4 +536,9 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 - Standventilator, Upgrade-Fenster [V v5 2:47:28/32, Kopf „LEVEL 3/7“, je Wert LEVEL x/4]: Fächerkraft +100 → +150 % für 60, +150 → +200 % für 250; Windreichweite 5,5 → 6,5 m für 800 (LEVEL 3/4). Tooltip „Brise +100 % · 5 m · 5 Formen“ [V v5 2:47:25] → Reichweite Stufe 2 = 5 m; Grundreichweite 4,5 m [V v5 0:16:04].
 - Tontrichter LEVEL 3/9: Kapazität 40 → 80 kg für 900 (LEVEL 2/4) [V v5 1:43:29].
 - Arbeitsposten: Regler „Work range“ 4–14 m, Job-Texte Bauen/Schleppen 14 m, Schlammen 6 m; Baupreis 300 in der Leiste [V vG 1:00:36, 1:01:04, v5 1:25:28].
+
+## Videoauswertung 0.9.58 (06.12.2026, Bericht `build/video_frames/0958/BERICHT_0958.md`)
+- Drehzahlräder [V v5 1:30:00–1:33:20]: Regler stufenlos ÷2 … ×3 auf Stufe 1/3, „VERBESSERN · 250“, „×5 mit einer Verbesserung“; „Auf ×1.75 gesetzt“: 8 → 14 U/min, 128 → 73 Belastung; ×3: 8 → 24 U/min, 128 → 42.
+- Ziegelbasar [V v5 1:13:43, 2:36:12]: Geschmierte Rollen II (50 %) 1.500, III 75 % MAXIMUM; Lange Arme II 15 m für 100; Tonfass LEVEL 2/6 „Trag 16 kg Ton, schöpf 900 g alle 0,13 s“, freigeschaltet bei 5.002 Ziegeln.
+- Nilhändler Tiye [V v5 2:28:34]: Karten wie bekannt (Handschuhe, Almanach, Obelisk), Abfahrt 3:42.
 - Nicht gefunden: Formen auf Bändern (v2 komplett, vS 0:00–0:31 und 0:51–1:24, vG 1:22–2:19, v5 2:56–3:21), Stufe 2+ von Druckerpresse, Polierrad, Tonschöpfer, Schlammrad 3–5, Goldtiegel, Siebschale; Ton pro Wurf, Wurftakt und zweiter Shabti am Tonschöpfer.

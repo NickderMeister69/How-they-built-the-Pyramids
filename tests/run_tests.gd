@@ -160,6 +160,7 @@ func _initialize() -> void:
 	_v0954_tests()
 	_v0955_tests()
 	_v0957_tests()
+	_v0958_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -2764,6 +2765,17 @@ func _v0957_tests() -> void:
 	f.up.power = 2
 	f.up.range = 2
 	check(is_equal_approx(ws.fan_rate_at(Vector3(0, 0, 42)), 3.0) and is_equal_approx(ws.fan_rate_at(at5), 3.0), "Stufe 3/3: +200 %, 5,5 m erreicht die Form [V]")
+
+## 0.9.58: Drehzahlräder stufenlos [V v5 1:30:10], Basarwerte [V v5 1:13:43, 2:36:12].
+func _v0958_tests() -> void:
+	check(is_equal_approx(PowerSim.gear_clamp(0, 1.75), 1.75) and is_equal_approx(PowerSim.gear_clamp(0, 9.0), 3.0) and is_equal_approx(PowerSim.gear_clamp(0, 0.1), 0.5),
+		"Drehzahlräder Stufe 1: ×1,75 erlaubt, Grenzen ÷2 … ×3 [V]")
+	check(is_equal_approx(PowerSim.gear_clamp(0, 1.8), 1.75) and is_equal_approx(PowerSim.gear_clamp(1, 1.0 / 3.0), 1.0 / 3.0) and is_equal_approx(PowerSim.gear_clamp(1, 5.0), 5.0),
+		"Raster 0,25; Stufe 2 bis ÷4 … ×5")
+	check(Cfg.TEAM_UPGRADES.geschmierte_rollen.costs[1] == 1500 and Cfg.PERSONAL_UPGRADES.lange_arme.costs[1] == 100 and Cfg.PERSONAL_UPGRADES.lange_arme.vals[2] == 15,
+		"Basar: Talgachsen II 1.500, Greifzange II 100 für 15 m [V]")
+	check(Cfg.PERSONAL_UPGRADES.amphore.vals[3] == 16 and int(Cfg.BOWL_LEVELS[3][1]) == 900 and is_equal_approx(float(Cfg.BOWL_LEVELS[3][2]), 0.13)
+		and Cfg.upgrade_unlock(Cfg.PERSONAL_UPGRADES.amphore, 2) == 5002, "Amphore Stufe III: 16 kg, 900 g alle 0,13 s, frei ab 5.002 Ziegeln [V]")
 
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:
