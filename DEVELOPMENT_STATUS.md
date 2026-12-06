@@ -1,10 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.78 · 07.12.2026 · Sänfte klettert die Pyramide hinauf**
+**Version 0.9.79 · 07.12.2026 · Klettern wie im Original**
 
 ## Neu in 0.9.76 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
 - Kein Shabti-Name kommt doppelt vor (Wunsch Nick): `ShabtiSim.unique_name` (Markt-Angebote nehmen nur freie Namen), `dedupe` (bei Kauf und Umbenennen bekommt ein vergebener Name „II“, „III“ … bis „X“, danach Zahlen), `dedupe_all` (beim Laden alter Spielstände werden Doppelte durchnummeriert, der erste behält den Namen; kein SAVE_VERSION-Wechsel). Namen bleiben ägyptisch in lateinischer Schrift. NET_PROTOCOL 86.
 - Logik 1005/1005 (4 neue Prüfungen in `_names0976_tests()`). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80).
+
+## Neu in 0.9.79 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
+- **Klettern wie im Original** (Wunsch Nick): Läuft man gegen eine Stufe und liegt oben eine Kante in Reichweite (bis 2,8 m), schwingt sich die Figur in 0,6 s hinauf – erst schnell über die Kante (0,2 s), die Kamera nickt dabei nach unten, dann 0,8 m nach vorn aufsetzen; Hände bleiben in Ruhe, Eingaben solange aus [B v2 1:03:08–1:03:10, ein Fall]. Vorher schob es einen gleichmäßig mit 2,6 m/s hoch; das bleibt als Rückfall für Wände ohne erreichbare Kante. Werte `Cfg.MANTLE_*` (Dauer/Hub [B], Nicken 0,35 rad, Aufsetzen 0,8 m, Höchstkante 2,8 m [A]), `Cfg.mantle_offset`, `Player._ledge_top`. Gilt auch in der Sänfte.
+- Logik 1013/1013 (5 neue Prüfungen in `_mantle0979_tests()`). Screenshot-Ablauf `--demo 5100 --climb 8` zu Fuß: je Stufe 0,6 s, 2,5 / 5,0 / 7,5 m erreicht; Bild mitten im Aufschwingen angesehen. Nicht von Hand gespielt. NET_PROTOCOL 89.
 
 ## Neu in 0.9.78 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
 - Die Prunksänfte klettert jetzt die Pyramidenstufen hinauf (Player.gd: Klettersperre in der Sänfte entfernt). Die vier Träger stehen auf der Pyramide jeweils auf der Stufe unter ihrem Platz (ShabtiSim.litter_bearer_pos, Anzeige in WorldObjectView._follow_rider). Klettern der Sänfte im Original nicht belegt [A]. Prüfung: Logik 1008/1008 (_litter0978_tests, 2 Prüfungen); Screenshot-Ablauf `--litter 1 --ride 1 --climb 8 --demo 5100 --tp 1` meldet „LITTER_CLIMB start_y=0.00 end_y=5.00“ (zwei Stufen hoch), Bild build/shots/saenfte0978.png angesehen. Nicht von Hand mit Tastatur gefahren.

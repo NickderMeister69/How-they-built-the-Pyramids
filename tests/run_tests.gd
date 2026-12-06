@@ -212,6 +212,7 @@ func _initialize() -> void:
 	_anim0973_tests()
 	_names0976_tests()
 	_litter0978_tests()
+	_mantle0979_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
 	_ghost0924_tests()
@@ -710,6 +711,18 @@ func _trader0917_tests() -> void:
 ## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
 ## 0.9.72: berechnete Hintergrundmusik (MusicGen) – gleiche Melodie bei gleichem Startwert, nur Töne der Tonleiter,
 ## Schluss auf dem Grundton, Pegel und nahtloser Loop. Kurzer Loop (2 Takte), damit der Test schnell bleibt.
+func _mantle0979_tests() -> void:
+	var h := Cfg.BRICK
+	var rise_u := Cfg.MANTLE_RISE / Cfg.MANTLE_TIME
+	var m0 := Cfg.mantle_offset(0.0, h)
+	var mr := Cfg.mantle_offset(rise_u, h)
+	var m1 := Cfg.mantle_offset(1.0, h)
+	check(m0 == Vector3.ZERO and mr.y > h and is_equal_approx(mr.z, 0.0), "Klettern 0.9.79: erst senkrecht hoch über die Kante (in %.2f s), ohne nach vorn zu rutschen" % Cfg.MANTLE_RISE)
+	check(Cfg.mantle_offset(rise_u * 0.5, h).y > h * 0.7, "Klettern 0.9.79: schnellt hoch (zur halben Hubzeit schon > 70 %)")
+	check(is_equal_approx(m1.y, h) and is_equal_approx(m1.z, Cfg.MANTLE_FWD) and is_equal_approx(m1.x, 0.0), "Klettern 0.9.79: endet auf der Fläche, nach vorn gesetzt, Blick wieder gerade")
+	check(absf(mr.x - Cfg.MANTLE_DIP) < 0.001 and Cfg.mantle_offset(0.75, h).x > 0.0, "Klettern 0.9.79: Kamera nickt beim Hochschnellen nach unten und richtet sich wieder auf")
+	check(Cfg.MANTLE_TIME >= 0.5 and Cfg.MANTLE_TIME <= 0.7 and Cfg.MANTLE_MAX >= Cfg.BRICK, "Klettern 0.9.79: Dauer ≈ 0,6 s [B v2 1:03:09], eine ganze Stufe erreichbar")
+
 func _litter0978_tests() -> void:
 	var ws := WorldState.new()
 	var half := ws.layout.base_side * Cfg.BRICK * 0.5

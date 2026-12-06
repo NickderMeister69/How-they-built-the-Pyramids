@@ -128,6 +128,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_tool(TOOL_WHIP)
 
 var _riding := false        # sitzt in einer Sänfte (für Pose und Aussteigen)
+var _mantle := {}           # 0.9.79: laufendes Aufschwingen {a, top, fwd, t, dur}
+
+## Oberkante einer Stufe vor der Figur in Richtung dir (Welt-y), NAN wenn keine Kante in Reichweite (zu hoch oder Wand ohne Oberseite).
+func _ledge_top(dir: Vector3) -> float:
+	var from := global_position + Vector3(0, Cfg.MANTLE_MAX + 0.3, 0) + dir.normalized() * 0.7
+	var q := PhysicsRayQueryParameters3D.create(from, from - Vector3(0, Cfg.MANTLE_MAX + 0.3, 0), collision_mask)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return NAN
+	var h: float = (hit.position as Vector3).y - global_position.y
+	if h < 0.3 or h > Cfg.MANTLE_MAX or (hit.normal as Vector3).y < 0.7:
+		return NAN
+	return (hit.position as Vector3).y
 
 func _physics_process(delta: float) -> void:
 	_update_litter_pose()
@@ -139,6 +153,19 @@ func _physics_process(delta: float) -> void:
 		return
 	rotation.y = _yaw
 	head.rotation.x = _pitch
+	if not _mantle.is_empty():   # 0.9.79: Aufschwingen läuft, Eingaben sind solange aus
+		_mantle.t += delta
+		var m := Cfg.mantle_offset(float(_mantle.t) / float(_mantle.dur), float(_mantle.top) - (_mantle.a as Vector3).y)
+		global_position = (_mantle.a as Vector3) + Vector3(0, m.y, 0) + (_mantle.fwd as Vector3) * m.z
+		head.rotation.x = _pitch - m.x
+		velocity = Vector3.ZERO
+		if float(_mantle.t) >= float(_mantle.dur):
+			_mantle = {}
+		_send_t += delta
+		if _send_t >= 0.05:
+			_send_t = 0.0
+			world.req_pose.rpc_id(1, global_position, _yaw, _pitch, tool, (inventory().get("stack", []) as Array).size())
+		return
 	var inp := Vector2.ZERO
 	var active := not input_blocked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if active:
@@ -164,7 +191,15 @@ func _physics_process(delta: float) -> void:
 			world.req_litter.rpc_id(1, lit)
 	var dir := (transform.basis * Vector3(inp.x, 0, inp.y)).normalized()
 	# Klettern: gegen eine Stufe laufen zieht die Figur hoch [V] ("läuft und klettert")
+	# 0.9.79: Ist oben eine Kante in Reichweite, schwingt sich die Figur wie im Original in ≈ 0,6 s hinauf (mantle_offset)
 	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
+		var top := _ledge_top(-get_wall_normal())
+		if not is_nan(top):
+			var fwd := -get_wall_normal()
+			fwd.y = 0.0
+			_mantle = {"a": global_position, "top": top, "fwd": fwd.normalized(), "t": 0.0, "dur": Cfg.MANTLE_TIME / maxf(mult, 0.1)}
+			velocity = Vector3.ZERO
+			return
 		velocity.y = Cfg.CLIMB_SPEED * mult
 	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
 	# Schrägaufzug: der Käfig zieht die Figur die Schräge hinauf, knapp über den Stufenkanten

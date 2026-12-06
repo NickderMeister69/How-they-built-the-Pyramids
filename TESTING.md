@@ -1,5 +1,8 @@
 # Testen
 
+## Testbericht 0.9.79
+- Logik 1013/1013 (`_mantle0979_tests`: Hub zuerst, schnelles Hochschnellen, Ende auf der Fläche, Nicken, Dauer). Screenshot-Ablauf zu Fuß `--demo 5100 --climb 8`: „CLIMB_LOG“ je Stufe 0,6 s, Höhen 2,5/5,0/7,5 m; `build/shots/klettern0979mitte.png` angesehen. Netzwerk/EXE bei 0.9.80.
+
 ## Testbericht 0.9.78
 - Logik 1008/1008 (neue Prüfung: Sänfte klettert die Pyramide hinauf – Träger auf der Stufe unter ihrem Platz; Screenshot-Ablauf `--litter 1 --ride 1 --climb 8 --demo 5100 --tp 1` meldet „LITTER_CLIMB start_y=0.00 end_y=5.00“, Bild build/shots/saenfte0978.png angesehen). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80).
 ## Testbericht 0.9.77

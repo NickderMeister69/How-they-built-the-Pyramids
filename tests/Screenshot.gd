@@ -615,11 +615,30 @@ func _run() -> void:
 			if world.shabti_views.has(ks[k]):
 				world.shabti_views[ks[k]].data.act = acts[k]
 	if args.has("climb") and world.local_player:   # 0.9.78: Sänfte fährt (Taste vorwärts gehalten) die Stufen hinauf
+		var lp: Player = world.local_player
+		if not args.has("litter"):   # 0.9.79: zu Fuß 3 m vor der Pyramidenkante, Blick zur Mitte
+			lp.global_position = world.state.layout.center + Vector3(0, 0.1, -(world.state.layout.base_side * Cfg.BRICK * 0.5 + 3.0))
+			lp._yaw = PI
+			lp.rotation.y = PI
+			await get_tree().create_timer(0.5).timeout
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		var y0 := world.local_player.global_position.y
+		var y0 := lp.global_position.y
 		Input.action_press("move_forward")
-		await get_tree().create_timer(float(args.climb)).timeout
+		var t := 0.0
+		var log := []   # Zeitpunkte, an denen eine neue Stufe erreicht ist
+		var last_y := y0
+		while t < float(args.climb):
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			if not lp._mantle.is_empty() and float(lp._mantle.t) <= get_physics_process_delta_time():
+				log.append("Start %.2fs" % t)
+			if lp.global_position.y > last_y + 1.0 and lp._mantle.is_empty():
+				log.append("oben %.2fs y=%.2f" % [t, lp.global_position.y])
+				last_y = lp.global_position.y
+			if args.has("midshot") and not lp._mantle.is_empty() and float(lp._mantle.t) > Cfg.MANTLE_RISE * 0.8:
+				break   # Bild mitten im Aufschwingen (Kamera nickt)
 		Input.action_release("move_forward")
+		print("CLIMB_LOG ", log)
 		var ys := []
 		var li := world.state.litter_of(world.my_name())
 		if li >= 0:

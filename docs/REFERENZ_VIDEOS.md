@@ -600,3 +600,7 @@ Nur das automatische Transkript ausgewertet (noch keine Bilder; das Video liegt 
 - **Ziegelwert** [V]: „Golden brick · 85 Münzen · Schicht 1: 1 × 30 · geschnitzt 97 % ×2.8“; „87 Münzen · 98 % ×2.9“; bei 100 % ×3.0, dazu „Sphinx +x %“ (Beispiel 283 Münzen bei Sphinx +227,9 %, ×2,9). Formel [A]: Basis × F(Qualität) × (1 + Sphinx). „Gezeichnet von … vor 8 Min. · Qualität 99 %“ im Tooltip (Gravur durch Spieler oder Druckerpresse). „Ein wieder gefülltes Loch bringt keine Münzen“ [V 0:36:00].
 - Banner „DAS RIESENFUNDAMENT IST GELEGT! – Siebentausend Ziegel in einer einzigen Schicht · +7.688 Münzen fürs Team“ [V 0:44:40]; Schicht 1 braucht 7.225 Ziegel.
 - Nicht gesehen: Mittagsherd, Preise/Fähigkeiten goldener Shabti, weitere Händlerbesuche, Upgrade-Fenster von Siebschale, Ventilator Stufe 4, Schlammrad, Tribok, Tontrichter, Förderband, Wasserrad, Taubenschlag.
+
+## Klettern (ausgewertet 07.12.2026)
+- v2 1:03:08–1:03:10 [B], Ego-Ansicht an einer Schichtkante (Banner „ABOVE THE DUNES!“): Die Kamera schnellt in ≈ 0,15–0,2 s über die Kante und nickt dabei nach unten, danach nach vorn auf die Fläche; gesamt ≈ 0,6 s. Fausthandschuhe bleiben in Ruhe, keine Kletteranimation. Ob die Sprungtaste nötig ist, nicht erkennbar.
+- Nur ein Fall gefunden; Third-Person-Klettern nicht gefunden. Nicht durchsucht: v2 außerhalb 1:03–1:06, v3, v5, vG, vS, vI. Bilder: `build/video_frames/klettern/`.

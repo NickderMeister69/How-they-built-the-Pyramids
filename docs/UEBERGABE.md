@@ -1,5 +1,10 @@
-# Übergabe (Stand 07.12.2026 – 0.9.78; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.79; neuester Abschnitt „Stand“ steht oben)
 
+
+## Stand (07.12.2026 – 0.9.79)
+- 0.9.79: Klettern wie im Original – Aufschwingen in 0,6 s über die Kante (Kamera nickt), Werte `Cfg.MANTLE_*`. Logik 1013/1013, Physik per Screenshot-Ablauf `--climb` geprüft.
+- Kiro-Codex nicht mehr einsetzen (Nick 07.12.2026: „Wenn Kiro nix bringt lass ihn weg“ – #9 hat Doku-Dateien zerstört).
+- **Nächster Schritt:** 0.9.80 voller Testlauf (nettest, build, exetest), danach Nick fragen.
 
 ## Stand (07.12.2026 – 0.9.78)
 - 0.9.78: Die Prunksänfte klettert die Pyramide hinauf (Player.gd: Klettersperre in der Sänfte entfernt; vier Träger auf der Stufe unter ihrem Platz). Logik 1008/1008 (_litter0978_tests, 2 Prüfungen), Screenshot-Ablauf geprüft. Klettern der Sänfte im Original nicht belegt [A].
