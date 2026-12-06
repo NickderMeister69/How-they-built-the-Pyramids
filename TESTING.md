@@ -39,7 +39,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 | Logik-Tests + Ladeprüfung | ✅ 968/968, 0 Fehler (neu: Gravierter Fries, Goldener Ring, 11 Prüfungen) |
 | Netzwerk (2 Instanzen) | ✅ 228/228, HOST_HASH = CLIENT_HASH 292630443, fails=0 |
 | EXE 0.9.68.0 | ✅ 228/228, Hash 3265539925, fails=0 (gilt auch für 0.9.67) |
-| Screenshot | Krönungstafel mit den neuen Posten nicht geprüft |
+| Screenshot | ✅ Krönungstafel zeigt Gravierter Fries +36.000 und Goldener Ring +30.720 (`build/shots/prestige0968.png`, Schalter `--prestige 1 --delay 2`); Beschreibungstexte der Posten erscheinen nur im Detailfeld beim Aufdecken, dort nicht gesehen |
 
 ## Testbericht – 06.12.2026 (Version 0.9.67)
 

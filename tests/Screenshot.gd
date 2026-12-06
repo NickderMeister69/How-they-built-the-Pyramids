@@ -451,6 +451,26 @@ func _run() -> void:
 				for c in get_parent().hud.get_children():
 					if c is EndingView:
 						c._show_final()
+	if args.has("prestige") and world.is_server():
+		# 0.9.68: Ring Schicht 1 geschnitzt, Ring Schicht 2 golden, dann Tafel sofort (Fries/Goldring pruefen)
+		var ws := world.state
+		for id in Prestige.ring_ids(ws.layout, 0):
+			ws.apply_place(id, Cfg.MAT_CARVED)
+		for id in Prestige.ring_ids(ws.layout, 1):
+			ws.apply_place(id, Cfg.MAT_GOLD)
+		var me := world.my_name()
+		ws.play_time = 9 * 3600.0
+		ws.crowned = {"name": "Lehmgebirge", "by": me, "date": "2026-12-01", "time": ws.play_time, "cap": Cfg.MAT_GOLD}
+		ws.crowned.prestige = Prestige.compute(ws)
+		world._apply_full_state()
+		world.ev_crowned.rpc(ws.crowned)
+		await get_tree().process_frame
+		for c in get_parent().hud.get_children():
+			if c is EndingView:
+				for it in ws.crowned.prestige.items:
+					c._reveal(it)
+					c._idx += 1
+				c._wait = 999.0
 	if args.has("banner"):
 		get_parent().hud._on_layer_done(22, 314, "Nick", 49)
 	if args.has("avatar"):
