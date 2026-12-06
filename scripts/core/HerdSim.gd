@@ -203,6 +203,8 @@ static func walk_mult(ws: WorldState, pname: String) -> float:
 	var m := 1.0
 	if active(ws, pname, "sirupsprung"):
 		m *= Cfg.DRINK_WALK_MULT
+	if active(ws, pname, "honigwasser"):
+		m *= Cfg.DRINK_HONEY_WALK
 	if active(ws, pname, SIDE):
 		m *= Cfg.DRINK_SIDE_WALK
 	if active(ws, pname, BRAUSE) and not (ws.ensure_player(pname).get("stack", []) as Array).is_empty():
@@ -211,7 +213,8 @@ static func walk_mult(ws: WorldState, pname: String) -> float:
 
 ## Lehm je Schöpfer ×1,25 mit Perlbrause [V „Schöpfen +25 %“]
 static func scoop_mult(ws: WorldState, pname: String) -> float:
-	return Cfg.BRAUSE_SCOOP if active(ws, pname, BRAUSE) else 1.0
+	var m := Cfg.BRAUSE_SCOOP if active(ws, pname, BRAUSE) else 1.0
+	return m * (Cfg.DRINK_BARLEY_SCOOP if active(ws, pname, "gerstentrunk") else 1.0)
 
 static func jump_mult(ws: WorldState, pname: String) -> float:
 	return Cfg.DRINK_JUMP_MULT if active(ws, pname, "sirupsprung") else 1.0
@@ -220,7 +223,8 @@ static func reach_mult(ws: WorldState, pname: String) -> float:
 	return Cfg.DRINK_REACH_MULT if active(ws, pname, "schattentee") else 1.0
 
 static func heat_mult(ws: WorldState, pname: String) -> float:
-	return Cfg.DRINK_HEAT_MULT if active(ws, pname, "dattelkuehle") else 1.0
+	var m := Cfg.DRINK_HEAT_MULT if active(ws, pname, "dattelkuehle") else 1.0
+	return m * (Cfg.DRINK_MILK_HEAT if active(ws, pname, "milchtee") else 1.0)
 
 static func no_faint(ws: WorldState, pname: String) -> bool:
 	return active(ws, pname, "schattentee")

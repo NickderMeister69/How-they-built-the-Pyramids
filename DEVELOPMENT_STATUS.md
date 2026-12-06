@@ -1,6 +1,15 @@
 # Entwicklungsstand
 
-**Version 0.9.65 · 06.12.2026 · Zierband 250 je Ziegel (Video vR)**
+**Version 0.9.66 · 06.12.2026 · Händlerkarte Honig und Rezepte für alle Händlerzutaten**
+
+## Neu in 0.9.66 (Logik getestet, Screenshots geprüft)
+- Händlerkarte „Honig“ (1.550 bei 4.467 Ziegeln [V vR 0:40:36]) schaltet die Zutat im Teeküchen-Vorrat frei; eigenes Honigtopf-Icon.
+- Wirkung von Honig, Gerste, Ziegenmilch steht in keinem Video: drei eigene Rezepte als [A], damit das Rezeptbuch die 6 Plätze [V] füllt: Honigwasser (Wasser + Honig, Laufen +15 %), Gerstentrunk (Wasser + Gerste, Schöpfen +20 %), Milchtee (Tee + Ziegenmilch, Hitze ×0,7). Zwiebeln/Rettich bleiben ohne Karte und Rezept (nirgends gesehen).
+- Preis-Test: Toleranz berücksichtigt jetzt den schwankenden Münzanteil. Screenshot-Hilfe: `--menu herd` öffnet das Teeküchen-Menü (`--cam` in Anführungszeichen, nicht mit Minus beginnen).
+- Netzwerk-Test: Zierband-Prüfung an 0.9.65 angepasst (Wert = Länge × 250, vorher fester Betrag).
+- Protokoll 77. Logik 937/937, Netzwerk 226/226 (Hash 3293769878, fails=0), EXE 226/226 (Hash 1331715658, fails=0) – gilt gebündelt für 0.9.64–0.9.66.
+- Noch offen: Karten „Shabti-Tausch“, „Gunst des Händlers“; Sun-of-Ra- und Handschuh-Preise im Video (1.050 / 4.600) sind reine Münzvarianten, Formel unklar.
+
 
 ## Neu in 0.9.65 (Logik getestet)
 - Bildauswertung vR durch den Agenten (`docs/REFERENZ_VIDEOS.md`, „vR – Bildauswertung durch den Agenten“): Zierband zählt jetzt 250 je Ziegel der Reihe [V vR 0:48:14: 336 Ziegel → +84.000] statt festen 7.500 (bei 30 Ziegeln unverändert). Koloss 6.000 jetzt [V]. Protokoll 76. Logik 930/930.

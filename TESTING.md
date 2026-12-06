@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.66)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 937/937, 0 Fehler (neu: Honig-Karte, Honigwasser/Gerstentrunk/Milchtee, 6 Rezepte = 6 Plätze) |
+| Screenshots | ✅ Händlerkarte Honig, Rezeptbuch mit 6 Rezepten (`build/shots/honig.png`, `herdbuch.png`) |
+| Netzwerk (2 Instanzen) | ✅ 226/226, HOST_HASH = CLIENT_HASH 3293769878, fails=0 (gilt für 0.9.64–0.9.66; Zierband-Prüfung angepasst) |
+| EXE 0.9.66.0 | ✅ 226/226, Hash 1331715658, fails=0 |
+
 ## Testbericht – 06.12.2026 (Version 0.9.65)
 
 | Test | Ergebnis |

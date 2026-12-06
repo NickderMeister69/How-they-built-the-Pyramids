@@ -1392,7 +1392,7 @@ func _crown_run() -> void:
 	for it in c.get("prestige", {}).get("items", []):
 		if str(it.key) == "zierband":
 			zb = it
-	check(not zb.is_empty() and int(zb.value) == Prestige.FRIEZE_BONUS and "Schicht 6" in str(zb.desc) and int(Prestige.frieze(world.state).len) >= Prestige.FRIEZE_MIN,
+	check(not zb.is_empty() and int(zb.value) == int(Prestige.frieze(world.state).len) * Prestige.FRIEZE_BONUS and "Schicht 6" in str(zb.desc) and int(Prestige.frieze(world.state).len) >= Prestige.FRIEZE_MIN,
 		"Zierband auf der Tafel des Clients: %s" % str(zb.get("desc", "fehlt")))
 
 func _pack_run() -> void:

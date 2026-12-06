@@ -113,6 +113,13 @@ func _run() -> void:
 		HerdSim.tick(ws, 0.1)
 		var tid := ws.add_object("tablett", Vector3(-6.5, 0, -90.5), 0.0)
 		ws.objects[tid].merge({"drink": "dattelkuehle", "q": 0.82, "fx": "dattelkuehle", "left": 3, "a": "wasser", "b": "datteln", "share": 0.6}, true)
+		if str(args.get("menu", "")) == "herd":   # 0.9.66: freie Teeküche fürs Menü, alle Zutaten und Rezepte da
+			for z in ["honig", "gerste", "ziegenmilch"]:
+				ws.pantry[z] = true
+			for rid in Cfg.HERD_RECIPES:
+				if not ws.recipes.has(rid):
+					ws.recipes.append(rid)
+			ws.add_object("herd", Vector3(1.5, 0, -93), 0.0)
 		var me := ws.ensure_player(world.my_name())
 		me.drinks = {"sirupsprung": ws.play_time + 106.0, HerdSim.SIDE: ws.play_time + 37.0}
 		me.belly = [ws.play_time + 106.0]
@@ -517,6 +524,10 @@ func _run() -> void:
 				if want == "schreiberbank":
 					world.state.objects[oid].inp = [Cfg.MAT_GOLD]
 				world._apply_full_state()
+		if str(args.menu) == "herd":
+			for o in world.state.objects:
+				if world.state.objects[o].type == "herd" and str(world.state.objects[o].get("stage", "")) == "":
+					oid = o
 		if str(args.menu) == "shabti_profile" and not world.state.shabti.is_empty():
 			oid = world.state.shabti.keys()[0]
 		world.ui_request.emit(str(args.menu), oid)

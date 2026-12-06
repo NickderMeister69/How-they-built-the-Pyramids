@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.65"
+const GAME_VERSION := "0.9.66"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 76   # 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 77   # 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -251,14 +251,17 @@ const TRADER_CARDS := {
 		"desc": "Zehn Minuten lang brennen die Fayenceöfen 25 % schneller, und die Goldschmelzen sind 30 % heißer.", "fx": "Fayenceofen +25 % · Goldschmelze +30 % Hitze",
 		"coins": 180, "z": 6455, "need": {"m1": 20, "gold": 25}},
 	"zutat_gerste": {"name": "Gerste", "kind": "ZUTAT · TEEKÜCHE", "icon": "grain", "herd": "gerste",   # [V vS 0:58:47]
-		"desc": "Ein Sack Gerste für die Teeküche. Bleibt für immer im Vorrat und geht nie aus.",
+		"desc": "Ein Sack Gerste für die Teeküche. Bleibt für immer im Vorrat und geht nie aus. Mit Nilwasser: Gerstentrunk (Schöpfen +20 %).",
 		"coins": 1450, "z": 6455, "need": {}},
 	"zutat_ziegenmilch": {"name": "Ziegenmilch", "kind": "ZUTAT · TEEKÜCHE", "icon": "milk", "herd": "ziegenmilch",   # [V v5 2:58:12]
-		"desc": "Ein Krug Ziegenmilch für die Teeküche. Bleibt für immer im Vorrat und wird nie sauer.",
+		"desc": "Ein Krug Ziegenmilch für die Teeküche. Bleibt für immer im Vorrat und wird nie sauer. Mit Tee: Milchtee (Hitze steigt 30 % langsamer).",
 		"coins": 3600, "z": 22018, "need": {}},
 	"zutat_sirup": {"name": "Sirup", "kind": "ZUTAT · TEEKÜCHE", "icon": "syrup", "herd": "sirup",   # [V v2 0:55:24]
 		"desc": "Ein Topf goldener Sirup für die Teeküche. Bleibt für immer im Vorrat und geht nie aus.",
 		"coins": 2700, "z": 9737, "need": {}},
+	"zutat_honig": {"name": "Honig", "kind": "ZUTAT · TEEKÜCHE", "icon": "honey", "herd": "honig",   # [V vR 0:40:36] 1.550 bei 4.467 Ziegeln
+		"desc": "Ein Tontopf dunkler Wabenhonig für die Teeküche. Bleibt für immer im Vorrat und geht nie aus. Mit Nilwasser: Honigwasser (Laufen +15 %).",
+		"coins": 1550, "z": 4467, "need": {}},
 	# 0.9.18: Proviant [V vI 0:47:31–0:48:09 Tooltip, Preis 250; v5 2:58:12 1.250] – Name und Text eigen
 	"proviant_brause": {"name": "Kiste Perlbrause", "kind": "PROVIANT · AM KAI", "icon": "crate", "provision": true,
 		"desc": "Sechs Flaschen prickelnde Dattelbrause, abgestellt am Kai. Wer eine trinkt, läuft mit Ziegeln 25 % schneller und schöpft 25 % mehr Lehm – und muss danach kräftig rülpsen.",
@@ -410,7 +413,18 @@ const HERD_RECIPES := {
 		"fx": "Sofort 30 % kühler · Hitze steigt nur halb so schnell"},
 	"sirupsprung": {"name": "Sirupsprung", "a": "tee", "b": "sirup", "mix": 0.5, "time": 120.0,
 		"fx": "Springen +35 % · Laufen +10 %"},
+	# 0.9.66: Wirkung von Honig steht in keinem Video [A] – Rezept und Wert eigene Annahme
+	"honigwasser": {"name": "Honigwasser", "a": "wasser", "b": "honig", "mix": 0.7, "time": 180.0,
+		"fx": "Laufen +15 %"},
+	# Gerste und Ziegenmilch: Wirkung ebenfalls in keinem Video [A]; mit Honig genau die 6 Rezeptplätze [V]
+	"gerstentrunk": {"name": "Gerstentrunk", "a": "wasser", "b": "gerste", "mix": 0.6, "time": 180.0,
+		"fx": "Schöpfen +20 %"},
+	"milchtee": {"name": "Milchtee", "a": "tee", "b": "ziegenmilch", "mix": 0.5, "time": 180.0,
+		"fx": "Hitze steigt 30 % langsamer"},
 }
+const DRINK_HONEY_WALK := 1.15        # [A] Honigwasser: Laufen +15 %
+const DRINK_BARLEY_SCOOP := 1.2       # [A] Gerstentrunk: Lehm je Schöpfer +20 %
+const DRINK_MILK_HEAT := 0.7          # [A] Milchtee: Hitze ×0,7
 const HERD_RECIPE_SLOTS := 6          # [V] sechs Einträge im Rezeptbuch; drei brauchen Händlerware (Wirkung unbekannt)
 ## Alles andere ergibt eine Brühe mit unklarer Wirkung [V]: eine der drei Wirkungen oder keine, kürzer [A]
 const HERD_MYSTERY := {"name": "Rätselbrühe", "time": 60.0, "fx": "Wirkt … vielleicht"}

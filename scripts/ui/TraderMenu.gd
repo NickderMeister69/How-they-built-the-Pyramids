@@ -232,3 +232,8 @@ class _CardIcon extends Control:
 				draw_rect(Rect2(c.x - 22, c.y - 10, 44, 34), Color(0.6, 0.4, 0.28))
 				draw_rect(Rect2(c.x - 20, c.y - 14, 40, 8), Color(0.96, 0.8, 0.18))
 				draw_circle(c + Vector2(10, -2), 4, Color(0.96, 0.8, 0.18))
+			"honey":   # Tontopf mit Honig und Holzlöffel
+				draw_rect(Rect2(c.x - 22, c.y - 8, 44, 32), Color(0.55, 0.36, 0.24))
+				draw_rect(Rect2(c.x - 24, c.y - 12, 48, 7), Color(0.88, 0.58, 0.12))
+				draw_line(c + Vector2(6, -12), c + Vector2(20, -30), Color(0.7, 0.5, 0.3), 3)
+				draw_circle(c + Vector2(21, -31), 5, Color(0.88, 0.58, 0.12))

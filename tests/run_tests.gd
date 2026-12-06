@@ -610,6 +610,7 @@ func _trader0917_tests() -> void:
 	# Zutaten: Gerste erst nach dem Kauf
 	check(not HerdSim.in_pantry(ws, "gerste") and ws.trader_grant("zutat_gerste") and HerdSim.in_pantry(ws, "gerste"), "Gerste erst nach dem Kauf im Vorrat [V]")
 	check(not ws.trader_card_useful("zutat_gerste") and ws.trader_card_useful("zutat_ziegenmilch"), "Gekaufte Zutat wird nicht noch einmal angeboten")
+	check(ws.trader_card_useful("zutat_honig") and ws.trader_grant("zutat_honig") and HerdSim.in_pantry(ws, "honig"), "Honig erst nach dem Kauf im Vorrat [V vR]")
 	# Segen: 10 Minuten
 	var bs := BeltSim.speed(ws)
 	check(ws.trader_grant("segen_strom") and is_equal_approx(BeltSim.speed(ws), bs * 1.25), "Rückenwind: Bänder +25 % [V]")
@@ -2263,7 +2264,7 @@ func _trader_tests() -> void:
 		ids.append(o.id)
 		var base: Dictionary = Cfg.TRADER_CARDS[o.id]
 		var mid := float(base.coins) * ws.trader_price_scale(int(base.z))
-		check(absf(float(o.coins) / mid - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.05, "Preis %s schwankt höchstens ±20 %% um den Ziegel-Preis (%d statt %d)" % [o.id, int(o.coins), int(mid)])
+		check(absf(float(o.coins) / mid - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.05 + 2.0 * Cfg.TRADER_SHARE_VAR, "Preis %s schwankt höchstens ±20 %% um den Ziegel-Preis (%d statt %d)" % [o.id, int(o.coins), int(mid)])
 	# 0.9.38: Preise wachsen mit den gesetzten Ziegeln [A, Kiste Perlbrause 250/500/1.250 bei 2.528/7.323/22.018]
 	var pc0 := ws.placed_count
 	var brause := float(Cfg.TRADER_CARDS.proviant_brause.coins)
@@ -3317,6 +3318,28 @@ func _herd_tests() -> void:
 	var tray3 := HerdSim.take_tray(o)
 	HerdSim.drink(ws, "Nick", tray3)
 	check(HerdSim.no_faint(ws, "Nick") and is_equal_approx(ws.place_reach("Nick"), r0 * 1.15), "Schattentee: kein Umkippen, Setzweite +15 %")
+	# Honigwasser (0.9.66, [A]): Honig erst nach dem Kauf, Laufen +15 %
+	check(HerdSim.start_brew(ws, o, "wasser", "honig", 1.0, 0.7).has("err"), "Honig erst nach dem Kauf beim Händler [V vR]")
+	ws.pantry["honig"] = true
+	var hb := HerdSim.start_brew(ws, o, "wasser", "honig", 1.0, 0.7)
+	check(str(hb.drink) == "honigwasser" and bool(hb.new), "Wasser + Honig ergibt das Rezept Honigwasser")
+	o.stage = ""
+	var m_h := ws.move_mult("Nick")
+	ws.ensure_player("Nick").drinks["honigwasser"] = ws.play_time + 10.0
+	check(is_equal_approx(ws.move_mult("Nick"), m_h * Cfg.DRINK_HONEY_WALK), "Honigwasser: Laufen +15 % [A]")
+	ws.ensure_player("Nick").drinks.erase("honigwasser")
+	ws.pantry["gerste"] = true
+	ws.pantry["ziegenmilch"] = true
+	check(HerdSim.recipe_for("wasser", "gerste") == "gerstentrunk" and HerdSim.recipe_for("ziegenmilch", "tee") == "milchtee", "Gerstentrunk und Milchtee sind Rezepte")
+	check(Cfg.HERD_RECIPES.size() == Cfg.HERD_RECIPE_SLOTS, "Genau so viele Rezepte wie Rezeptplätze [V 6]")
+	var p_h := ws.ensure_player("Nick")
+	var sc0 := HerdSim.scoop_mult(ws, "Nick")
+	var ht0 := HerdSim.heat_mult(ws, "Nick")
+	p_h.drinks["gerstentrunk"] = ws.play_time + 10.0
+	p_h.drinks["milchtee"] = ws.play_time + 10.0
+	check(is_equal_approx(HerdSim.scoop_mult(ws, "Nick"), sc0 * Cfg.DRINK_BARLEY_SCOOP) and is_equal_approx(HerdSim.heat_mult(ws, "Nick"), ht0 * Cfg.DRINK_MILK_HEAT), "Gerstentrunk: Schöpfen +20 %, Milchtee: Hitze ×0,7 [A]")
+	p_h.drinks.erase("gerstentrunk")
+	p_h.drinks.erase("milchtee")
 	# Rätselbrühe mit zufälliger Wirkung (hier: keine)
 	var r2 := HerdSim.start_brew(ws, o, "datteln", "datteln", 1.0, 0.5, "")
 	check(str(r2.drink) == HerdSim.MYSTERY and not r2.new, "Rätselbrühe wird kein Rezept")

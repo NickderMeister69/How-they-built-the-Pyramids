@@ -7,6 +7,10 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.66)
+- 0.9.66: Händlerkarte Honig [V vR], Rezepte Honigwasser/Gerstentrunk/Milchtee als [A] (6 Rezeptplätze voll). Logik 937/937, Netzwerk 226/226, EXE 226/226 (gebündelt 0.9.64–0.9.66).
+- **Nächster Schritt:** Karten „Shabti-Tausch“ und „Gunst des Händlers“ (neue Mechanik → eigene Spec); „Goldener Ring“/„Gravierter Fries“ als Architektentisch-Posten; Preis-Formel für Münzvarianten (Sun of Ra 1.050, Handschuhe 4.600) offen.
+
 ## Stand (06.12.2026 – 0.9.65)
 - 0.9.65: Zierband 250 je Ziegel [V vR]; Agentenbericht vR eingearbeitet. Logik 930/930; Netzwerk/EXE offen (gebündelt seit 0.9.63).
 - **Nächster Schritt:** Händlerkarten (Honig/Sirup als Freischaltung, Shabti-Tausch, Sun of Ra, Vergoldete Handschuhe) gegen `Cfg.TRADER_CARDS` prüfen; Posten „Goldener Ring“/„Gravierter Fries“; danach gebündelt nettest, build, exetest.
