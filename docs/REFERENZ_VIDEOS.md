@@ -303,7 +303,8 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 - Bandende ohne Abnehmer hat einen eigenen Hinweis („nothing takes the bricks“ sinngemäß) und Ziegel lassen sich dort von Hand aufheben (v3 0:30:26) [V]. Seit 0.9.48 umgesetzt (Sackgassen-Hinweis im Band-Tooltip; Aufheben mit E gab es schon).
 - Schreiberbank-Eingangsfach „0 / 6“, „4 Ziegel einlegen (4/6)“ (v2 0:57:10) [V] – bestätigt 0.9.45.
 - Goldziegel im Schnitz-Minispiel: x30, geschnitzt x0,5 → x15 (v2 0:57:14) [V].
-- Shabti-Schnitzdauer: nichts gefunden. „Afraid of Heights“: nur der Name als Nachteil am Markt-Shabti (v3 0:30:08) [V], Wirkung unbekannt – nicht umgesetzt. Bessere Fundorte vermutlich v5 und vI (Profile bei vI 1:24:12).
+- Shabti-Schnitzdauer: nichts gefunden. „Afraid of Heights“: nur der Name als Nachteil am Markt-Shabti (v3 0:30:08) [V], Wirkung unbekannt – nicht umgesetzt. Bessere Fundorte vermutlich v5 und vI.
+- Nachprüfung v5/vI (06.12.2026): wieder nichts zu Schnitzdauer und „Afraid of Heights“. Shabti schnitzt Goldziegel an der Bank, Tooltip ohne Dauer (vI 0:44:49) [V]. „Afraid of Heights“ als Nachteil auch bei Seneb, Ton 415 (v5 0:30:42) [V]. Zeitstempel korrigiert: bei vI 1:11:30 und 1:24:12 sind keine Profile zu sehen; Ox-Shoulders/Work-Song Leader stehen bei vI 1:04:10–1:04:20. Noch nicht durchgesehen: v5 nach 1:48:00 (Bank-Bedienung, Dauer stoppbar), vI 0:47–1:03 und 1:16–1:24.
 
 **Nicht durchgesehen:** v5 0:00–1:33, v2 0:00–0:50, große Teile von v3, vI, vG und vS. Höhere Upgrade-Stufen könnten dort noch auftauchen.
 
@@ -360,7 +361,7 @@ Positive (grün):
 | Tireless / Unermüdlich | nickt viel seltener ein, pustet/schürt +10 % | vS 1:02:00, v5 2:04:12 |
 | Eye of Horus | Wurfmaschinen +25 % schneller | v2, vI, vG |
 | Featherweight | zählt in den Armen als halber Shabti | v2 0:10:30, vI 0:44:30 |
-| Ox-Shoulders | +2 Ziegel (oder +300 g Ton) am Arbeitsposten; mahlt, kurbelt, schaukelt, siebt, lädt +10 % | vI 1:11:30 |
+| Ox-Shoulders | +2 Ziegel (oder +300 g Ton) am Arbeitsposten; mahlt, kurbelt, schaukelt, siebt, lädt +10 % | vI 1:04:10 |
 | Scribe-Taught | lernt 50 % schneller (alle XP) | v2 0:36:36, v5 2:05:00 |
 | Eats Like a Sparrow | halbe Ration | vI 0:46:36 |
 
@@ -373,10 +374,10 @@ Negative (rot):
 | Sun-Dozer | nickt oft ein, pustet/schürt −10 % | vI 0:44:30, v3 |
 | Heavy-Boned | zählt in den Armen als zwei Shabti (bremst wie zwei); kurbelt/mahlt +10 % | v2 0:10:30 |
 | Bread-Belly / Brotbauch | doppelte Ration | vI 1:14:00 |
-| Thick-Headed | lernt halb so schnell | vI 1:11:30, v5 2:07:30 |
+| Thick-Headed | lernt halb so schnell | v5 2:07:30, Name auch vI ~0:45 (Profil Sau) |
 | Grumbler | jeder andere Shabti am selben Platz −10 % | vG 1:38:24, v5 1:07:12 |
 | Vergesslich | hält alle paar Minuten inne, an Maschinen −8 % | v5 1:15:12 |
-| Short Legs, Afraid of Heights, Hates Getting Wet, Cr…mbler | nur Namen gesehen, kein Text | vI 1:24:12 u. a. |
+| Short Legs, Afraid of Heights, Hates Getting Wet, Cr…mbler | nur Namen gesehen, kein Text | v3 0:30:08, v5 0:30:42 u. a. |
 
 Marktpreise der Shabti [V Namensschilder]: Ton 350–1.830, Fayence 525–2.750, Lapis 815–3.880, Gold ab 1.400 (Gold-Shabti für 3.205 und 8.645 gekauft, v2 1:00:30). Preise steigen mit dem Fortschritt [B].
 
