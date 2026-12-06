@@ -28,6 +28,7 @@ var antialias := 3         # 0 aus, 1 FXAA, 2 TAA, 3 MSAA 4×
 var quality := 1           # 0 Standard (wie im Original), 1 Realistisch
 var sdfgi := false         # Globale Beleuchtung (teuer)
 var console_enabled := false   # 0.9.9: Konsole in Spielen, die ich hoste (nur der Host entscheidet)
+var grand_unlocked := false    # 0.9.70: Große Pyramide frei, sobald man eine normale Pyramide gekrönt hat (auch als Gast)
 
 func _ready() -> void:
 	_setup_input()
@@ -206,6 +207,7 @@ func load_settings() -> void:
 	quality = cf.get_value("video", "quality", quality)
 	sdfgi = cf.get_value("video", "sdfgi", sdfgi)
 	console_enabled = cf.get_value("game", "console", console_enabled)
+	grand_unlocked = bool(cf.get_value("game", "grand_unlocked", grand_unlocked))
 	tut_progress = {}
 	if cf.has_section("tut"):
 		for k in cf.get_section_keys("tut"):
@@ -256,6 +258,7 @@ func save_settings() -> void:
 	cf.set_value("video", "quality", quality)
 	cf.set_value("video", "sdfgi", sdfgi)
 	cf.set_value("game", "console", console_enabled)
+	cf.set_value("game", "grand_unlocked", grand_unlocked)
 	for k in tut_progress:
 		cf.set_value("tut", k, int(tut_progress[k]))
 	cf.save(PATH)

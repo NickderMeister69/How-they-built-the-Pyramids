@@ -193,6 +193,19 @@ static func migrate(d: Dictionary) -> Dictionary:
 	return d
 
 ## Liste der vorhandenen Welten: [{name, file, placed, modified}]
+## 0.9.70: Die Große Pyramide gibt es erst nach einer fertigen normalen Pyramide [B vR 1:02, 8:03, 51:52].
+## worlds = Einträge wie aus list_worlds(); true, wenn eine klassische Welt gekrönt ist.
+static func classic_crowned(worlds: Array) -> bool:
+	for w in worlds:
+		if int(w.get("layers", Cfg.LAYERS_CLASSIC)) == Cfg.LAYERS_CLASSIC and bool(w.get("crowned", false)):
+			return true
+	return false
+
+## Gespeicherte Welt (Dictionary wie aus der Datei) schon gekrönt?
+static func is_crowned(d: Dictionary) -> bool:
+	var c = d.get("crowned", {})
+	return c is Dictionary and not (c as Dictionary).is_empty()
+
 static func list_worlds() -> Array:
 	_ensure_dir()
 	var out := []
@@ -207,6 +220,7 @@ static func list_worlds() -> Array:
 			continue
 		out.append({"name": d.get("world_name", f), "file": f,
 			"modified": FileAccess.get_modified_time(DIR + "/" + f),
-			"coins": d.get("coins", 0), "layers": d.get("layers", 26)})
+			"coins": d.get("coins", 0), "layers": d.get("layers", 26),
+			"crowned": is_crowned(d)})
 	out.sort_custom(func(a, b): return a.modified > b.modified)
 	return out

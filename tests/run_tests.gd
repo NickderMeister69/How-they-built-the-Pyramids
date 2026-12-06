@@ -2571,6 +2571,19 @@ func _grand_tests() -> void:
 		if str(it.key) == "fries":
 			fries = int(it.value)
 	check(fries == 60480, "Gravierter Fries auf der Großen Pyramide: 60.480 wie im Video (%d)" % fries)
+	# 0.9.70: Freischaltung erst nach einer gekrönten normalen Pyramide [B vR]
+	var cw := WorldState.new()
+	cw.setup_new_world("Klassisch")
+	var d_open: Dictionary = JSON.parse_string(JSON.stringify(cw.to_dict()))
+	cw.crowned = {"name": "Testberg", "by": "Nick"}
+	var d_done: Dictionary = JSON.parse_string(JSON.stringify(cw.to_dict()))
+	check(not SaveSystem.is_crowned(d_open) and SaveSystem.is_crowned(d_done), "Spielstand erkennt eine gekrönte Pyramide")
+	var g_done: Dictionary = JSON.parse_string(JSON.stringify(g.to_dict()))
+	check(not SaveSystem.is_crowned(g_done), "Ungekrönte Große Pyramide zählt nicht als gekrönt")
+	check(not SaveSystem.classic_crowned([]) and not SaveSystem.classic_crowned([{"layers": 26, "crowned": false}]),
+		"Ohne gekrönte normale Pyramide bleibt die Große gesperrt")
+	check(not SaveSystem.classic_crowned([{"layers": 43, "crowned": true}]), "Eine gekrönte Große Pyramide schaltet nichts frei")
+	check(SaveSystem.classic_crowned([{"layers": 43, "crowned": false}, {"layers": 26, "crowned": true}]), "Gekrönte normale Pyramide schaltet die Große frei")
 
 ## Zierband (Original „Frieze Master“, v2 1:14:04: „30 frieze bricks in a row on layer 6“, +7.500)
 func _frieze_tests() -> void:

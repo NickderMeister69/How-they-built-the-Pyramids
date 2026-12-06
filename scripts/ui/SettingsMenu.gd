@@ -273,7 +273,7 @@ static func help_text() -> String:
 	var h := func(t: String) -> String: return "\n[font_size=20][color=#f5d68a]%s[/color][/font_size]\n" % t
 	var t := ""
 	t += h.call("Worum geht es?")
-	t += "Ihr baut gemeinsam eine Pyramide aus [b]23.426 Ziegeln[/b] in 26 Schichten. Jeder Ziegel, den jemand auf die Pyramide setzt, bringt [b]Münzen in die Teamkasse[/b] – höhere Schichten bringen mehr. Mit den Münzen kauft ihr Baupläne, Verbesserungen und Shabti-Helfer.\n"
+	t += "Ihr baut gemeinsam eine Pyramide aus [b]23.426 Ziegeln[/b] in 26 Schichten. Jeder Ziegel, den jemand auf die Pyramide setzt, bringt [b]Münzen in die Teamkasse[/b] – höhere Schichten bringen mehr. Mit den Münzen kauft ihr Baupläne, Verbesserungen und Shabti-Helfer. Nach der ersten fertigen Pyramide gibt es im Hauptmenü die Große Pyramide (105.995 Ziegel).\n"
 	t += h.call("So entsteht ein Ziegel")
 	t += "1. [b]Lehm holen:[/b] Lehmschale nehmen %s, am Lehmhaufen am Nil %s gedrückt halten.\n" % [_k("tool_bowl"), _k("primary")]
 	t += "2. [b]Form füllen:[/b] Am Formgestell mit %s Lehm in eine leere Form gießen.\n" % _k("primary")

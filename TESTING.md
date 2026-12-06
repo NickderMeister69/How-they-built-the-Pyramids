@@ -4,6 +4,9 @@
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
 
+## Testbericht 0.9.70
+- Logik 982/982 (5 neue Prüfungen in `_grand_tests()`: Freischaltung). Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 3609337586, fails=0). EXE 228/228 (Hash 2358636475, fails=0). Gilt gebündelt für 0.9.69–0.9.70. Nicht per Bild geprüft: Hauptmenü mit gesperrtem Eintrag.
+
 ## Testbericht 0.9.69
 - Logik 977/977 (neu `_grand_tests()`, 9 Prüfungen Große Pyramide). Beitritt Große Pyramide (`tools
 ettestgross.ps1`): 3/3 Spieler, `layers=43 total=105995 placed=105995`. Screenshot `build/shots/gross0969.png` geprüft. Netzwerk/EXE gebündelt, zuletzt 0.9.68: 228/228.

@@ -3214,6 +3214,11 @@ func ev_crowned(c: Dictionary) -> void:
 		state.crowned = Prestige.crowned_from(c)
 	_ensure_ship()
 	crowned_now.emit()
+	# 0.9.70: wer bei einer normalen Pyramide dabei war, darf danach die Große Pyramide bauen [B vR]
+	if state.layout.layers == Cfg.LAYERS_CLASSIC and not Settings.grand_unlocked:
+		Settings.grand_unlocked = true
+		Settings.save_settings()
+		notify.emit("GROSSE PYRAMIDE FREIGESCHALTET – NEUE WELT IM HAUPTMENÜ")
 
 # --- Lager abbauen: Mutterschiff [V v2 74:30–75:30] --------------------------------
 func _ensure_ship() -> void:

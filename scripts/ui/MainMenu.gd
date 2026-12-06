@@ -85,7 +85,15 @@ func show_new_world() -> void:
 	_content.add_child(ne)
 	var mode := OptionButton.new()
 	mode.add_item("Klassische Pyramide (26 Ebenen · 23.426 Ziegel)")
-	mode.add_item("Große Pyramide (43 Ebenen · 105.995 Ziegel)")
+	# 0.9.70: erst nach einer gekrönten normalen Pyramide [B vR]; alte Spielstände zählen mit
+	if not Settings.grand_unlocked and SaveSystem.classic_crowned(SaveSystem.list_worlds()):
+		Settings.grand_unlocked = true
+		Settings.save_settings()
+	if Settings.grand_unlocked:
+		mode.add_item("Große Pyramide (43 Ebenen · 105.995 Ziegel)")
+	else:
+		mode.add_item("Große Pyramide – gesperrt: erst eine normale Pyramide krönen")
+		mode.set_item_disabled(1, true)
 	_content.add_child(mode)
 	_content.add_child(Ui.button("Erstellen und hosten", func():
 		var n := ne.text.strip_edges()

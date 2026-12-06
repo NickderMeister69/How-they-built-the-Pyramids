@@ -7,6 +7,10 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.70)
+- 0.9.70: Große Pyramide erst nach gekrönter normaler Pyramide (Merker + alte Spielstände), 8 Spieler bleiben. Logik 982/982, Netzwerk 228/228, EXE 228/228.
+- **Nächster Schritt:** Nick fragen, was als Nächstes kommt – aus den Videos ist nichts Kleines mehr offen; große Themen: Abbau-Werkzeug, Grafik/Musik.
+
 ## Stand (06.12.2026 – 0.9.69)
 - 0.9.69: Große Pyramide geprüft (Logik-Test, Beitritt 3 Spieler, Bild), Felsen-Sperrzone, Host-Schalter `--layers`. Logik 977/977.
 - **Nächster Schritt:** Nicks Entscheidung zur Freischaltung nach fertiger Pyramide [B], dann gebündelt nettest/exetest.
