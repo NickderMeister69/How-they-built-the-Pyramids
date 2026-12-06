@@ -208,6 +208,7 @@ func _initialize() -> void:
 	_trader0967_tests()
 	_provision0918_tests()
 	_traits0919_tests()
+	_music_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
 	_ghost0924_tests()
@@ -704,6 +705,30 @@ func _trader0917_tests() -> void:
 	check(not ws.trader_grant("gibtsnicht"), "Unbekannte Karte wird abgelehnt")
 
 ## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
+## 0.9.72: berechnete Hintergrundmusik (MusicGen) – gleiche Melodie bei gleichem Startwert, nur Töne der Tonleiter,
+## Schluss auf dem Grundton, Pegel und nahtloser Loop. Kurzer Loop (2 Takte), damit der Test schnell bleibt.
+func _music_tests() -> void:
+	var m := MusicGen.melody(1972)
+	check(m.size() > 20 and str(m) == str(MusicGen.melody(1972)) and str(m) != str(MusicGen.melody(1973)), "Musik: Melodie fest je Startwert (%d Töne)" % m.size())
+	var in_scale := true
+	var inside := true
+	for n in m:
+		in_scale = in_scale and posmod(MusicGen.semitone(int(n.deg)), 12) in MusicGen.HIJAZ
+		inside = inside and float(n.b) >= 0.0 and float(n.b) + float(n.d) <= MusicGen.BARS * 4 + 0.001
+	check(in_scale and inside, "Musik: alle Töne aus der Hijaz-Tonleiter und innerhalb des Loops")
+	check(int(m[-1].deg) % 7 == 0 and float(m[-1].b) == float((MusicGen.BARS - 1) * 4), "Musik: letzter Takt endet auf dem Grundton")
+	check(is_equal_approx(MusicGen.freq(0), MusicGen.ROOT_HZ) and is_equal_approx(MusicGen.freq(7), MusicGen.ROOT_HZ * 2.0), "Musik: Stufe 7 ist eine Oktave über dem Grundton")
+	var buf := MusicGen.render(1972, 2)
+	var mx := 0.0
+	var jump := 0.0
+	for i in buf.size():
+		mx = maxf(mx, absf(buf[i]))
+		if i > 0:
+			jump = maxf(jump, absf(buf[i] - buf[i - 1]))
+	var seam := absf(buf[0] - buf[buf.size() - 1])
+	check(buf.size() == int(round(MusicGen.loop_len(2) * MusicGen.RATE)) and is_equal_approx(mx, MusicGen.PEAK), "Musik: Länge passt zum Takt, Pegel auf %.2f normiert" % MusicGen.PEAK)
+	check(seam <= jump + 0.001, "Musik: Nahtstelle springt nicht stärker als jeder andere Schritt (%.3f ≤ %.3f)" % [seam, jump])
+
 func _traits0919_tests() -> void:
 	print("\n== Shabti-Eigenschaften nach Video (0.9.19) ==")
 	var ws := WorldState.new()

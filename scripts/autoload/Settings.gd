@@ -14,6 +14,7 @@ var fov := 75.0
 var master_volume := 0.8
 var sfx_volume := 0.7        # Effekte (Bus „SFX“)
 var voice_volume := 0.6      # Brabbel-Stimmen der Zurufe (Bus „Stimmen“)
+var music_volume := 0.3      # Hintergrundmusik (Bus „Musik“), bewusst leise (0.9.72)
 var sound_on := true         # Ton ganz aus/an
 var fullscreen := false
 var vsync := true
@@ -194,6 +195,7 @@ func load_settings() -> void:
 	master_volume = cf.get_value("audio", "master", master_volume)
 	sfx_volume = cf.get_value("audio", "sfx", sfx_volume)
 	voice_volume = cf.get_value("audio", "voice", voice_volume)
+	music_volume = cf.get_value("audio", "music", music_volume)
 	sound_on = cf.get_value("audio", "on", sound_on)
 	view_mode = int(cf.get_value("video", "view_mode", 1 if bool(cf.get_value("video", "third_person", false)) else 0))
 	keys = {}
@@ -249,6 +251,7 @@ func save_settings() -> void:
 	cf.set_value("audio", "master", master_volume)
 	cf.set_value("audio", "sfx", sfx_volume)
 	cf.set_value("audio", "voice", voice_volume)
+	cf.set_value("audio", "music", music_volume)
 	cf.set_value("audio", "on", sound_on)
 	cf.set_value("video", "view_mode", view_mode)
 	for a in keys:
@@ -265,12 +268,12 @@ func save_settings() -> void:
 
 ## Lautstärken auf die Busse legen. 0 oder „Ton aus“ schaltet den Bus wirklich stumm.
 func apply_audio() -> void:
-	for nm in ["SFX", "Stimmen"]:     # gleiche Namen wie Sfx.BUS_SFX / Sfx.BUS_VOICE
+	for nm in ["SFX", "Stimmen", "Musik"]:     # gleiche Namen wie Sfx.BUS_SFX / BUS_VOICE / BUS_MUSIC
 		if AudioServer.get_bus_index(nm) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, nm)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
-	for b in [["Master", master_volume], ["SFX", sfx_volume], ["Stimmen", voice_volume]]:
+	for b in [["Master", master_volume], ["SFX", sfx_volume], ["Stimmen", voice_volume], ["Musik", music_volume]]:
 		var i := AudioServer.get_bus_index(b[0])
 		if i < 0:
 			continue

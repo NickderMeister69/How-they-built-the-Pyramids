@@ -4,6 +4,9 @@
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
 
+## Testbericht 0.9.72
+- Logik 992/992 (6 neue Prüfungen in `_music_tests()`: feste Melodie je Startwert, nur Töne der Tonleiter, Schluss auf dem Grundton, Oktave, Länge und Pegel, nahtloser Loop). Voller Loop headless berechnet: 2.712 ms für 53,3 s, als WAV gespeichert. Netzwerk/EXE nicht neu (gebündelt bei 0.9.75). Nicht geprüft: Abspielen mit Fenster, Klang (nicht angehört).
+
 ## Testbericht 0.9.71
 - Logik 986/986 (4 neue Prüfungen in `_tribok_upgrade_tests()`: Falkenauge ×1,25 an der Blide und nur dort, Schreckhaft nicht an Wurfmaschinen, schließen sich aus). Netzwerk/EXE nicht neu (gebündelt bei 0.9.75). Nicht von Hand geprüft: Hinweistext beim Einsetzen eines schreckhaften Shabti.
 

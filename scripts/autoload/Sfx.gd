@@ -9,6 +9,10 @@ extends Node
 const RATE := 22050
 const BUS_SFX := "SFX"
 const BUS_VOICE := "Stimmen"
+const BUS_MUSIC := "Musik"            # 0.9.72: Hintergrundmusik (MusicGen), eigener Regler
+const MUSIC_SEED := 1972
+var _music: AudioStreamPlayer
+var _music_thread: Thread
 ## Zielpegel je Sound (0–1). Häufige Sounds (Schritte, Klicks) bewusst leise.
 const PEAK := {
 	"scoop": 0.36, "pour": 0.30, "place": 0.40, "coin": 0.28, "throw": 0.26,
@@ -35,10 +39,42 @@ func _ready() -> void:
 		p.bus = BUS_SFX
 		add_child(p)
 		_pool.append(p)
+	# Musik: Berechnung dauert einige Sekunden, darum im Hintergrund; ohne Bildschirm (Tests) gar nicht
+	if DisplayServer.get_name() != "headless":
+		_music = AudioStreamPlayer.new()
+		_music.bus = BUS_MUSIC
+		add_child(_music)
+		_music_thread = Thread.new()
+		_music_thread.start(_music_build)
 
-## Legt die Busse „SFX“ und „Stimmen“ unter Master an (einmalig).
+func _music_build() -> void:
+	_music_ready.call_deferred(MusicGen.render(MUSIC_SEED))
+
+func _music_ready(buf: PackedFloat32Array) -> void:
+	_music_thread.wait_to_finish()
+	_music_thread = null
+	var data := PackedByteArray()
+	data.resize(buf.size() * 2)
+	for i in buf.size():
+		data.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32000.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = MusicGen.RATE
+	s.stereo = false
+	s.data = data
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_begin = 0
+	s.loop_end = buf.size()
+	_music.stream = s
+	_music.play()
+
+func _exit_tree() -> void:
+	if _music_thread != null and _music_thread.is_started():
+		_music_thread.wait_to_finish()
+
+## Legt die Busse „SFX“, „Stimmen“ und „Musik“ unter Master an (einmalig).
 static func ensure_buses() -> void:
-	for b in [BUS_SFX, BUS_VOICE]:
+	for b in [BUS_SFX, BUS_VOICE, BUS_MUSIC]:
 		if AudioServer.get_bus_index(b) < 0:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
