@@ -2,6 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.61)
+- 0.9.61: Arbeitsposten 3 → 4 Plätze 800, 18 → 24 m 1.000 [V v2]. Logik 907/907; Netzwerk/EXE noch offen (gebündelt).
+- GitHub-Release v1.4 = 0.9.60 (Nick will ab und zu ein neues Release v1.x mit getesteter EXE).
+- **Nächster Schritt:** In v2, vS, v3 0:00–0:33, vI 0:00–1:21 waren die übrigen offenen Fenster nicht zu sehen. Noch nicht durchsucht: v5 nach 1:12, vG nach 2:07, v3 nach 0:33, vI nach 1:21, vT – dort nach Stufe-2+-Fenstern (Druckerpresse, Polierrad, Goldtiegel, Siebschale, Wiegesieb), Ventilator 4, Schlammrad 3–5, Tribok, Tontrichter/Lehmbagger suchen. Fenstersucher-Skript: `build/video_frames/_skripte/scanmenu.py`.
+
 ## Stand (06.12.2026 – 0.9.60)
 - 0.9.60: Doppelgriff II 2.500 [V v3]; Peitsche bleibt 40 (vT neuer als vG/v5 mit 50). Logik 906/906, Netzwerk 226/226, EXE 226/226 (gebündelt 0.9.59–0.9.60).
 - **Nächster Schritt:** noch offen (in keinem geprüften Bild): Stufe-2+-Fenster von Druckerpresse, Polierrad, Goldtiegel, Siebschale, Wiegesieb; Ventilator Stufe 4; Arbeitsposten 3 → 4 Plätze / 18 → 24 m; Schlammrad Stufe 3–5; Tribok-Spitzenpreise; Folgepreise Tontrichter/Lehmbagger. Dafür v3 vor 0:33, v2, vS und vI vor 1:21 durchsehen.

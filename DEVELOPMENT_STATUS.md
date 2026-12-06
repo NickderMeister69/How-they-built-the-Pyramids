@@ -1,6 +1,12 @@
 # Entwicklungsstand
 
-**Version 0.9.60 · 06.12.2026 · Basarpreis Doppelgriff II, gebündelter Testlauf 0.9.59–0.9.60**
+**Version 0.9.61 · 06.12.2026 · Arbeitsposten-Preise aus Video**
+
+## Neu in 0.9.61 (Logik getestet)
+- Arbeitsposten [V v2 1:06:37, 1:06:55, 0:43:08]: Plätze 3 → 4 kostet 800 (vorher 600 [A]), Radius 18 → 24 m kostet 1.000 (vorher 900 [A]). Damit sind alle Arbeitsposten-Preise belegt.
+- Videoauswertung v2/vS komplett, v3 bis 0:33, vI bis 1:21: Druckerpresse Stufe 1 bestätigt. Nicht zu sehen: Stufe 2+ von Druckerpresse, Polierrad, Goldtiegel, Siebschale, Wiegesieb; Ventilator Stufe 4; Schlammrad 3–5; Tribok-Spitzenpreise; Folgepreise Tontrichter/Lehmbagger – bleiben [A].
+- GitHub-Release v1.4 (Stand 0.9.60) veröffentlicht.
+- Protokoll 72. Logik 907/907; Netzwerk/EXE beim nächsten gebündelten Lauf.
 
 ## Neu in 0.9.60 (getestet)
 - Videoauswertung `build/video_frames/0960/BERICHT_0960.md` (27 Einzelbilder v5/vG/v3): Doppelgriff II kostet 2.500 [V v3 0:49:30] (vorher 1.200 [A]). Bestätigt: Folgepreise Ventilator, Formenregal, Lehmhaufen, Schlammrad, Handkurbel; Polierrad 2,0 s; Drehzahlräder.

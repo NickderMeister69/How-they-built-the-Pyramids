@@ -119,8 +119,8 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Arbeitsposten
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Plätze | Wie viele Shabti von diesem Posten aus arbeiten. | 2 Plätze → 3 Plätze → 4 Plätze → 6 Plätze | 250 / 600 / 2.500 |
-| Arbeitsradius | Wie weit sich seine Shabti vom Posten entfernen. | 14 m → 18 m → 24 m | 300 / 900 |
+| Plätze | Wie viele Shabti von diesem Posten aus arbeiten. | 2 Plätze → 3 Plätze → 4 Plätze → 6 Plätze | 250 / 800 / 2.500 |
+| Arbeitsradius | Wie weit sich seine Shabti vom Posten entfernen. | 14 m → 18 m → 24 m | 300 / 1.000 |
 
 ## Ziegelblide
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -152,4 +152,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.60 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.61 (`tools\docs.ps1`). Nicht von Hand ändern.

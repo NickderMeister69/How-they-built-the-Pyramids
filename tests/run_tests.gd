@@ -2748,6 +2748,8 @@ func _v0955_tests() -> void:
 	check(MachineSim.max_level("arbeitsposten") == 6 and MachineSim.upgrade_cost("arbeitsposten", "crew", 2) == 2500
 		and int(Cfg.POST_SEATS[-1]) == 6 and is_equal_approx(float(Cfg.POST_RADIUS[-1]), 24.0) and ShabtiSim.job_slots("arbeitsposten") == 6,
 		"Arbeitsposten: Plätze 4 → 6 für 2.500, Radius bis 24 m, LEVEL x/6 [V]")
+	check(MachineSim.upgrade_cost("arbeitsposten", "crew", 1) == 800 and MachineSim.upgrade_cost("arbeitsposten", "radius", 1) == 1000,
+		"0.9.61: Arbeitsposten Plätze 3 → 4 für 800, Radius 18 → 24 m für 1.000 [V v2 1:06:37/1:06:55]")
 	check(MachineSim.max_level("hopper") == 9 and MachineSim.upgrade_levels("hopper", "cap").size() == 4 and MachineSim.upgrade_levels("hopper", "weite").size() == 3,
 		"Tontrichter: Kapazität 4 Stufen, Wurfweite 3, zusammen LEVEL x/9 [V]")
 	check(MachineSim.upgrade_cost("hopper", "takt", 1) == 1000 and MachineSim.upgrade_cost("hopper", "takt", 2) == 3500 and is_equal_approx(float(Cfg.HOPPER_INTERVAL[3]), 0.2)

@@ -32,6 +32,13 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.61)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 907/907, 0 Fehler (neu: Arbeitsposten 3 → 4 für 800, 18 → 24 m für 1.000) |
+| Netzwerk / EXE | noch nicht gelaufen (gebündelt mit den nächsten Versionen) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.55)
 
 | Test | Ergebnis |
