@@ -60,7 +60,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Schlammschöpfrad
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Schöpfleistung | Wie viel Lehm es schöpft (×1 = 250 g/s wie gekauft). | ×1 → ×1,6 → ×2,6 → ×3,6 → ×4,6 | 800 / 2.000 / 3.500 / 5.500 |
+| Schöpfleistung | Wie viel Lehm es schöpft (×1 = 250 g/s wie gekauft). | ×1 → ×1,6 → ×2,6 → ×3,6 → ×4,6 | 500 / 2.000 / 3.500 / 5.500 |
 | Trog | So viel geschöpfter Lehm wartet darin auf den nächsten Wurf. | 12 kg → 24 kg → 36 kg | 400 / 900 |
 | Wurfweite | Bis zu dieser Entfernung erreicht sein Lehm die Formen. | 3,5 m → 4,5 m → 5,5 m | 300 / 700 |
 | Wurftakt | Pause zwischen zwei Würfen aus dem Trog. | 0,6 s → 0,4 s → 0,25 s | 600 / 1.400 |
@@ -126,4 +126,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.49 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.50 (`tools\docs.ps1`). Nicht von Hand ändern.

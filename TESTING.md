@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.50)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 862/862, 0 Fehler (neu: Schlammrad-Schöpfleistung 500 → 2.000, Perlbrause 3:15) |
+| 2-Instanzen-Netzwerktest | ✅ 222/222, HOST_HASH = CLIENT_HASH = 2659765413, fails=0 (kein neuer Netzwerk-Ablauf) |
+| Build + EXE-Netzwerktest | ✅ 222/222, HOST_HASH = CLIENT_HASH = 3496451609, fails=0 (EXE 0.9.50.0) |
+| Screenshot | – nicht gemacht (keine neue Grafik) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.49)
 
 | Test | Ergebnis |

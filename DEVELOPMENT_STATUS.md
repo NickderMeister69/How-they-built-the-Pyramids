@@ -1,6 +1,15 @@
 # Entwicklungsstand
 
-**Version 0.9.49 · 06.12.2026 · Schnitzdauer und Schwindelkopf**
+**Version 0.9.50 · 06.12.2026 · Videoauswertung ungesehener Abschnitte**
+
+## Neu in 0.9.50 (getestet)
+- Videoauswertung der bisher ungesehenen Abschnitte (v5 0:00–1:33, v2 0:00–0:50, vI 0:47–1:03 und 1:16–1:24, Teile von v3/vS), Bericht `build/video_frames/0950/BERICHT_0950.md`, Funde in `docs/REFERENZ_VIDEOS.md`.
+- Schlammschöpfrad: erste Stufe der Schöpfleistung (×1 → ×1,6) kostet 500 statt 800 [V v5 1:02:17]; die übrigen Stufe-1-Werte (Trog 400, Gussweite 300, Wurfintervall 600) bestätigt.
+- Perlbrause wirkt 3:15 statt 3:00 [B vI 0:47:57, erste Restzeit 3:14].
+- Mannschaftsgewicht +0,3 für den vierten Platz jetzt belegt [V vI 1:25:20]; Glasurofen Stufe 1 bestätigt.
+- Ohne Ergebnis: Formen auf Bändern (nur Kartentexte, kein Bild), dritter Kauf von Tontrichter/Ziegelspeicher, Stufe 2+ von Druckerpresse/Glasurofen/Tonschöpfer, Händlerkarten Zwiebeln/Honig, Shabti trinken.
+- Protokoll 61, Spielstand unverändert (11). Kein Screenshot (keine neue Grafik).
+- Logik 862/862, Netzwerk 222/222 (Hash 2659765413, fails=0), EXE-Test 222/222 (Hash 3496451609, fails=0).
 
 ## Neu in 0.9.49 (getestet)
 - Videos zeigen beides nicht (gesucht in v2, v3, v5, vG, vI); auf Nicks Entscheidung Werte aus einer Webquelle als [A]:
@@ -990,7 +999,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Offene Aufgaben (nach Original-Reihenfolge)
 
-1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (06.12.2026: auch in v2 0:56–1:01, v3 0:29:50–0:30:30, vS 1:01:30–1:02:30 nur Ziegel auf Bändern; große Teile von v2/v3/vG/vI/vS noch nicht durchgesehen). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. ~~Freunde aus der Kiste in der Hand bedienen, [R] selbst trinken~~ (seit 0.9.21; Taste fürs Bedienen [A] Linksklick). Offen: Wirkdauer der Brause [A 2 Min.]. ~~Händlerpreise steigen mit dem Fortschritt~~: seit 0.9.38 wächst der Münzpreis mit den gesetzten Ziegeln (Formel [A] aus drei Punkten derselben Karte, `Cfg.TRADER_M0`/`TRADER_M_PER_BRICK`), dazu ±20 % je Besuch. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
+1. **Transport-Rest (geprüft 03.12.2026):** ~~Straßenband~~ gibt es im Original nicht: Der Bänder-Reiter hat nur die 5 Karten, die wir schon haben [V vI 1:00:11]. **Formen auf Bändern zurückgestellt:** Belegt ist nur der Kartentext des Schilfbands („bricks, clay and molds ride along it“) [V]. In den gesichteten Fabrikszenen stehen Formen immer fest am Boden, Bänder tragen nur Ziegel [V vG 1:54:39, 2:04:01, vI 1:29:37]. Wer Formen aufs Band legt und was unterwegs mit ihnen passiert, ist nicht belegt – erst bauen, wenn eine Szene gefunden ist (06.12.2026: auch in v2 0:56–1:01, v3 0:29:50–0:30:30, vS 1:01:30–1:02:30 nur Ziegel auf Bändern; große Teile von v2/v3/vG/vI/vS noch nicht durchgesehen). **Händlerkarten:** seit 0.9.18 alle Karten aus der zweiten Videoauswertung, zuletzt die Proviant-Kiste. ~~Freunde aus der Kiste in der Hand bedienen, [R] selbst trinken~~ (seit 0.9.21; Taste fürs Bedienen [A] Linksklick). ~~Wirkdauer der Brause~~: seit 0.9.50 3:15 [B vI 0:47:57]. ~~Händlerpreise steigen mit dem Fortschritt~~: seit 0.9.38 wächst der Münzpreis mit den gesetzten Ziegeln (Formel [A] aus drei Punkten derselben Karte, `Cfg.TRADER_M0`/`TRADER_M_PER_BRICK`), dazu ±20 % je Besuch. Zwiebeln/Rettich und Honig sind weiter nicht belegt und werden nicht angeboten.
 2. ~~Shabti-Feinheiten~~: Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), ~~Afraid of Heights~~ seit 0.9.49 als „Schwindelkopf“ (Wirkung [A Webquelle], im Video nur der Name); Short Legs ist seit 0.9.46 als „Trippelschritt“ drin; Hates Getting Wet ist seit 0.9.29 als „Wasserscheu“ drin), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~: Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. **Gold-Feinheiten:** Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. ~~Goldsplitter auf Bändern~~: seit 0.9.47 [V], Aussehen auf dem Band [A]. Wie oft goldene Ziegel kommen, ist nicht ablesbar [A].

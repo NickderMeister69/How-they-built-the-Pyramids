@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.49"
+const GAME_VERSION := "0.9.50"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 60   # 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 61   # 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -254,7 +254,7 @@ const TRADER_CARDS := {
 }
 ## Perlbrause aus der Proviant-Kiste (liegt als Objekt "tablett" mit drink = "brause" am Kai)
 const PROVISION_BOTTLES := 6          # [V] „6 Flaschen“
-const BRAUSE := {"name": "Perlbrause", "time": 180.0, "fx": "Mit Ziegeln laufen +25 % · Schöpfen +25 %"}   # Dauer [A 3 Min.; B: Restzeit 2:48 sichtbar, vI 1:06:54], Wirkung [V]
+const BRAUSE := {"name": "Perlbrause", "time": 195.0, "fx": "Mit Ziegeln laufen +25 % · Schöpfen +25 %"}   # Dauer [B vI 0:47:57: erste Anzeige 3:14 direkt nach dem Trinken → 3:15], Wirkung [V]
 const BRAUSE_CARRY_WALK := 1.25       # [V] „+25 % Tempo mit Ziegeln“
 const BRAUSE_SCOOP := 1.25            # [V] „Schöpfen +25 %“ – bei uns 25 % mehr Lehm je Schöpfer [A]
 ## 0.9.21: Kiste oder Tablett in den Händen – Freund anschauen und bedienen, R selbst trinken [V vI 0:47:40]
@@ -753,7 +753,7 @@ const SCHLAMMRAD_RANGE := 3.5               # [V] (Gussweite Stufe 1)
 const SCHLAMMRAD_EDGE := 1.5                # [A] Wurfweite zählt ab dem Radrand (Mitte + 1,5 m), wie schon vor 0.9.22
 const SCHLAMMRAD_BANK := 9.0               # [A] max. Abstand zum Flussufer (Original: „in die Tongrube“)
 const SCHLAMMRAD_DIG := [1.0, 1.6, 2.6, 3.6, 4.6]        # [V 2/5 ×1,6 → ×2,6; ×1 „wie gekauft“; A Stufen 4–5]
-const SCHLAMMRAD_DIG_COST := [800, 2000, 3500, 5500]     # [V 2.000; A Rest]
+const SCHLAMMRAD_DIG_COST := [500, 2000, 3500, 5500]     # [V 500 (v5 1:02:17, ×1 → ×1,6), 2.000; A Rest]
 const SCHLAMMRAD_TROG_KG := [12, 24, 36]                 # [V 12 → 24 kg; A 36]
 const SCHLAMMRAD_TROG_COST := [400, 900]                 # [V 400; A]
 const SCHLAMMRAD_REACH := [3.5, 4.5, 5.5]                # [V 3,5 → 4,5 m; A 5,5]
@@ -807,7 +807,7 @@ const POLIERRAD_BIN_BASE := 40                        # [V 160 bei ×4]
 const POLIERRAD_BIN_COST := [600, 1200]               # [V 1.200, A]
 const POLIERRAD_SEATS := [2, 3, 4]                    # [V „2 seats → 3 Plätze“, „up to 4“]
 const POLIERRAD_SEAT_COST := [2500, 5000]             # [V 2.500, A]
-const POLIERRAD_SEAT_WEIGHT := [1.0, 0.6, 0.4, 0.3]   # [V „×1, +0,6, +0,4, …“]
+const POLIERRAD_SEAT_WEIGHT := [1.0, 0.6, 0.4, 0.3]   # [V „×1, +0,6, +0,4, …“; +0,3 belegt am Glasurofen vI 1:25:20]
 const POLIERRAD_POWER_USE := 4.0                      # [A] Belastung je U/min
 const POLIERRAD_RPM_TEMPO := 0.06                     # [A] +6 % Tempo je U/min
 const SCHREIBER_RATE := 0.5                           # [A] Schnitzen halb so schnell wie Polieren

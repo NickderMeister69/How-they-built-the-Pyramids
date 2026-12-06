@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.50)
+- 0.9.50: Videoauswertung der ungesehenen Abschnitte (`build/video_frames/0950/BERICHT_0950.md`). Schlammrad-Schöpfleistung Stufe 1 kostet 500 [V], Perlbrause wirkt 3:15 [B]. Protokoll 61. Logik 862/862, Netzwerk 222/222, EXE 222/222. Committet und gepusht.
+- **Nächster Schritt:** Noch nicht gesichtet: vG komplett, vS 0:31–1:02, v3 nur grob. Dort nach Formen auf Bändern, Stufe 2+ der Upgrades und Händlerkarten suchen. Sonst brauchen die offenen Punkte Nicks Entscheidung.
+
 ## Stand (06.12.2026 – 0.9.49)
 - 0.9.49: Shabti-Schnitzdauer 50 s (Schnitzhand 25 s) und Eigenschaft „Schwindelkopf“ (nicht über Schicht 3) – beide [A Webquelle], von Nick so entschieden, weil kein Video sie zeigt. Protokoll 60. Logik 861/861, Netzwerk 222/222, EXE 222/222. Committet und gepusht.
 - **Nächster Schritt:** übrige offene Aufgaben in `DEVELOPMENT_STATUS.md` brauchen fast alle neue Videobelege oder Nicks Entscheidung (z. B. Händlerpreise steigen mit Fortschritt [B], Formen auf Bändern).

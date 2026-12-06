@@ -306,7 +306,15 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 - Shabti-Schnitzdauer: nichts gefunden. „Afraid of Heights“: nur der Name als Nachteil am Markt-Shabti (v3 0:30:08) [V], Wirkung unbekannt – nicht umgesetzt. Bessere Fundorte vermutlich v5 und vI.
 - Nachprüfung v5/vI (06.12.2026): wieder nichts zu Schnitzdauer und „Afraid of Heights“. Shabti schnitzt Goldziegel an der Bank, Tooltip ohne Dauer (vI 0:44:49) [V]. „Afraid of Heights“ als Nachteil auch bei Seneb, Ton 415 (v5 0:30:42) [V]. Zeitstempel korrigiert: bei vI 1:11:30 und 1:24:12 sind keine Profile zu sehen; Ox-Shoulders/Work-Song Leader stehen bei vI 1:04:10–1:04:20. Noch nicht durchgesehen: v5 nach 1:48:00 (Bank-Bedienung, Dauer stoppbar), vI 0:47–1:03 und 1:16–1:24.
 
-**Nicht durchgesehen:** v5 0:00–1:33, v2 0:00–0:50, große Teile von v3, vI, vG und vS. Höhere Upgrade-Stufen könnten dort noch auftauchen.
+**Auswertung ungesehener Abschnitte (06.12.2026, 0.9.50, Raster 20 s; Bericht `build/video_frames/0950/BERICHT_0950.md`):**
+- Formen auf Bändern: kein Bild. Kartentexte: Tontrichter füllt auch Formen, die auf einem Band vorbeifahren, und lädt sonst ein Katapult (v5 0:13:28, Wort verdeckt) [V]; Zahnradhand „7 molds · 4.5 m … alle 1.8 s“ (vI 1:30:24) [V]; Ziegelkiste „3 m · 12 Formen“ (v5 0:31:44) [V].
+- Baupreise bestätigt: Lehmhaufen 120 bei 1 im Besitz, Wagen 78 (1), Arbeitsposten 250, Ziegelkiste 40, Lagerhaus 300 (v5 0:23:36); Ventilator 48 (2), Formenregal 82 (v5 0:13:28) [V]. Dritter Kauf von Tontrichter/Lagerhaus nicht gesehen.
+- Nil-Schlammrad Level 1/11: Lehmleistung ×1 → ×1,6 für 500, Trog 12 → 24 kg für 400, Gussweite 3,5 → 4,5 m für 300, Wurfintervall 0,6 → 0,4 s für 600 (v5 1:02:17) [V].
+- Glasurofen Level 1/8: 3 → 2 s für 2.000, Charge 20 → 30 für 1.500, Mannschaft 2 → 3 Plätze für 4.000, Gewichte „x1, +0.6, +0.4, +0.3“ (vI 1:25:20) [V].
+- Sarı-Kola-Restzeit direkt nach dem Trinken 3:14, dann sekündlich fallend (vI 0:47:57) [B] → Dauer ≈ 3:15. Später 2:33 (vI 0:48:17) und 1:35 (0:48:40) – Uhr fällt schneller als die Videozeit, vermutlich Schnitt.
+- Nichts gefunden: Händlerkarten Zwiebeln/Rettich und Honig, Shabti trinken aus Tablett/Kiste, Stufe 2+ von Druckerpresse/Glasurofen/Tonschöpfer.
+
+**Nicht durchgesehen:** vG komplett (außer früher genannten Stellen), vS 0:31–1:02, v3 nur im 20-s-Raster. Höhere Upgrade-Stufen könnten dort noch auftauchen.
 
 ## Händler am Nil-Kai, Mittagsherd-Rezepte, Shabti-Eigenschaften (ausgewertet nach 0.9.8)
 Agent `video-auswertung` (Sonnet), alle 6 Videos im 6-s-Raster per OCR, Treffer im Einzelbild nachgelesen, rund um Händlerankünfte 2–4 s. Zeitstempel ±3 s. Belegbilder: `build\video_frames\treffer5\belege\` (Name = Kürzel_h_mm_ss). Zitate nur als Beleg, nicht ins Spiel übernehmen.
