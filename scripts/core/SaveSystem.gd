@@ -48,7 +48,11 @@ static func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var txt := FileAccess.get_file_as_string(path)
-	var data = JSON.parse_string(txt)
+	var js := JSON.new()   # statt JSON.parse_string: dessen Engine-Fehler nennt keine Datei
+	if js.parse(txt) != OK:
+		push_warning("Spielstand defekt (%s, Zeile %d): %s – Aufrufer nimmt das Backup" % [path, js.get_error_line(), js.get_error_message()])
+		return {}
+	var data = js.data
 	if typeof(data) != TYPE_DICTIONARY or not data.has("placed"):
 		return {}
 	return migrate(data)
