@@ -217,6 +217,12 @@ func _run() -> void:
 				sh.nap_until = 99999.0
 		world._send_offers()
 		world._apply_full_state()
+	if args.has("armgold") and world.is_server() and not world.state.shabti.is_empty():   # 0.9.67: erster Shabti in den Armen, 1 = als Gold-Shabti mit Blattgold
+		var gid: int = world.state.shabti.keys()[0]
+		if int(args.armgold) == 1:
+			ShabtiSim.make_gold(world.state.shabti[gid])
+		(world.state.ensure_player(world.my_name()).carried as Array).append(gid)
+		world._apply_full_state()
 	if args.has("belts") and world.is_server():
 		var ws := world.state
 		var c := ws.add_object("crate", BeltSim.tile_center(ws, BeltSim.key(10, -30, 0)), 0.0)

@@ -39,7 +39,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 | Logik-Tests + Ladeprüfung | ✅ 957/957, 0 Fehler (neu: Shabti-Tausch, Blattgold, Feilscherglück, Konsole lehnt Tausch ab) |
 | Netzwerk (2 Instanzen) | ✅ 228/228, gleicher Hash bei Host und Gast, fails=0 |
 | EXE | gebündelt, zuletzt 0.9.66 (226/226) |
-| Screenshot | Kartenmenü ✅ (`build/shots/trader0967.png`); Gold-Figur und HUD-Lieferanzeige nicht geprüft |
+| Screenshot | Kartenmenü, Gold-Figur, HUD-Lieferanzeige ✅ (`build/shots/trader0967.png`, `gold0967.png`, `lieferung0967.png`) |
 
 ## Testbericht – 06.12.2026 (Version 0.9.66)
 

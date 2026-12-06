@@ -264,7 +264,7 @@ const TRADER_CARDS := {
 		"coins": 1550, "z": 4467, "need": {}},
 	# 0.9.67: Shabti-Tausch [V vR 0:40:36 Preis 1.300 + 1 Shabti, „selten“; B vR 0:40:36–41:07 Wirkung] – Name und Text eigen.
 	# Der Shabti wird von Hand zum Kai gebracht (LMB): der nächste in den Armen wird dort zum Gold-Shabti (WorldState.trader_swap_shabti).
-	"shabti_tausch": {"name": "Goldene Wandlung", "kind": "SHABTI · TAUSCH", "icon": "shabti_gold",
+	"shabti_tausch": {"name": "Goldwandlung", "kind": "SHABTI · TAUSCH", "icon": "shabti_gold",
 		"desc": "Selten! Bring einen deiner Shabti in den Armen zum Kai: Der Händler hüllt ihn in Blattgold – danach arbeitet er überall 20 % besser.",
 		"coins": 1300, "z": 4467, "need": {"shabti": 1}},
 	# 0.9.67: Gunst des Händlers [V vR 0:42:28 / 0:45:20 „kostenlose Markt-Neuwürfe“ mit Restzeit, Gong „frei“]; Karte selbst nie gesehen →
