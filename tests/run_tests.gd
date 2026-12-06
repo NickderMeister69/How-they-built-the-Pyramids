@@ -209,6 +209,7 @@ func _initialize() -> void:
 	_provision0918_tests()
 	_traits0919_tests()
 	_music_tests()
+	_anim0973_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
 	_ghost0924_tests()
@@ -707,6 +708,28 @@ func _trader0917_tests() -> void:
 ## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
 ## 0.9.72: berechnete Hintergrundmusik (MusicGen) – gleiche Melodie bei gleichem Startwert, nur Töne der Tonleiter,
 ## Schluss auf dem Grundton, Pegel und nahtloser Loop. Kurzer Loop (2 Takte), damit der Test schnell bleibt.
+func _anim0973_tests() -> void:
+	var a := ShabtiView.walk_motion(PI / 2.0, false)
+	var b := ShabtiView.walk_motion(3.0 * PI / 2.0, false)
+	check(a.y > 0.07 and b.y > 0.07 and a.z > 0.1 and b.z < -0.1 and ShabtiView.walk_motion(0.0, false).y == 0.0,
+		"Anim: Watschelgang hüpft je Schritt und schwankt abwechselnd zur Seite")
+	check(ShabtiView.walk_motion(1.0, true).x < 0.0 and ShabtiView.walk_motion(1.0, false).x > 0.0, "Anim: mit Last zurückgelehnt, ohne leicht vorgebeugt")
+	var shut := 0
+	for i in 350:
+		if ShabtiView.blink(i * 0.01, 3) < 0.5:
+			shut += 1
+	check(shut >= 14 and shut <= 16 and ShabtiView.blink(0.0, 0) < 0.5 and ShabtiView.blink(1.0, 0) == 1.0,
+		"Anim: ein Lidschlag von 0,15 s je 3,5 s")
+	var bmax := 0.0
+	for i in 200:
+		bmax = maxf(bmax, absf(ShabtiView.head_yaw(i * 0.1, 2, true, false)))
+	check(bmax > 0.2 and bmax <= 0.45 and ShabtiView.head_yaw(1.0, 2, false, false) == 0.0, "Anim: im Leerlauf umschauen, beim Arbeiten nicht")
+	check(absf(ShabtiView.head_yaw(0.11, 0, false, true)) > 0.3 and ShabtiView.head_yaw(1.5, 0, false, true) == 0.0,
+		"Anim: beim Streik Kopfschütteln in Schüben")
+	var fig := ShabtiView.figure(Color.WHITE)
+	check(fig.get_node_or_null("Kopf/Augen") != null and fig.get_node("Kopf/Augen").get_child_count() == 4, "Anim: Augen als eigener Knoten zum Blinzeln")
+	fig.free()
+
 func _music_tests() -> void:
 	var m := MusicGen.melody(1972)
 	check(m.size() > 20 and str(m) == str(MusicGen.melody(1972)) and str(m) != str(MusicGen.melody(1973)), "Musik: Melodie fest je Startwert (%d Töne)" % m.size())

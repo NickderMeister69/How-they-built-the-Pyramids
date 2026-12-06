@@ -14,6 +14,7 @@ var _spill: MeshInstance3D   # verschütteter Lehm nach dem Stolpern
 var _pose_t := 0.0
 var _tool: Node3D             # Stielschrubber, nur im Sitzen am Polierstein
 var _head: Node3D             # Kopf der Figur (Drehpunkt am Hals)
+var _eyes: Node3D             # Augen, zum Blinzeln (0.9.73)
 var _sit_lift := 0.0          # aktueller Sitzhub, folgt dem Ziel weich
 
 ## Haltungen (0.9.23, eigenes Aussehen): Neigung der Figur um die Füße [x = nach vorn, z = zur Seite].
@@ -42,6 +43,25 @@ static func work_motion(act: String, t: float) -> Vector3:
 		"scrub":  # sitzend vorgebeugt schrubben (Polierstein, B vI 0:28:06): Neigung 10,9°–18,9° [A, Vorgabe Nick 10–20°]
 			return Vector3(0.26 + sin(t * 6.0) * 0.07, 0, sin(t * 3.0) * 0.05)
 	return Vector3.ZERO
+
+## --- Lebendigkeit (0.9.73, eigenes Aussehen, ohne Videovorlage) ---
+## Watschelgang: bei Schrittphase `ph` (2 Schritte je Periode) Hüpfer (y), Seitenschwanken (z) und Vorlage (x);
+## mit Last lehnt sich die Figur zurück, damit es nach Schleppen aussieht.
+static func walk_motion(ph: float, loaded: bool) -> Vector3:
+	return Vector3(-0.1 if loaded else 0.06, absf(sin(ph)) * 0.08, sin(ph) * 0.12)
+
+## Augenhöhe (Faktor 0,1–1): alle 3,5 s ein Lidschlag von 0,15 s; `seed` versetzt die Figuren gegeneinander.
+static func blink(t: float, seed: int) -> float:
+	var p := fmod(t + float(seed % 7) * 0.53, 3.5)
+	return 0.1 if p < 0.15 else 1.0
+
+## Drehung des Kopfes (y): beim Streik heftiges Kopfschütteln in Schüben, im Leerlauf langsames Umschauen, sonst 0.
+static func head_yaw(t: float, seed: int, idle: bool, strike: bool) -> float:
+	if strike:
+		return sin(t * 14.0) * 0.4 if fmod(t, 2.0) < 0.8 else 0.0
+	if idle:
+		return sin(t * 0.6 + float(seed)) * 0.45 * clampf(sin(t * 0.23 + float(seed) * 1.7) * 2.0, 0.0, 1.0)
+	return 0.0
 
 ## --- Sitzhaltung am Polierstein (0.9.62, specs/001) ---
 const NECK_Y := 1.05             # Drehpunkt des Kopfes im Körper
@@ -115,9 +135,13 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 	root.add_child(head)
 	var n := Vector3(0, NECK_Y, 0)
 	_sphere(head, 0.22 * s, (Vector3(0, 1.25, 0.03) - n) * s, face)
+	var eyes := Node3D.new()   # eigener Knoten auf Augenhöhe: zum Blinzeln in y stauchen (0.9.73)
+	eyes.name = "Augen"
+	eyes.position = (Vector3(0, 1.28, 0) - n) * s
+	head.add_child(eyes)
 	for side in [-1.0, 1.0]:
-		_sphere(head, 0.06 * s, (Vector3(0.08 * side, 1.28, 0.2) - n) * s, Color(0.97, 0.96, 0.92))
-		_sphere(head, 0.032 * s, (Vector3(0.08 * side, 1.28, 0.245) - n) * s, Color(0.08, 0.06, 0.05))
+		_sphere(eyes, 0.06 * s, Vector3(0.08 * side, 0, 0.2) * s, Color(0.97, 0.96, 0.92))
+		_sphere(eyes, 0.032 * s, Vector3(0.08 * side, 0, 0.245) * s, Color(0.08, 0.06, 0.05))
 	# Kopftuch: Haube oben und hinten, zwei Laschen vor den Schultern, Goldstreifen
 	_box(head, Vector3(0.48, 0.12, 0.3) * s, (Vector3(0, 1.45, -0.08) - n) * s, cloth)
 	_box(head, Vector3(0.48, 0.44, 0.16) * s, (Vector3(0, 1.22, -0.15) - n) * s, cloth)
@@ -175,6 +199,7 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	_fig = figure(Cfg.SHABTI_TIER_COLORS[int(d.tier)])
 	add_child(_fig)
 	_head = _fig.get_node("Kopf")
+	_eyes = _head.get_node("Augen")
 	# Stielschrubber für den Sitzplatz (eigenes Aussehen): Stiel aus den Händen schräg nach vorn, Reibklotz am Ende
 	_tool = Node3D.new()
 	_tool.visible = false
@@ -287,7 +312,12 @@ func _process(delta: float) -> void:
 		want += Vector3(w.x, 0, w.z)
 		if act != "":
 			_fig.position.y = w.y
-		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" or act != "" else 4.0)))
+		var waddle := moving and pose == ""
+		if waddle:
+			var wm := walk_motion(_bob, not (data.get("load", []) as Array).is_empty() or int(data.get("clay", 0)) > 0)
+			_fig.position.y = wm.y
+			want += Vector3(wm.x, 0, wm.z)
+		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" or act != "" or waddle else 4.0)))
 		var sitting := bool(data.get("sit", false)) and not moving
 		var lift := sit_lift(data, moving)
 		if sitting or _sit_lift > 0.0:   # Polierstein-Podest: weich hinsetzen/aufstehen und nicht einsinken (specs/001)
@@ -300,6 +330,10 @@ func _process(delta: float) -> void:
 		_tool.position.x = sin(_pose_t * 6.0) * 0.08 if act == "scrub" else 0.0   # über die Ziegelfläche hin und her
 		var look := head_pitch(_fig.rotation.x, lift - Cfg.WORK_SEAT_H) if sitting and pose == "" else 0.0
 		_head.rotation.x = lerp_angle(_head.rotation.x, look, minf(1.0, delta * 8.0))
+		var strike := bool(data.get("strike", false)) and not moving
+		var idle := not moving and act == "" and pose == "" and not sitting
+		_head.rotation.y = lerp_angle(_head.rotation.y, head_yaw(_pose_t, sid, idle, strike), minf(1.0, delta * (12.0 if strike else 4.0)))
+		_eyes.scale.y = 0.1 if pose == "nap" or pose == "trip" else blink(_pose_t, sid)
 		_zzz.visible = pose == "nap"
 		if _zzz.visible:
 			_zzz.position = Vector3(0.55, 1.35 + fmod(_pose_t * 0.25, 0.35), 0.25)   # seitlich neben dem Kopf, unter dem Namen

@@ -4,6 +4,9 @@
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
 
+## Testbericht 0.9.73
+- Logik 998/998 (6 neue Prüfungen in `_anim0973_tests()`: Shabti-Animationen Watschelgang, Blinzeln, Umschauen, Kopfschütteln). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.75). Nicht geprüft: Aussehen der Animationen im Fenster (kein Screenshot).
+
 ## Testbericht 0.9.72
 - Logik 992/992 (6 neue Prüfungen in `_music_tests()`: feste Melodie je Startwert, nur Töne der Tonleiter, Schluss auf dem Grundton, Oktave, Länge und Pegel, nahtloser Loop). Voller Loop headless berechnet: 2.712 ms für 53,3 s, als WAV gespeichert. Netzwerk/EXE nicht neu (gebündelt bei 0.9.75). Nicht geprüft: Abspielen mit Fenster, Klang (nicht angehört).
 
