@@ -1818,7 +1818,7 @@ func req_shabti_rename(sid: int, new_name: String) -> void:
 	var nm := ShabtiSim.clean_name(new_name)
 	if name_of(_sender()) == "" or nm == "":
 		return
-	state.shabti[sid].name = nm
+	state.shabti[sid].name = ShabtiSim.dedupe(state, nm, sid)   # 0.9.76: kein Name doppelt
 	ev_shabti.rpc(sid, state.shabti[sid])
 
 func _send_offers() -> void:

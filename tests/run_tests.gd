@@ -210,6 +210,7 @@ func _initialize() -> void:
 	_traits0919_tests()
 	_music_tests()
 	_anim0973_tests()
+	_names0976_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
 	_ghost0924_tests()
@@ -708,6 +709,31 @@ func _trader0917_tests() -> void:
 ## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
 ## 0.9.72: berechnete Hintergrundmusik (MusicGen) – gleiche Melodie bei gleichem Startwert, nur Töne der Tonleiter,
 ## Schluss auf dem Grundton, Pegel und nahtloser Loop. Kurzer Loop (2 Takte), damit der Test schnell bleibt.
+func _names0976_tests() -> void:
+	var ws := WorldState.new()
+	ShabtiSim.refresh_offers(ws)
+	var n := Cfg.SHABTI_NAMES.size() + 6
+	for i in n:   # mehr Käufe als Namen in der Liste: Zählung muss greifen
+		ShabtiSim.buy(ws, 0, Vector3.ZERO)
+	var names := {}
+	for sid in ws.shabti:
+		names[str(ws.shabti[sid].name)] = true
+	for o in ws.offers:
+		names[str(o.name)] = true
+	check(ws.shabti.size() == n and names.size() == n + ws.offers.size(), "Namen: %d Shabti + Angebote, kein Name doppelt" % n)
+	var any_roman := false
+	for k in names:
+		if str(k).ends_with(" II"):
+			any_roman = true
+	check(any_roman, "Namen: Liste erschöpft → „Name II“")
+	var ids: Array = ws.shabti.keys()
+	var first := str(ws.shabti[ids[0]].name)
+	ws.shabti[ids[1]].name = first   # wie ein alter Spielstand mit doppeltem Namen
+	ShabtiSim.dedupe_all(ws)
+	check(str(ws.shabti[ids[0]].name) == first and str(ws.shabti[ids[1]].name) != first, "Namen: alte Doppelte werden durchnummeriert, der erste bleibt")
+	check(ShabtiSim.dedupe(ws, first, int(ids[0])) == first and ShabtiSim.dedupe(ws, first, int(ids[2])) != first,
+		"Namen: Umbenennen auf eigenen Namen bleibt, auf fremden bekommt Zählung")
+
 func _anim0973_tests() -> void:
 	var a := ShabtiView.walk_motion(PI / 2.0, false)
 	var b := ShabtiView.walk_motion(3.0 * PI / 2.0, false)

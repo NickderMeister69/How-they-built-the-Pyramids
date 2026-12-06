@@ -14,6 +14,50 @@ static func _rng() -> RandomNumberGenerator:
 	r.randomize()
 	return r
 
+# --- Namen (0.9.76, Nick: „kein Name zweimal“) -------------------------------------
+const NAME_SUFFIX := ["II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+
+## Ist der Name schon vergeben (an einen anderen Shabti als except_sid oder an ein offenes Angebot)?
+static func name_taken(ws: WorldState, nm: String, except_sid := -1) -> bool:
+	for sid in ws.shabti:
+		if int(sid) != except_sid and str(ws.shabti[sid].get("name", "")) == nm:
+			return true
+	for o in ws.offers:
+		if not is_sold(o) and str(o.get("name", "")) == nm:
+			return true
+	return false
+
+## Name, der noch nicht vergeben ist: base selbst, sonst „base II“, „base III“ … (wie bei Pharaonen).
+static func dedupe(ws: WorldState, base: String, except_sid := -1) -> String:
+	if not name_taken(ws, base, except_sid):
+		return base
+	for r in NAME_SUFFIX:
+		if not name_taken(ws, "%s %s" % [base, r], except_sid):
+			return "%s %s" % [base, r]
+	var k := NAME_SUFFIX.size() + 2
+	while name_taken(ws, "%s %d" % [base, k], except_sid):
+		k += 1
+	return "%s %d" % [base, k]
+
+## Zufälliger freier Name aus der Liste; sind alle vergeben, mit Zählung.
+static func unique_name(ws: WorldState, rng: RandomNumberGenerator) -> String:
+	var free: Array = Cfg.SHABTI_NAMES.filter(func(n): return not name_taken(ws, n))
+	if not free.is_empty():
+		return free[rng.randi() % free.size()]
+	return dedupe(ws, Cfg.SHABTI_NAMES[rng.randi() % Cfg.SHABTI_NAMES.size()])
+
+## Alte Spielstände: doppelte Namen nachträglich durchnummerieren (der erste behält seinen Namen).
+static func dedupe_all(ws: WorldState) -> void:
+	var seen := {}
+	var ids: Array = ws.shabti.keys()
+	ids.sort()
+	for sid in ids:
+		var nm := str(ws.shabti[sid].get("name", ""))
+		if seen.has(nm):
+			nm = dedupe(ws, nm, int(sid))
+			ws.shabti[sid].name = nm
+		seen[nm] = true
+
 # --- Markt ------------------------------------------------------------------------
 static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
 	# Materialien frei gemischt, ohne Freischaltung [V v2 0:09:41]; Häufigkeit [A]
@@ -26,7 +70,7 @@ static func gen_offer(ws: WorldState, rng: RandomNumberGenerator) -> Dictionary:
 			tier = i
 			break
 	var rg: Array = Cfg.SHABTI_STAT_RANGE[tier]
-	var o := {"name": Cfg.SHABTI_NAMES[rng.randi() % Cfg.SHABTI_NAMES.size()], "tier": tier,
+	var o := {"name": unique_name(ws, rng), "tier": tier,
 		"str": rng.randi_range(rg[0], rg[1]), "spd": rng.randi_range(rg[0], rg[1]),
 		"sta": rng.randi_range(rg[0], rg[1]), "skl": rng.randi_range(rg[0], rg[1]), "traits": []}
 	# Jedes Angebot hat ein Spezialgebiet, dazu 0..Stufe weitere Eigenschaften
@@ -125,6 +169,7 @@ static func buy(ws: WorldState, idx: int, pos: Vector3, by := "") -> int:
 		ws.offers[idx] = {"sold": true, "by": by, "name": str(o.name), "tier": int(o.tier)}
 	else:
 		ws.offers[idx] = gen_offer(ws, _rng())
+	sh.name = dedupe(ws, str(sh.name), sid)   # erst nach dem Ersetzen: das gekaufte Angebot zählt nicht mehr mit
 	reprice(ws)
 	return sid
 

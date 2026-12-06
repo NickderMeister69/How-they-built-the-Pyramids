@@ -7,6 +7,10 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.76)
+- 0.9.76: Shabti-Namen eindeutig (`ShabtiSim.unique_name`/`dedupe`/`dedupe_all`; Zählung II, III … bei Doppelten, alte Spielstände beim Laden bereinigt). Logik 1005/1005, kein Netzwerk/EXE-Lauf. NET_PROTOCOL 86.
+- **Nächster Schritt:** Nick fragen, was als Nächstes (Grafik weiter). Nächster voller Test (nettest, build, exetest) bei 0.9.80.
+
 ## Stand (06.12.2026 – 0.9.75)
 - 0.9.75: Shabti tragen Ziegel/Lehm mit nach vorn gestreckten Armen (`ShabtiView.arm_pose`, Arme `ArmL`/`ArmR`); Screenshot-Schalter `--sload 1`. Logik 1001/1001, Netzwerk 228/228, EXE 228/228 (voller Test gelaufen). NET_PROTOCOL 85.
 - Hinweise: Bei `shot.ps1 --cam` in Anführungszeichen; nach jedem Spielstart prüfen, dass das Spiel geschlossen ist.

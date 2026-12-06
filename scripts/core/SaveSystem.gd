@@ -65,7 +65,10 @@ static func load_world(name: String) -> WorldState:
 		if d.is_empty():
 			return null
 		push_warning("Hauptspielstand defekt – Backup geladen.")
-	return WorldState.from_dict(d)
+	var ws := WorldState.from_dict(d)
+	if ws:
+		ShabtiSim.dedupe_all(ws)   # 0.9.76: doppelte Namen aus älteren Spielständen durchnummerieren
+	return ws
 
 ## Migration älterer Spielstand-Versionen.
 static func migrate(d: Dictionary) -> Dictionary:

@@ -1,6 +1,10 @@
 # Entwicklungsstand
 
-**Version 0.9.75 · 06.12.2026 · Shabti tragen mit Armen**
+**Version 0.9.76 · 06.12.2026 · Shabti-Namen eindeutig**
+
+## Neu in 0.9.76 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
+- Kein Shabti-Name kommt doppelt vor (Wunsch Nick): `ShabtiSim.unique_name` (Markt-Angebote nehmen nur freie Namen), `dedupe` (bei Kauf und Umbenennen bekommt ein vergebener Name „II“, „III“ … bis „X“, danach Zahlen), `dedupe_all` (beim Laden alter Spielstände werden Doppelte durchnummeriert, der erste behält den Namen; kein SAVE_VERSION-Wechsel). Namen bleiben ägyptisch in lateinischer Schrift. NET_PROTOCOL 86.
+- Logik 1005/1005 (4 neue Prüfungen in `_names0976_tests()`). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80).
 
 ## Neu in 0.9.75 (Logik, Netzwerk und EXE getestet; gilt gebündelt für 0.9.71–0.9.75)
 - Shabti tragen Ziegel und Lehm jetzt mit nach vorn gestreckten Armen unter der Ladung statt verschränkt (`ShabtiView.arm_pose`, Arme heißen `ArmL`/`ArmR`). Eigenes Aussehen, nur Darstellung. Screenshot-Schalter `--sload 1` in `tests/Screenshot.gd`; Bild `build/shots/arme0975.png` angesehen. NET_PROTOCOL 85.
