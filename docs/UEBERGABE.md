@@ -1,4 +1,10 @@
-# Übergabe (Stand 07.12.2026 – 0.9.80; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.81; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.81)
+- 0.9.81: Shabti-Figur näher am Original (Gesicht in Materialfarbe, große Augen, Brauen, Bauchstreifen, runde Hände, Kopfbedeckung je Material; auch Markt-Figuren). Nur Darstellung, NET_PROTOCOL 91. Quelle: `build/video_frames/shabti_aussehen/BERICHT.md`.
+- Tests: Logik 1019/1019. Netzwerk/EXE gebündelt bei 0.9.85.
+- **Nächster Schritt:** offene Grafikpunkte: Werkzeug in der Hand beim Gehen, waagerechtes Tragen in beiden Händen, goldene Funken beim Absetzen. Größe der Shabti (Original 1/3–1/2 der Spielerhöhe) nur nach Rückfrage bei Nick.
+
 
 ## Stand (07.12.2026 – 0.9.80)
 - 0.9.80: Shabti gehen um Gebäude herum (A*-Wegsuche auf dem 2,5-m-Raster in `ShabtiSim`, Zwischenspeicher in `WorldState`, nicht gespeichert). NET_PROTOCOL 90.

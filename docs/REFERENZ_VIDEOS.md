@@ -604,3 +604,10 @@ Nur das automatische Transkript ausgewertet (noch keine Bilder; das Video liegt 
 ## Klettern (ausgewertet 07.12.2026)
 - v2 1:03:08–1:03:10 [B], Ego-Ansicht an einer Schichtkante (Banner „ABOVE THE DUNES!“): Die Kamera schnellt in ≈ 0,15–0,2 s über die Kante und nickt dabei nach unten, danach nach vorn auf die Fläche; gesamt ≈ 0,6 s. Fausthandschuhe bleiben in Ruhe, keine Kletteranimation. Ob die Sprungtaste nötig ist, nicht erkennbar.
 - Nur ein Fall gefunden; Third-Person-Klettern nicht gefunden. Nicht durchsucht: v2 außerhalb 1:03–1:06, v3, v5, vG, vS, vI. Bilder: `build/video_frames/klettern/`.
+
+## Aussehen der Shabti (Auswertung 0.9.81)
+- Körper: Mumien-/Sargform ohne sichtbare Beine, Arme vorn gekreuzt mit kleinen runden Händen, Brustkragen blau/gold, senkrechter dunkler Streifen mit Gold auf dem Bauch [B v3 0:13:50, v3 0:28:50, v2 0:11:07].
+- Kopf: Ton-Shabti mit blau-gold gestreiftem Tuch [B v3 0:13:50, v2 0:11:19]; Fayence mit dunkelblauer Haube und schwarzen Seitenlocken [B v3 0:28:50, vI 0:44:49]; Lapis durchgehend tiefblau, nur Kragen/Zierstreifen gold [B v3 0:28:50].
+- Gesicht: sehr große runde Augen, dicke Brauen, kleine Nase [B v3 0:28:50, v3 0:14:00].
+- Größe: im Feld nur etwa 1/3 bis 1/2 der Spielerhöhe [B v3 0:13:50, v5 3:03:11]; Meterwert nicht ablesbar [A].
+- Bewegung: Gehen mit Werkzeug in der Hand, watschelnd [B v3 0:14:00]; getragen waagerecht quer in beiden Händen [B v2 0:11:07]; Absetzen mit goldenen Funken [B v2 0:11:09]. Gehzyklus und Ziegeltragen nicht geklärt. Bilder: `build/video_frames/shabti_aussehen/`.

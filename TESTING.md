@@ -1,5 +1,8 @@
 # Testen
 
+## Testbericht 0.9.81
+- Logik 1019/1019 (0 Fehler, Ladeprüfung 0 Fehler), Screenshot der Shabti-Figur geprüft. Netzwerk/EXE gebündelt bei 0.9.85 (zuletzt 0.9.80: 228/228).
+
 ## Testbericht 0.9.80
 - Logik 1017/1017 (`_nav0980_tests`, 4 neue Prüfungen zur Wegsuche). Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 1410939910, fails=0). Build ohne Fehler (EXE 0.9.80.0). EXE-Test 228/228 (HOST_HASH = CLIENT_HASH 2925159290, fails=0). Gilt gebündelt für 0.9.76–0.9.80.
 

@@ -822,7 +822,18 @@ func _anim0973_tests() -> void:
 		if c is MeshInstance3D and (c as MeshInstance3D).mesh is BoxMesh:
 			boxes += 1
 	check(boxes == 0, "Grafik 0.9.74: Kopftuch aus runden Formen statt Klötzen")
+	check(fig.get_node("ArmL").get_child_count() == 1 and fig.get_node("ArmR").get_child_count() == 1, "Grafik 0.9.81: runde Hand an jedem Arm")
 	fig.free()
+	var shown := []
+	for t in 3:
+		var f := ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[t], 1.0, t)
+		var vis := 0
+		for c in f.get_node("Kopf").get_children():
+			if c is MeshInstance3D and (c as MeshInstance3D).visible:
+				vis += 1
+		shown.append(vis)
+		f.free()
+	check(shown[0] > shown[1] and shown[2] == shown[0], "Grafik 0.9.81: Fayence-Haube ohne Goldband und Zopf, Ton und Lapis mit (%s)" % str(shown))
 	var ac: Array = ShabtiView.arm_pose(-1.0, true)
 	var ar: Array = ShabtiView.arm_pose(1.0, false)
 	check(ac[0].z > 0.3 and ac[0].y < 0.9 and ac[0].x < 0.0 and is_equal_approx(ac[1].y, PI * 0.5) and ar[0].z < 0.3 and ar[1].z > 0.4,

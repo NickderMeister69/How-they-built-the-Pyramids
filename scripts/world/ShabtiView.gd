@@ -67,7 +67,7 @@ static func head_yaw(t: float, seed: int, idle: bool, strike: bool) -> float:
 ## (Ladung: Mitte z 0,35, Unterkante y 0,9). side −1 = links. Rückgabe [Position, Drehung] im Körper (Maßstab 1).
 static func arm_pose(side: float, carrying: bool) -> Array:
 	if carrying:
-		return [Vector3(0.15 * side, 0.85, 0.36), Vector3(0, PI * 0.5, 0)]
+		return [Vector3(0.15 * side, 0.85, 0.36), Vector3(0, -PI * 0.5 * side, 0)]   # Hand (Armende) zeigt nach vorn
 	return [Vector3(0, 0.8, 0.22), Vector3(0, 0, 0.45 * side)]
 
 ## --- Sitzhaltung am Polierstein (0.9.62, specs/001) ---
@@ -120,20 +120,26 @@ static func face_yaw(d: Dictionary, moving: bool, current: float) -> float:
 ## Shabti-Figur aus Grundformen (eigenes Aussehen): Mumienform in der Materialfarbe, verschränkte Arme,
 ## Goldkragen, rundes Gesicht mit Augen, Kopftuch mit Laschen und Goldstreifen [V: blau-goldenes Kopftuch].
 ## Vorne ist +Z.
-static func figure(color: Color, scale := 1.0) -> Node3D:
+## tier: Material (Cfg.SHABTI_TIERS) – bestimmt die Kopfbedeckung (0.9.81, Aufbau nach [B v3 0:28:50], eigenes Aussehen)
+static func figure(color: Color, scale := 1.0, tier := 0) -> Node3D:
 	var root := Node3D.new()
 	var s := scale
 	var gold := Color(0.95, 0.76, 0.25)
 	var cloth := Color(0.18, 0.28, 0.72)
-	var face := Color(0.86, 0.66, 0.42)
+	var face := color.lightened(0.1)   # Gesicht aus demselben Material wie der Körper [B v3 0:28:50]
 	# Sockel und Körper (unten schmaler)
 	_cyl(root, 0.2 * s, 0.22 * s, 0.1 * s, Vector3(0, 0.05, 0) * s, color.darkened(0.25))
 	_cyl(root, 0.25 * s, 0.19 * s, 0.95 * s, Vector3(0, 0.575, 0) * s, color)
-	# verschränkte Arme vorne auf der Brust
+	# Mittelstreifen vorn am Körper mit Goldkante oben [B]
+	var belly := _box(root, Vector3(0.07, 0.5, 0.02) * s, Vector3(0, 0.42, 0.215) * s, Color(0.1, 0.09, 0.08))
+	belly.rotation.x = 0.063   # folgt der Schräge des Körpers
+	_box(root, Vector3(0.09, 0.035, 0.025) * s, Vector3(0, 0.66, 0.23) * s, gold)
+	# verschränkte Arme vorne auf der Brust, runde Hand am oberen Ende [B]
 	for side in [-1.0, 1.0]:
 		var arm := _box(root, Vector3(0.36, 0.09, 0.09) * s, Vector3(0, 0.8, 0.22) * s, color.lightened(0.12))
 		arm.name = "ArmL" if side < 0 else "ArmR"
 		arm.rotation.z = 0.45 * side
+		_sphere(arm, 0.065 * s, Vector3(0.18 * side, 0, 0.01) * s, color.lightened(0.2))
 	# Kragen
 	_cyl(root, 0.27 * s, 0.27 * s, 0.07 * s, Vector3(0, 1.05, 0) * s, gold)
 	# Kopf mit Gesicht und Kopftuch als eigener Teil, Drehpunkt am Hals (0.9.62: blickt im Sitzen auf den Ziegel)
@@ -148,12 +154,30 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 	eyes.position = (Vector3(0, 1.28, 0) - n) * s
 	head.add_child(eyes)
 	for side in [-1.0, 1.0]:
-		_sphere(eyes, 0.06 * s, Vector3(0.08 * side, 0, 0.2) * s, Color(0.97, 0.96, 0.92))
-		_sphere(eyes, 0.032 * s, Vector3(0.08 * side, 0, 0.245) * s, Color(0.08, 0.06, 0.05))
+		_sphere(eyes, 0.072 * s, Vector3(0.085 * side, 0, 0.19) * s, Color(0.97, 0.96, 0.92))   # große runde Augen [B]
+		_sphere(eyes, 0.038 * s, Vector3(0.085 * side, 0, 0.245) * s, Color(0.08, 0.06, 0.05))
 	# Kopftuch (0.9.74 rund statt aus Klötzen): Haube über der Stirn, Goldband, gestreifte Laschen vor den Schultern,
 	# Behang hinten mit kleinem Goldzopf. Streifen-Textur wie beim Spieler-Avatar.
 	var hc := Vector3(0, 1.25, 0.03) - n   # Kopfmitte relativ zum Hals
-	var stripe := _stripe_mat(cloth)
+	# dicke Brauen über den Augen [B] (Kapseln, damit der Kopf ohne Klötze bleibt)
+	for side in [-1.0, 1.0]:
+		var brow := CapsuleMesh.new()
+		brow.radius = 0.018 * s
+		brow.height = 0.11 * s
+		var b := _put(head, brow, WorldBuilder.mat(Color(0.08, 0.06, 0.05)), (hc + Vector3(0.08 * side, 0.1, 0.205)) * s)
+		b.rotation.z = PI * 0.5 + 0.12 * side
+	# Kopfbedeckung je Material (Aufbau [B v3 0:28:50], Farben eigen): Ton/Gold gestreiftes Tuch,
+	# Fayence glatte dunkle Haube mit schwarzen Locken, Lapis Haube im Körperton mit Goldband
+	var stripe: Material = _stripe_mat(cloth)
+	var flap_m: Material = stripe
+	var show_band := true
+	if tier == 1:
+		stripe = WorldBuilder.mat(Color(0.1, 0.14, 0.38))
+		flap_m = WorldBuilder.mat(Color(0.05, 0.05, 0.07))
+		show_band = false
+	elif tier == 2:
+		stripe = WorldBuilder.mat(color.darkened(0.15))
+		flap_m = stripe
 	var cap := SphereMesh.new()
 	cap.radius = 0.25 * s
 	cap.height = 0.36 * s
@@ -163,12 +187,12 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 	band.top_radius = 0.255 * s
 	band.bottom_radius = 0.255 * s
 	band.height = 0.04 * s
-	_put(head, band, WorldBuilder.mat(gold), (hc + Vector3(0, 0.07, -0.02)) * s, Vector3(1.05, 1, 1.05))
+	_put(head, band, WorldBuilder.mat(gold), (hc + Vector3(0, 0.07, -0.02)) * s, Vector3(1.05, 1, 1.05)).visible = show_band
 	for side in [-1.0, 1.0]:
 		var flap := CapsuleMesh.new()
 		flap.radius = 0.08 * s
 		flap.height = 0.42 * s
-		var f := _put(head, flap, stripe, (hc + Vector3(0.22 * side, -0.16, 0.02)) * s, Vector3(0.7, 1.0, 1.2))
+		var f := _put(head, flap, flap_m, (hc + Vector3(0.22 * side, -0.16, 0.02)) * s, Vector3(0.7, 1.0, 1.2))
 		f.rotation.z = -0.1 * side
 	var back := CylinderMesh.new()
 	back.top_radius = 0.23 * s
@@ -179,7 +203,7 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 	tail.top_radius = 0.06 * s
 	tail.bottom_radius = 0.04 * s
 	tail.height = 0.16 * s
-	_put(head, tail, WorldBuilder.mat(gold), (hc + Vector3(0, -0.29, -0.15)) * s)
+	_put(head, tail, WorldBuilder.mat(gold), (hc + Vector3(0, -0.29, -0.15)) * s).visible = tier != 1
 	return root
 
 static var _stripe_mats := {}
@@ -245,7 +269,7 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	collision_mask = 0
 	set_meta("kind", "shabti")
 	set_meta("sid", sid)
-	_fig = figure(Cfg.SHABTI_TIER_COLORS[int(d.tier)])
+	_fig = figure(Cfg.SHABTI_TIER_COLORS[int(d.tier)], 1.0, int(d.tier))
 	add_child(_fig)
 	_head = _fig.get_node("Kopf")
 	_eyes = _head.get_node("Augen")

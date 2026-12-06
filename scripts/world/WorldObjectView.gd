@@ -1168,7 +1168,7 @@ func market_refresh(ws: WorldState) -> void:
 			board.add_child(sl)
 			_mk_figs[i] = board   # wird beim nächsten Abgleich wie eine Figur entfernt
 			continue
-		var fig := ShabtiView.figure(col, 0.75)
+		var fig := ShabtiView.figure(col, 0.75, int(o.tier))
 		fig.position = Vector3(MARKET_SLOT_X[i], 1.32, 0.6)
 		add_child(fig)
 		_mk_figs[i] = fig
