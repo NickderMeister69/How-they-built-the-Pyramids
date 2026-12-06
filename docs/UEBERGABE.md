@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.53)
+- 0.9.53: nachgeholte Fenster (`build/video_frames/0953/BERICHT_0953.md`). Shabti-XP-Kurve [V vG 1:10–1:15] (Wert 2→147 … 10→301, sonst ≈ 16 + 90·√Wert [A]); neue Eigenschaft „Kräftiger Bau“ (kurbelt/schleift 10 % kräftiger [V vG 1:14:55]); Greifarm frei ab 3.200 [V vG 0:57:00], alte Angabe 3.800 als falsch korrigiert. Protokoll 64, SAVE_VERSION 11. Logik 880/880, Netzwerk 224/224, EXE 224/224.
+- **Nächster Schritt:** Videoauswertung ist bis auf Kleinigkeiten durch. Offen, von Nick zu entscheiden: Regler „Arbeitsbereich“ am Arbeitsposten, „zählt beim Tragen wie zwei“ für Kräftiger Bau, Arbeits-XP von Ausdauer/Fähigkeit an die neue Kurve angleichen.
+
 ## Stand (06.12.2026 – 0.9.52)
 - 0.9.52: nachgeholte Fenster (`build/video_frames/0952/BERICHT_0952.md`). Arbeitsposten mit Upgrades (Plätze 2→3 für 250, Radius 14→18 m für 300 [V vG 0:41:01]; Grundradius 14 m); Glasurzeit Stufe 2→3 1,4 s für 7.000 [V]; Basar Kupfergewichte III 1.500, Trockenkunde II 800, Greifzange III 450 [V]; Freischaltschwellen Antrieb (2.500–3.500) und Brennofen 800 / Schlammrad 1.500 / Topfblasebalg 3.600 [V]. Protokoll 63, SAVE_VERSION 11. Logik 876/876, Netzwerk 224/224, EXE 224/224.
 - **Nächster Schritt:** Regler „Arbeitsbereich“ am Arbeitsposten (Original: 4 m bis Radius) – braucht Nicks Okay; sonst restliche Fenster (vG Antrieb-Seite, vS Förderbänder-Seite, Shabti-Profile vG 1:03–1:20).

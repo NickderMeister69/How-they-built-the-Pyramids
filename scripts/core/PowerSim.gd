@@ -103,8 +103,12 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 	var o: Dictionary = ws.objects[oid]
 	match str(o.type):
 		"handkurbel":
-			var on := float(o.get("crank_until", 0.0)) > ws.play_time or _shabti_at(ws, oid).size() > 0
-			return [8.0, 64.0] if on else [0.0, 0.0]
+			var crew := _shabti_at(ws, oid)
+			var on := float(o.get("crank_until", 0.0)) > ws.play_time or crew.size() > 0
+			var f := 1.0
+			for sh in crew:
+				f = maxf(f, ShabtiSim.trait_mult(sh, "handkurbel"))   # Kräftiger Bau kurbelt +10 % [V]
+			return [8.0 * f, 64.0 * f] if on else [0.0, 0.0]
 		"tretrad":
 			var rpm := 0.0
 			if float(o.get("crank_until", 0.0)) > ws.play_time:

@@ -156,6 +156,7 @@ func _initialize() -> void:
 	check(size < 200000, "Spielstand kompakt (%d Bytes, %d ms)" % [size, Time.get_ticks_msec() - t0])
 	_shabti_tests()
 	_video_0952_tests()
+	_video_0953_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -337,7 +338,7 @@ func _video0929_tests() -> void:
 	check(Cfg.plan_price("ziegeltribok", 0) == 1000 and Cfg.plan_price("ziegeltribok", 1) == 1400, "Ziegelblide 1.000 → 1.400 [V vT]")
 	check(is_equal_approx(float(Cfg.BRAUSE.time), 195.0), "Perlbrause wirkt 3:15 [B]")
 	check(MachineSim.upgrade_cost("schlammrad", "dig", 0) == 500 and MachineSim.upgrade_cost("schlammrad", "dig", 1) == 2000, "Schlammrad Schöpfleistung 500 → 2.000 [V]")
-	check(int(Cfg.PLANS.schreiberbank.unlock) == 1500 and int(Cfg.PLANS.zahnradhand.unlock) == 3800, "Freischaltung Ritzbank 1.500, Greifarm 3.800 [V]")
+	check(int(Cfg.PLANS.schreiberbank.unlock) == 1500 and int(Cfg.PLANS.zahnradhand.unlock) == 3200, "Freischaltung Ritzbank 1.500, Greifarm 3.200 [V vG 0:57:00]")
 	check(int(Cfg.PLANS.splitter.unlock) == 600 and int(Cfg.PLANS.merger.unlock) == 600, "Freischaltung Splitter und Merger 600 [V]")
 	check(Cfg.SHABTI_TRAITS.has("wasserscheu") and not bool(Cfg.SHABTI_TRAITS.wasserscheu.good), "Wasserscheu ist eine schlechte Eigenschaft")
 	var nass := {"traits": ["wasserscheu"], "str": 2, "spd": 2, "sta": 2, "skl": 2}
@@ -2676,6 +2677,23 @@ func _video_0952_tests() -> void:
 		and Cfg.PERSONAL_UPGRADES.lange_arme.costs[2] == 450 and Cfg.PERSONAL_UPGRADES.lange_arme.vals[3] == 22, "Basar: Gewichte III 1.500 (×10), Trockenkunde II 800, Greifzange III 450 (22 m) [V]")
 	check(int(Cfg.PLANS.welle.unlock) == 2500 and int(Cfg.PLANS.tretrad.unlock) == 2800 and int(Cfg.PLANS.wellenaufsatz.unlock) == 3000 and int(Cfg.PLANS.tempo.unlock) == 3200
 		and int(Cfg.PLANS.brennofen.unlock) == 800 and int(Cfg.PLANS.schlammrad.unlock) == 1500 and int(Cfg.PLANS.blasebalg.unlock) == 3600, "Freischaltungen Antrieb und Ton wie im Video [V vS 0:31:45, vG 0:46:20]")
+
+## 0.9.53: Shabti-XP-Kurve, Kräftiger Bau, Greifarm-Schwelle [V vG].
+func _video_0953_tests() -> void:
+	check(Cfg.shabti_xp_need(5) == 218 and Cfg.shabti_xp_need(7) == 255 and Cfg.shabti_xp_need(10) == 301 and Cfg.shabti_xp_need(12) > 301,
+		"Shabti-XP: Wert 5 → 218, 7 → 255, 10 → 301 [V], darüber weiter steigend")
+	check(int(Cfg.PLANS.zahnradhand.unlock) == 3200 and int(Cfg.PLANS.nilkai.unlock) == 2000, "Freischaltung Greifarm 3.200, Nil-Kai 2.000 [V vG 0:57:00]")
+	var sh := {"traits": ["schwerer_bau"]}
+	check(is_equal_approx(ShabtiSim.trait_mult(sh, "handkurbel"), 1.1) and is_equal_approx(ShabtiSim.trait_mult(sh, "polierrad"), 1.1)
+		and is_equal_approx(ShabtiSim.trait_mult(sh, "glasurofen"), 1.0), "Kräftiger Bau: kurbelt und schleift +10 %, sonst nichts [V]")
+	var ws := WorldState.new()
+	ws.setup_new_world("Kurbel53")
+	var hk := ws.add_object("handkurbel", Vector3(0, 0, 30), 0.0)
+	ws.offers = [{"name": "Mereruka", "tier": 1, "str": 7, "spd": 5, "sta": 5, "skl": 6, "traits": ["schwerer_bau"], "price": 100}]
+	var sid := ShabtiSim.buy(ws, 0, ws.objects[hk].pos + Vector3(1, 0, 0))
+	ws.shabti[sid].job = hk
+	var out := PowerSim.source_output(ws, hk)
+	check(is_equal_approx(float(out[0]), 8.8) and is_equal_approx(float(out[1]), 70.4), "Handkurbel mit Kräftigem Bau: 8,8 U/min, 70,4 Belastung (%s)" % str(out))
 
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:

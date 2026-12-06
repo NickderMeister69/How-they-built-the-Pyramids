@@ -1076,9 +1076,9 @@ func _deck_run() -> void:
 	await wait(0.5)
 	check(ws.objects.has(dk), "Gerüst lässt sich nicht abreißen, solange jemand darauf steht")
 	# zweites Gerüst kostet 43
-	var c1 := ws.coins
 	var anchor2 := BeltSim.tile_center(ws, BeltSim.key(-6, edge, L))
 	await goto(anchor2 + Vector3(0, 0.2, 0))
+	var c1 := ws.coins   # erst nach dem Laufweg messen: Löhne/Würfe ändern die Kasse unterwegs
 	world.req_build.rpc_id(1, "geruest", WorldState.deck_aim(anchor2, Vector3.UP), WorldState.yaw_of_dir(2))
 	await wait(0.6)
 	check(ws.coins == c1 - 43 and int(ws.plans_bought.get("geruest", 0)) == 2, "Zweites Baugerüst kostet 43 (+8 %) (Client)")

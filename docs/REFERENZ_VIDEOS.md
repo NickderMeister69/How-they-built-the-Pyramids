@@ -334,7 +334,14 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 - Ziegelbasar (vS 0:35:15, vG 1:40:20, vG 1:56:20, v3 0:35:40) [V]: „Schweißband“ LEVEL 0/5 „Trainings-XP ×2“ 60 = unsere Kupfergewichte Stufe I; Kupfergewichte LEVEL 2/5 „×10“ 1.500 (= Stufe III); Sonnentrocknungs-Wissen II 40 % für 800; Lange Arme III „aus 22 m“ 450; Weite Reichweite I 300; Shabti-Zauber I 600; Geschmierte Rollen I 400; Papyrus-Handfächer 15; Amphore 250; Zusätzliche Hände 300.
 - Glasurofen LEVEL 2/8 (vS 1:00:45) [V]: Glasurzeit LEVEL 2/4: 2 s → 1,4 s für 7.000; Charge 20 → 30 für 1.500; Mannschaft 2 → 3 für 4.000; Crew +151 %.
 - Siebschale LEVEL 1/12 (v3 0:53:40) [V]: bestätigt die Werte aus 0950 vollständig.
-- Nicht gelesen: vG Antrieb-Seite, vS Förderbänder-Seite, Shabti-Profile vG 1:03–1:20.
+- Nicht gelesen: vG Antrieb-Seite, vS Förderbänder-Seite, Shabti-Profile vG 1:03–1:20 (nachgeholt in 0.9.53, siehe unten).
+
+**Nachgeholte Fenster (06.12.2026, 0.9.53; Bericht `build/video_frames/0953/BERICHT_0953.md`):**
+- Antrieb-Seite (vG 1:40:48) [V], 2.961 Ziegel: Welle „je 4“, Getriebe „je 30“, Handkurbel 120, Tretrad 700; Schwellen Wellenaufsatz 3.000, Tempo-Zahnräder 3.200, Nil-Wasserrad 3.500 (bestätigt vS 0:31:45).
+- Förderbänder-Seite (vS 0:40:12) [V]: Schilfband 3, Rampe 15, Teiler 40, Zusammenführer 40, Sortierer 90; nichts Neues.
+- Transport-Schwellen (vG 0:57:00) [V]: Nil-Kai „bei 2.000 Ziegeln“, Zahnradhand „bei 3.200“ (Balken 813/2.000 und 813/3.200 passen); Karten Rollsteig 20, Ziegelkiste 48, Wagen 60, Arbeitsposten 300, Lehmhaufen 120, Lagerhaus 300. Widerspricht der alten Angabe Nil-Kai 3.000 / Zahnradhand 3.800 (siehe Korrektur oben).
+- Shabti-Profile (vG 1:10:25–1:18:05, vS 0:56:47) [V]: XP-Schwelle je Wert 2 = 147, 3 = 174, 4 = 197, 5 = 218, 6 = 237, 7 = 255, 8 = 271, 9 = 287, 10 = 301. Werte Ton 2–6, Faience 4–7, Lapis 6–10 (wenige Proben). Marktpreise Ton 485/1.550, Faience 620/730, Lapis 1.220 (Preis hängt an den Werten). Eigenschaft „Schwerknochig“: „Kurbelt und mahlt 10 % kräftiger“ [V vG 1:14:55]. „Am besten in“ mit Prozenten (z. B. Brennen 114 %). Nach dem Kauf: Feld STIMME, Knopf UMBENENNEN, „Arbeitet am Polierrad 89 %“ [V vG 1:18:05]. Stärke trainiert an der Hantelbank, Tempo auf dem Laufband, Ausdauer/Fähigkeit wächst mit der Arbeit.
+- Offen: Profilfenster vG 1:03–1:10 und 1:19–1:20 (Raster 10 s, kurze Fenster könnten fehlen); die vS-Seite für „Nil-Kai 3.000 / Zahnradhand 3.800“ wurde nie gefunden.
 
 **Nicht durchgesehen (laut Bericht 0951; teils in 0952 nachgeholt, siehe oben):** Arbeitsposten-Fenster vG ~0:41, Baupläne-Seiten Antrieb/Gold/Transport vG, Ziegelbasar vG (1:40, 1:56) / vS (0:35) / v3 (0:30–0:50), Schabti-Profile vG 1:03–1:20, Glasurofen-Fenster vS ~1:00:30, Förderbänder-Seite vS, Siebschale v3 ~0:53:20, Antrieb-Seite vS 0:31:30; vS 0:00–0:31 und 1:02–1:24, v3 0:00–0:20 nicht erneut gesichtet. Fenster unter 40 s Öffnungsdauer können fehlen.
 
@@ -508,7 +515,7 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 - Perlbrause-Gegenstück: „6 bottles · +25 % speed with bricks · scoop +25 %“, HUD-Restzeit 2:48 [V vI 1:06:54] → Dauer ≥ 2:48, bei uns 3 Min. [A].
 - Horn: „ganzes Team trocknet und läuft 45 s schneller, dann 3 Minuten Pause“ [V vI 0:18:54].
 - Händler: „Prices change every visit“ [V vI 0:47:18]; Steigerung selbst nicht ablesbar.
-- Freischaltungen [V v3 0:16:36, 0:34:36]: Polierrad 1.500, Schreiberbank 1.500, Glasurofen 2.601, Druckerpresse 6.000; Siebschale/Goldtiegel/Goldtruhe 5.002, Wiegesieb 9.236; Nil-Kai 3.000, Zahnradhand 3.800, Sortierer 1.200, Teiler/Zusammenführer 600 [V vS].
+- Freischaltungen [V v3 0:16:36, 0:34:36]: Polierrad 1.500, Schreiberbank 1.500, Glasurofen 2.601, Druckerpresse 6.000; Siebschale/Goldtiegel/Goldtruhe 5.002, Wiegesieb 9.236; Sortierer 1.200, Teiler/Zusammenführer 600 [V vS]. KORREKTUR 0.9.53: „Zahnradhand 3.800 [V v3 0:34:36]“ war falsch (das Bild zeigt die Ton-Seite ohne Zahnradhand), „Nil-Kai 3.000“ ist nicht belegt; richtig sind Zahnradhand 3.200 und Nil-Kai 2.000 [V vG 0:57:00]. v3 0:34:36 bestätigt Topfblasebalg 3.600, Tonschöpfer 6.000 (gesperrt), Brennofen/Schlammrad bereits frei bei 2.961 Ziegeln.
 - Nichts gefunden zu: Formen auf Bändern, Preissteigerung beim Händler, Presse-/Ofen-Stufen, Fries, Schrägaufzug, Nutzung der Sänfte, Mittagsherd-Rezepte, Tonschöpfer-Werte.
 
 

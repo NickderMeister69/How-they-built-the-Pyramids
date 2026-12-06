@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.53)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 880/880, 0 Fehler (neu: Shabti-XP-Kurve, Kräftiger Bau, Greifarm ab 3.200) |
+| 2-Instanzen-Netzwerktest | ✅ 224/224 (kein neuer Netzwerk-Ablauf) |
+| Build + EXE-Netzwerktest | ✅ 224/224 (EXE 0.9.53.0) |
+| Screenshot | – nicht gemacht (keine neue Grafik) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.52)
 
 | Test | Ergebnis |

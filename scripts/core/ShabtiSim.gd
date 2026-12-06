@@ -192,6 +192,8 @@ static func trait_mult(sh: Dictionary, kind: String) -> float:
 		m *= Cfg.TRAIT_CARVE
 	if has_trait(sh, "lastentraeger") and kind in ["polierrad", "wiegesieb", "siebschale"]:
 		m *= Cfg.TRAIT_OX_WORK
+	if has_trait(sh, "schwerer_bau") and kind in ["handkurbel", "polierrad"]:
+		m *= Cfg.TRAIT_HEAVY
 	if kind in ["glasurofen", "goldtiegel"]:
 		if has_trait(sh, "unermuedlich"):
 			m *= 1.0 + Cfg.TRAIT_STOKE
@@ -718,7 +720,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				return
 			var stat := "str" if o.type == "hantelbank" else "spd"
 			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0 * (2.0 if has_trait(sh, "kraftsportler") else 1.0) * learn_mult(ws) * learn_trait(sh))))
-			var need := Cfg.xp_needed(int(sh[stat])) * 10
+			var need := Cfg.shabti_xp_need(int(sh[stat])) * 10   # intern ×10, Anzeige in XP
 			if int(sh.xp) >= need:
 				sh.xp = 0
 				sh[stat] = int(sh[stat]) + 1

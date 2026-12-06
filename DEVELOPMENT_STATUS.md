@@ -1,6 +1,17 @@
 # Entwicklungsstand
 
-**Version 0.9.52 · 06.12.2026 · Arbeitsposten-Upgrades, Preise und Freischaltschwellen aus den nachgeholten Fenstern**
+**Version 0.9.53 · 06.12.2026 · Eigene XP-Kurve für Shabti, Eigenschaft „Kräftiger Bau“, Greifarm ab 3.200**
+
+## Neu in 0.9.53 (getestet)
+- Nachgeholte Fenster (vG Antrieb, vS Förderbänder, vG Shabti-Profile 1:03–1:20, Transport-Schwellen), Bericht `build/video_frames/0953/BERICHT_0953.md`, Funde in `docs/REFERENZ_VIDEOS.md`.
+- Shabti haben eine eigene XP-Kurve [V vG 1:10–1:15]: Wert 2→147, 3→174, 4→197, 5→218, 6→237, 7→255, 8→271, 9→287, 10→301 XP; außerhalb ≈ 16 + 90·√Wert [A]. Vorher galt die Spielerkurve (100·1,22^Wert); Training dauert bei hohen Werten deutlich kürzer (Wert 7: 255 s statt 402 s bei ×1). Das Shabti-Profil zeigt „x / y XP“. Wachstum von Ausdauer/Fähigkeit durch Arbeit unverändert (eigene Zählung).
+- Neue gute Eigenschaft „Kräftiger Bau“ (eigener Name) [V vG 1:14:55]: kurbelt (Handkurbel 8 → 8,8 U/min, Belastung 64 → 70,4) und schleift am Schleifrad 10 % kräftiger. „Zählt beim Tragen wie zwei Shabti“ [V v2 0:10:30] ist nicht gebaut.
+- Greifarm (Zahnradhand) frei ab 3.200 statt 3.800 [V vG 0:57:00]; Nil-Kai 2.000 stand schon so. Die alte Angabe „3.800 [V v3 0:34:36]“ war falsch (Bild zeigt die Ton-Seite) und ist in der Referenz korrigiert.
+- Bestätigt ohne Änderung: Antrieb-Preise vG 1:40:48 (Welle 4, Getriebe 30, Handkurbel 120, Tretrad 700) und Schwellen, Förderbänder-Seite vS 0:40:12.
+- Nicht übernommen (zu wenige Proben): Wertespannen Fayence 4–7 (bei uns 4–8), Marktpreise einzelner Profile.
+- Protokoll 64, SAVE_VERSION 11. Kein Screenshot.
+- Logik 880/880, Netzwerk 224/224, EXE-Test 224/224.
+- Offen (Nicks Entscheidung): Regler „Arbeitsbereich“ am Arbeitsposten; „zählt beim Tragen wie zwei“ für Kräftiger Bau; Arbeits-XP von Ausdauer/Fähigkeit an die neue Kurve angleichen.
 
 ## Neu in 0.9.52 (getestet)
 - Nachgeholte Fenster aus 0.9.51 (vG, vS, v3), Bericht `build/video_frames/0952/BERICHT_0952.md`, Funde in `docs/REFERENZ_VIDEOS.md`. Korrektur zur Zeitlesung: Ein Bogenfeld mit Start S und Schritt T zeigt das Bild bei S + k·T + T/2.
