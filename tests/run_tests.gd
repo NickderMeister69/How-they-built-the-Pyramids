@@ -2216,6 +2216,8 @@ func _key_tests() -> void:
 	st.rebind("interact", KEY_E)
 	check(not st.keys.has("interact") and st.conflicts("demolish").is_empty(), "Zurück auf Standard wird nicht extra gespeichert")
 	st.reset_keys()
+	check(st.key_name("mute") == "M" and st.conflicts("mute").is_empty() and InputMap.has_action("mute") \
+		and st.BINDABLE.any(func(b): return b[0] == "mute"), "0.9.77: Taste M schaltet den Ton aus/an, ohne Doppelbelegung, umbelegbar")
 	check(st.keys.is_empty() and st.binding("demolish") == KEY_Q, "Alle Tasten auf Standard zurückgesetzt")
 	for a in saved:
 		st.keys[a] = saved[a]

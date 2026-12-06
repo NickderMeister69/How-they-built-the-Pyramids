@@ -45,7 +45,7 @@ const DEFAULT_KEYS := {
 	"interact": KEY_E, "inspect": KEY_F, "drop": KEY_G, "rotate": KEY_R, "demolish": KEY_Q, "carry": KEY_T,
 	"tool_hands": KEY_1, "tool_bowl": KEY_2, "tool_hammer": KEY_3, "tool_whip": KEY_4, "hammer_b": KEY_B,
 	"view_toggle": KEY_V, "players": KEY_TAB, "chat": KEY_ENTER, "pause": KEY_ESCAPE, "console": KEY_K | KEY_MASK_CTRL,   # 0.9.11: Strg+K (Wunsch Nick)
-	"tab_switch": KEY_Q, "lock": KEY_SPACE,
+	"tab_switch": KEY_Q, "lock": KEY_SPACE, "mute": KEY_M,   # 0.9.77: Ton aus/an
 }
 ## Was im Menü „Steuerung“ einstellbar ist, mit deutscher Bezeichnung (Reihenfolge = Anzeige).
 ## tab_switch und lock folgen automatisch demolish bzw. jump (gleiche Taste wie im Original).
@@ -58,7 +58,7 @@ const BINDABLE := [
 	["tool_hands", "Hände"], ["tool_bowl", "Lehmschale"], ["tool_hammer", "Baumeisterhammer"], ["hammer_b", "Baumeisterhammer (2. Taste)"],
 	["tool_whip", "Peitsche"], ["view_toggle", "Ansicht wechseln (Ego / Third-Person)"],
 	["players", "Übersicht (halten)"], ["chat", "Chat"], ["pause", "Pausemenü"],
-	["console", "Konsole (Host immer, Gäste wenn erlaubt)"],
+	["console", "Konsole (Host immer, Gäste wenn erlaubt)"], ["mute", "Ton aus / an"],
 ]
 const LINKED := {"tab_switch": "demolish", "lock": "jump"}
 var tut_progress := {}   # Weltdatei-Kürzel -> erledigte „Erste Schritte“ (Sicherung, falls sich der Spielername ändert)
@@ -265,6 +265,14 @@ func save_settings() -> void:
 	for k in tut_progress:
 		cf.set_value("tut", k, int(tut_progress[k]))
 	cf.save(PATH)
+
+## Taste „Ton aus / an“ (0.9.77): schaltet den Schalter „Ton an“ um, wendet ihn an und speichert. Rückgabe: Ton jetzt an?
+func toggle_sound() -> bool:
+	sound_on = not sound_on
+	apply_audio()
+	save_settings()
+	changed.emit()
+	return sound_on
 
 ## Lautstärken auf die Busse legen. 0 oder „Ton aus“ schaltet den Bus wirklich stumm.
 func apply_audio() -> void:

@@ -982,6 +982,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		console.open()
 		return
+	if event.is_action_pressed("mute") and not event.is_echo():   # 0.9.77: Ton aus/an per Taste (nicht im Chat, der kehrt oben zurück)
+		get_viewport().set_input_as_handled()
+		toast("Ton an" if Settings.toggle_sound() else "Ton aus")
+		return
 	if menus_open == 0 and event.is_action_pressed("chat"):
 		get_viewport().set_input_as_handled()
 		open_chat()

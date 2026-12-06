@@ -1,10 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.76 · 06.12.2026 · Shabti-Namen eindeutig**
+**Version 0.9.77 · 07.12.2026 · Taste M: Ton aus/an**
 
 ## Neu in 0.9.76 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
 - Kein Shabti-Name kommt doppelt vor (Wunsch Nick): `ShabtiSim.unique_name` (Markt-Angebote nehmen nur freie Namen), `dedupe` (bei Kauf und Umbenennen bekommt ein vergebener Name „II“, „III“ … bis „X“, danach Zahlen), `dedupe_all` (beim Laden alter Spielstände werden Doppelte durchnummeriert, der erste behält den Namen; kein SAVE_VERSION-Wechsel). Namen bleiben ägyptisch in lateinischer Schrift. NET_PROTOCOL 86.
 - Logik 1005/1005 (4 neue Prüfungen in `_names0976_tests()`). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80).
+
+## Neu in 0.9.77 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
+- Neue Taste **M** schaltet den Ton aus und an (Aktion „mute“ in `Settings.DEFAULT_KEYS`/`BINDABLE`, umbelegbar; `Settings.toggle_sound()` schaltet den vorhandenen Schalter „Ton an“ um und speichert; HUD zeigt kurz „Ton aus“/„Ton an“; im Chat wirkt M nicht). Hilfe-Abschnitt „Ton“ in `SettingsMenu.help_text()`. Löst bekanntes Problem „keine Taste zum Stummschalten“.
+- Logik 1006/1006. Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80). NET_PROTOCOL 87.
 
 ## Neu in 0.9.75 (Logik, Netzwerk und EXE getestet; gilt gebündelt für 0.9.71–0.9.75)
 - Shabti tragen Ziegel und Lehm jetzt mit nach vorn gestreckten Armen unter der Ladung statt verschränkt (`ShabtiView.arm_pose`, Arme heißen `ArmL`/`ArmR`). Eigenes Aussehen, nur Darstellung. Screenshot-Schalter `--sload 1` in `tests/Screenshot.gd`; Bild `build/shots/arme0975.png` angesehen. NET_PROTOCOL 85.
@@ -1210,7 +1214,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 ## Bekannte Probleme / Einschränkungen
 
 - Steinrampe: Der geschobene Karren folgt dem Schieber auf dessen Höhe und sinkt auf der Schräge optisch etwas ein (keine Auswirkung auf Spiel oder Netzwerk). Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
-- Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Es gibt keine Taste zum Stummschalten, nur den Regler im Menü (Bericht 0.9.3).
+- Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Seit 0.9.77 schaltet die Taste M den Ton aus und an.
 - Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)

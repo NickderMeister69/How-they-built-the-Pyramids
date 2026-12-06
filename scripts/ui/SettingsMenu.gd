@@ -317,6 +317,8 @@ static func help_text() -> String:
 	t += "[b]Bauen:[/b] Die Vorschau zeigt grün, wo es passt, und rot mit Grund, wo nicht. Mittelklick mit dem Hammer auf ein Gebäude, Band oder eine Welle nimmt denselben Bauplan in derselben Drehung.\n"
 	t += h.call("Zusammen spielen")
 	t += "Host: [b]Neue Welt[/b] erstellen, dann Esc → [b]Freunde einladen[/b] und den Code weitergeben. Freunde: [b]Spiel beitreten[/b] und den Code eingeben. Alle brauchen dieselbe Spielversion. Klappt es nicht, hilft ein VPN wie Tailscale (Schritt für Schritt in HILFE.md im Spielordner).\n"
+	t += h.call("Ton")
+	t += "Mit %s schaltest du den Ton sofort aus und wieder an (wie der Schalter „Ton an“ unter Einstellungen → Audio). Lautstärken stellst du dort einzeln ein.\n" % _k("mute")
 	t += h.call("Konsole (für den Notfall)")
 	t += "Wenn etwas verbuggt ist, öffnet der Host die [b]Konsole[/b] mit %s, tippt einen Befehl und drückt Enter. Unter Einstellungen → Spiel kann er sie auch für alle Gäste freigeben. Alles, was etwas ändert, sehen alle im Ereignisfeld.
 " % _k("console")

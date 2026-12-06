@@ -1,5 +1,7 @@
 # Testen
 
+## Testbericht 0.9.77
+- Logik 1006/1006 (neue Prüfung: Taste M belegt, ohne Doppelbelegung, umbelegbar; Umschalten, Anzeige und Chat-Sperre nicht von Hand auf echter Tastatur geprüft). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80).
 **Unter Windows am einfachsten** (PowerShell im Projektordner, Umgebungsvariable `GODOT` gesetzt – siehe `tools/godot.ps1`):
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.

@@ -1,5 +1,9 @@
-# Übergabe (Stand 05.12.2026 – 0.9.42; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.77; neuester Abschnitt „Stand“ steht oben)
 
+
+## Stand (07.12.2026 – 0.9.77)
+- 0.9.77: Taste M schaltet den Ton aus und an (`Settings.toggle_sound()`, HUD-Nachricht „Ton aus“/„Ton an“, Hilfe-Abschnitt „Ton“ in SettingsMenu). Löst bekanntes Problem „keine Taste zum Stummschalten“. Logik 1006/1006, kein Netzwerk/EXE-Lauf. NET_PROTOCOL 87.
+- **Nächster Schritt:** Prunksänfte fährt die Pyramide hinauf (große Aufgabe, Claude). Nächster voller Test (nettest, build, exetest) bei 0.9.80.
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
 ## Spec Kit (06.12.2026, committet mit 0.9.62)

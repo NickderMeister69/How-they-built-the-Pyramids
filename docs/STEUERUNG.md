@@ -29,6 +29,7 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 | Chat | Enter |
 | Pausemenü | Esc |
 | Konsole (Host immer, Gäste wenn erlaubt) | Strg+K |
+| Ton aus / an | M |
 
 ## Gut zu wissen
 - Mit Ziegeln in der Hand zeigt eine Vorschau, wo der Ziegel auf der Pyramide landet.
@@ -37,4 +38,4 @@ Das ist die Standardbelegung. Im Spiel kannst du jede Taste unter Einstellungen 
 - Kiste oder Tablett in den Händen: Schau einen Freund an (bis 3 m) und reich ihm mit Linksklick eine Flasche oder ein Glas. Mit R trinkst du selbst, mit T oder Linksklick ins Leere stellst du sie ab.
 - Die Konsole (Strg+K) darf der Host immer öffnen, Gäste nur, wenn er sie unter Einstellungen → Spiel freigibt. Befehle stehen in `docs/KONSOLE.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.76 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.77 (`tools\docs.ps1`). Nicht von Hand ändern.
