@@ -38,6 +38,7 @@ func _run() -> void:
 				world.state.objects[oid].mud = 9
 				world.state.objects[oid].progress = 0.6
 				if args.has("pworker"):   # echter Shabti am Polierstein: der Server setzt die Arbeitsbewegung selbst
+					world.state.coins = 100000   # sonst streiken sie beim ersten Lohn
 					ShabtiSim.refresh_offers(world.state)
 					var nw := clampi(int(args.pworker), 1, 2)   # --pworker 2: Mannschaft 2, zwei Shabti
 					world.state.objects[oid].up.crew = nw - 1

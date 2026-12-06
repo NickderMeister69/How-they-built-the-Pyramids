@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.61 · 06.12.2026 · Arbeitsposten-Preise aus Video**
+**Version 0.9.62 · 06.12.2026 · Shabti-Haltung am Polierstein (Spec 001)**
+
+## Neu in 0.9.62 (Logik getestet, Screenshot geprüft)
+- Erste Spec nach Spec Kit: `specs/001-shabti-polierstein-haltung/` (Spec, Plan, Tasks). Nur Ansicht, keine Spiellogik.
+- Shabti am Polierstein: Vorneigung 11–19° zum Ziegel, Schrubber liegt an der Ziegelfläche an (statt hineinzuragen), Kopf blickt auf die Ziegelmitte, Sockel sinkt beim Neigen nicht ein, Hinsetzen/Aufstehen weich in 0,4 s statt Sprung.
+- Podest als Holzpodest mit Stufen und Leisten (eigenes Aussehen).
+- Screenshot-Schalter `--pworker` setzt Geld, damit die Shabti nicht streiken.
+- Spec Kit 1.4.8 und Verfassung 2.1.0 (`.specify/`) ins Git aufgenommen.
+- Protokoll 73. Logik 912/912; Netzwerk/EXE beim nächsten gebündelten Lauf.
 
 ## Neu in 0.9.61 (Logik getestet)
 - Arbeitsposten [V v2 1:06:37, 1:06:55, 0:43:08]: Plätze 3 → 4 kostet 800 (vorher 600 [A]), Radius 18 → 24 m kostet 1.000 (vorher 900 [A]). Damit sind alle Arbeitsposten-Preise belegt.

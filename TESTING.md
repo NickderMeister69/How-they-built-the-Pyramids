@@ -32,6 +32,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.62)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 912/912, 0 Fehler (neu: `_polish_pose_tests` – Neigung 10–20°, Blick ≤ 10° neben Ziegelmitte, Werkzeug an der Ziegelfläche, Sockel nicht im Boden, Hinsetzen ≤ 30 Bilder ohne Sprung) |
+| Screenshot | ✅ `polish_side` – zwei arbeitende Shabti neigen sich zum Ziegel, Werkzeug an der Fläche |
+| Netzwerk / EXE | noch nicht gelaufen (gebündelt, offen seit 0.9.61) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.61)
 
 | Test | Ergebnis |

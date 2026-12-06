@@ -2,6 +2,16 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Spec Kit (06.12.2026, committet mit 0.9.62)
+- Spec Kit 1.4.8 (Claude-Skills `speckit-*`, PowerShell) eingerichtet; Verfassung 2.0.0 in `.specify/memory/constitution.md` mit Prinzipien I–VII und Abschnitt „Spec-Driven Development“ (wann Spec, wann direkt).
+- Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
+- Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
+
+## Stand (06.12.2026 – 0.9.62)
+- 0.9.62: Spec 001 umgesetzt (Shabti-Haltung am Polierstein, nur Ansicht). Logik 912/912; Netzwerk/EXE offen seit 0.9.61 (gebündelt).
+- Videoauswertung (Agent, 06.12.) fertig: Preise für Polierrad, Goldtiegel, Wiegesieb, Tonschöpfer, Tontrichter, Schlammrad, Tribok, Ventilator, Siebschale Stufe 1 mit Zeitstempeln – Bilder in `build/video_frames/ups2/`.
+- **Nächster Schritt:** diese Werte mit `Cfg.gd` vergleichen und abweichende [A]-Werte ersetzen (0.9.63), dann gebündelt nettest, build, exetest und Release v1.5.
+
 ## Stand (06.12.2026 – 0.9.61)
 - 0.9.61: Arbeitsposten 3 → 4 Plätze 800, 18 → 24 m 1.000 [V v2]. Logik 907/907; Netzwerk/EXE noch offen (gebündelt).
 - GitHub-Release v1.4 = 0.9.60 (Nick will ab und zu ein neues Release v1.x mit getesteter EXE).

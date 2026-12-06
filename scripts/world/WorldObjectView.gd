@@ -995,18 +995,20 @@ func _build_polish() -> void:
 	stone.name = "Stone"
 	_polish_brick = _part(Vector3(0.9, 0.9, 0.9), Vector3(0, 1.5, 0), Cfg.MAT_COLORS[1])
 	_collider(Vector3(1.6, 1.1, 1.6), Vector3(0, 0.55, 0))
-	# Hocker je Arbeitsplatz (eigenes Aussehen): Ziegelsäule mit zwei Stufen nach außen, Brett obenauf
-	# [B vI 0:28:24]; der zweite erscheint erst mit Mannschaft 2 (über _mats in apply)
+	# Holzpodest je Arbeitsplatz (0.9.62, eigenes Aussehen – im Video Ziegelstufen, B vI 0:28:24): Kasten mit zwei
+	# Stufen nach außen, Sitzbrett auf Tischhöhe, Leisten an den Kanten; der zweite erscheint erst mit Mannschaft 2
 	var h := Cfg.WORK_SEAT_H
 	for sp in Cfg.WORK_SPOTS.polierstein:
 		var seat := Node3D.new()
 		seat.position = sp
 		add_child(seat)
 		var out := signf(sp.x)
-		_part(Vector3(0.6, h - 0.06, 0.6), Vector3(0, (h - 0.06) * 0.5, 0), Cfg.MAT_COLORS[1].darkened(0.08), seat)
-		_part(Vector3(0.25, h * 0.62, 0.6), Vector3(out * 0.425, h * 0.31, 0), Cfg.MAT_COLORS[1], seat)
-		_part(Vector3(0.25, h * 0.31, 0.6), Vector3(out * 0.675, h * 0.155, 0), Cfg.MAT_COLORS[1].lightened(0.05), seat)
-		_part(Vector3(0.7, 0.06, 0.7), Vector3(0, h - 0.03, 0), WOOD, seat)
+		_part(Vector3(0.6, h - 0.06, 0.6), Vector3(0, (h - 0.06) * 0.5, 0), WOOD_DARK, seat)
+		_part(Vector3(0.25, h * 0.62, 0.6), Vector3(out * 0.425, h * 0.31, 0), WOOD, seat)
+		_part(Vector3(0.25, h * 0.31, 0.6), Vector3(out * 0.675, h * 0.155, 0), WOOD.lightened(0.08), seat)
+		_part(Vector3(0.7, 0.06, 0.7), Vector3(0, h - 0.03, 0), WOOD.lightened(0.12), seat)
+		for z in [-0.31, 0.31]:
+			_part(Vector3(0.64, 0.08, 0.04), Vector3(0, h * 0.5, z), WOOD.darkened(0.25), seat)
 		_mats.append(seat)
 
 func _build_trolley() -> void:

@@ -162,6 +162,7 @@ func _initialize() -> void:
 	_v0957_tests()
 	_v0958_tests()
 	_v0959_tests()
+	_polish_pose_tests()
 	check(Cfg.PERSONAL_UPGRADES.zus_haende.costs[1] == 2500 and Cfg.PERSONAL_UPGRADES.zus_haende.vals[2] == 3, "Basar: Doppelgriff II 2.500 für 3 Ziegel pro Klick [V v3 0:49:30]")
 	_belt_tests()
 	_dizzy_carve_tests()
@@ -2742,6 +2743,53 @@ func _v0954_tests() -> void:
 	check(int(sh.skl) == 5 and ShabtiSim.work_xp(sh) == 216, "Nach 54 Schritten noch Fähigkeit 5 (216/218 XP)")
 	ShabtiSim.work_done(ws, sh, [], 0)
 	check(int(sh.skl) == 6 and int(sh.wxp) == 0, "Schritt 55: Fähigkeit 6 – gleiche Kurve wie im Profil [V]")
+
+## 0.9.62 (specs/001): Sitzhaltung am Polierstein – Neigung, Blick, kein Einsinken, Klotz an der Ziegelfläche.
+func _polish_pose_tests() -> void:
+	var seat := Cfg.WORK_SEAT_H
+	var dist := absf(float(Cfg.WORK_SPOTS.polierstein[0].x))
+	var lean_ok := true
+	var look_ok := true
+	var tool_ok := true
+	var worst := 0.0
+	var t := 0.0
+	while t < 2.2:   # deckt Schrubbtakt (≈1,05 s) und Seitenwiegen (≈2,1 s) ab
+		var w := ShabtiView.work_motion("scrub", t)
+		var a := w.x
+		lean_ok = lean_ok and a >= deg_to_rad(10.0) and a <= deg_to_rad(20.0)
+		var gl := ShabtiView.ground_lift(Vector3(a, 0, w.z))
+		var h := ShabtiView.head_pitch(a, gl)
+		# Auge: Hals (1,05) im Körper geneigt, dann 0,23 hoch / 0,2 vor im Kopf (Neigung a + h)
+		var g := a + h
+		var eye_f := 1.05 * sin(a) + 0.23 * sin(g) + 0.2 * cos(g)
+		var eye_y := seat + gl + 1.05 * cos(a) + 0.23 * cos(g) - 0.2 * sin(g)
+		var want := atan2(eye_y - ShabtiView.POLISH_BRICK_Y, dist - eye_f)
+		worst = maxf(worst, absf(g - want))
+		look_ok = look_ok and absf(g - want) <= deg_to_rad(10.0)
+		var tz := ShabtiView.scrub_tool_z(a)
+		var front := 0.99 * sin(a) + (0.73 + tz) * cos(a)
+		var ty := seat + gl + 0.99 * cos(a) - (0.73 + tz) * sin(a)
+		var face_d := dist - ShabtiView.POLISH_BRICK_HALF
+		tool_ok = tool_ok and front <= face_d and front > face_d - 0.02 \
+			and ty > ShabtiView.POLISH_BRICK_Y - ShabtiView.POLISH_BRICK_HALF and ty < ShabtiView.POLISH_BRICK_Y + ShabtiView.POLISH_BRICK_HALF
+		t += 0.03
+	check(lean_ok, "Polierstein-Haltung: Vorneigung beim Schrubben in jeder Phase 10–20° (FR-003)")
+	check(look_ok, "Polierstein-Haltung: Kopf blickt höchstens 10° neben die Ziegelmitte (FR-004), schlechtester Wert %.1f°" % rad_to_deg(worst))
+	check(tool_ok, "Polierstein-Haltung: Schrubbklotz liegt an der Ziegelfläche, nicht darin, und in ihrer Höhe (FR-005/006)")
+	var tilt := Vector3(0.3, 0, 0.1)
+	var gl2 := ShabtiView.ground_lift(tilt)
+	check(ShabtiView.ground_lift(Vector3.ZERO) == 0.0 and gl2 >= 0.22 * sin(0.3) and gl2 >= 0.22 * sin(0.1) \
+		and ShabtiView.ground_lift(ShabtiView.pose_tilt("nap")) >= 0.22 * sin(ShabtiView.pose_tilt("nap").x),
+		"Polierstein-Haltung: Sockelkante sinkt beim Kippen nicht ins Podest (auch beim Nickerchen, SC-004)")
+	var l := 0.0
+	var steps := 0
+	var max_jump := 0.0
+	while l < seat - 0.001 and steps < 200:
+		var nl := ShabtiView.seat_step(l, seat, 1.0 / 60.0)
+		max_jump = maxf(max_jump, nl - l)
+		l = nl
+		steps += 1
+	check(steps <= 30 and max_jump < 0.05, "Polierstein-Haltung: Hinsetzen fließend in höchstens 0,5 s (%d Bilder, Sprung %.3f m, FR-008)" % [steps, max_jump])
 
 ## 0.9.55: Werte aus build/video_frames/0955 [V v2 1:06:56, vG 2:07:13–19].
 func _v0955_tests() -> void:

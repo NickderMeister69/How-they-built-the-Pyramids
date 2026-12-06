@@ -13,6 +13,8 @@ var _zzz: Label3D            # Schlaf-Anzeige über dem Kopf (0.9.23)
 var _spill: MeshInstance3D   # verschütteter Lehm nach dem Stolpern
 var _pose_t := 0.0
 var _tool: Node3D             # Stielschrubber, nur im Sitzen am Polierstein
+var _head: Node3D             # Kopf der Figur (Drehpunkt am Hals)
+var _sit_lift := 0.0          # aktueller Sitzhub, folgt dem Ziel weich
 
 ## Haltungen (0.9.23, eigenes Aussehen): Neigung der Figur um die Füße [x = nach vorn, z = zur Seite].
 const POSES := {"nap": Vector3(0.28, 0, 0), "think": Vector3(0, 0, 0.22), "trip": Vector3(1.45, 0, 0.1)}
@@ -37,9 +39,38 @@ static func work_motion(act: String, t: float) -> Vector3:
 			return Vector3(0.05, 0, sin(t * 4.0) * 0.16)
 		"push":   # vorgebeugt stemmen und auf der Stelle treten
 			return Vector3(0.24, absf(sin(t * 7.0)) * 0.05, sin(t * 7.0) * 0.03)
-		"scrub":  # leicht vorgebeugt mit kleinen Bewegungen schrubben (Polierstein, B vI 0:28:06; Werte A); Sitzhaltung folgt später
-			return Vector3(0.18 + sin(t * 6.0) * 0.06, 0, sin(t * 3.0) * 0.05)
+		"scrub":  # sitzend vorgebeugt schrubben (Polierstein, B vI 0:28:06): Neigung 10,9°–18,9° [A, Vorgabe Nick 10–20°]
+			return Vector3(0.26 + sin(t * 6.0) * 0.07, 0, sin(t * 3.0) * 0.05)
 	return Vector3.ZERO
+
+## --- Sitzhaltung am Polierstein (0.9.62, specs/001) ---
+const NECK_Y := 1.05             # Drehpunkt des Kopfes im Körper
+const BASE_R := 0.22             # Sockelradius: so weit taucht die Kante beim Kippen ein
+const POLISH_BRICK_Y := 1.5      # Ziegelmitte auf dem Polierstein (WorldObjectView._build_polish)
+const POLISH_BRICK_HALF := 0.45  # halbe Ziegelkante: dem Shabti zugewandte Fläche
+const TOOL_TIP_Y := 0.99         # Reibklotz im Körper: Höhe …
+const TOOL_TIP_Z := 0.73         # … und Vorderkante, solange das Werkzeug nicht verschoben ist
+const SEAT_TIME := 0.4           # s für Hinsetzen bzw. Aufstehen (FR-008: höchstens 0,5 s)
+
+## Hub, damit die Sockelkante beim Kippen um den Fußpunkt nicht unter die Sitzfläche taucht.
+static func ground_lift(tilt: Vector3) -> float:
+	return BASE_R * sqrt(sin(tilt.x) * sin(tilt.x) + sin(tilt.z) * sin(tilt.z))
+
+## Zusatzneigung des Kopfes, damit er bei Körperneigung `lean` und Hub `lift` über dem Sitz auf die Ziegelmitte blickt.
+static func head_pitch(lean: float, lift: float) -> float:
+	var dist := absf(float(Cfg.WORK_SPOTS.polierstein[0].x))
+	var eye_f := NECK_Y * sin(lean) + 0.2
+	var eye_y := Cfg.WORK_SEAT_H + lift + NECK_Y * cos(lean) + 0.23
+	return atan2(eye_y - POLISH_BRICK_Y, dist - eye_f) - lean
+
+## Verschiebung des Werkzeugs nach vorn (im Körper), damit der Klotz bei Neigung `lean` gerade an der Ziegelfläche anliegt.
+static func scrub_tool_z(lean: float) -> float:
+	var face_d := absf(float(Cfg.WORK_SPOTS.polierstein[0].x)) - POLISH_BRICK_HALF - 0.005
+	return (face_d - TOOL_TIP_Y * sin(lean)) / cos(lean) - TOOL_TIP_Z
+
+## Sitzhub weich nachführen statt springen.
+static func seat_step(cur: float, target: float, delta: float) -> float:
+	return move_toward(cur, target, delta * Cfg.WORK_SEAT_H / SEAT_TIME)
 
 ## Höhe im Körper, auf der die Figur sitzt. 0 = sie sitzt mit dem Sockel auf dem Brett und steckt nirgends drin
 ## (Nick 05.12.2026; die Mumienform hat keine Beine zum Anwinkeln).
@@ -77,21 +108,26 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 		arm.rotation.z = 0.45 * side
 	# Kragen
 	_cyl(root, 0.27 * s, 0.27 * s, 0.07 * s, Vector3(0, 1.05, 0) * s, gold)
-	# Kopf mit Gesicht
-	_sphere(root, 0.22 * s, Vector3(0, 1.25, 0.03) * s, face)
+	# Kopf mit Gesicht und Kopftuch als eigener Teil, Drehpunkt am Hals (0.9.62: blickt im Sitzen auf den Ziegel)
+	var head := Node3D.new()
+	head.name = "Kopf"
+	head.position = Vector3(0, NECK_Y, 0) * s
+	root.add_child(head)
+	var n := Vector3(0, NECK_Y, 0)
+	_sphere(head, 0.22 * s, (Vector3(0, 1.25, 0.03) - n) * s, face)
 	for side in [-1.0, 1.0]:
-		_sphere(root, 0.06 * s, Vector3(0.08 * side, 1.28, 0.2) * s, Color(0.97, 0.96, 0.92))
-		_sphere(root, 0.032 * s, Vector3(0.08 * side, 1.28, 0.245) * s, Color(0.08, 0.06, 0.05))
+		_sphere(head, 0.06 * s, (Vector3(0.08 * side, 1.28, 0.2) - n) * s, Color(0.97, 0.96, 0.92))
+		_sphere(head, 0.032 * s, (Vector3(0.08 * side, 1.28, 0.245) - n) * s, Color(0.08, 0.06, 0.05))
 	# Kopftuch: Haube oben und hinten, zwei Laschen vor den Schultern, Goldstreifen
-	_box(root, Vector3(0.48, 0.12, 0.3) * s, Vector3(0, 1.45, -0.08) * s, cloth)
-	_box(root, Vector3(0.48, 0.44, 0.16) * s, Vector3(0, 1.22, -0.15) * s, cloth)
-	_box(root, Vector3(0.5, 0.05, 0.32) * s, Vector3(0, 1.39, -0.08) * s, gold)
+	_box(head, Vector3(0.48, 0.12, 0.3) * s, (Vector3(0, 1.45, -0.08) - n) * s, cloth)
+	_box(head, Vector3(0.48, 0.44, 0.16) * s, (Vector3(0, 1.22, -0.15) - n) * s, cloth)
+	_box(head, Vector3(0.5, 0.05, 0.32) * s, (Vector3(0, 1.39, -0.08) - n) * s, gold)
 	for side in [-1.0, 1.0]:
-		_box(root, Vector3(0.1, 0.44, 0.16) * s, Vector3(0.22 * side, 1.12, 0.06) * s, cloth)
+		_box(head, Vector3(0.1, 0.44, 0.16) * s, (Vector3(0.22 * side, 1.12, 0.06) - n) * s, cloth)
 		for k in 3:
-			_box(root, Vector3(0.11, 0.035, 0.17) * s, Vector3(0.22 * side, 0.97 + k * 0.13, 0.06) * s, gold)
+			_box(head, Vector3(0.11, 0.035, 0.17) * s, (Vector3(0.22 * side, 0.97 + k * 0.13, 0.06) - n) * s, gold)
 	for k in 3:
-		_box(root, Vector3(0.49, 0.035, 0.17) * s, Vector3(0, 1.06 + k * 0.12, -0.15) * s, gold)
+		_box(head, Vector3(0.49, 0.035, 0.17) * s, (Vector3(0, 1.06 + k * 0.12, -0.15) - n) * s, gold)
 	return root
 
 static func _box(root: Node3D, size: Vector3, pos: Vector3, c: Color) -> MeshInstance3D:
@@ -138,6 +174,7 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	set_meta("sid", sid)
 	_fig = figure(Cfg.SHABTI_TIER_COLORS[int(d.tier)])
 	add_child(_fig)
+	_head = _fig.get_node("Kopf")
 	# Stielschrubber für den Sitzplatz (eigenes Aussehen): Stiel aus den Händen schräg nach vorn, Reibklotz am Ende
 	_tool = Node3D.new()
 	_tool.visible = false
@@ -186,6 +223,8 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	position = d.pos
 	set_meta("target_pos", d.pos)
 	apply(d)
+	if d.get("sit", false):   # wer beim Beitritt schon sitzt, sitzt sofort (US3)
+		_sit_lift = Cfg.WORK_SEAT_H - SIT_HIP
 
 func apply(d: Dictionary) -> void:
 	data = d.duplicate(true)
@@ -242,17 +281,25 @@ func _process(delta: float) -> void:
 		var want := pose_tilt(pose)
 		if pose == "nap":
 			want.x += sin(_pose_t * 1.6) * 0.05   # ruhiges Atmen
-		var act := work_act(data, d.length() > 0.1)
+		var moving := d.length() > 0.1
+		var act := work_act(data, moving)
 		var w := work_motion(act, _pose_t)
 		want += Vector3(w.x, 0, w.z)
 		if act != "":
 			_fig.position.y = w.y
-		var lift := sit_lift(data, d.length() > 0.1)
-		_fig.position.y += lift
-		_tool.visible = lift > 0.0 and data.get("sit", false)   # Schrubber nur auf dem Hocker
-		_label.position.y = 1.9 + lift
-		_tool.position.z = sin(_pose_t * 6.0) * 0.06 if act == "scrub" else 0.0
 		_fig.rotation = _fig.rotation.lerp(want, minf(1.0, delta * (10.0 if pose == "trip" or act != "" else 4.0)))
+		var sitting := bool(data.get("sit", false)) and not moving
+		var lift := sit_lift(data, moving)
+		if sitting or _sit_lift > 0.0:   # Polierstein-Podest: weich hinsetzen/aufstehen und nicht einsinken (specs/001)
+			_sit_lift = seat_step(_sit_lift, lift if sitting else 0.0, delta)
+			lift = _sit_lift + ground_lift(_fig.rotation)
+		_fig.position.y += lift
+		_tool.visible = sitting   # Schrubber nur auf dem Podest
+		_label.position.y = 1.9 + lift
+		_tool.position.z = scrub_tool_z(_fig.rotation.x) if sitting else 0.0
+		_tool.position.x = sin(_pose_t * 6.0) * 0.08 if act == "scrub" else 0.0   # über die Ziegelfläche hin und her
+		var look := head_pitch(_fig.rotation.x, lift - Cfg.WORK_SEAT_H) if sitting and pose == "" else 0.0
+		_head.rotation.x = lerp_angle(_head.rotation.x, look, minf(1.0, delta * 8.0))
 		_zzz.visible = pose == "nap"
 		if _zzz.visible:
 			_zzz.position = Vector3(0.55, 1.35 + fmod(_pose_t * 0.25, 0.35), 0.25)   # seitlich neben dem Kopf, unter dem Namen
