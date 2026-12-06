@@ -22,4 +22,4 @@ Der Segen wird mit dem Durchschnitt der eingesetzten Ziegel multipliziert:
 | goldener Ziegel | ×11,16 |
 | geschnitzter Ziegel | ×1,8 |
 
-Erzeugt aus den Spieldaten, Version 0.9.63 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.64 (`tools\docs.ps1`). Nicht von Hand ändern.

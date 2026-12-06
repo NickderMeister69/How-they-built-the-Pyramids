@@ -1064,6 +1064,8 @@ func is_finished() -> bool:
 # --- Spielende: Schicht-Bonus, Schlussstein, Krönung --------------------------------
 var layer_by := {}        # Schicht -> {Spielername: gesetzte Ziegel}
 var machine_placed := 0   # von Tribok und Taubenschlag gesetzte Ziegel
+var tribok_placed := 0    # davon vom Ziegeltribok (Belagerungstechnik, Prestige)
+var tauben_placed := 0    # davon vom Taubenschlag (Taubenpost, Prestige)
 var pending_throws := []  # Server: [maschine, zelle, material] → Flug-Anzeige und ev_placed
 var shabti_placed := 0    # von Shabti gesetzte Pyramidenziegel
 var crowned := {}         # leer bis zur Krönung: {name, by, date, time, cap, prestige}
@@ -1367,6 +1369,10 @@ func tick(dt: float) -> Array:
 					var mat: int = (o.bricks as Array).pop_back()
 					apply_place(cell, mat)
 					machine_placed += 1
+					if tribok:
+						tribok_placed += 1
+					else:
+						tauben_placed += 1
 					pending_throws.append([oid, cell, mat])
 				if not cells.is_empty():
 					o.fired = play_time
@@ -1458,6 +1464,8 @@ func to_dict() -> Dictionary:
 		"layer_by": _layer_by_out(),
 		"shabti_placed": shabti_placed,
 		"machine_placed": machine_placed,
+		"tribok_placed": tribok_placed,
+		"tauben_placed": tauben_placed,
 		"crowned": crowned.duplicate(true),
 		"belts": _belts_out(),
 		"shafts": _shafts_out(),
@@ -1641,6 +1649,8 @@ static func from_dict(d: Dictionary) -> WorldState:
 		ws.layer_by[int(l)] = lb
 	ws.shabti_placed = int(d.get("shabti_placed", 0))
 	ws.machine_placed = int(d.get("machine_placed", 0))
+	ws.tribok_placed = int(d.get("tribok_placed", 0))
+	ws.tauben_placed = int(d.get("tauben_placed", 0))
 	ws.crowned = Prestige.crowned_from(d.get("crowned", {}))
 	# Bis 0.8.6 ließ sich die Spitze frei setzen: ohne Krönung wieder herausnehmen, damit man krönen kann
 	var cap := ws.capstone_id()

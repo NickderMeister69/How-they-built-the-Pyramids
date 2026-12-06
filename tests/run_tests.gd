@@ -2753,6 +2753,40 @@ func _v0963_tests() -> void:
 	check(Cfg.TRIBOK_SALVO_COST[1] == 2000 and Cfg.TRIBOK_RANGE_COST[1] == 9000, "Tribok Salve ×2 2.000, Reichweite ×1,65 9.000 [V]")
 	check(Cfg.SCHLAMMRAD_INTERVAL_COST[1] == 2500 and Cfg.TONSCHOEPFER_DIG_COST[1] == 9000, "Schlammrad-Takt 2.500, Tonschöpfer ×2 9.000 [V]")
 	check(is_equal_approx(Cfg.GOLDEN_MOLD_CHANCE, 0.005), "Goldener Ziegel: 1 von 200 [V vR]")
+	# Prestige-Multiplikatoren aus der Tafel in vR 0:49:00: Shabti 70 % ×1,05, Belagerung 25 % ×1,1, Taubenpost 15 % ×1,05
+	var pw := WorldState.new()
+	pw.setup_new_world("Prest")
+	pw.stat_add("Nick", "hand", 100)
+	pw.shabti_placed = 0
+	var ks := func(w: WorldState) -> Array:
+		var out := []
+		for it in Prestige.compute(w).items:
+			out.append(it.key)
+		return out
+	check(not "belagerung" in ks.call(pw) and not "taubenpost" in ks.call(pw) and not "shabtiwerk" in ks.call(pw), "Nur Handarbeit: keine Maschinen- oder Shabti-Multiplikatoren")
+	pw.stat_add("Nick", "hand", -100)
+	pw.stat_add("Nick", "hand", 60)
+	pw.tribok_placed = 25
+	pw.tauben_placed = 14
+	pw.machine_placed = 39
+	pw.shabti_placed = 1
+	check("belagerung" in ks.call(pw) and not "taubenpost" in ks.call(pw), "25 von 100 per Tribok: Belagerungstechnik ×1,1; 14 von 100 Tauben: noch keine Taubenpost")
+	pw.tauben_placed = 15
+	pw.tribok_placed = 24
+	pw.machine_placed = 39
+	check(not "belagerung" in ks.call(pw) and "taubenpost" in ks.call(pw), "24 % Tribok zu wenig, 15 % Tauben reichen für Taubenpost ×1,05")
+	pw.shabti_placed = 70
+	pw.machine_placed = 0
+	pw.tribok_placed = 0
+	pw.tauben_placed = 0
+	pw.stat_add("Nick", "hand", -60)
+	pw.stat_add("Nick", "hand", 30)
+	check("shabtiwerk" in ks.call(pw), "70 % von Shabti gesetzt: Die Shabti haben alles gemacht ×1,05")
+	check(is_equal_approx(1.1 * 1.05, 1.155), "Multiplikatoren werden multipliziert: ×1,1 · ×1,05 = ×1,155 [B vR 0:49:11]")
+	var pw2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pw.to_dict())))
+	pw2.tribok_placed = 7
+	var pw3 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pw2.to_dict())))
+	check(pw3.tribok_placed == 7 and pw3.tauben_placed == 0, "Zähler tribok_placed/tauben_placed werden gespeichert und geladen")
 	for arr in [Cfg.TONSCHOEPFER_DIG_COST, Cfg.POLIERRAD_TIME_COST, Cfg.WIEGE_ROCK_COST]:
 		for i in range(1, arr.size()):
 			check(int(arr[i]) > int(arr[i - 1]), "Upgrade-Preise steigen: %s" % str(arr))

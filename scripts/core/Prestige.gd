@@ -17,6 +17,14 @@ const FRIEZE_BONUS := 7500        # [V]
 const FRIEZE_MIN := 20            # [A]
 const HANDMADE_SHARE := 0.9       # [V] „90 % von Hand gesetzt“
 const HANDMADE_MULT := 1.15       # [V]
+## Weitere Multiplikatoren [V vR 0:49:00, Tafel „Handgemacht ×1.15 braucht 90 %, Shabti haben alles gemacht ×1.05 braucht 70 %,
+## Belagerungstechnik ×1.1 braucht 25 %, Taubenpost ×1.05 braucht 15 %“]; sie werden multipliziert [B vR 0:48:07–0:49:11].
+const SHABTI_SHARE := 0.7
+const SHABTI_MULT := 1.05
+const SIEGE_SHARE := 0.25
+const SIEGE_MULT := 1.1
+const POST_SHARE := 0.15
+const POST_MULT := 1.05
 const BRISK_HOURS := 12.0         # [A] Video: 9 h 11 min ergab ×1,25
 const BRISK_MULT := 1.25          # [V]
 
@@ -87,6 +95,15 @@ static func compute(ws: WorldState) -> Dictionary:
 	if built > 0 and float(hand) / built >= HANDMADE_SHARE:
 		mult *= HANDMADE_MULT
 		items.append(_item("handarbeit", "Handarbeit", "", 0, HANDMADE_MULT, "%d %% von Hand gesetzt. Kunsthandwerk." % int(floor(100.0 * hand / built))))
+	if built > 0 and float(ws.shabti_placed) / built >= SHABTI_SHARE:
+		mult *= SHABTI_MULT
+		items.append(_item("shabtiwerk", "Gesindewerk", "", 0, SHABTI_MULT, "%d %% von Shabti gesetzt." % int(floor(100.0 * ws.shabti_placed / built))))
+	if built > 0 and float(ws.tribok_placed) / built >= SIEGE_SHARE:
+		mult *= SIEGE_MULT
+		items.append(_item("belagerung", "Schleuderkunst", "", 0, SIEGE_MULT, "%d %% von Ziegelbliden geschleudert." % int(floor(100.0 * ws.tribok_placed / built))))
+	if built > 0 and float(ws.tauben_placed) / built >= POST_SHARE:
+		mult *= POST_MULT
+		items.append(_item("taubenpost", "Federpost", "", 0, POST_MULT, "%d %% von Brieftauben geliefert." % int(floor(100.0 * ws.tauben_placed / built))))
 	if ws.play_time <= BRISK_HOURS * 3600.0:
 		mult *= BRISK_MULT
 		items.append(_item("flott", "Flotte Dynastie", "", 0, BRISK_MULT, "Gebaut in %s" % duration(ws.play_time)))

@@ -5,7 +5,7 @@
 #   .\tools\frames.ps1 -Video vI -Out preise -Times 0:02:02+0:11:20+1932
 # Kontaktbogen (5x4 Bilder ab Start im Abstand Step Sekunden):
 #   .\tools\frames.ps1 -Video v5 -Out preise -Sheet 1:19:30 -Step 2
-# Kürzel: v5, v2, v3, vG, vS, vI. Bilder landen in build\video_frames\<Out>\.
+# Kürzel: v5, v2, v3, vG, vS, vI, vT, vR. Bilder landen in build\video_frames\<Out>\.
 param(
 	[Parameter(Mandatory = $true)][string]$Video,
 	[Parameter(Mandatory = $true)][string]$Out,
@@ -15,7 +15,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$ids = @{ v5 = "g4vUBZ2sdNc"; v2 = "HMlOe4Uk3bA"; v3 = "VYJcqSnMb9o"; vG = "GVfMKFmRMow"; vS = "s9tnORyvLQc"; vI = "_IeH21HMqcY" }
+$ids = @{ v5 = "g4vUBZ2sdNc"; v2 = "HMlOe4Uk3bA"; v3 = "VYJcqSnMb9o"; vG = "GVfMKFmRMow"; vS = "s9tnORyvLQc"; vI = "_IeH21HMqcY"; vT = "t7KuT3rcpVM"; vR = "omEkdug88l0" }
 if (-not $ids.ContainsKey($Video)) { throw "Unbekanntes Kürzel '$Video'. Erlaubt: $($ids.Keys -join ', ')" }
 $file = Get-ChildItem -LiteralPath (Join-Path $root "Videos") -File | Where-Object { $_.Name -like "*$($ids[$Video])*" } | Select-Object -First 1
 if (-not $file) { throw "Video $Video nicht gefunden." }

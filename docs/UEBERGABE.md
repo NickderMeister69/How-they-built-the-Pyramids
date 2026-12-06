@@ -7,6 +7,10 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.64)
+- 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost aus Video vR (Bildprüfung gemacht). Logik 929/929; Netzwerk/EXE offen (gebündelt).
+- **Nächster Schritt:** Händlerkarten aus vR (Shabti-Tausch, Honig, Gelber Sirup, Sun of Ra, Vergoldete Handschuhe) mit `Cfg.TRADER_CARDS` abgleichen; Preisformel prüfen. Weitere Bildstellen aus vR: siehe DEVELOPMENT_STATUS „Offene Aufgaben“ Nr. 5.
+
 ## Stand (06.12.2026 – 0.9.63)
 - 0.9.63: Upgrade-Preise aus der Bildauswertung eingetragen, Goldchance 0,5 % [V vR]. Logik 923/923, Netzwerk 226/226, EXE 226/226 (gebündelt 0.9.61–0.9.63). Release v1.5.
 - Neues Referenzvideo vR (Trymacs, YouTube omEkdug88l0): nur Transkript ausgewertet, Funde in `docs/REFERENZ_VIDEOS.md` (Abschnitt „Video vR“). Nick lädt das Video in `Videos/`; dann Bildprüfung der dort genannten Zeitpunkte mit dem Agenten `video-auswertung`.
