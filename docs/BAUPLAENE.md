@@ -109,4 +109,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.47 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.48 (`tools\docs.ps1`). Nicht von Hand ändern.

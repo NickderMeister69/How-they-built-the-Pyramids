@@ -464,6 +464,8 @@ func belt_tip(w: World, k: int) -> Dictionary:
 			tp.sub = " · ".join(parts.slice(0, 2))
 		_:
 			tp.sub = "%d Ziegel · %s" % [items.size(), "Band läuft %d %% schneller" % int(Cfg.TEAM_UPGRADES.geschmierte_rollen.vals[w.state.team_lvl("geschmierte_rollen")]) if w.state.team_lvl("geschmierte_rollen") > 0 else "Talgachsen aus der Werkbude machen es schneller"]
+	if BeltSim.dead_end(w.state, k):
+		tp.sub = "Sackgasse: hier holt niemand etwas ab · " + tp.sub
 	if player.tool == Player.TOOL_HAMMER:
 		var cost := int(Cfg.PLANS[t.t].cost)
 		var refund := cost if w.state.play_time - float(t.get("t0", 0.0)) <= Cfg.SELL_FULL_REFUND_S else cost / 2

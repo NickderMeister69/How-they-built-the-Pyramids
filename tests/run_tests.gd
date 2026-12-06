@@ -1025,8 +1025,10 @@ func _belt_tests() -> void:
 		_bsim(ws, 1.0)
 	_bsim(ws, 12.0)
 	check(_items(ws, b) == 2 and _items(ws, BeltSim.key(-17, z0, 0)) == 1, "Ziegel fahren bis ans Bandende und stauen sich (2 pro Feld)")
+	check(BeltSim.dead_end(ws, b) and not BeltSim.dead_end(ws, a), "Sackgasse: nur das letzte Feld ohne Abnehmer (0.9.48)")
 	# Band in eine Kiste
 	var cr := ws.add_object("crate", BeltSim.tile_center(ws, BeltSim.key(-15, z0, 0)), 0.0)
+	check(not BeltSim.dead_end(ws, b), "Kiste vor dem Bandende: keine Sackgasse mehr")
 	_bsim(ws, 6.0)
 	check((ws.objects[cr].bricks as Array).size() == 3 and BeltSim.item_count(ws) == 0, "Band füllt die Kiste (%d)" % (ws.objects[cr].bricks as Array).size())
 	# Kiste leert sich auf ein wegführendes Band

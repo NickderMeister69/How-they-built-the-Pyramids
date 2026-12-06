@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.48)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 855/855, 0 Fehler (neu: Sackgasse nur am letzten Bandfeld; Kiste davor hebt sie auf) |
+| 2-Instanzen-Netzwerktest | ✅ 222/222, HOST_HASH = CLIENT_HASH = 3512567054, fails=0 |
+| Build + EXE-Netzwerktest | ✅ 222/222, HOST_HASH = CLIENT_HASH = 3875821476, fails=0 (EXE 0.9.48.0) |
+| Screenshot | – nicht gemacht (nur Tooltip-Text) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.47)
 
 | Test | Ergebnis |

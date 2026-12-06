@@ -298,6 +298,13 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 
 **Gold auf Bändern** (v5 1:47:41): Laut Hilfetext fahren Goldsplitter auf Bändern und füllen eine Goldtruhe [V]. Wie die Splitter auf dem Band aussehen, ist nicht sicher erkennbar [B]. Seit 0.9.47 umgesetzt: ein Bandstück = 1 Splitter, kleiner goldener Würfel [A].
 
+**Auswertung v2/v3/vS (06.12.2026, nur Ausschnitte: v2 0:10–0:11 und 0:56–1:01, v3 0:29:50–0:30:30, vS 1:01:30–1:02:30):**
+- Auf Bändern fahren ganze Ziegel jeder Art, auch geschnitzte (v2 0:57:08, v3 0:30:26) [V]. Formen, Shabti, Ton oder Splitter auf Bändern dort nicht zu sehen.
+- Bandende ohne Abnehmer hat einen eigenen Hinweis („nothing takes the bricks“ sinngemäß) und Ziegel lassen sich dort von Hand aufheben (v3 0:30:26) [V]. Seit 0.9.48 umgesetzt (Sackgassen-Hinweis im Band-Tooltip; Aufheben mit E gab es schon).
+- Schreiberbank-Eingangsfach „0 / 6“, „4 Ziegel einlegen (4/6)“ (v2 0:57:10) [V] – bestätigt 0.9.45.
+- Goldziegel im Schnitz-Minispiel: x30, geschnitzt x0,5 → x15 (v2 0:57:14) [V].
+- Shabti-Schnitzdauer: nichts gefunden. „Afraid of Heights“: nur der Name als Nachteil am Markt-Shabti (v3 0:30:08) [V], Wirkung unbekannt – nicht umgesetzt. Bessere Fundorte vermutlich v5 und vI (Profile bei vI 1:24:12).
+
 **Nicht durchgesehen:** v5 0:00–1:33, v2 0:00–0:50, große Teile von v3, vI, vG und vS. Höhere Upgrade-Stufen könnten dort noch auftauchen.
 
 ## Händler am Nil-Kai, Mittagsherd-Rezepte, Shabti-Eigenschaften (ausgewertet nach 0.9.8)

@@ -190,6 +190,25 @@ static func accepts(ws: WorldState, nk: int, md: int, from_k: int) -> bool:
 			return false
 	return true
 
+## Strecke endet hier: kein Band und kein Gebäude kann vom Feld k abnehmen (0.9.48) [V v3 0:30:26].
+static func dead_end(ws: WorldState, k: int) -> bool:
+	var t: Dictionary = ws.belts[k]
+	if t.t == "rollsteig":
+		return false
+	var d := int(t.d)
+	var ol := out_level(t, unkey(k).z)
+	var c := unkey(k)
+	for md in ([d, left_of(d), right_of(d)] if t.t in ["splitter", "sortierer"] else [d]):
+		var nk := target_tile(ws, k, md, ol)
+		if nk >= 0:
+			var nt: Dictionary = ws.belts[nk]
+			var side := entry_side(nt, md)
+			if nt.t != "rollsteig" and (side == 0 or (side > 0 and nt.t == "merger")):
+				return false
+		elif ws.obj_tiles.has(neighbor(key(c.x, c.y, ol), md)):
+			return false
+	return true
+
 static func _merger_waiting(ws: WorldState, mk: int, side: int, except_k: int) -> bool:
 	var t: Dictionary = ws.belts[mk]
 	var d := int(t.d)

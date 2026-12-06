@@ -1,6 +1,12 @@
 # Entwicklungsstand
 
-**Version 0.9.47 · 06.12.2026 · Goldsplitter auf Bändern**
+**Version 0.9.48 · 06.12.2026 · Sackgassen-Hinweis am Bandende**
+
+## Neu in 0.9.48 (getestet)
+- Videoauswertung v2/v3/vS (Ausschnitte, siehe `docs/REFERENZ_VIDEOS.md`): Shabti-Schnitzdauer und Wirkung von „Afraid of Heights“ dort nicht belegt – bleiben offen (nächste Fundorte v5, vI).
+- Bandende ohne Abnehmer zeigt im Tooltip „Sackgasse: hier holt niemand etwas ab“ [V v3 0:30:26] (`BeltSim.dead_end`: kein annehmendes Band und kein Gebäude davor; Splitter/Sortierer prüfen alle drei Ausgänge). Ziegel dort mit E aufheben gab es schon.
+- Protokoll 59, Spielstand unverändert (11). Kein Screenshot (nur Text in der vorhandenen Tooltip-Zeile).
+- Logik 855/855, Netzwerk 222/222 (Hash 3512567054, fails=0), EXE-Test 222/222 (Hash 3875821476, fails=0).
 
 ## Neu in 0.9.47 (getestet)
 - Goldsplitter fahren auf Bändern [V v5 1:47:41 Hilfetext „fahren auf Bändern und füllen eine Goldtruhe“]: Waschpfanne und Schüttelsieb geben ihre Schale Splitter für Splitter auf wegführende Bänder, nur die Schatzkiste (Goldtruhe) nimmt sie an (bis 500). Zur Goldschmelze trägt man sie weiter von Hand [V].
