@@ -283,6 +283,17 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 						if not changed.has(oid):
 							changed.append(oid)
 				continue
+			if o.type in GoldSim.SIEVES:
+				# Goldsplitter aus der Schale einzeln auf wegführende Bänder (0.9.47) [V v5 1:47:41]
+				for ok in ws.obj_out[oid]:
+					if int(o.pan) <= 0:
+						break
+					if ws.belts.has(ok) and has_room(ws, ok):
+						_push(ws, ok, Cfg.MAT_GOLDCHIP)
+						o.pan = int(o.pan) - 1
+						if not changed.has(oid):
+							changed.append(oid)
+				continue
 			if o.type in ["polierstein", "schreiberbank"]:
 				# fertige Ziegel auf wegführende Bänder (0.9.40, [A])
 				for ok in ws.obj_out[oid]:
@@ -324,6 +335,12 @@ static func capacity(type: String) -> int:
 
 static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 	var o: Dictionary = ws.objects[oid]
+	if mat == Cfg.MAT_GOLDCHIP:
+		# Goldsplitter füllen nur die Goldtruhe [V v5 1:47:41]
+		if o.type != "goldtruhe" or int(o.gold) >= Cfg.TRUHE_CAP:
+			return false
+		o.gold = int(o.gold) + 1
+		return true
 	if o.type == "nilkai":
 		# Bänder liefern Waren für die angenommene Händlerkarte
 		var key := "clay" if mat == Cfg.MAT_CLAY else "m%d" % mat
@@ -334,7 +351,12 @@ static func _deposit(ws: WorldState, oid: int, mat: int) -> bool:
 		ws.trader_dirty = true
 		return true
 	if mat == Cfg.MAT_CLAY:
-		# Tonklumpen gehen nur in Lehmhaufen und Tontrichter
+		# Tonklumpen gehen nur in Lehmhaufen, Tontrichter und Siebe (Kartentext Waschpfanne „Bänder können Ton bringen“, 0.9.47 [A])
+		if o.type in GoldSim.SIEVES:
+			if int(o.ton) + Cfg.CLAY_LUMP_G > GoldSim.ton_cap(o):
+				return false
+			GoldSim.pour(o, Cfg.CLAY_LUMP_G)
+			return true
 		var cap := MachineSim.clay_cap_g(str(o.type), o)
 		if cap == 0 or int(o.clay) + Cfg.CLAY_LUMP_G > cap:
 			return false

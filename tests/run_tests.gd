@@ -2082,6 +2082,36 @@ func _clay_belt_tests() -> void:
 	check(not BeltSim._deposit(ws, hop, Cfg.MAT_CLAY), "Voller Lehmtrichter nimmt keinen Klumpen mehr")
 	BeltSim.put(ws, BeltSim.key(-10, z0 + 2, 0), Cfg.MAT_CLAY)
 	check(BeltSim.peek(ws, BeltSim.key(-10, z0 + 2, 0)) == Cfg.MAT_CLAY, "Tonklumpen auf dem Band erkennbar (für die Lehmschale)")
+	_goldchip_belt_tests()
+
+# ============================================================== Goldsplitter auf Bändern (0.9.47) [V v5 1:47:41]
+func _goldchip_belt_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Gold")
+	var z0 := -30
+	var pan := ws.add_object("siebschale", BeltSim.tile_center(ws, BeltSim.key(-10, z0, 0)), 0.0)
+	ws.objects[pan].pan = 7
+	for i in range(1, 5):
+		BeltSim.add_tile(ws, BeltSim.key(-10, z0 + i, 0), "schilfband", 0)
+	var box := ws.add_object("goldtruhe", BeltSim.tile_center(ws, BeltSim.key(-10, z0 + 5, 0)), 0.0)
+	ws.rebuild_caches()
+	check((ws.obj_out.get(pan, []) as Array).has(BeltSim.key(-10, z0 + 1, 0)), "Wegführendes Band ist Ausgang der Waschpfanne")
+	_bsim(ws, 25.0)
+	check(int(ws.objects[box].gold) == 7 and int(ws.objects[pan].pan) == 0 and BeltSim.item_count(ws) == 0,
+		"Band trägt 7 Goldsplitter einzeln aus der Schale in die Goldtruhe (%d)" % int(ws.objects[box].gold))
+	# Splitter gehören nur in die Goldtruhe – nicht in Kisten, Maschinen oder den Tiegel
+	var crate := ws.add_object("crate", BeltSim.tile_center(ws, BeltSim.key(-14, z0, 0)), 0.0)
+	var tiegel := ws.add_object("goldtiegel", BeltSim.tile_center(ws, BeltSim.key(-18, z0, 0)), 0.0)
+	check(not BeltSim._deposit(ws, crate, Cfg.MAT_GOLDCHIP) and not BeltSim._deposit(ws, tiegel, Cfg.MAT_GOLDCHIP),
+		"Goldsplitter nicht in Kisten und nicht per Band in den Tiegel (der wird von Hand befüllt)")
+	ws.objects[box].gold = Cfg.TRUHE_CAP
+	check(not BeltSim._deposit(ws, box, Cfg.MAT_GOLDCHIP), "Volle Goldtruhe nimmt keine Splitter mehr")
+	check(not BeltSim._deposit(ws, box, Cfg.MAT_PLAIN), "Goldtruhe nimmt keine Ziegel")
+	# Ton per Band in die Waschpfanne (Kartentext „Bänder können Ton bringen“)
+	check(BeltSim._deposit(ws, pan, Cfg.MAT_CLAY) and int(ws.objects[pan].ton) == Cfg.CLAY_LUMP_G, "Band bringt einen Tonklumpen in die Waschpfanne")
+	ws.objects[pan].ton = GoldSim.ton_cap(ws.objects[pan])
+	check(not BeltSim._deposit(ws, pan, Cfg.MAT_CLAY), "Volle Waschpfanne nimmt keinen Ton mehr")
+	check(Cfg.mat_name(Cfg.MAT_GOLDCHIP) == "Goldsplitter" and not Cfg.is_carved(Cfg.MAT_GOLDCHIP), "Goldsplitter haben einen eigenen Namen und sind kein Ziegel")
 
 # ============================================================== Tonschöpfer (0.9.12) [V v5 2:45–2:56]
 func _dsim(ws: WorldState, seconds: float) -> void:

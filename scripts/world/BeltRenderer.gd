@@ -191,6 +191,8 @@ func _process(_delta: float) -> void:
 			if idx >= n:
 				break
 			var tr := Transform3D(Basis(Vector3.UP, dir_yaw(int(t.d))), item_pos(k, t, clampf(float(it[0]), 0.0, 1.0)))
+			if int(it[1]) == Cfg.MAT_GOLDCHIP:
+				tr.basis = tr.basis.scaled(Vector3(0.35, 0.35, 0.35))   # Splitter: kleines Goldstück statt Ziegel [A]
 			_mm.set_instance_transform(idx, tr)
 			_mm.set_instance_color(idx, Cfg.mat_color(int(it[1])))
 			idx += 1

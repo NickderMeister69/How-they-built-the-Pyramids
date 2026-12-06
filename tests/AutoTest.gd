@@ -349,6 +349,13 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 			if world.roster[id].name == sender:
 				world.state.ensure_player(sender).stack = [1, 1, 1, 1]
 				world._send_inv(sender)
+	elif text == "TEST_PAN":
+		# 0.9.47: 6 Goldsplitter in die erste Waschpfanne – ein Band soll sie zur Goldtruhe fahren
+		for oid in world.state.objects:
+			if world.state.objects[oid].type == "siebschale":
+				world.state.objects[oid].pan = 6
+				world._send_obj(oid)
+				break
 	elif text == "TEST_CARVE":
 		var rb := world.state.add_object("schreiberbank", Vector3(34, 0, -92), 0.0)
 		world.state.objects[rb].inp = [Cfg.MAT_GOLD]
@@ -877,6 +884,37 @@ func _gold_run() -> void:
 		world.req_tiegel_blow.rpc_id(1, tg)
 		await wait(0.22)
 	check(float(world.state.objects[tg].heat) > 0.5, "Pusten heizt den Tiegel auf (%d %%), Client sieht es" % int(float(world.state.objects[tg].heat) * 100))
+	# 0.9.47: Band von der Waschpfanne zur Goldtruhe fährt Goldsplitter [V v5 1:47:41]
+	# nach −z, weg vom Tiegel und den Objekten der früheren Abläufe
+	world.req_belt_line.rpc_id(1, "schilfband", BeltSim.key(-14, -35, 0), BeltSim.key(-14, -37, 0), 2)
+	world.req_build.rpc_id(1, "goldtruhe", BeltSim.tile_center(world.state, BeltSim.key(-14, -38, 0)), 0.0)
+	await wait(0.6)
+	var gt := _first("goldtruhe")
+	check(gt >= 0 and world.state.belts.has(BeltSim.key(-14, -35, 0)), "Band und Goldtruhe gebaut")
+	if gt < 0:
+		return
+	world.req_chat.rpc_id(1, "TEST_PAN")
+	var seen_chip := false
+	for i in 40:
+		await wait(0.25)
+		for items in world.state.belt_items.values():
+			for it in items:
+				seen_chip = seen_chip or int(it[1]) == Cfg.MAT_GOLDCHIP
+		if int(world.state.objects[gt].gold) >= 6:
+			break
+	check(seen_chip, "Client sieht Goldsplitter auf dem Band")
+	check(int(world.state.objects[gt].gold) == 6 and int(world.state.objects[sb].pan) == 0,
+		"Band fährt 6 Goldsplitter aus der Waschpfanne in die Goldtruhe (%d), Client sieht es" % int(world.state.objects[gt].gold))
+	# wieder abräumen – der Platz gehört späteren Abläufen (Truhe erst leeren)
+	await goto((world.state.objects[gt].pos as Vector3) + Vector3(2.5, 0.1, 0))
+	world.req_gold_take.rpc_id(1, gt)
+	await wait(0.4)
+	check(int(inv().gold) == 6, "6 Goldsplitter aus der Truhe genommen (%d)" % int(inv().gold))
+	for j in range(-35, -38, -1):
+		world.req_belt_remove.rpc_id(1, BeltSim.key(-14, j, 0))
+	world.req_sell.rpc_id(1, gt)
+	await wait(0.5)
+	check(_first("goldtruhe") < 0 and not world.state.belts.has(BeltSim.key(-14, -36, 0)), "Band und Goldtruhe wieder abgeräumt")
 
 func _trader_run() -> void:
 	# 0.9.36: der Kai ist ein Bauplan – erst bauen, nur direkt am Ufer

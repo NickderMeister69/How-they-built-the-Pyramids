@@ -470,7 +470,7 @@ func rebuild_caches() -> void:
 		if cell >= 0:
 			blocked[cell] = true
 		var oid: int = obj_tiles[k]
-		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type in ["lehmhaufen", "polierstein", "schreiberbank"]) \
+		if not (objects[oid].has("bricks") or objects[oid].has("out") or objects[oid].type in ["lehmhaufen", "polierstein", "schreiberbank", "siebschale", "wiegesieb"]) \
 				or objects[oid].type == "karren":
 			continue
 		for d in 4:

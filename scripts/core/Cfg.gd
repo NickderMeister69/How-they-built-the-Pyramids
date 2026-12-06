@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.46"
+const GAME_VERSION := "0.9.47"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 57   # 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 58   # 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -42,10 +42,13 @@ const MAT_GLAZED := 3
 const MAT_GOLD := 4
 const MAT_CARVED := 5
 const MAT_COIN_MULT := {1: 1, 2: 2, 3: 5, 4: 30, 5: 3}   # [B]; geschnitzt ×3 [V Schreiberbank]
-const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel", 5: "geschnitzter Ziegel", 9: "Tonklumpen"}
+const MAT_NAMES := {1: "Lehmziegel", 2: "polierter Ziegel", 3: "glasierter Ziegel", 4: "goldener Ziegel", 5: "geschnitzter Ziegel", 9: "Tonklumpen", 10: "Goldsplitter"}
 ## Ton auf Bändern [V Lehmhaufen „Bänder füllen es und tragen ihn ab“]: ein Klumpen = CLAY_LUMP_G Gramm [A]. Kein Ziegel – nie in Stapel oder Pyramide.
 const MAT_CLAY := 9
 const CLAY_LUMP_G := 1000
+## Goldsplitter auf Bändern (0.9.47) [V v5 1:47:41 „fahren auf Bändern, füllen eine Goldtruhe“]: ein Bandstück = 1 Splitter [A],
+## Aussehen (kleines goldenes Stück) [A]. Nur die Goldtruhe nimmt sie an; zum Tiegel trägt man sie von Hand [V].
+const MAT_GOLDCHIP := 10
 const MAT_COLORS := {
 	1: Color(0.86, 0.70, 0.45),
 	2: Color(0.93, 0.82, 0.60),
@@ -53,6 +56,7 @@ const MAT_COLORS := {
 	4: Color(1.0, 0.80, 0.25),
 	5: Color(0.78, 0.58, 0.36),
 	9: Color(0.42, 0.28, 0.18),
+	10: Color(1.0, 0.76, 0.12),
 }
 
 # --- Geschnitzte Ziegel (0.9.43) -----------------------------------------
@@ -434,7 +438,7 @@ const PLANS := {
 		"desc": "Goldsplitter in die Schale, Ziegel in den Korb. Ist die Glut heiß genug (Rechtsklick facht an, Shabti schaffen bis 75 %), schmilzt das Gold und überzieht die Ziegel einen nach dem anderen. Ab 85 % Weißglut brauchst du 25 % weniger Gold. F öffnet die Upgrades."},
 	"goldtruhe": {"name": "Schatzkiste", "cat": "gold", "cost": 150, "step": 0, "mult": 1.2, "unlock": 5002, "grid": true,
 		"short": "Ein sicherer Aufbewahrungsort für Goldplättchen.",
-		"desc": "Linksklick mit Gold in den Händen legt alles hinein, mit leeren Händen nimmst du dir bis zu 100 Goldplättchen heraus."},
+		"desc": "Linksklick mit Gold in den Händen legt alles hinein, mit leeren Händen nimmst du dir bis zu 100 Goldplättchen heraus. Bänder von einer Waschpfanne füllen sie mit Splittern."},
 	"wiegesieb": {"name": "Schüttelsieb", "cat": "gold", "cost": 2500, "step": 0, "mult": 1.4, "unlock": 9236,   # [V v5 1:55:53 / 2:22:58: 2.500 → 3.500]
 		"grid": true, "power": true,
 		"short": "Wäscht Gold aus dem Ton, angetrieben über eine Welle.",

@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.47)
+- 0.9.47: Goldsplitter auf Bändern [V v5 1:47:41]: Siebe geben die Schale einzeln aufs Band (`Cfg.MAT_GOLDCHIP` = 10), nur die Goldtruhe nimmt an; E am Band → Gold in den Händen; Bänder bringen Ton in die Siebe [A]. Protokoll 58. Logik 853/853, Netzwerk 222/222, EXE 222/222. Committet und gepusht.
+- **Nächster Schritt:** weitere Videoauswertung (v2, v3, vS ungesehen) für Formen auf Bändern, Shabti-Schnitzdauer, Afraid of Heights; sonst offene Aufgaben in `DEVELOPMENT_STATUS.md`.
+
 ## Stand (05.12.2026 – 0.9.46)
 - 0.9.46: Videoauswertung (BERICHT_0946): Shabti schnitzen 62 % [V], Eigenschaft Trippelschritt (Short Legs) [V]. Protokoll 57. Logik 845/845, Netzwerk 217/217, EXE 217/217. Committet und gepusht.
 - **Nächster Schritt:** Goldsplitter fahren laut Hinweis auf Bändern in eine Goldtruhe [V v5 1:47:41]; unsere Bänder können das noch nicht (BeltSim kennt keine Splitter, Siebschale füllt nur die Schale) – Kandidat für 0.9.47 (Aussehen der Splitter auf dem Band [A]). Danach weitere Videoauswertung (v2, v3, vS ungesehen) für Formen auf Bändern, Shabti-Schnitzdauer, Afraid of Heights.

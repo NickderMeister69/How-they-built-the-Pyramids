@@ -1510,7 +1510,18 @@ func req_belt_take(k: int) -> void:
 	var s := _sender()
 	var pname := name_of(s)
 	var p := state.ensure_player(pname)
-	if pname == "" or (p.stack as Array).size() >= state.stack_cap(pname) or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
+	if pname == "" or not _near(s, BeltSim.tile_center(state, k), Cfg.INTERACT_REACH + 2.0):
+		return
+	if BeltSim.peek(state, k) == Cfg.MAT_GOLDCHIP:
+		# Goldsplitter wandern zu den Goldplättchen in den Händen (0.9.47)
+		if int(p.gold) >= Cfg.GOLD_CARRY_CAP:
+			ev_toast.rpc_id(s, "Mehr Gold passt nicht in deine Hände (%d / %d)." % [int(p.gold), Cfg.GOLD_CARRY_CAP])
+			return
+		BeltSim.take(state, k)
+		p.gold = int(p.gold) + 1
+		_send_inv(pname)
+		return
+	if (p.stack as Array).size() >= state.stack_cap(pname):
 		return
 	if BeltSim.peek(state, k) == Cfg.MAT_CLAY:
 		# Tonklumpen wandern in die Lehmschale, nicht in den Ziegelstapel

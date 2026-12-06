@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.47)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 853/853, 0 Fehler (neu: Band fährt 7 Splitter einzeln von der Waschpfanne in die Goldtruhe, nicht in Kiste/Tiegel, volle Truhe, keine Ziegel in der Truhe, Tonklumpen in die Waschpfanne bis voll, Name „Goldsplitter“) |
+| 2-Instanzen-Netzwerktest | ✅ 222/222, HOST_HASH = CLIENT_HASH = 3990187863, fails=0 (neu: Gast verlegt Band + Truhe, Client sieht Splitter auf dem Band, 6 kommen in der Truhe an, Truhe geleert und abgeräumt) |
+| Build + EXE-Netzwerktest | ✅ 222/222, HOST_HASH = CLIENT_HASH = 77968142, fails=0 (EXE 0.9.47.0) |
+| Screenshot | ✅ `build/shots/chips0947.png`: kleine goldene Würfel fahren über das Binsenband zur Schatzkiste |
+
 ## Testbericht – 05.12.2026 (Version 0.9.46)
 
 | Test | Ergebnis |

@@ -279,6 +279,12 @@ func _run() -> void:
 		g.up = {"tiegel": 0, "guss": 1, "hitze": 0, "bin": 1, "crew": 0}
 		var tr := ws.add_object("goldtruhe", BeltSim.tile_center(ws, BeltSim.key(19, -30, 0)), 0.0)
 		ws.objects[tr].gold = 120
+		# 0.9.47: Band von der Waschpfanne zu einer zweiten Truhe, Splitter unterwegs
+		for j in range(-31, -34, -1):
+			BeltSim.add_tile(ws, BeltSim.key(12, j, 0), "schilfband", 2)
+		ws.add_object("goldtruhe", BeltSim.tile_center(ws, BeltSim.key(12, -34, 0)), 0.0)
+		for j in range(-31, -34, -1):
+			BeltSim.put(ws, BeltSim.key(12, j, 0), Cfg.MAT_GOLDCHIP)
 		var wg := ws.add_object("wiegesieb", BeltSim.tile_center(ws, BeltSim.key(23, -30, 0)), 0.0)
 		ws.objects[wg].ton = 9000
 		ws.objects[wg].charge = 12000

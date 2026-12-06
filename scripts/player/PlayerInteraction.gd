@@ -475,7 +475,8 @@ func belt_tip(w: World, k: int) -> Dictionary:
 			var mat := _held_mat()
 			tp.lines.append(["E", "%s nach %s schicken" % [Cfg.MAT_NAMES[Cfg.kind(mat)].capitalize(), BeltSim.SIDE_NAMES[(int(t.rule.get(str(Cfg.kind(mat)), 0)) + 1) % 3]]])
 		elif items.size() > 0:
-			tp.lines.append(["E", "Ziegel nehmen"])
+			var front := int(items[0][1])
+			tp.lines.append(["E", "%s nehmen" % (Cfg.MAT_NAMES[front] if front in [Cfg.MAT_CLAY, Cfg.MAT_GOLDCHIP] else "Ziegel")])
 	return tp
 
 func shaft_tip(w: World, k: int) -> Dictionary:

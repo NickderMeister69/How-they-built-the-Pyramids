@@ -296,7 +296,7 @@ Ausgewertet von einem Hilfsagenten. Die Bilder liegen in `build/video_frames/tre
 - Eine Form leuchtet golden, mit Lichtstrahl und Funken [B]. Das Ereignis passiert beim Trocknen in den Formen [B].
 - Wie oft es vorkommt, ist nicht ablesbar. Bei uns [A]: 1 von 400 fertig getrockneten Ziegeln wird golden.
 
-**Gold auf Bändern** (v5 1:47:41): Laut Hilfetext fahren Goldsplitter auf Bändern und füllen eine Goldtruhe [V]. Wie die Splitter auf dem Band aussehen, ist nicht sicher erkennbar [B].
+**Gold auf Bändern** (v5 1:47:41): Laut Hilfetext fahren Goldsplitter auf Bändern und füllen eine Goldtruhe [V]. Wie die Splitter auf dem Band aussehen, ist nicht sicher erkennbar [B]. Seit 0.9.47 umgesetzt: ein Bandstück = 1 Splitter, kleiner goldener Würfel [A].
 
 **Nicht durchgesehen:** v5 0:00–1:33, v2 0:00–0:50, große Teile von v3, vI, vG und vS. Höhere Upgrade-Stufen könnten dort noch auftauchen.
 
