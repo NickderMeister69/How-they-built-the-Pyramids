@@ -153,7 +153,9 @@ func _run() -> void:
 	# 0.9.7: Sänfte mit vier Trägern an den Stangen
 	if args.has("litter") and world.is_server():
 		var ws := world.state
-		var lit := ws.add_object("saenfte", Vector3(-2, 0, -92), 0.4)
+		# 0.9.78: --climb S stellt die Sänfte 3 m vor die Pyramidenkante (Blick zur Mitte) und fährt S Sekunden darauf zu
+		var lpos := ws.layout.center + Vector3(0, 0, -(ws.layout.base_side * Cfg.BRICK * 0.5 + 3.0)) if args.has("climb") else Vector3(-2, 0, -92)
+		var lit := ws.add_object("saenfte", Vector3(lpos.x, 0, lpos.z), PI if args.has("climb") else 0.4)
 		ShabtiSim.refresh_offers(ws)
 		for i in Cfg.LITTER_BEARERS:
 			var sid := ShabtiSim.buy(ws, 0, ShabtiSim.litter_spot(ws.objects[lit], i))
@@ -163,8 +165,8 @@ func _run() -> void:
 			ws.objects[lit].rider = world.my_name()
 			if world.local_player:
 				world.local_player.global_position = ws.objects[lit].pos
-				world.local_player._yaw = 0.4
-				world.local_player.rotation.y = 0.4
+				world.local_player._yaw = float(ws.objects[lit].rot)
+				world.local_player.rotation.y = float(ws.objects[lit].rot)
 		world._apply_full_state()
 	# 0.9.6: Blockade-Hinweis – Lagerhaus und Band auf der aktuellen Schicht (mit --demo 7300: Schicht 4)
 	if args.has("block") and world.is_server():
@@ -612,6 +614,18 @@ func _run() -> void:
 		for k in mini(ks.size(), acts.size()):
 			if world.shabti_views.has(ks[k]):
 				world.shabti_views[ks[k]].data.act = acts[k]
+	if args.has("climb") and world.local_player:   # 0.9.78: Sänfte fährt (Taste vorwärts gehalten) die Stufen hinauf
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		var y0 := world.local_player.global_position.y
+		Input.action_press("move_forward")
+		await get_tree().create_timer(float(args.climb)).timeout
+		Input.action_release("move_forward")
+		var ys := []
+		var li := world.state.litter_of(world.my_name())
+		if li >= 0:
+			for sid in ShabtiSim.litter_bearers(world.state, li):
+				ys.append(snappedf(world.shabti_views[sid].global_position.y, 0.01))
+		print("LITTER_CLIMB start_y=%.2f end_y=%.2f rider=%s traeger_y=%s" % [y0, world.local_player.global_position.y, li >= 0, str(ys)])
 	await get_tree().create_timer(float(args.get("delay", 2.5))).timeout
 	if args.has("dumpui"):
 		var hud = get_parent().hud

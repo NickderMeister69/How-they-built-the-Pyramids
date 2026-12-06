@@ -643,6 +643,14 @@ static func whip(ws: WorldState, origin: Vector3, dir: Vector3, extra: Array = [
 static func litter_spot(o: Dictionary, i: int) -> Vector3:
 	return (o.pos as Vector3) + (Cfg.LITTER_POLES[i] as Vector3).rotated(Vector3.UP, float(o.rot))
 
+## Standplatz des i-ten Trägers, während jemand mitfährt (0.9.78): Auf der Pyramide steht jeder auf der Stufe
+## unter seinem Platz (vorne eine höher, hinten eine tiefer), sonst auf der Höhe der Sänfte [A, Klettern der Sänfte nicht im Video].
+static func litter_bearer_pos(ws: WorldState, o: Dictionary, i: int) -> Vector3:
+	var spot := litter_spot(o, i)
+	if surface_height(ws, o.pos) > 0.0:
+		spot.y = surface_height(ws, spot)
+	return spot
+
 ## Träger der Sänfte in fester Reihenfolge (höchstens vier)
 static func litter_bearers(ws: WorldState, oid: int) -> Array:
 	var out := []
@@ -778,7 +786,7 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				return
 			var spot := litter_spot(o, i)
 			if str(o.get("rider", "")) != "":
-				sh.pos = spot          # die Träger gehen mit der Sänfte mit
+				sh.pos = litter_bearer_pos(ws, o, i)   # die Träger gehen mit, auf der Pyramide Stufe für Stufe
 				sh.status = "Trägt %s in der Sänfte" % str(o.rider)
 			elif _move(ws, sh, spot, dt):
 				sh.pos = spot          # die letzten Schritte: an die Tragstange treten

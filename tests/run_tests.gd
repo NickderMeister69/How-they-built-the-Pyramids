@@ -211,6 +211,7 @@ func _initialize() -> void:
 	_music_tests()
 	_anim0973_tests()
 	_names0976_tests()
+	_litter0978_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
 	_ghost0924_tests()
@@ -709,6 +710,20 @@ func _trader0917_tests() -> void:
 ## 0.9.18: Proviant-Kiste vom Händler (sechs Flaschen Perlbrause am Kai)
 ## 0.9.72: berechnete Hintergrundmusik (MusicGen) – gleiche Melodie bei gleichem Startwert, nur Töne der Tonleiter,
 ## Schluss auf dem Grundton, Pegel und nahtloser Loop. Kurzer Loop (2 Takte), damit der Test schnell bleibt.
+func _litter0978_tests() -> void:
+	var ws := WorldState.new()
+	var half := ws.layout.base_side * Cfg.BRICK * 0.5
+	var o := {"pos": ws.layout.center + Vector3(0, 0, -(half + 3.0)), "rot": PI}
+	check(ShabtiSim.litter_bearer_pos(ws, o, 0) == ShabtiSim.litter_spot(o, 0), "Sänfte 0.9.78: neben der Pyramide gehen die Träger auf Höhe der Sänfte")
+	for x in ws.layout.side(0):   # unterste Schicht komplett
+		for z in ws.layout.side(0):
+			ws.apply_place(ws.layout.cell_id(0, x, z), Cfg.MAT_PLAIN)
+	o.pos = ws.layout.center + Vector3(0, Cfg.BRICK, -(half - 1.0))   # Fahrgast oben auf Schicht 1, knapp hinter der Kante
+	var ys := []
+	for i in Cfg.LITTER_BEARERS:
+		ys.append(ShabtiSim.litter_bearer_pos(ws, o, i).y)
+	check(ys.has(Cfg.BRICK) and ys.has(0.0), "Sänfte 0.9.78: an der Kante stehen die Träger auf ihrer eigenen Stufe (%s)" % str(ys))
+
 func _names0976_tests() -> void:
 	var ws := WorldState.new()
 	ShabtiSim.refresh_offers(ws)

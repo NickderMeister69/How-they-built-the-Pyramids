@@ -156,7 +156,7 @@ func _physics_process(delta: float) -> void:
 	var speed := Cfg.WALK_SPEED * mult
 	if active and Input.is_action_pressed("sprint"):
 		speed *= Cfg.SPRINT_MULT
-	# Sänfte: Die Träger bestimmen das Tempo (vom Server), kein Klettern, Leertaste steigt aus
+	# Sänfte: Die Träger bestimmen das Tempo (vom Server), Leertaste steigt aus; seit 0.9.78 klettert sie die Stufen hinauf
 	var lit := world.state.litter_of(player_name) if world and world.state else -1
 	if lit >= 0:
 		speed = float(world.state.objects[lit].get("speed", 0.0))
@@ -164,7 +164,7 @@ func _physics_process(delta: float) -> void:
 			world.req_litter.rpc_id(1, lit)
 	var dir := (transform.basis * Vector3(inp.x, 0, inp.y)).normalized()
 	# Klettern: gegen eine Stufe laufen zieht die Figur hoch [V] ("läuft und klettert")
-	if lit < 0 and not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
+	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
 		velocity.y = Cfg.CLIMB_SPEED * mult
 	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
 	# Schrägaufzug: der Käfig zieht die Figur die Schräge hinauf, knapp über den Stufenkanten

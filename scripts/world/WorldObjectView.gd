@@ -682,10 +682,14 @@ func _follow_rider() -> void:
 			rotation.y = (pl as Player).rotation.y
 			break
 	var b := ShabtiSim.litter_bearers(world.state, oid)
+	var on_pyr := ShabtiSim.surface_height(world.state, global_position) > 0.0
 	for i in b.size():
 		if world.shabti_views.has(b[i]):
 			var sv: Node3D = world.shabti_views[b[i]]
-			sv.global_position = to_global(Cfg.LITTER_POLES[i])
+			var p := to_global(Cfg.LITTER_POLES[i])
+			if on_pyr:   # 0.9.78: auf der Pyramide steht jeder Träger auf seiner Stufe (wie ShabtiSim.litter_bearer_pos)
+				p.y = ShabtiSim.surface_height(world.state, p)
+			sv.global_position = p
 			sv.rotation.y = rotation.y + PI
 			sv.set_meta("target_pos", sv.position)
 

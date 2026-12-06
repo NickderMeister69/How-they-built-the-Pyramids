@@ -1,5 +1,9 @@
-# Übergabe (Stand 07.12.2026 – 0.9.77; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.78; neuester Abschnitt „Stand“ steht oben)
 
+
+## Stand (07.12.2026 – 0.9.78)
+- 0.9.78: Die Prunksänfte klettert die Pyramide hinauf (Player.gd: Klettersperre in der Sänfte entfernt; vier Träger auf der Stufe unter ihrem Platz). Logik 1008/1008 (_litter0978_tests, 2 Prüfungen), Screenshot-Ablauf geprüft. Klettern der Sänfte im Original nicht belegt [A].
+- **Nächster Schritt:** Klettern wie im Original (Videoauswertung läuft, Wunsch Nick); nächster voller Test bei 0.9.80.
 
 ## Stand (07.12.2026 – 0.9.77)
 - 0.9.77: Taste M schaltet den Ton aus und an (`Settings.toggle_sound()`, HUD-Nachricht „Ton aus“/„Ton an“, Hilfe-Abschnitt „Ton“ in SettingsMenu). Löst bekanntes Problem „keine Taste zum Stummschalten“. Logik 1006/1006, kein Netzwerk/EXE-Lauf. NET_PROTOCOL 87.

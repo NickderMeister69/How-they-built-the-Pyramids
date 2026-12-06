@@ -1,11 +1,13 @@
 # Entwicklungsstand
 
-**Version 0.9.77 · 07.12.2026 · Taste M: Ton aus/an**
+**Version 0.9.78 · 07.12.2026 · Sänfte klettert die Pyramide hinauf**
 
 ## Neu in 0.9.76 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
 - Kein Shabti-Name kommt doppelt vor (Wunsch Nick): `ShabtiSim.unique_name` (Markt-Angebote nehmen nur freie Namen), `dedupe` (bei Kauf und Umbenennen bekommt ein vergebener Name „II“, „III“ … bis „X“, danach Zahlen), `dedupe_all` (beim Laden alter Spielstände werden Doppelte durchnummeriert, der erste behält den Namen; kein SAVE_VERSION-Wechsel). Namen bleiben ägyptisch in lateinischer Schrift. NET_PROTOCOL 86.
 - Logik 1005/1005 (4 neue Prüfungen in `_names0976_tests()`). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80).
 
+## Neu in 0.9.78 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
+- Die Prunksänfte klettert jetzt die Pyramidenstufen hinauf (Player.gd: Klettersperre in der Sänfte entfernt). Die vier Träger stehen auf der Pyramide jeweils auf der Stufe unter ihrem Platz (ShabtiSim.litter_bearer_pos, Anzeige in WorldObjectView._follow_rider). Klettern der Sänfte im Original nicht belegt [A]. Prüfung: Logik 1008/1008 (_litter0978_tests, 2 Prüfungen); Screenshot-Ablauf `--litter 1 --ride 1 --climb 8 --demo 5100 --tp 1` meldet „LITTER_CLIMB start_y=0.00 end_y=5.00“ (zwei Stufen hoch), Bild build/shots/saenfte0978.png angesehen. Nicht von Hand mit Tastatur gefahren.
 ## Neu in 0.9.77 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
 - Neue Taste **M** schaltet den Ton aus und an (Aktion „mute“ in `Settings.DEFAULT_KEYS`/`BINDABLE`, umbelegbar; `Settings.toggle_sound()` schaltet den vorhandenen Schalter „Ton an“ um und speichert; HUD zeigt kurz „Ton aus“/„Ton an“; im Chat wirkt M nicht). Hilfe-Abschnitt „Ton“ in `SettingsMenu.help_text()`. Löst bekanntes Problem „keine Taste zum Stummschalten“.
 - Logik 1006/1006. Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.80). NET_PROTOCOL 87.
@@ -1217,7 +1219,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Seit 0.9.77 schaltet die Taste M den Ton aus und an.
 - Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
-- Prunksänfte (Bericht 0.9.7): fährt nicht die Pyramide hinauf. (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)
+- Prunksänfte: fährt seit 0.9.78 die Pyramide hinauf (nur im Screenshot-Ablauf geprüft, nicht von Hand). (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
 - Die Windows-EXE ist seit 0.9.27 unter Windows im Netzwerktest geprüft (`tools\exetest.ps1`, headless, beide Instanzen auf einem PC). Mit Fenster von Hand gespielt hat sie bisher nur Nick.
 - Reichweitenprüfung (`World._near`) nutzt die Position, die der Gast selbst meldet (`req_pose`). Ein veränderter Gast könnte von überall aus handeln. Unter Freunden egal; eine Sprunggrenze bräuchte Ausnahmen für Palmenschleuder, Aufzug, Hochbeamen, Respawn und Konsole (Code-Audit 05.12.2026, bewusst zurückgestellt).
