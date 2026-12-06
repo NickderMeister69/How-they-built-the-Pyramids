@@ -447,10 +447,14 @@ static func _rack_needs_clay(o: Dictionary) -> bool:
 	return false
 
 ## Nächste setzbare Zelle in Reichweite des Postens (unterste Schichten zuerst).
-static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3) -> int:
+## Schwindelkopf (0.9.49): Arbeitsplatz liegt höher als Schicht 3 [A].
+static func too_high(sh: Dictionary, o: Dictionary) -> bool:
+	return has_trait(sh, "schwindelkopf") and (o.pos as Vector3).y > Cfg.TRAIT_HEIGHT_LAYERS * Cfg.BRICK + 0.5
+
+static func find_build_cell(ws: WorldState, post: Vector3, from: Vector3, max_layers := 999) -> int:
 	var lay := ws.layout
 	var start := ws.current_layer()
-	for l in range(start, mini(start + 4, lay.layers)):
+	for l in range(start, mini(mini(start + 4, lay.layers), max_layers)):
 		var best := -1
 		var bd := 1e9
 		var s := lay.side(l)
@@ -832,10 +836,12 @@ static func _job_build(ws: WorldState, sid: int, sh: Dictionary, post: Dictionar
 		return
 	var cell := int(sh.tgt)
 	if cell < 0 or not ws.can_place(cell, true):
-		cell = find_build_cell(ws, post.pos, sh.pos)
+		var dizzy := has_trait(sh, "schwindelkopf")
+		cell = find_build_cell(ws, post.pos, sh.pos, Cfg.TRAIT_HEIGHT_LAYERS if dizzy else 999)
 		sh.tgt = cell
 		if cell < 0:
-			sh.status = "Keine freie Stelle der Pyramide in Reichweite – Posten näher an die Pyramide stellen"
+			sh.status = "Traut sich nicht höher als Schicht %d" % Cfg.TRAIT_HEIGHT_LAYERS if dizzy and ws.current_layer() >= Cfg.TRAIT_HEIGHT_LAYERS \
+				else "Keine freie Stelle der Pyramide in Reichweite – Posten näher an die Pyramide stellen"
 			return
 	var cpos := ws.layout.id_center(cell)
 	if _hdist(sh.pos, cpos) > 3.2:
@@ -908,8 +914,8 @@ static func _job_polish(ws: WorldState, sid: int, sh: Dictionary, oid: int, o: D
 		ev.append(["obj", oid])
 		ev.append(["obj", crate])
 	elif WorldState.carve_piece(o) != 0 and out.size() < Cfg.CARVE_OUT:
-		var m := 0.6 * work_mult(ws, sid) * trait_mult(sh, str(o.type)) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
-		ws.add_polish(oid, Cfg.POLISH_MAX_RATE * m * dt)
+		var m := work_mult(ws, sid) * trait_mult(sh, str(o.type)) * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
+		ws.add_polish(oid, m * dt / (Cfg.SHABTI_CARVE_TIME * Cfg.SCHREIBER_RATE))   # add_polish rechnet × SCHREIBER_RATE
 		sh.status = "Schnitzt (%d %%)" % int(float(o.progress) * 100)
 		sh.act = "bow"
 		ev.append(["obj", oid])

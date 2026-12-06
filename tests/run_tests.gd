@@ -156,6 +156,7 @@ func _initialize() -> void:
 	check(size < 200000, "Spielstand kompakt (%d Bytes, %d ms)" % [size, Time.get_ticks_msec() - t0])
 	_shabti_tests()
 	_belt_tests()
+	_dizzy_carve_tests()
 	_belt_station_tests()
 	_power_tests()
 	_machine_tests()
@@ -1008,6 +1009,41 @@ func _belt_station_tests() -> void:
 	var pid := wp.add_object("polierstein", BeltSim.tile_center(wp, BeltSim.key(0, z0, 0)), 0.0)
 	check(BeltSim.check_tile(wp, BeltSim.key(1, z0, 0), "schilfband", 0) != "" and BeltSim.check_tile(wp, BeltSim.key(-1, z0, 0), "schilfband", 0) != "" \
 		and wp.obj_tiles.get(BeltSim.key(1, z0, 0), -1) == pid, "Polierstein: Felder der Hocker sind belegt, kein Band durch den Sitz")
+
+## 0.9.49: Shabti-Schnitzdauer 50 s [A] (Schnitzhand ×2 [V]) und Schwindelkopf (nicht über Schicht 3) [A].
+func _dizzy_carve_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Schnitz")
+	ws.coins = 100000
+	ShabtiSim.refresh_offers(ws)
+	var bank := ws.add_object("schreiberbank", Vector3(30, 0, -80), 0.0)
+	var o: Dictionary = ws.objects[bank]
+	var sid := ShabtiSim.buy(ws, 0, o.pos)
+	var sh: Dictionary = ws.shabti[sid]
+	sh.job = bank
+	sh.pos = o.pos
+	sh.skl = 0
+	for traits in [[], ["thoths_hand"]]:
+		sh.traits = traits
+		o.inp = [Cfg.MAT_PLAIN]
+		o.out = []
+		o.progress = 0.0
+		var t_end := Cfg.SHABTI_CARVE_TIME / (Cfg.TRAIT_CARVE if traits.size() > 0 else 1.0)
+		var t := 0.0
+		while t < t_end - 1.0:
+			ShabtiSim._job_polish(ws, sid, sh, bank, o, 0.5, [])
+			t += 0.5
+		var early := (o.out as Array).size()
+		for i in 4:
+			ShabtiSim._job_polish(ws, sid, sh, bank, o, 0.5, [])
+		check(early == 0 and (o.out as Array).size() == 1, "Shabti schnitzt einen Ziegel in %d s (%s)" % [int(t_end), "Schnitzhand" if traits.size() > 0 else "ohne Eigenschaft"])
+	# Schwindelkopf
+	sh.traits = ["schwindelkopf"]
+	check(ShabtiSim.too_high(sh, {"pos": Vector3(0, 4 * Cfg.BRICK, 0)}) and not ShabtiSim.too_high(sh, {"pos": Vector3(0, 3 * Cfg.BRICK, 0)}), "Schwindelkopf: Arbeitsplatz über Schicht 3 zu hoch, bis Schicht 3 in Ordnung")
+	check(not ShabtiSim.too_high({"traits": []}, {"pos": Vector3(0, 20 * Cfg.BRICK, 0)}), "Ohne Schwindelkopf ist keine Höhe zu hoch")
+	var post := ws.layout.id_center(ws.layout.cell_id(0, 0, 0))
+	check(ShabtiSim.find_build_cell(ws, post, post) >= 0 and ShabtiSim.find_build_cell(ws, post, post, 0) < 0, "Bauen: Grenze der Schichten wirkt (Schwindelkopf)")
+	check(Cfg.SHABTI_TRAITS.has("schwindelkopf") and not bool(Cfg.SHABTI_TRAITS.schwindelkopf.good), "Schwindelkopf ist eine schlechte Eigenschaft")
 
 func _belt_tests() -> void:
 	var ws := WorldState.new()

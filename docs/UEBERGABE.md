@@ -2,6 +2,10 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.49)
+- 0.9.49: Shabti-Schnitzdauer 50 s (Schnitzhand 25 s) und Eigenschaft „Schwindelkopf“ (nicht über Schicht 3) – beide [A Webquelle], von Nick so entschieden, weil kein Video sie zeigt. Protokoll 60. Logik 861/861, Netzwerk 222/222, EXE 222/222. Committet und gepusht.
+- **Nächster Schritt:** übrige offene Aufgaben in `DEVELOPMENT_STATUS.md` brauchen fast alle neue Videobelege oder Nicks Entscheidung (z. B. Händlerpreise steigen mit Fortschritt [B], Formen auf Bändern).
+
 ## Stand (06.12.2026 – 0.9.48)
 - 0.9.48: Videoauswertung v2/v3/vS (nur Ausschnitte) – Schnitzdauer und „Afraid of Heights“ nicht belegt; Sackgassen-Hinweis am Bandende [V v3 0:30:26] (`BeltSim.dead_end`). Protokoll 59. Logik 855/855, Netzwerk 222/222, EXE 222/222. Committet und gepusht.
 - **Nächster Schritt:** gezielte Videoauswertung in v5 und vI (Shabti an der Schreiberbank, Profile ab vI 1:24:12) zu Schnitzdauer und „Afraid of Heights“; sonst offene Aufgaben in `DEVELOPMENT_STATUS.md`.

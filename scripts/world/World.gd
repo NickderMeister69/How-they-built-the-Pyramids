@@ -1897,6 +1897,9 @@ func req_shabti_assign(oid: int) -> void:
 	if ShabtiSim.job_count(state, oid) >= slots:
 		ev_toast.rpc_id(s, "Hier ist kein Platz mehr frei (%d/%d)." % [slots, slots])
 		return
+	if ShabtiSim.too_high(state.shabti[int((p.carried as Array)[0])], o):
+		ev_toast.rpc_id(s, "%s ist ein Schwindelkopf und arbeitet nicht über Schicht %d." % [state.shabti[int((p.carried as Array)[0])].name, Cfg.TRAIT_HEIGHT_LAYERS])
+		return
 	var sid: int = (p.carried as Array).pop_front()
 	var sh: Dictionary = state.shabti[sid]
 	sh.carried_by = ""
