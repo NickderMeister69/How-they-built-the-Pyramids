@@ -52,6 +52,22 @@ static func ghostify(n: Node, m: Material) -> void:
 	for c in n.get_children():
 		ghostify(c, m)
 
+static var _stripe_tex := {}
+
+## Kopftuch-Streifen: Farbe und Gold im Wechsel, 4 Paare über die Höhe (Avatar und Shabti).
+static func stripes(color: Color) -> ImageTexture:
+	var key := color.to_html()
+	if _stripe_tex.has(key):
+		return _stripe_tex[key]
+	var img := Image.create(8, 64, false, Image.FORMAT_RGB8)
+	for y in 64:
+		var c := Color(0.95, 0.76, 0.25) if (y / 8) % 2 == 1 else color
+		for x in 8:
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	_stripe_tex[key] = tex
+	return tex
+
 static func mat(c: Color, rough := 0.9, metallic := 0.0) -> StandardMaterial3D:
 	_detail()
 	var m := StandardMaterial3D.new()

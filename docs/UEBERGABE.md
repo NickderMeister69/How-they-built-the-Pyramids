@@ -7,6 +7,10 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.74)
+- 0.9.74: rundes Shabti-Kopftuch (Halbkugel-Haube, Goldband, gestreifte Laschen; Streifen-Textur jetzt `WorldBuilder.stripes`, auch vom Avatar genutzt); Sprechblasen über dem Namensschild (`ShabtiView.bubble_height()`); defekter Spielstand meldet klare Warnung. Logik 1000/1000, Screenshots geprüft, Netzwerk/EXE nicht gelaufen. NET_PROTOCOL 84.
+- **Nächster Schritt:** 0.9.75: nächste Grafik-Verbesserung, dann voller Testlauf (nettest, build, exetest).
+
 ## Stand (06.12.2026 – 0.9.73)
 - 0.9.73: Shabti-Animationen in `ShabtiView.gd` (Watschelgang, Blinzeln, Umschauen, Kopfschütteln beim Streik; eigenes Aussehen, nur Darstellung). Logik 998/998 (`_anim0973_tests`). Netzwerk/EXE nicht gelaufen.
 - **Nächster Schritt:** Grafik weiter (z. B. Shabti-Arme beim Tragen, Laufanimation der Spieler-Avatare), nächster voller Test bei 0.9.75; Nicks Rückmeldung zur Musik abwarten.

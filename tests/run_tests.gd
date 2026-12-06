@@ -728,7 +728,13 @@ func _anim0973_tests() -> void:
 		"Anim: beim Streik Kopfschütteln in Schüben")
 	var fig := ShabtiView.figure(Color.WHITE)
 	check(fig.get_node_or_null("Kopf/Augen") != null and fig.get_node("Kopf/Augen").get_child_count() == 4, "Anim: Augen als eigener Knoten zum Blinzeln")
+	var boxes := 0
+	for c in fig.get_node("Kopf").get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh is BoxMesh:
+			boxes += 1
+	check(boxes == 0, "Grafik 0.9.74: Kopftuch aus runden Formen statt Klötzen")
 	fig.free()
+	check(ShabtiView.LABEL_TO_BUBBLE >= 0.5, "Grafik 0.9.74: Sprechblase über dem zweizeiligen Namensschild (Name/STREIK)")
 
 func _music_tests() -> void:
 	var m := MusicGen.melody(1972)

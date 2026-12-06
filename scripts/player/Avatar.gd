@@ -25,21 +25,9 @@ var _last_pos := Vector3.ZERO
 var _station := ""
 var _rep := 0.0
 
-static var _stripe_tex := {}
-
-## Streifen-Textur für das Kopftuch (Farbe des Spielers + Gold).
+## Streifen-Textur für das Kopftuch (Farbe des Spielers + Gold); liegt seit 0.9.74 in WorldBuilder (auch für Shabti).
 static func _stripes(color: Color) -> ImageTexture:
-	var key := color.to_html()
-	if _stripe_tex.has(key):
-		return _stripe_tex[key]
-	var img := Image.create(8, 64, false, Image.FORMAT_RGB8)
-	for y in 64:
-		var c := GOLD if (y / 8) % 2 == 1 else color
-		for x in 8:
-			img.set_pixel(x, y, c)
-	var tex := ImageTexture.create_from_image(img)
-	_stripe_tex[key] = tex
-	return tex
+	return WorldBuilder.stripes(color)
 
 static func _mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, scale := Vector3.ONE) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

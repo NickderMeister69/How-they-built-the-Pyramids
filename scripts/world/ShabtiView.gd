@@ -142,17 +142,58 @@ static func figure(color: Color, scale := 1.0) -> Node3D:
 	for side in [-1.0, 1.0]:
 		_sphere(eyes, 0.06 * s, Vector3(0.08 * side, 0, 0.2) * s, Color(0.97, 0.96, 0.92))
 		_sphere(eyes, 0.032 * s, Vector3(0.08 * side, 0, 0.245) * s, Color(0.08, 0.06, 0.05))
-	# Kopftuch: Haube oben und hinten, zwei Laschen vor den Schultern, Goldstreifen
-	_box(head, Vector3(0.48, 0.12, 0.3) * s, (Vector3(0, 1.45, -0.08) - n) * s, cloth)
-	_box(head, Vector3(0.48, 0.44, 0.16) * s, (Vector3(0, 1.22, -0.15) - n) * s, cloth)
-	_box(head, Vector3(0.5, 0.05, 0.32) * s, (Vector3(0, 1.39, -0.08) - n) * s, gold)
+	# Kopftuch (0.9.74 rund statt aus Klötzen): Haube über der Stirn, Goldband, gestreifte Laschen vor den Schultern,
+	# Behang hinten mit kleinem Goldzopf. Streifen-Textur wie beim Spieler-Avatar.
+	var hc := Vector3(0, 1.25, 0.03) - n   # Kopfmitte relativ zum Hals
+	var stripe := _stripe_mat(cloth)
+	var cap := SphereMesh.new()
+	cap.radius = 0.25 * s
+	cap.height = 0.36 * s
+	cap.is_hemisphere = true
+	_put(head, cap, stripe, (hc + Vector3(0, 0.06, -0.02)) * s, Vector3(1.05, 0.95, 1.05))
+	var band := CylinderMesh.new()
+	band.top_radius = 0.255 * s
+	band.bottom_radius = 0.255 * s
+	band.height = 0.04 * s
+	_put(head, band, WorldBuilder.mat(gold), (hc + Vector3(0, 0.07, -0.02)) * s, Vector3(1.05, 1, 1.05))
 	for side in [-1.0, 1.0]:
-		_box(head, Vector3(0.1, 0.44, 0.16) * s, (Vector3(0.22 * side, 1.12, 0.06) - n) * s, cloth)
-		for k in 3:
-			_box(head, Vector3(0.11, 0.035, 0.17) * s, (Vector3(0.22 * side, 0.97 + k * 0.13, 0.06) - n) * s, gold)
-	for k in 3:
-		_box(head, Vector3(0.49, 0.035, 0.17) * s, (Vector3(0, 1.06 + k * 0.12, -0.15) - n) * s, gold)
+		var flap := CapsuleMesh.new()
+		flap.radius = 0.08 * s
+		flap.height = 0.42 * s
+		var f := _put(head, flap, stripe, (hc + Vector3(0.22 * side, -0.16, 0.02)) * s, Vector3(0.7, 1.0, 1.2))
+		f.rotation.z = -0.1 * side
+	var back := CylinderMesh.new()
+	back.top_radius = 0.23 * s
+	back.bottom_radius = 0.16 * s
+	back.height = 0.3 * s
+	_put(head, back, stripe, (hc + Vector3(0, -0.08, -0.09)) * s, Vector3(1.0, 1.0, 0.85))
+	var tail := CylinderMesh.new()
+	tail.top_radius = 0.06 * s
+	tail.bottom_radius = 0.04 * s
+	tail.height = 0.16 * s
+	_put(head, tail, WorldBuilder.mat(gold), (hc + Vector3(0, -0.29, -0.15)) * s)
 	return root
+
+static var _stripe_mats := {}
+
+## Gestreifter Stoff (eine Material-Instanz je Farbe für alle Figuren).
+static func _stripe_mat(c: Color) -> StandardMaterial3D:
+	var key := c.to_html()
+	if not _stripe_mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = WorldBuilder.stripes(c)
+		m.roughness = 0.7
+		_stripe_mats[key] = m
+	return _stripe_mats[key]
+
+static func _put(parent: Node3D, mesh: Mesh, m: Material, pos: Vector3, scl := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.position = pos
+	mi.scale = scl
+	parent.add_child(mi)
+	return mi
 
 static func _box(root: Node3D, size: Vector3, pos: Vector3, c: Color) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -250,6 +291,12 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	apply(d)
 	if d.get("sit", false):   # wer beim Beitritt schon sitzt, sitzt sofort (US3)
 		_sit_lift = Cfg.WORK_SEAT_H - SIT_HIP
+
+## Höhe der Sprechblase: über dem (bis zu zweizeiligen) Namensschild, das im Sitzen mitwandert (0.9.74; vorher fest 2,2 m → überdeckte „Name / STREIK“).
+func bubble_height() -> float:
+	return _label.position.y + LABEL_TO_BUBBLE
+
+const LABEL_TO_BUBBLE := 0.55   # halbe Höhe zweier Zeilen (48 px × 0,006 m ≈ 0,35 m je Zeile) plus Luft
 
 func apply(d: Dictionary) -> void:
 	data = d.duplicate(true)

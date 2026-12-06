@@ -4,6 +4,9 @@
 `tools\test.ps1` (Logik + Ladeprüfung), `tools\nettest.ps1` (zwei Instanzen), `tools\build.ps1` (EXE), `tools\shot.ps1` (Screenshot).
 Die Befehle unten sind die zugrundeliegenden Godot-Aufrufe.
 
+## Testbericht 0.9.74
+- Logik 1000/1000. Screenshots angesehen (`build/shots/kopftuch0974.png`, `kopftuch0974b.png`): rundes Kopftuch, Sprechblase über dem Namensschild. Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.75). Die Warnung „Parse JSON failed“ im Testlauf stammt vom absichtlich kaputten Spielstand im Backup-Test.
+
 ## Testbericht 0.9.73
 - Logik 998/998 (6 neue Prüfungen in `_anim0973_tests()`: Shabti-Animationen Watschelgang, Blinzeln, Umschauen, Kopfschütteln). Netzwerk/EXE nicht gelaufen (gebündelt bei 0.9.75). Nicht geprüft: Aussehen der Animationen im Fenster (kein Screenshot).
 

@@ -2487,7 +2487,7 @@ func _say(node: Node3D, text: String, shabti: bool, delay: float) -> void:
 		await get_tree().create_timer(delay).timeout
 	if not is_instance_valid(node) or not node.is_inside_tree():
 		return
-	Fx.bubble(node, text, 2.2 if shabti else 2.7)
+	Fx.bubble(node, text, (node as ShabtiView).bubble_height() if node is ShabtiView else (2.2 if shabti else 2.7))
 	Sfx.play_voice(node.global_position + Vector3(0, 1.8, 0), self, text.length(), shabti)
 
 # ============================================================== Server-Tick
