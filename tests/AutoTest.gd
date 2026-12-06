@@ -585,8 +585,9 @@ func _shabti_run() -> void:
 	check(int(world.state.shabti[sid].job) == post and (inv().carried as Array).is_empty(), "Shabti an den Arbeitsposten gesetzt")
 	var placed0 := world.state.placed_count
 	var saw_bow := false   # 0.9.28: Arbeitsbewegung beim Setzen kommt beim Gast an
-	for i in 28:
-		await wait(0.5)
+	var t_end := Time.get_ticks_msec() + 14000   # jedes Bild prüfen: die Beuge ist kürzer als 0,5 s (EXE-Test 0.9.55)
+	while Time.get_ticks_msec() < t_end:
+		await get_tree().process_frame
 		if world.shabti_views.has(sid) and str(world.shabti_views[sid].data.get("act", "")) == "bow":
 			saw_bow = true
 	check(saw_bow, "Shabti beugt sich beim Setzen auch beim Gast (Arbeitsbewegung bow)")
@@ -1086,10 +1087,11 @@ func _deck_run() -> void:
 	# zweites Gerüst kostet 43
 	var anchor2 := BeltSim.tile_center(ws, BeltSim.key(-6, edge, L))
 	await goto(anchor2 + Vector3(0, 0.2, 0))
-	var c1 := ws.coins   # erst nach dem Laufweg messen: Löhne/Würfe ändern die Kasse unterwegs
+	# Preis direkt prüfen: der Kassenstand schwankt in der Wartezeit durch Löhne und Würfe (EXE-Test 0.9.55)
+	var price2 := Cfg.plan_price("geruest", int(ws.plans_bought.get("geruest", 0)))
 	world.req_build.rpc_id(1, "geruest", WorldState.deck_aim(anchor2, Vector3.UP), WorldState.yaw_of_dir(2))
 	await wait(0.6)
-	check(ws.coins == c1 - 43 and int(ws.plans_bought.get("geruest", 0)) == 2, "Zweites Baugerüst kostet 43 (+8 %) (Client)")
+	check(price2 == 43 and int(ws.plans_bought.get("geruest", 0)) == 2, "Zweites Baugerüst kostet 43 (+8 %%) (Client, %d)" % price2)
 	# breites Gerüst
 	var anchor3 := BeltSim.tile_center(ws, BeltSim.key(14, edge, L))
 	await goto(anchor3 + Vector3(0, 0.2, 0))

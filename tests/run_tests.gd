@@ -158,6 +158,7 @@ func _initialize() -> void:
 	_video_0952_tests()
 	_video_0953_tests()
 	_v0954_tests()
+	_v0955_tests()
 	_belt_tests()
 	_dizzy_carve_tests()
 	_belt_station_tests()
@@ -2731,6 +2732,16 @@ func _v0954_tests() -> void:
 	check(int(sh.skl) == 5 and ShabtiSim.work_xp(sh) == 216, "Nach 54 Schritten noch Fähigkeit 5 (216/218 XP)")
 	ShabtiSim.work_done(ws, sh, [], 0)
 	check(int(sh.skl) == 6 and int(sh.wxp) == 0, "Schritt 55: Fähigkeit 6 – gleiche Kurve wie im Profil [V]")
+
+## 0.9.55: Werte aus build/video_frames/0955 [V v2 1:06:56, vG 2:07:13–19].
+func _v0955_tests() -> void:
+	check(MachineSim.max_level("arbeitsposten") == 6 and MachineSim.upgrade_cost("arbeitsposten", "crew", 2) == 2500
+		and int(Cfg.POST_SEATS[-1]) == 6 and is_equal_approx(float(Cfg.POST_RADIUS[-1]), 24.0) and ShabtiSim.job_slots("arbeitsposten") == 6,
+		"Arbeitsposten: Plätze 4 → 6 für 2.500, Radius bis 24 m, LEVEL x/6 [V]")
+	check(MachineSim.max_level("hopper") == 9 and MachineSim.upgrade_levels("hopper", "cap").size() == 4 and MachineSim.upgrade_levels("hopper", "weite").size() == 3,
+		"Tontrichter: Kapazität 4 Stufen, Wurfweite 3, zusammen LEVEL x/9 [V]")
+	check(MachineSim.upgrade_cost("hopper", "takt", 1) == 1000 and MachineSim.upgrade_cost("hopper", "takt", 2) == 3500 and is_equal_approx(float(Cfg.HOPPER_INTERVAL[3]), 0.2)
+		and MachineSim.upgrade_cost("hopper", "weite", 1) == 1200 and is_equal_approx(float(Cfg.HOPPER_REACH[2]), 6.0), "Tontrichter: Wurftakt 0,3 s für 1.000, 0,2 s für 3.500, Wurfweite 6 m für 1.200 [V]")
 
 ## 0.9.51: Tribok-Upgrades [V vS 0:48:04] und Schützen-Mannschaft [A wie Glasurofen].
 func _tribok_upgrade_tests(ws: WorldState, tri: int) -> void:

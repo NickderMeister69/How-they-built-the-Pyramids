@@ -32,6 +32,14 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.55)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 892/892, 0 Fehler (neu: Arbeitsposten 2/3/4/6 Plätze und 14/18/24 m, Tontrichter-Stufen, Kürzen zu hoher Stufen beim Laden) |
+| 2-Instanzen-Netzwerktest | ✅ 225/225, HOST_HASH = CLIENT_HASH 1064789968, fails=0 |
+| Build + EXE-Netzwerktest | EXE 225/225, HOST_HASH = CLIENT_HASH 3984418754, fails=0; Gerüstpreis- und Beuge-Prüfpunkt im AutoTest stabiler gemacht (fielen im EXE-Test zufällig aus) |
+
 ## Testbericht – 06.12.2026 (Version 0.9.54)
 
 | Test | Ergebnis |

@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.54"
+const GAME_VERSION := "0.9.55"
 const SAVE_VERSION := 11
-const NET_PROTOCOL := 65   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 66   # 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -137,12 +137,13 @@ const HOPPER_RANGE := 3.5           # [B]
 const HOPPER_FEED_G_PER_S := 300.0  # [A]
 ## Upgrade-Reihen (0.9.31) [V vG 1:51:12, v5 0:59:02 Tontrichter „LEVEL 1/9“; v5 1:18:00 Lagerhaus; vI 0:15:36 / vG 1:30:24 Lehmhaufen].
 ## Nur der erste Schritt je Wert ist belegt, die weiteren Stufen sind [A].
-const HOPPER_CAP_KG := [20, 40, 60]                # [V 20 → 40 kg für 200; A 60]
-const HOPPER_CAP_COST := [200, 600]                # [V 200; A]
-const HOPPER_INTERVAL := [0.6, 0.45, 0.35, 0.25]   # Wurfintervall s [V 0,6 → 0,45 für 250; A Rest]; bei uns: Füllrate × 0,6 / Intervall
-const HOPPER_INTERVAL_COST := [250, 700, 1500]     # [V 250; A]
-const HOPPER_REACH := [3.5, 4.5, 5.5, 6.5]         # Wurfweite m [V 3,5 → 4,5 für 300; A Rest]
-const HOPPER_REACH_COST := [300, 800, 1600]        # [V 300; A]  → zusammen LEVEL 1/9 wie im Video
+## 0.9.55 [V vG 2:07:13–19]: Kapazität 4 Stufen, Wurfweite 3 Stufen (zusammen weiter LEVEL x/9).
+const HOPPER_CAP_KG := [20, 40, 60, 80]            # [V 4 Stufen, 20 → 40 kg für 200; A 60/80]
+const HOPPER_CAP_COST := [200, 600, 1500]          # [V 200; A]
+const HOPPER_INTERVAL := [0.6, 0.45, 0.3, 0.2]     # Wurfintervall s [V alle Stufen]; bei uns: Füllrate × 0,6 / Intervall
+const HOPPER_INTERVAL_COST := [250, 1000, 3500]    # [V]
+const HOPPER_REACH := [3.5, 4.5, 6.0]              # Wurfweite m [V]
+const HOPPER_REACH_COST := [300, 1200]             # [V]
 const LEHMHAUFEN_CAP_KG := [40, 80, 120]           # [V „Ton 36 / 80 kg“ vG 1:30:24, B 40 → 80 für 300; A 120]
 const LEHMHAUFEN_CAP_COST := [300, 900]            # [B 300; A]
 const LAGER_CAP_LV := [400, 1000, 2000]            # [V 400 → 1.000 für 800; A 2.000]
@@ -462,7 +463,7 @@ const PLANS := {
 		"short": "Ein Schiebewagen für 30 Ziegel – mit F mehr.", "desc": "E schiebt den Wagen. Lade Ziegel hinein (Linksklick) und setz sie direkt aus dem Wagen auf die Pyramide. Eingesammelte Ziegel landen beim Schieben im Wagen."},
 	"arbeitsposten": {"name": "Arbeitsposten", "cat": "transport", "cost": 250, "step": 0, "mult": 1.2, "unlock": 400,   # [V v5 0:23:36 250, v3 0:16:08 300 bei 1]
 		"short": "Ein Einsatzort für Shabti: schleppen, Lehm füllen oder bauen – auch auf der Pyramide.",
-		"desc": "Setz Shabti an den Posten (2 Plätze, mit Upgrades bis zu 5). E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
+		"desc": "Setz Shabti an den Posten (2 Plätze, mit Upgrades bis zu 6). E wechselt die Aufgabe: Schleppen (fertige Ziegel aus Formen in Kisten und Lager), Schlammen (Lehm in leere Formen) oder Bauen (Ziegel aus Kisten und Lagern auf die Pyramide). Lässt sich auch auf die Pyramide stellen."},
 	"crate":  {"name": "Ziegelkiste", "cat": "transport", "cost": 40, "step": 0, "mult": 1.1, "unlock": 0, "grid": true,
 		"short": "Platz für 40 Ziegel; Formen direkt daneben leeren sich hinein.", "desc": "Linksklick legt Ziegel ab, E nimmt sie wieder. Fertige Formen direkt daneben werfen ihre Ziegel selbst hinein. Förderbänder füllen und leeren sie."},
 	"lager": {"name": "Ziegelspeicher", "cat": "transport", "cost": 300, "step": 0, "mult": 1.4, "unlock": 1000, "grid": true,   # [V v3 0:16:08 und vG 0:43:00 300 bei 0, v5 420 bei 1] → ×1,4 [B]
@@ -710,12 +711,12 @@ const SHABTI_OFFERS := 3
 const SHABTI_OFFER_REFRESH := 300.0                 # [A] Sekunden
 const SHABTI_SPEED := 2.6                           # [A] m/s
 const SHABTI_POST_RANGE := 14.0                     # [V vG 0:41:01 Arbeitsradius 14 m auf Stufe 1]
-const SHABTI_POST_SLOTS := 5                        # Höchstzahl: Plätze-Upgrade hat 4 Stufen [V „LEVEL 1/4“, 2 → 3]
-## Arbeitsposten-Upgrades [V vG 0:41:01 „LEVEL 1/6“]: Stufe 1→2 belegt, Rest A
-const POST_SEATS := [2, 3, 4, 5]                    # [V 2 → 3, A Rest]
-const POST_SEAT_COST := [250, 600, 1500]            # [V 250, A]
-const POST_RADIUS := [14.0, 18.0, 22.0]             # [V 14 → 18 m, A Rest]
-const POST_RADIUS_COST := [300, 900]                # [V 300, A]
+const SHABTI_POST_SLOTS := 6                        # Höchstzahl: Plätze-Upgrade hat 4 Stufen, zuletzt 4 → 6 [V v2 1:06:56]
+## Arbeitsposten-Upgrades [V vG 0:41:01 „LEVEL 1/6“, v2 1:06:56 „LEVEL 5/6“]
+const POST_SEATS := [2, 3, 4, 6]                    # [V 2 → 3 (vG 0:41:01), 4 → 6 (v2 1:06:56)]
+const POST_SEAT_COST := [250, 600, 2500]            # [V 250, A 600, V 2.500]
+const POST_RADIUS := [14.0, 18.0, 24.0]             # [V 14 → 18 m, „MAXED 24 m“ v2 1:06:56]
+const POST_RADIUS_COST := [300, 900]                # [V 300, A 900 – Preis 18 → 24 m nicht lesbar]
 const POST_AREA_MIN := 4.0                          # [V] Regler „Arbeitsbereich“ ab 4 m bis zum gekauften Radius
 const SHABTI_PLACE_INTERVAL := 0.8                  # [A] Sekunden pro Ziegel
 const SHABTI_SCOOP_TIME := 1.2                      # [A]

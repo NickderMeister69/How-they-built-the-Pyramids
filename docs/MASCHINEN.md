@@ -68,9 +68,9 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Lehmtrichter
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Fassung | So viel Ton passt in den Trichter. | 20 kg → 40 kg → 60 kg | 200 / 600 |
-| Wurftakt | Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen. | 0,6 s → 0,45 s → 0,35 s → 0,25 s | 250 / 700 / 1.500 |
-| Wurfweite | Bis zu dieser Entfernung erreicht der Ton leere Formen. | 3,5 m → 4,5 m → 5,5 m → 6,5 m | 300 / 800 / 1.600 |
+| Fassung | So viel Ton passt in den Trichter. | 20 kg → 40 kg → 60 kg → 80 kg | 200 / 600 / 1.500 |
+| Wurftakt | Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen. | 0,6 s → 0,45 s → 0,3 s → 0,2 s | 250 / 1.000 / 3.500 |
+| Wurfweite | Bis zu dieser Entfernung erreicht der Ton leere Formen. | 3,5 m → 4,5 m → 6 m | 300 / 1.200 |
 
 ## Topfblasebalg
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -113,8 +113,8 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Arbeitsposten
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Plätze | Wie viele Shabti von diesem Posten aus arbeiten. | 2 Plätze → 3 Plätze → 4 Plätze → 5 Plätze | 250 / 600 / 1.500 |
-| Arbeitsradius | Wie weit sich seine Shabti vom Posten entfernen. | 14 m → 18 m → 22 m | 300 / 900 |
+| Plätze | Wie viele Shabti von diesem Posten aus arbeiten. | 2 Plätze → 3 Plätze → 4 Plätze → 6 Plätze | 250 / 600 / 2.500 |
+| Arbeitsradius | Wie weit sich seine Shabti vom Posten entfernen. | 14 m → 18 m → 24 m | 300 / 900 |
 
 ## Ziegelblide
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -140,4 +140,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.54 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.55 (`tools\docs.ps1`). Nicht von Hand ändern.
