@@ -476,14 +476,80 @@ static func _move(ws: WorldState, sh: Dictionary, target: Vector3, dt: float, re
 	var d := Vector2(target.x - pos.x, target.z - pos.z)
 	if d.length() < reach:
 		return true
-	var step := minf(d.length(), speed(ws, sh) * dt)
-	var n := d.normalized() * step
+	var aim := nav_aim(ws, pos, target)
+	var a := Vector2(aim.x - pos.x, aim.z - pos.z)
+	var step := minf(a.length(), speed(ws, sh) * dt)
+	var n := a.normalized() * step
 	pos.x += n.x
 	pos.z += n.y
 	pos.y = surface_height(ws, pos)
 	sh.pos = pos
 	sh.target = target
 	return false
+
+# --- Wegsuche (0.9.80): Shabti gehen um Gebäude herum statt hindurch [A] ------------
+# Raster = Pyramidenfelder (2,5 m), Gebäudefelder aus ws.obj_tiles ohne Ebene. Start- und Zielgebäude sind
+# begehbar. Ohne Weg geht es wie früher geradeaus.
+const NAV_PAD := 8   # so viele Felder darf der Umweg seitlich über Start/Ziel hinausgehen
+
+static func nav_tile(ws: WorldState, p: Vector3) -> Vector2i:
+	var rel := p - ws.layout.center
+	return Vector2i(int(round(rel.x / Cfg.BRICK)), int(round(rel.z / Cfg.BRICK)))
+
+static func _nav_sync(ws: WorldState) -> void:
+	if ws.nav_ver == ws.obj_ver:
+		return
+	ws.nav_ver = ws.obj_ver
+	ws.nav.clear()
+	ws.nav_block.clear()
+	for k in ws.obj_tiles:
+		var c := BeltSim.unkey(k)
+		ws.nav_block[Vector2i(c.x, c.y)] = ws.obj_tiles[k]
+
+static func _nav_free(ws: WorldState, t: Vector2i, ok: Array) -> bool:
+	var oid: int = ws.nav_block.get(t, -1)
+	return oid == -1 or oid in ok
+
+## Gerade Strecke frei? (Probe etwa jeden Meter)
+static func _nav_line(ws: WorldState, a: Vector3, b: Vector3, ok: Array) -> bool:
+	var n := int(Vector2(b.x - a.x, b.z - a.z).length()) + 1
+	for i in range(1, n + 1):
+		if not _nav_free(ws, nav_tile(ws, a.lerp(b, float(i) / n)), ok):
+			return false
+	return true
+
+## Wohin der Shabti jetzt laufen soll: das Ziel selbst oder die Mitte des nächsten Feldes auf dem Umweg.
+static func nav_aim(ws: WorldState, pos: Vector3, target: Vector3) -> Vector3:
+	_nav_sync(ws)
+	if ws.nav_block.is_empty():
+		return target
+	var s := nav_tile(ws, pos)
+	var g := nav_tile(ws, target)
+	var ok := [ws.nav_block.get(s, -1), ws.nav_block.get(g, -1)]
+	if s == g or _nav_line(ws, pos, target, ok):
+		return target
+	if ws.nav.size() > 64:
+		ws.nav.clear()
+	var m: Dictionary = ws.nav.get(g, {})
+	ws.nav[g] = m
+	if not m.has(s):
+		var lo := Vector2i(mini(s.x, g.x), mini(s.y, g.y)) - Vector2i(NAV_PAD, NAV_PAD)
+		var hi := Vector2i(maxi(s.x, g.x), maxi(s.y, g.y)) + Vector2i(NAV_PAD, NAV_PAD)
+		var ag := AStarGrid2D.new()
+		ag.region = Rect2i(lo, hi - lo + Vector2i.ONE)
+		ag.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		ag.update()
+		for t in ws.nav_block:
+			if ag.is_in_boundsv(t) and not _nav_free(ws, t, ok):
+				ag.set_point_solid(t)
+		var path := ag.get_id_path(s, g)
+		m[s] = false   # kein Weg: geradeaus
+		for i in path.size() - 1:
+			m[path[i]] = path[i + 1]
+	var nx = m[s]
+	if not nx is Vector2i:
+		return target
+	return ws.layout.center + Vector3(nx.x * Cfg.BRICK, 0.0, nx.y * Cfg.BRICK)
 
 const STORES := ["crate", "lager"]
 

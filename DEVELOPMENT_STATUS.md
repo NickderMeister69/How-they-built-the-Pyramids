@@ -1,6 +1,10 @@
 # Entwicklungsstand
 
-**Version 0.9.79 · 07.12.2026 · Klettern wie im Original**
+**Version 0.9.80 · 07.12.2026 · Shabti gehen um Gebäude herum**
+
+## Neu in 0.9.80 (Logik, Netzwerk und EXE getestet; gilt gebündelt für 0.9.76–0.9.80)
+- **Wegsuche für Shabti**: Sie gehen um Gebäude herum statt hindurch. A*-Wegsuche (`AStarGrid2D`) auf dem Pyramidenraster (2,5 m) in `ShabtiSim` (`nav_aim`, `_nav_sync`, `_nav_line`, `nav_tile`, `NAV_PAD` = 8), aufgerufen in `_move`. Gebäudefelder aus `ws.obj_tiles` ohne Ebene; Start- und Zielgebäude sind begehbar; ohne Weg geradeaus wie früher. Wege je Ziel zwischengespeichert (`WorldState.nav`, `nav_block`, `nav_ver`, `obj_ver`, nicht gespeichert, kein SAVE_VERSION-Wechsel). Im Original laufen Shabti um Gebäude herum; genaue Wegwahl [A]. NET_PROTOCOL 90.
+- Logik 1017/1017 (4 neue Prüfungen in `_nav0980_tests`), Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 1410939910, fails=0), Build ohne Fehler (EXE 0.9.80.0), EXE-Test 228/228 (Hash 2925159290, fails=0). Nächster voller Test bei 0.9.85.
 
 ## Neu in 0.9.76 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.80)
 - Kein Shabti-Name kommt doppelt vor (Wunsch Nick): `ShabtiSim.unique_name` (Markt-Angebote nehmen nur freie Namen), `dedupe` (bei Kauf und Umbenennen bekommt ein vergebener Name „II“, „III“ … bis „X“, danach Zahlen), `dedupe_all` (beim Laden alter Spielstände werden Doppelte durchnummeriert, der erste behält den Namen; kein SAVE_VERSION-Wechsel). Namen bleiben ägyptisch in lateinischer Schrift. NET_PROTOCOL 86.
@@ -1233,7 +1237,7 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Baukosten von Sphinx (2.500) und Koloss (4.000) sind geschätzt [A]; Tempel 1.500 ist belegt.
 - Third-Person-Kamera (auch von vorne und an Stationen), Sitzen in der Schattenhütte und das Umbelegen per Maus/Tastatur sind nur in Screenshots und Logik-Tests geprüft, nicht von Hand.
 - Bauplan-Menü zeigt nur Kategorien mit funktionierenden Bauplänen (keine leeren Reiter).
-- Shabti bewegen sich geradlinig (keine Wegfindung um Gebäude herum); sie laufen durch Objekte hindurch.
+- Shabti weichen seit 0.9.80 Gebäuden aus (Raster 2,5 m, Ecken können leicht geschnitten werden; Umweg höchstens 8 Felder seitlich, sonst geradeaus; Bänder und Gerüste gelten als begehbar).
 - Shabti-Preise, Lohn und Eigenschaftswirkungen sind teils geschätzt [A].
 - Bandtempo (0,6 Felder/s), Ziegelabstand und die Freischaltgrenzen der Bänder sind geschätzt [A]. Auf Bändern fahren Ziegel und Tonklumpen, keine Formen (im Original nur per Kartentext belegt, s. Aufgabe 1).
 - Antrieb: Werte für Blasebalg, Zahnradhand, Tretrad-Formel und Freischaltgrenzen sind geschätzt [A]. Mehrere Quellen mit verschiedener Drehzahl in einem Netz: es gilt die schnellste.

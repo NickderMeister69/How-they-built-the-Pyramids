@@ -212,6 +212,7 @@ func _initialize() -> void:
 	_anim0973_tests()
 	_names0976_tests()
 	_litter0978_tests()
+	_nav0980_tests()
 	_mantle0979_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
@@ -736,6 +737,40 @@ func _litter0978_tests() -> void:
 	for i in Cfg.LITTER_BEARERS:
 		ys.append(ShabtiSim.litter_bearer_pos(ws, o, i).y)
 	check(ys.has(Cfg.BRICK) and ys.has(0.0), "Sänfte 0.9.78: an der Kante stehen die Träger auf ihrer eigenen Stufe (%s)" % str(ys))
+
+func _nav0980_tests() -> void:
+	var ws := WorldState.new()
+	var half := ws.layout.base_side * Cfg.BRICK * 0.5
+	var c := ws.layout.center
+	var lid := ws.add_object("lager", c + Vector3(0, 0, -(half + 30.0)), 0.0)
+	var target := c + Vector3(0, 0, -(half + 40.0))
+	ws.coins = 100000
+	ShabtiSim.refresh_offers(ws)
+	ShabtiSim.buy(ws, 0, c + Vector3(0, 0, -(half + 20.0)))
+	check(ws.shabti.size() == 1, "Wegsuche 0.9.80: Test-Shabti gekauft")
+	if ws.shabti.is_empty():
+		return
+	var sh: Dictionary = ws.shabti[ws.shabti.keys()[0]]
+	sh.pos = c + Vector3(0, 0, -(half + 20.0))
+	ShabtiSim._nav_sync(ws)
+	check(not ShabtiSim._nav_line(ws, sh.pos, target, []), "Wegsuche 0.9.80: das Lager steht im geraden Weg")
+	var inside := 0
+	var arrived := false
+	for i in 400:
+		if ShabtiSim._move(ws, sh, target, 0.1):
+			arrived = true
+			break
+		if ws.nav_block.get(ShabtiSim.nav_tile(ws, sh.pos), -1) == lid:
+			inside += 1
+	check(arrived and inside == 0, "Wegsuche 0.9.80: Shabti geht um das Lager herum und kommt an (an=%s, im Lager=%d)" % [arrived, inside])
+	# Ziel im Gebäude selbst: hingehen ist erlaubt
+	sh.pos = c + Vector3(0, 0, -(half + 20.0))
+	arrived = false
+	for i in 400:
+		if ShabtiSim._move(ws, sh, ws.objects[lid].pos, 0.1):
+			arrived = true
+			break
+	check(arrived, "Wegsuche 0.9.80: zum Lager selbst kommt der Shabti hin")
 
 func _names0976_tests() -> void:
 	var ws := WorldState.new()

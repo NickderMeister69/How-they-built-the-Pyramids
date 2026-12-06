@@ -50,6 +50,10 @@ var blocked := {}
 var held := {}           # getragene Gebäude: Objekt-ID -> {by, o}; o.pos/o.rot = alter Platz (nicht in objects)
 var decks := {}          # Feld eines Baugerüst-Decks -> Objekt-ID (das Feld zählt als Boden)
 var deck_anchors := {}   # Pyramidenzelle, an der ein Gerüst hängt -> Objekt-ID (nicht wegmeißeln)
+var obj_ver := 0         # zählt bei jedem rebuild_caches hoch (Shabti-Wegsuche, nicht gespeichert)
+var nav := {}            # Shabti-Wegsuche (0.9.80): Ziel-Feld -> {Feld: nächstes Feld | false}; nicht gespeichert
+var nav_block := {}      # Shabti-Wegsuche: Feld (Vector2i, ohne Ebene) -> Objekt-ID
+var nav_ver := -1
 
 func _init(layer_count: int = Cfg.LAYERS_CLASSIC) -> void:
 	layout = PyramidLayout.new(layer_count)
@@ -432,6 +436,7 @@ func object_tiles(o: Dictionary) -> Array:
 	return out
 
 func rebuild_caches() -> void:
+	obj_ver += 1
 	obj_tiles.clear()
 	obj_out.clear()
 	blocked.clear()

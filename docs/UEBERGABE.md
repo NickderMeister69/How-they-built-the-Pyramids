@@ -1,4 +1,9 @@
-# Übergabe (Stand 07.12.2026 – 0.9.79; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.80; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.80)
+- 0.9.80: Shabti gehen um Gebäude herum (A*-Wegsuche auf dem 2,5-m-Raster in `ShabtiSim`, Zwischenspeicher in `WorldState`, nicht gespeichert). NET_PROTOCOL 90.
+- Tests: Logik 1017/1017, Netzwerk 228/228 (fails=0), Build ok, EXE-Test 228/228 (fails=0). Nächster voller Test bei 0.9.85.
+- **Nächster Schritt:** Nick fragen, welche große Aufgabe als Nächstes (offen: Grafik Shabti/Animationen).
 
 
 ## Stand (07.12.2026 – 0.9.79)

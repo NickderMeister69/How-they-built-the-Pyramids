@@ -1,5 +1,8 @@
 # Testen
 
+## Testbericht 0.9.80
+- Logik 1017/1017 (`_nav0980_tests`, 4 neue Prüfungen zur Wegsuche). Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 1410939910, fails=0). Build ohne Fehler (EXE 0.9.80.0). EXE-Test 228/228 (HOST_HASH = CLIENT_HASH 2925159290, fails=0). Gilt gebündelt für 0.9.76–0.9.80.
+
 ## Testbericht 0.9.79
 - Logik 1013/1013 (`_mantle0979_tests`: Hub zuerst, schnelles Hochschnellen, Ende auf der Fläche, Nicken, Dauer). Screenshot-Ablauf zu Fuß `--demo 5100 --climb 8`: „CLIMB_LOG“ je Stufe 0,6 s, Höhen 2,5/5,0/7,5 m; `build/shots/klettern0979mitte.png` angesehen. Netzwerk/EXE bei 0.9.80.
 
