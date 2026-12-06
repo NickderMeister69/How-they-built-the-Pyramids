@@ -2592,6 +2592,51 @@ func _frieze_tests() -> void:
 	for x in range(2, 30):
 		inn.placed[inn.layout.cell_id(0, x, 5)] = Cfg.MAT_CARVED
 	check(int(Prestige.frieze(inn).len) == 0, "28 geschnitzte Ziegel im Inneren der Schicht: kein Zierband (nur Außenring)")
+	_full_ring_tests()
+
+## Gravierter Fries und Goldener Ring (vR 0:48:14: „Lage 1 · 336 Ziegel“, Fries +60.480 [V], Gold 160 je Ziegel [A])
+func _full_ring_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Ring")
+	var r0 := Prestige.ring_ids(ws.layout, 0)
+	# Unsere Schicht 1 hat 51 Ziegel Kante = 200 rundherum; vR nennt 336 (Kante 85) – andere Zählung/Größe, offen.
+	check(r0.size() == 200, "Außenring Schicht 1: 200 Ziegel")
+	check(Prestige.full_ring(ws, Cfg.MAT_CARVED) == -1 and _item_by(Prestige.compute(ws), "fries").is_empty()
+		and _item_by(Prestige.compute(ws), "goldring").is_empty(), "Leere Pyramide: weder Fries noch Goldring")
+	for id in r0:
+		ws.placed[id] = Cfg.MAT_CARVED
+	var pr := Prestige.compute(ws)
+	var fr := _item_by(pr, "fries")
+	check(not fr.is_empty() and int(fr.value) == 200 * 180 and "Schicht 1" in str(fr.desc), "Ganzer geschnitzter Ring Schicht 1: Gravierter Fries 200 × 180 [V je Ziegel]")
+	check(not _item_by(pr, "zierband").is_empty(), "Fries zählt zusätzlich zum Zierband (wie im Video)")
+	var sum := 0
+	for it in pr.items:
+		sum += int(it.value)
+	check(sum == int(pr.sum), "Summe enthält den Fries")
+	ws.placed[r0[100]] = Cfg.MAT_POLISHED
+	check(_item_by(Prestige.compute(ws), "fries").is_empty(), "Ein polierter Ziegel im Ring: kein Fries")
+	ws.placed[r0[100]] = 0
+	check(Prestige.full_ring(ws, Cfg.MAT_CARVED) == -1, "Lücke im Ring: kein Fries")
+	# Goldener Ring auf Schicht 3, dazu ein geschnitzter Ring weiter oben
+	var g := WorldState.new()
+	g.setup_new_world("Ring2")
+	var r2 := Prestige.ring_ids(g.layout, 2)
+	for id in r2:
+		g.placed[id] = Cfg.MAT_GOLD
+	for id in Prestige.ring_ids(g.layout, 10):
+		g.placed[id] = Cfg.MAT_CARVED
+	var pg := Prestige.compute(g)
+	var gi := _item_by(pg, "goldring")
+	check(not gi.is_empty() and int(gi.value) == r2.size() * Prestige.GOLD_RING_EACH and "Schicht 3" in str(gi.desc),
+		"Ganzer Goldring Schicht 3: %d × 160 [A]" % r2.size())
+	check(Prestige.full_ring(g, Cfg.MAT_CARVED) == 10 and Prestige.full_ring(g, Cfg.MAT_GOLD) == 2, "Fries und Goldring je in ihrer Schicht")
+	check(int(_item_by(pg, "gold").value) == r2.size() * Prestige.GOLD_EACH, "Gold in den Mauern zählt die Ringziegel weiter")
+	var low := WorldState.new()
+	low.setup_new_world("Ring3")
+	for l in [7, 4]:
+		for id in Prestige.ring_ids(low.layout, l):
+			low.placed[id] = Cfg.MAT_GOLD
+	check(Prestige.full_ring(low, Cfg.MAT_GOLD) == 4, "Mehrere Goldringe: die tiefste Schicht zählt (ein Posten)")
 
 func _item_by(pr: Dictionary, key: String) -> Dictionary:
 	for it in pr.items:

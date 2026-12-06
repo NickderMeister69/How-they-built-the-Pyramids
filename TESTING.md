@@ -32,6 +32,15 @@ godot --headless --path . -- --join 127.0.0.1:24690 --autotest --joinonly --name
 godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 ```
 
+## Testbericht – 06.12.2026 (Version 0.9.68)
+
+| Test | Ergebnis |
+|---|---|
+| Logik-Tests + Ladeprüfung | ✅ 968/968, 0 Fehler (neu: Gravierter Fries, Goldener Ring, 11 Prüfungen) |
+| Netzwerk (2 Instanzen) | ✅ 228/228, HOST_HASH = CLIENT_HASH 292630443, fails=0 |
+| EXE 0.9.68.0 | ✅ 228/228, Hash 3265539925, fails=0 (gilt auch für 0.9.67) |
+| Screenshot | Krönungstafel mit den neuen Posten nicht geprüft |
+
 ## Testbericht – 06.12.2026 (Version 0.9.67)
 
 | Test | Ergebnis |

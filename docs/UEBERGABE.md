@@ -7,6 +7,10 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Vorlagen unverändert (Verfassung legt Technik und Testpflicht fest). Erste Spec: `specs/001-shabti-polierstein-haltung/` (Entwurf, noch ohne Plan).
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
+## Stand (06.12.2026 – 0.9.68)
+- 0.9.68: Prestige-Posten Gravierter Fries (180 je Ziegel) und Goldener Ring (160 [A]). Logik 968/968, Netzwerk 228/228.
+- **Nächster Schritt:** Krönungstafel mit den neuen Posten per Screenshot prüfen; Preisformel Münzvarianten (Sun of Ra 1.050, Handschuhe 4.600); weitere Bildstellen aus vR (DEVELOPMENT_STATUS „Offene Aufgaben“ Nr. 5); Riesenpyramide-Modus nur mit eigener Spec (Opus, evtl. /model Opus).
+
 ## Stand (06.12.2026 – 0.9.67)
 - 0.9.67: Händlerkarten Shabti-Tausch (Blattgold) und Feilscherglück. Logik 957/957, Netzwerk 228/228, EXE gebündelt (zuletzt 0.9.66). Arbeitsteilung: Agenten `opus-entwickler` (schwer) und `sonnet-routine` (einfach), siehe CLAUDE.md.
 - **Nächster Schritt:** Gold-Figur und HUD-Lieferanzeige per Screenshot prüfen; „Goldener Ring“/„Gravierter Fries“ (Architektentisch); Preisformel Münzvarianten; danach gebündelt exetest.

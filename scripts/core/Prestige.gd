@@ -15,6 +15,11 @@ const GILDED_CAP := 7500          # [V] goldener Schlussstein
 ## Fester Wert und Mindestlänge sind [A] (im Video nur ein Fall mit 30 Ziegeln).
 const FRIEZE_BONUS := 250         # [V] je Ziegel der Reihe: „+250 pro Ziegel“, 336 Ziegel → +84.000 [vR 0:48:14]; 30 Ziegel → 7.500 [v2 1:14:04]
 const FRIEZE_MIN := 20            # [A]
+## Ganze Ringe [V vR 0:48:14/0:48:54, Architektentisch bei 12.038 Ziegeln]: Posten nennen „Lage 1 · 336 Ziegel rundherum“.
+## Bedeutung [A]: der ganze Außenring einer Schicht besteht aus einem Material; es zählt nur die tiefste solche Schicht
+## (der Posten nennt eine Lage). Kommt zusätzlich zu Zierband und Gold in den Mauern (Video zeigt beide nebeneinander).
+const CARVED_RING_EACH := 180     # [V] Gravierter Fries: +60.480 = 336 × 180
+const GOLD_RING_EACH := 160       # [A] Goldener Ring: Video +54.260 bei 336 Ziegeln (≈ 161,5 je Ziegel, nicht ganzzahlig herleitbar)
 const HANDMADE_SHARE := 0.9       # [V] „90 % von Hand gesetzt“
 const HANDMADE_MULT := 1.15       # [V]
 ## Weitere Multiplikatoren [V vR 0:49:00, Tafel „Handgemacht ×1.15 braucht 90 %, Shabti haben alles gemacht ×1.05 braucht 70 %,
@@ -80,6 +85,16 @@ static func compute(ws: WorldState) -> Dictionary:
 	if int(fr.len) >= FRIEZE_MIN:
 		items.append(_item("zierband", "Zierband", "", int(fr.len) * FRIEZE_BONUS, 1.0,
 			"%d geschnitzte Ziegel am Stück rund um Schicht %d" % [int(fr.len), int(fr.layer) + 1]))
+	var cr := full_ring(ws, Cfg.MAT_CARVED)
+	if cr >= 0:
+		var n := ring_ids(ws.layout, cr).size()
+		items.append(_item("fries", "Gravierter Fries", "", n * CARVED_RING_EACH, 1.0,
+			"Schicht %d · alle %s Randziegel mit Schnitzwerk" % [cr + 1, fmt(n)]))
+	var gr := full_ring(ws, Cfg.MAT_GOLD)
+	if gr >= 0:
+		var n := ring_ids(ws.layout, gr).size()
+		items.append(_item("goldring", "Goldener Ring", "", n * GOLD_RING_EACH, 1.0,
+			"Schicht %d · %s Goldziegel um die ganze Kante" % [gr + 1, fmt(n)]))
 	for a in AWARDS:
 		var best := _best(ws, str(a[3]))
 		if best[0] != "":
@@ -173,6 +188,18 @@ static func ring_ids(layout: PyramidLayout, l: int) -> PackedInt32Array:
 	for z in range(s - 2, 0, -1):
 		ids.append(layout.cell_id(l, 0, z))
 	return ids
+
+## Tiefste Schicht (ohne Spitze), deren ganzer Außenring aus Material `kind` (Cfg.kind) besteht; sonst -1.
+static func full_ring(ws: WorldState, kind: int) -> int:
+	for l in ws.layout.layers - 1:
+		var ok := true
+		for id in ring_ids(ws.layout, l):
+			if Cfg.kind(int(ws.placed[id])) != kind:
+				ok = false
+				break
+		if ok:
+			return l
+	return -1
 
 ## Längste lückenlose Reihe geschnitzter Ziegel am Außenring einer Schicht (ohne Spitze), auch über Ecken
 ## und über den Anfang des Rings hinweg. Ergebnis: {len, layer, ids}; bei Gleichstand gilt die tiefere Schicht.

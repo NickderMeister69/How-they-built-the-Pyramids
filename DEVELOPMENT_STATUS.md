@@ -1,6 +1,14 @@
 # Entwicklungsstand
 
-**Version 0.9.67 · 06.12.2026 · Händlerkarten Shabti-Tausch und Gunst des Händlers**
+**Version 0.9.68 · 06.12.2026 · Prestige-Posten Gravierter Fries und Goldener Ring**
+
+## Neu in 0.9.68 (Logik, Netzwerk und EXE getestet; gebaut vom Opus-Agenten, geprüft von Claude)
+- Zwei neue Posten auf der Krönungstafel (Architektentisch-Beleg [V vR 0:48:14/0:48:54]): **Gravierter Fries** (alle Randziegel einer Schicht geschnitzt) 180 je Ziegel [V], **Goldener Ring** (alle Randziegel einer Schicht golden) 160 je Ziegel [A] (Video: 54.260 bei 336 Ziegeln ≈ 161,5, nicht ganzzahlig). Es zählt je Posten die tiefste volle Schicht (ohne Spitze); zusätzlich zu Zierband und Gold in den Mauern. Code: `Prestige.full_ring`, Tests `_full_ring_tests()` (11 Prüfungen).
+- Die 336 Ziegel „Lage 1“ im Video gehören zur **Riesenpyramide** (Video vR, 43 Ebenen); unsere unterste Schicht hat 200 Randziegel (Fries dort 36.000 statt 60.480). Kein Fehler, nur anderes Pyramidenmaß.
+- Nicht per Bild geprüft: Anzeige der Posten auf der Krönungstafel. Protokoll 79.
+- Logik 968/968, Netzwerk 228/228 (Hash 292630443, fails=0), EXE 228/228 (Hash 3265539925, fails=0) – gilt gebündelt für 0.9.67–0.9.68.
+
+## Neu in 0.9.67 (Händlerkarten Shabti-Tausch und Gunst des Händlers)
 
 ## Neu in 0.9.67 (Logik und Netzwerk getestet; gebaut vom Opus-Agenten, geprüft von Claude)
 - **Shabti-Tausch** („Goldwandlung“, 1.300 Münzen + 1 Shabti [V vR 0:40:36]): Der Shabti wird als Ware am Kai abgeliefert (aus den Armen); der nächste Shabti in den Armen ohne Blattgold wird zum Gold-Shabti und bleibt in den Armen. Neue Eigenschaft „Blattgold“: „überall 20 % besser“ [B vR 40:36–41:07, Beispielwert], wirkt bei allen Arbeitsplätzen mit Eigenschaften, beim Bauen und Schöpfen, nicht beim Training. Werte werden auf Gold-Mindestniveau angehoben, schlechte Eigenschaften fallen weg [A] (Lohn steigt auf Gold-Stufe). Karte wird angeboten, wenn das Team einen Shabti ohne Blattgold hat [A]. Blattgold gibt es nie auf dem Markt. Per Konsole (`karte`) abgelehnt, da sie erst beim Abliefern wirkt.
