@@ -150,6 +150,7 @@ static func new_object_data(type: String, pos: Vector3, rot: float, t := 0.0, st
 			o["pusher"] = ""
 		"arbeitsposten":
 			o["mode"] = "schleppen"
+			o["area"] = Cfg.POST_AREA_START   # [V] neuer Posten: Arbeitsbereich 6 m; alte Spielstände ohne Feld behalten den vollen Radius
 		"herd":
 			# Teeküche: stage "" = frei, "brau" = auf dem Feuer, "fertig" = Tablett wartet
 			o.merge({"stage": "", "drink": "", "q": 0.0, "prog": 0.0, "heat": 0.0, "fx": "", "a": "", "b": "", "share": 0.5})

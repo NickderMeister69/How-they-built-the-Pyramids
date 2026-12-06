@@ -2,6 +2,10 @@
 
 **Version 0.9.55 · 06.12.2026 · Arbeitsposten-Upgrades 2/3/4/6 Plätze und 14/18/24 m, Tontrichter-Upgrades nach Video**
 
+## Neu in 0.9.56 (Logik getestet)
+- **Arbeitsbereich ab Bau 6 m** [V v2 1:06:53 „Arbeitsbereich 6 m“, 1:06:56 „within 6 m“]: Ein neuer Arbeitsposten bekommt `area = 6` (`Cfg.POST_AREA_START`); mit dem Regler bis zum gekauften Radius erweiterbar. Alte Spielstände ohne Feld behalten den vollen Radius.
+- Protokoll 67, SAVE_VERSION 11. Logik 893/893. Netzwerk- und EXE-Test laufen ab jetzt gebündelt alle paar Versionen (Nick, 06.12.2026).
+
 ## Neu in 0.9.55 (getestet)
 - Videoauswertung 0955, Bericht `build/video_frames/0955/BERICHT_0955.md`, Funde in `docs/REFERENZ_VIDEOS.md`.
 - Arbeitsposten [V v2 1:06:56 „LEVEL 5/6“]: Plätze 2/3/4/6 (vorher 2/3/4/5 [A]), 4 → 6 Plätze kostet 2.500 [V], 3 → 4 bleibt 600 [A]; Radius 14/18/24 m (vorher 22 [A]), 18 → 24 m nicht lesbar, bleibt 900 [A]. Bauplantext „bis zu 6“.

@@ -561,8 +561,12 @@ func _shabti_run() -> void:
 	world.req_chat.rpc_id(1, "TEST_COINS")
 	await wait(0.4)
 	var cp := world.state.coins
+	check(is_equal_approx(ShabtiSim.post_range(world.state.objects[post]), 6.0), "Neuer Arbeitsposten: Arbeitsbereich 6 m beim Gast [V]")
+	world.req_post_area.rpc_id(1, post, 99.0)   # voller Radius, damit der Upgrade-Schritt sichtbar wird
 	world.req_machine_upgrade.rpc_id(1, post, "radius")
 	await wait(0.6)
+	world.req_post_area.rpc_id(1, post, 99.0)
+	await wait(0.4)
 	check(is_equal_approx(ShabtiSim.post_range(world.state.objects[post]), 18.0) and world.state.coins == cp - 300,
 		"Arbeitsposten-Radius aufgerüstet: Gast sieht 18 m, Teamkasse −300 (%d)" % (cp - world.state.coins))
 	# 0.9.54: Regler Arbeitsbereich [V] – Server begrenzt auf 4 m bis Radius

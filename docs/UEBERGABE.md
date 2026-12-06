@@ -2,6 +2,11 @@
 
 Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude Code direkt auf Nicks PC.
 
+## Stand (06.12.2026 – 0.9.56)
+- 0.9.56: neuer Arbeitsposten startet mit Arbeitsbereich 6 m [V]. Logik 893/893.
+- **Nick (06.12.2026):** Netzwerktest, EXE-Build und EXE-Test nur noch alle paar Aufgaben gebündelt, pro Aufgabe nur Logik-Tests.
+- **Nächster Schritt:** noch nicht durchgesehene Bögen auswerten (siehe 0.9.55 unten).
+
 ## Stand (06.12.2026 – 0.9.55)
 - 0.9.55: Videoauswertung 0955 (`build/video_frames/0955/BERICHT_0955.md`). Arbeitsposten Plätze 2/3/4/6 (4 → 6 für 2.500 [V]) und Radius 14/18/24 m [V v2 1:06:56]; Tontrichter Wurfintervall 0,6/0,45/0,3/0,2 s, Wurfweite 3,5/4,5/6 m, Kapazität 4 Stufen [V vG 2:07:13–19] (alte Spielstände: zu hohe Stufen werden gekürzt). Bestätigt: Ziegelspeicher 420 bei Besitz 1, Kiste ×1,1, Greifarm 1.800, Polierrad 1.215. Nicht gefunden: Formen auf Bändern, Stufe 2+ anderer Maschinen, Tonschöpfer-Werte. Protokoll 66, SAVE_VERSION 11. Logik 892/892, Netzwerk 225/225 (Hash 1064789968), EXE 225/225, HOST_HASH = CLIENT_HASH 3984418754, fails=0; Gerüstpreis- und Beuge-Prüfpunkt im AutoTest stabiler gemacht (fielen im EXE-Test zufällig aus).
 - **Nächster Schritt:** Ein neuer Arbeitsposten startet im Original mit Arbeitsbereich 6 m [V v2 1:06:53 „Arbeitsbereich 6 m“, auch v2 1:06:56 „within 6 m“], bei uns mit vollem Radius – Vorgabe `area = 6` beim Bau übernehmen (Tests `_video_0952_tests`/`_v0954_tests` und AutoTest-Radius anpassen). Danach noch nicht durchgesehene Bögen auswerten (vS 0:31–0:51, vG-Bögen 1–8 = 0:00–1:22, v5-Bögen 1–17 = 0:00–2:56, v3, vI) für die restlichen offenen Werte (Stufe 2+ der Upgrades, Preis 3 → 4 Plätze und 18 → 24 m am Arbeitsposten, Tonschöpfer, Formen auf Bändern).

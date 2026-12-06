@@ -1667,6 +1667,7 @@ func _shabti_tests() -> void:
 	var edge := ws2.layout.center.z - ws2.layout.base_side * Cfg.BRICK * 0.5
 	var post2 := ws2.add_object("arbeitsposten", Vector3(0, 0, edge - 2.0), 0.0)
 	ws2.objects[post2].mode = "bauen"
+	ws2.objects[post2].erase("area")   # voller Radius: hier zählt das Bauen, nicht der Arbeitsbereich
 	var cr2 := ws2.add_object("crate", Vector3(4, 0, edge - 4.0), 0.0)
 	ws2.objects[cr2].bricks = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 	ws2.offers = [{"name": "Kha", "tier": 1, "str": 5, "spd": 5, "sta": 5, "skl": 5, "traits": [], "price": 800}]
@@ -2340,6 +2341,7 @@ func _spec_tests() -> void:
 	# Laufbursche: schneller nur bei Schleppen/Bauen
 	var post := ws.add_object("arbeitsposten", Vector3(0, 0, -60), 0.0)
 	ws.objects[post].mode = "bauen"
+	ws.objects[post].erase("area")   # voller Radius wie vor 0.9.56
 	var lb: Dictionary = with.call("laufbursche")
 	var v0 := ShabtiSim.speed(ws, lb)
 	lb.job = post
@@ -2371,6 +2373,7 @@ func _build_rate(ws0: WorldState, t: String) -> int:
 	var edge := ws.layout.center.z - ws.layout.base_side * Cfg.BRICK * 0.5
 	var post := ws.add_object("arbeitsposten", Vector3(10, 0, edge - 2.0), 0.0)
 	ws.objects[post].mode = "bauen"
+	ws.objects[post].erase("area")   # voller Radius wie vor 0.9.56
 	var l := ws.add_object("lager", Vector3(14, 0, edge - 6.0), 0.0)
 	for i in 80:
 		(ws.objects[l].bricks as Array).append(Cfg.MAT_PLAIN)
@@ -2667,6 +2670,7 @@ func _video_0952_tests() -> void:
 	ws.setup_new_world("Posten52")
 	var pid := ws.add_object("arbeitsposten", Vector3(0, 0, 40), 0.0)
 	var p: Dictionary = ws.objects[pid]
+	p.erase("area")   # hier den gekauften Radius ohne Regler prüfen (Vorgabe 6 m seit 0.9.56)
 	check(MachineSim.slots(p) == 2 and is_equal_approx(ShabtiSim.post_range(p), 14.0), "Arbeitsposten Stufe 1: 2 Plätze, 14 m")
 	var far := ws.add_object("crate", Vector3(16, 0, 40), 0.0)
 	var all := func(_c): return true
@@ -2705,7 +2709,9 @@ func _v0954_tests() -> void:
 	var p: Dictionary = ws.objects[pid]
 	var near := ws.add_object("crate", Vector3(8, 0, 40), 0.0)
 	var all := func(_c): return true
-	check(is_equal_approx(ShabtiSim.post_range(p), 14.0), "Ohne Regler gilt der volle Radius (14 m)")
+	check(is_equal_approx(ShabtiSim.post_range(p), 6.0), "Neuer Posten: Arbeitsbereich 6 m [V v2 1:06:53]")
+	p.erase("area")
+	check(is_equal_approx(ShabtiSim.post_range(p), 14.0), "Ohne Regler (alter Spielstand) gilt der volle Radius (14 m)")
 	p.area = 6.0
 	check(is_equal_approx(ShabtiSim.post_range(p), 6.0) and ShabtiSim._nearest(ws, p.pos, p, ShabtiSim.STORES, all) == -1, "Arbeitsbereich 6 m: Kiste in 8 m außer Reichweite")
 	p.area = 1.0
