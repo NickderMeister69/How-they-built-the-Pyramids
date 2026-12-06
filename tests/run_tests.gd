@@ -164,6 +164,7 @@ func _initialize() -> void:
 	_v0959_tests()
 	_polish_pose_tests()
 	_v0963_tests()
+	_v0964_tests()
 	check(Cfg.PERSONAL_UPGRADES.zus_haende.costs[1] == 2500 and Cfg.PERSONAL_UPGRADES.zus_haende.vals[2] == 3, "Basar: Doppelgriff II 2.500 für 3 Ziegel pro Klick [V v3 0:49:30]")
 	_belt_tests()
 	_dizzy_carve_tests()
@@ -2752,7 +2753,13 @@ func _v0963_tests() -> void:
 	check(Cfg.WIEGE_GOLD_COST[0] == 1500 and Cfg.WIEGE_BIN_COST[1] == 2000 and Cfg.WIEGE_BOWL_COST[1] == 1500, "Wiegesieb-Preise 1.500 / 2.000 / 1.500 [V]")
 	check(Cfg.TRIBOK_SALVO_COST[1] == 2000 and Cfg.TRIBOK_RANGE_COST[1] == 9000, "Tribok Salve ×2 2.000, Reichweite ×1,65 9.000 [V]")
 	check(Cfg.SCHLAMMRAD_INTERVAL_COST[1] == 2500 and Cfg.TONSCHOEPFER_DIG_COST[1] == 9000, "Schlammrad-Takt 2.500, Tonschöpfer ×2 9.000 [V]")
-	check(is_equal_approx(Cfg.GOLDEN_MOLD_CHANCE, 0.005), "Goldener Ziegel: 1 von 200 [V vR]")
+	check(is_equal_approx(Cfg.GOLDEN_MOLD_CHANCE, 0.005), "Goldener Ziegel: 1 von 200 [B vR, Aussage im Video]")
+	for arr in [Cfg.TONSCHOEPFER_DIG_COST, Cfg.POLIERRAD_TIME_COST, Cfg.WIEGE_ROCK_COST]:
+		for i in range(1, arr.size()):
+			check(int(arr[i]) > int(arr[i - 1]), "Upgrade-Preise steigen: %s" % str(arr))
+
+## 0.9.64: Prestige-Multiplikatoren aus der Tafel in vR (0:49:00)
+func _v0964_tests() -> void:
 	# Prestige-Multiplikatoren aus der Tafel in vR 0:49:00: Shabti 70 % ×1,05, Belagerung 25 % ×1,1, Taubenpost 15 % ×1,05
 	var pw := WorldState.new()
 	pw.setup_new_world("Prest")
@@ -2782,14 +2789,21 @@ func _v0963_tests() -> void:
 	pw.stat_add("Nick", "hand", -60)
 	pw.stat_add("Nick", "hand", 30)
 	check("shabtiwerk" in ks.call(pw), "70 % von Shabti gesetzt: Die Shabti haben alles gemacht ×1,05")
-	check(is_equal_approx(1.1 * 1.05, 1.155), "Multiplikatoren werden multipliziert: ×1,1 · ×1,05 = ×1,155 [B vR 0:49:11]")
+	# alle Bedingungen zugleich: 60 von Hand, 25 Blide, 15 Tauben → Faktoren multiplizieren sich (und Flotte Dynastie bei 0 s Spielzeit)
+	var pm := WorldState.new()
+	pm.setup_new_world("Mult")
+	pm.stat_add("Nick", "hand", 60)
+	pm.tribok_placed = 25
+	pm.tauben_placed = 15
+	pm.machine_placed = 40
+	var prm := Prestige.compute(pm)
+	var km: Array = ks.call(pm)
+	check("belagerung" in km and "taubenpost" in km and not "handarbeit" in km and "flott" in km, "Gemischter Bau: Schleuderkunst, Federpost, Flotte Dynastie – keine Handarbeit bei 60 %")
+	check(int(prm.prestige) == int(round(int(prm.sum) * 1.1 * 1.05 * 1.25)), "Prestige = Summe × 1,1 × 1,05 × 1,25 (Faktoren werden multipliziert)")
 	var pw2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pw.to_dict())))
 	pw2.tribok_placed = 7
 	var pw3 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pw2.to_dict())))
 	check(pw3.tribok_placed == 7 and pw3.tauben_placed == 0, "Zähler tribok_placed/tauben_placed werden gespeichert und geladen")
-	for arr in [Cfg.TONSCHOEPFER_DIG_COST, Cfg.POLIERRAD_TIME_COST, Cfg.WIEGE_ROCK_COST]:
-		for i in range(1, arr.size()):
-			check(int(arr[i]) > int(arr[i - 1]), "Upgrade-Preise steigen: %s" % str(arr))
 
 func _polish_pose_tests() -> void:
 	var seat := Cfg.WORK_SEAT_H

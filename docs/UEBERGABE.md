@@ -8,7 +8,7 @@ Bis 0.9.1 wurde in einer claude.ai-Sitzung entwickelt, ab 0.9.2 arbeitet Claude 
 - Verfassung 2.1.0: „ab und zu ein Release“ gilt weiter (Nick bestätigt), nur mit bestandenem EXE-Test. Ins Git aufnehmen mit dem nächsten Versions-Commit.
 
 ## Stand (06.12.2026 – 0.9.64)
-- 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost aus Video vR (Bildprüfung gemacht). Logik 929/929; Netzwerk/EXE offen (gebündelt).
+- 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost aus Video vR (Bildprüfung gemacht). Logik 930/930; Netzwerk/EXE offen (gebündelt).
 - **Nächster Schritt:** Händlerkarten aus vR (Shabti-Tausch, Honig, Gelber Sirup, Sun of Ra, Vergoldete Handschuhe) mit `Cfg.TRADER_CARDS` abgleichen; Preisformel prüfen. Weitere Bildstellen aus vR: siehe DEVELOPMENT_STATUS „Offene Aufgaben“ Nr. 5.
 
 ## Stand (06.12.2026 – 0.9.63)

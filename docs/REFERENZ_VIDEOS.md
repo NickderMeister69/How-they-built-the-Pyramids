@@ -571,7 +571,7 @@ Plan: `docs/PLAN_VIDEOAUSWERTUNG.md`. 10 Abschnitte mit dem Agent `video-auswert
 ## Video vR: „XXXXL Pyramide in GOLD bauen“ (Trymacs mit Rumathra, YouTube omEkdug88l0, 06.12.2026, 53 Min., deutsch)
 Nur das automatische Transkript ausgewertet (noch keine Bilder; das Video liegt noch nicht in `Videos/`). Zahlen aus der Sprache: Hörfehler sind möglich, deshalb nur dort [V], wo eine Anzeige vorgelesen wird.
 - **Riesenpyramide** wird freigeschaltet, wenn die normale Pyramide fertig ist; „sechsfach so groß“, „110 000 Blöcke“ bzw. „106 000 Ziegel“, **43 Ebenen** [B 1:02, 8:03, 51:52]. Ziel der beiden: Weltrangliste (Prestige) [B 0:15]. Bei uns nicht vorhanden; Weltrangliste bleibt gestrichen (Server nötig).
-- Goldene Ziegel aus der normalen Produktion: „Goldblock hat eine Chance von 0,5 %“ [V 2:27] → `GOLDEN_MOLD_CHANCE` 0,005 (vorher 0,0025 [A]).
+- Goldene Ziegel aus der normalen Produktion: „Goldblock hat eine Chance von 0,5 %“ [B 2:27 – nur gesagt, im Bild nichts zu sehen; um 5:42 fragt er selbst, ob es 1 zu 200 ist] → `GOLDEN_MOLD_CHANCE` 0,005 (vorher 0,0025 [A]).
 - Ein Ziegel bringt beim ersten Setzen Münzen; ersetzt man ihn später durch einen goldenen, gibt es kein weiteres Geld [B 0:31, 15:29].
 - Ritzen: Spieler 90, Shabti 42 Münzen für denselben Ziegel – „die Shabti können nicht pusten und nicht gravieren“ [B 13:24].
 - Preise genannt: Formenregal 70 [5:25], Polierbank 80 [6:43], Ritzbank 900 [8:18], Goldschmiedetiegel 1.500 [9:55], Arbeitsposten 300 [10:11], erster Shabti 350 [12:52], Blasebalg 2.300 [23:41], Wiegesieb-Upgrade Schaukeltempo 2.000 [26:20, 27:08], Tiegel-Upgrade 1.000 [27:39], Tonschöpfer 10.000 [37:15].

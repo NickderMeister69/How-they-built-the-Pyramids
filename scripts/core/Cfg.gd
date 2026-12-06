@@ -915,7 +915,7 @@ const WIEGE_BOWL_COST := [400, 1500]                   # [V 400, V 1.500 v5 2:17
 const WIEGE_SEATS := [2, 3, 4]                         # [V „2 seats → 3 Plätze“, „up to 4“]
 const WIEGE_SEAT_COST := [3000, 6000]                  # [V 3.000, A]
 # Goldener Ziegel in der Form [V v5 2:01:35 Meldung „×30 beim Setzen“; Häufigkeit A]
-const GOLDEN_MOLD_CHANCE := 0.005              # [V vR 2:27 „Goldblock hat eine Chance von 0,5 %“] 1 von 200 getrockneten Ziegeln
+const GOLDEN_MOLD_CHANCE := 0.005              # [B vR 0:02:27 Aussage im Video „Goldblock hat eine Chance von 0,5 %“, im Bild nicht zu sehen] 1 von 200 getrockneten Ziegeln
 const TIEGEL_MELT := 3.0                       # [V „Schmilzt bis zu 3.0 Goldplättchen pro Sekunde“]
 const TIEGEL_MELT_FROM := 0.4                  # [A] darunter „zu kalt zum Schmelzen“
 const TIEGEL_CREW_HEAT := 0.75                 # [V „Mannschaft … up to 75 %“]

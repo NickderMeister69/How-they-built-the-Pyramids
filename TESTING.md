@@ -36,7 +36,7 @@ godot --path . -- --host demo --demo 6200 --cam 8,1,-45,200,8 --shot shot.png
 
 | Test | Ergebnis |
 |---|---|
-| Logik-Tests + Ladeprüfung | ✅ 929/929, 0 Fehler (neu: Prestige-Multiplikatoren 70/25/15 %, Zähler speichern/laden) |
+| Logik-Tests + Ladeprüfung | ✅ 930/930, 0 Fehler (neu: Prestige-Multiplikatoren 70/25/15 %, Zähler speichern/laden) |
 | Netzwerk / EXE | gebündelt, zuletzt 0.9.63 (226/226) |
 
 ## Testbericht – 06.12.2026 (Version 0.9.63)

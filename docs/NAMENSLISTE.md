@@ -112,6 +112,13 @@ Zum Entscheiden: in der Spalte „Nick“ ✓ (Vorschlag nehmen), ✗ (Name blei
 |---|---|---|---|
 | (Frieze Master, neu) | V (v2 1:14:04) | Zierband (0.9.20) | |
 
+### Prestige-Multiplikatoren (0.9.64)
+| Original (vR) | Unser Name |
+|---|---|
+| „Die Shabti haben alles gemacht“ ×1,05 | Gesindewerk |
+| Belagerungstechnik ×1,1 | Schleuderkunst |
+| Taubenpost ×1,05 | Federpost |
+
 ## Hinweise zur Umsetzung
 - Geändert werden nur die angezeigten Namen. Die internen IDs (`rack`, `horn` …) bleiben, deshalb passen alte Spielstände weiter.
 - Mitzuziehen: Hilfe-Text, Tooltips, Tutorial, Spielerdoku in `docs/` (OpenCode-Aufgabe), Tests, die Namen prüfen.
