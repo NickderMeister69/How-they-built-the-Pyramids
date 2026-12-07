@@ -1,4 +1,20 @@
-# Übergabe (Stand 07.12.2026 – 0.9.105; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.110; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.110)
+- 0.9.109: Belebungsformel II 2.500 [V vPT 0:44:09]; Goldwandlung 1.400 mit Streuung ±40 %. 0.9.110: Händlerkarte Gerberhandschuhe (`lederhandschuhe`, `WorldState.leather`, 3 Ziegel/Klick, 1.150 Münzen + 320 polierte Ziegel). NET_PROTOCOL 120. Voll getestet: Logik 1071/1071, Netzwerk 229/229, 8 Spieler ok; committet und gepusht (Hash siehe git log). Kein EXE-Build.
+- **Nächste Schritte:** Nil-Kai-Upgrades (Handelskarten 3→4 für 5.000, Wartezeit ×0,8 für 4.000, Liegezeit ×1,25 für 2.000), Papyrus-Schuhe (Sprung +10 %), Kamel-Polsterschuhe (Last bremst 30 % weniger), Bauplan Ziegelpresse, Sänftenlift, Streams aus BERICHT_0998 Nr. 6–11, 13. Nächster voller Test + Commit bei 0.9.115.
+
+## Stand (07.12.2026 – 0.9.108)
+- 0.9.108: Stärke-XP ab Lv 1 = round(36 + 86·Lv^0,62) (`Cfg.xp_needed`) nach Videopunkten Lv 1/6/19/51 = 122/295/571/1.022 [V], ±2 XP, Zwischenstufen [A]. NET_PROTOCOL 118. Logik 1070/1070. Uncommittet (0.9.106–0.9.109).
+- **Nächste Schritte:** Sänftenlift-Upgrades erst mit mehr Belegen (vR2 weitere Stellen suchen; bisher nur Wegehöhe 10 → 16 für 500, Winde ×3 max); Lehm-Formel mit Lv 51 (19 kg, 39 Ziegel) prüfen; weitere Streams aus BERICHT_0998 (Nr. 6–11, 13); nicht ausgelesene vPT-Fenster (Stempelpresse 0:41:49, Ziegelbazar 0:44:09, Zielkatapult 0:58:09, Nilkai 1:19:09, Händler). Nächster voller Test + Commit bei 0.9.110.
+
+## Stand (07.12.2026 – 0.9.107)
+- 0.9.107: Lehm-Fassung des Spielers × (1 + 0,15·Stärke) (`Cfg.CLAY_PER_STR`, `WorldState.bowl_level`) [A]; passt auf Lv 0 1,0 kg, Lv 1 1,2 kg, Lv 6 mit Amphore I 5,7 kg. NET_PROTOCOL 117. Logik 1069/1069. Uncommittet (0.9.106–0.9.109).
+- **Nächste Schritte:** Stärke-XP ab Lv 2 und Sänftenlift-Upgrades (Video-Suche läuft, Bericht `build/video_frames/BERICHT_STAERKE_LIFT.md`), weitere Streams aus BERICHT_0998 (Nr. 6–11, 13), nicht ausgelesene vPT-Fenster (Stempelpresse 0:41:49, Ziegelbazar 0:44:09, Zielkatapult 0:58:09, Nilkai 1:19:09, Händler). Nächster voller Test + Commit bei 0.9.110.
+
+## Stand (07.12.2026 – 0.9.106)
+- 0.9.106: Upgrade-Werte aus Stream vPT (Tonschöpfer Stufe 4 ×3/24.000, Tonkasten 160 kg/5.000, Wiege 4. Platz 9.000, alle [V]); „Am besten in“ als Formel 100·√(m/8) ohne Deckel, Eigenschaften als Faktor [B]. NET_PROTOCOL 116. Logik 1068/1068. Uncommittet (0.9.106–0.9.109).
+- **Nächste Schritte:** Lehm je Stärke, Stärke-XP ab Lv 2, Sänftenlift-Upgrades, weitere Streams aus BERICHT_0998 (Nr. 6–11, 13), nicht ausgelesene Fenster aus vPT (Stempelpresse 0:41:49, Ziegelbazar 0:44:09, Zielkatapult 0:58:09, Nilkai 1:19:09, Händler). Offen: Gewichtung je Tätigkeit im Profil, fehlende Tätigkeiten (Brennen, Pusten, Schleifen, Kurbeln, Ziehen, Auflegen). Nächster voller Test + Commit bei 0.9.110.
 
 ## Stand (07.12.2026 – 0.9.105)
 - 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP [V]. Voll getestet (1064, Netz 229/229, 8 Spieler). Committet und gepusht (0.9.101–0.9.105).

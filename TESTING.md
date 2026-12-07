@@ -1,5 +1,20 @@
 # Testen
 
+## Testbericht 0.9.110 (voller Test, gilt gebündelt für 0.9.106–0.9.110)
+- Logik 1071/1071 (0 Fehler, Ladeprüfung 0 Fehler).
+- Netzwerktest (nettest): HOST_HASH = CLIENT_HASH = 813708476, placed=23426, PASS 229/229, fails=0.
+- 8 Spieler (nettest8): HOST_MAX_ROSTER 8, jeder Gast C1–C7 roster=8 players=8.
+- Kein EXE-Build (Nick: erst später).
+
+## Testbericht 0.9.108
+- Logik 1070/1070 (0 Fehler, Ladeprüfung 0 Fehler; Stärke-XP-Kurve geprüft). Kein Netzwerktest, kein EXE-Build (nächster voller Test bei 0.9.110).
+
+## Testbericht 0.9.107
+- Logik 1069/1069 (0 Fehler, Ladeprüfung 0 Fehler; Lehm-Fassung × (1 + 0,15·Stärke) geprüft). Kein Netzwerktest, kein EXE-Build (nächster voller Test bei 0.9.110).
+
+## Testbericht 0.9.106
+- Logik 1068/1068 (0 Fehler, Ladeprüfung 0 Fehler; Werte vPT und „Am besten in“-Formel geprüft). Kein Netzwerktest, kein EXE-Build (nächster voller Test bei 0.9.110).
+
 ## Testbericht 0.9.105 (voller Test, gilt gebündelt für 0.9.101–0.9.105)
 - Logik 1064/1064 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.105 [V]: Tempo-XP …, Tempo 6,1 + 0,7·√Stufe“). Netzwerk (nettest) erst 5 Fehler (Polierstein/Ritzbank/Karren erwarteten 4 Ziegel, seit 0.9.102 trägt Stärke 0 nur 3) → Testaufbau TEST_POLISH gibt Stärke 1; danach 229/229, HOST_HASH = CLIENT_HASH 4203527135, fails=0. 8 Spieler (nettest8): HOST_MAX_ROSTER 8, alle 7 Gäste roster=8 players=8 (ENet-Meldungen „max channels: 0“ beim Trennen am Ende). Kein EXE-Build.
 

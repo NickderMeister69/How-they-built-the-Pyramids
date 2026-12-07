@@ -47,13 +47,13 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Goldgehalt | Goldsplitter, die ein Kilo Ton im Schnitt hergibt. | 3 Splitter/kg → 3,4 Splitter/kg → 3,8 Splitter/kg | 1.500 / 6.000 |
 | Tonbehälter | Ton, der aufs Waschen wartet. | 12 kg → 24 kg → 48 kg | 500 / 2.000 |
 | Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 120 Goldsplitter → 250 Goldsplitter → 500 Goldsplitter | 400 / 1.500 |
-| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 3.000 / 6.000 |
+| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 3.000 / 9.000 |
 
 ## Lehmbagger
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Grabkraft | Wie viel Ton er bei gleicher Drehzahl holt (×1 = 1,2 kg/s bei 16 U/min). | ×1 → ×1,5 → ×2 → ×2,6 | 3.000 / 9.000 / 20.000 |
-| Tonkasten | So viel gegrabener Ton wartet darin auf den nächsten Wurf. | 40 kg → 80 kg → 120 kg | 1.500 / 3.500 |
+| Grabkraft | Wie viel Ton er bei gleicher Drehzahl holt (×1 = 1,2 kg/s bei 16 U/min). | ×1 → ×1,5 → ×2 → ×3 | 3.000 / 9.000 / 24.000 |
+| Tonkasten | So viel gegrabener Ton wartet darin auf den nächsten Wurf. | 40 kg → 80 kg → 160 kg | 1.500 / 5.000 |
 | Wurfweite | Bis zu dieser Entfernung erreicht sein Ton Formen und Lehmtrichter. | 3,5 m → 4,5 m → 6 m | 300 / 1.200 |
 | Wurftakt | Pause zwischen zwei Würfen aus dem Kasten. | 0,4 s → 0,25 s → 0,15 s | 800 / 3.000 |
 
@@ -175,4 +175,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.105 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.110 (`tools\docs.ps1`). Nicht von Hand ändern.

@@ -1,6 +1,28 @@
 # Entwicklungsstand
 
-**Version 0.9.105 · 07.12.2026 · Tempo-Stufen und Tempo-XP nach Video, voller Test**
+**Version 0.9.110 · 07.12.2026 · Händlerkarte Gerberhandschuhe, Upgrade-Preise nach Stream vPT**
+
+## Neu in 0.9.110 (voll getestet: Logik 1071/1071, Netzwerk 229/229, 8 Spieler)
+- Neue Händlerkarte „Gerberhandschuhe“ (`lederhandschuhe`): 3 Ziegel pro Klick fürs Team, 1.150 Münzen + 320 polierte Ziegel bei 18.732 Ziegeln [V vPT 2:27:29]; Rangfolge Handbinden 2 < Gerber 3 < Goldfäustlinge 4. Neues Feld `WorldState.leather` (gespeichert, an Gäste über `trader_perks`); SAVE_VERSION unverändert (Standard false). NET_PROTOCOL 120. Kürzel in docs/KONSOLE.md.
+- Stempelpresse, Ziegelbasar und übrige Bazar-Werte aus vPT bestätigt (ok).
+- Offen (nicht gebaut): Nil-Kai-Upgrades (Handelskarten 3→4 für 5.000, Wartezeit ×0,8 für 4.000, Liegezeit ×1,25 für 2.000 [V], Folgestufen unbekannt), Papyrus-Schuhe (Sprung +10 %), Kamel-Polsterschuhe (Last bremst 30 % weniger), Karte Shabti-Belebung +1, Bauplan Ziegelpresse; Straußenfeder-Fächer/Lehmfass im Bazar unklar; Sänftenlift-Upgrades; Streams aus BERICHT_0998 Nr. 6–11, 13.
+
+## Neu in 0.9.109 (Logik getestet; Netzwerk bei 0.9.110)
+- Team-Upgrade Belebungsformel (`shabti_zauber`) Stufe II kostet 2.500 [V vPT 0:44:09] statt 1.800 [A]. Händlerkarte Goldwandlung (`shabti_tausch`): Grundpreis 1.400, eigene Preisstreuung ±40 % (Kartenfeld `var`, `WorldState.trader_offers`) [V Preise 4.100/4.600/3.100/2.200 bei 12–19k Ziegeln]. NET_PROTOCOL 119.
+
+## Version 0.9.108 (Stärke-XP-Kurve nach Videos)
+
+## Neu in 0.9.108 (Logik getestet: 1070/1070)
+- Stärke-XP ab Lv 1 = round(36 + 86·Lv^0,62) (`Cfg.xp_needed`), vorher [A] 100·1,22^Lv. Belege [V]: Lv 1 = 122 (H7jvIwo_1Kw), Lv 6 = 295 (vG 1:03:32), Lv 19 = 571 (vT 0:09:42), Lv 51 = 1.022 (vT 0:42:45); Kurve trifft ±2 XP, Zwischenstufen [A]. Lv 0 = 60 unverändert. NET_PROTOCOL 118, kein Netzwerk-/EXE-Test (nächster bei 0.9.110).
+- Erledigt: „Stärke-XP ab Lv 2“. Neu offen: Lehm bei Lv 51 prüfen (19 kg, 39 Ziegel [V vT 0:42:45], passt nicht sicher zur Formel × (1 + 0,15·Stärke), Amphorenstufe unbekannt); Sänftenlift-Upgrades („Schlittenlift“, nur 1 Preis belegt: Wegehöhe 10 → 16 Stufen für 500, Winde ×3 max [V vR2 0:58:52]) noch nicht gebaut.
+
+## Neu in 0.9.107 (Logik getestet: 1069/1069)
+- Lehm-Fassung des Spielers = Amphoren-Kapazität × (1 + 0,15 · Stärke) [A] (`Cfg.CLAY_PER_STR`, angewendet in `WorldState.bowl_level`). Passt auf Videowerte Lv 0 1,0 kg, Lv 1 „1.2 kg“ (1,15 gerundet) [V H7jvIwo_1Kw 0:16], Lv 6 mit Amphore I 5,7 kg [V FpJR4V3I4h8 0:42]. Schöpfmenge und Takt unverändert. NET_PROTOCOL 117, kein Netzwerk-/EXE-Test (nächster bei 0.9.110).
+
+## Neu in 0.9.106 (Logik getestet: 1068/1068)
+- Upgrade-Werte [V vPT, YouTube PTAFovzbW8Q]: Tonschöpfer Grabkraft Stufe 4 ×3 für 24.000 (vorher [A] ×2,6/20.000), Tonkasten 160 kg für 5.000 (vorher [A] 120/3.500), Wiege 4. Platz 9.000 (vorher [A] 6.000).
+- „Am besten in“ im Shabti-Profil (`ShabtiSim.aptitudes`): kein Deckel bei 100 mehr; Prozent = 100·√(m/8), m = 0,75·Schnitt(S,T,A,G) + 0,25·Gewichtung je Tätigkeit [A]; Eigenschaften als Faktor (Blattgold ×1,2 auf alles, Meisterpolierer ×2, Lehmgräber ×2, Krugträger ×1,5, Meistermaurer ×1,5, Laufbursche ×1,4). Formel [B] aus 4 Video-Profilen (vPT 0:26:49, 1:26:30, 1:28:30, 2:23:30), Mittel trifft ±3 %. Neue Konstanten `APT_BASE_LEVEL`, `APT_MEAN_SHARE`.
+- Offen: genaue Gewichtung je Tätigkeit (zu wenige Profile); Original hat mehr Tätigkeiten (Brennen, Pusten, Schleifen, Kurbeln, Ziehen, Auflegen). NET_PROTOCOL 116, kein Netzwerk-/EXE-Test (nächster bei 0.9.110).
 
 ## Neu in 0.9.105 (voll getestet: Logik, Netzwerk, 8 Spieler)
 - Tempo je Stufe nach Video: Faktor 1 + 0,115·√Stufe (Original 6,1 + 0,7·√Stufe m/s, passt auf Lv 1/2/3/28 = 6,8/7,1/7,3/9,8 [V]). Vorher +8 % je Stufe [A] (Lv 28 wäre ×3,2 gewesen, jetzt ×1,6). Grundtempo und Rennen bleiben [A].
@@ -21,7 +43,7 @@
 
 ## Neu in 0.9.102
 - Weitere Wyzcorn-Shorts ausgewertet (`build/video_frames/wyz/BERICHT2.md`). Stapel = 3 Ziegel + 1 je Stärke-Stufe [V: Lv 0 „1/3“, Lv 1 „carry 4 bricks“, Lv 6 = 9] statt 4 + 2 [A]. Stärke Lv 0 → 1 braucht 60 XP [V] (ab Lv 1 Formel wie bisher, 122). Bestätigt: Wagen 60/30 Ziegel, Rollsteig 20, Kiste 40, Steinrampe 25, Lange Arme I 25, Amphore 8 kg.
-- Offen: Lehm je Stärke (Lv 0 1,0 kg, Lv 1 1,2 kg, Lv 6 5,7 kg – nicht linear, evtl. mit Amphore), Tempo m/s und Tempo-XP.
+- Erledigt in 0.9.107 [A]: Lehm je Stärke (Lv 0 1,0 kg, Lv 1 1,2 kg, Lv 6 5,7 kg mit Amphore I → × (1 + 0,15·Stärke)). Tempo m/s und Tempo-XP: seit 0.9.105 eingebaut.
 - NET_PROTOCOL 112. Tests: Logik 1061/1061 (neue Prüfung „Werte 0.9.102“, Prüfung „100 XP → Stärke Lv 1“ auf 4 Ziegel angepasst). Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105). Uncommittet.
 
 ## Neu in 0.9.101

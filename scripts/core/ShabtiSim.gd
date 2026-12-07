@@ -352,23 +352,28 @@ static func _stumble(ws: WorldState, sh: Dictionary) -> bool:
 	sh.pose = "trip"
 	return true
 
-## "AM BESTEN IN" des Profils: Eignung je Tätigkeit 0..100 [V: Pflege/Schleppen/Lehm tragen …]
+## "AM BESTEN IN" des Profils: Eignung je Tätigkeit in %, ohne Deckel (0.9.106).
+## [B vPT 0:26:49/1:26:30/1:28:30/2:23:30] Mittel der 3 Werte ≈ 100·√(Schnitt S,T,A,G / 8) (4 Profile, ±3 %);
+## Blattgold „alles +20 %“ steckt in der Zahl (154 = 1,2·128). Gewichtung je Tätigkeit [A].
 static func aptitudes(sh: Dictionary) -> Array:
 	var st := float(sh.str)
 	var sp := float(sh.spd)
 	var sa := float(sh.sta)
 	var sk := float(sh.skl)
-	var fine := trait_mult(sh, "polierstein") * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)
+	var mean := (st + sp + sa + sk) / 4.0
+	var g := trait_mult(sh, "")   # nur Blattgold wirkt auf alles
 	var a := [
-		["Polieren", (sk * 0.7 + sa * 0.3) * fine],
-		["Schleppen", st * 0.6 + sp * 0.4 + (2.0 if has_trait(sh, "lastentraeger") else 0.0) + (3.0 if has_trait(sh, "laufbursche") else 0.0)],
-		["Lehm tragen", sa * 0.6 + sp * 0.4 + (3.0 if has_trait(sh, "lehmgraeber") or has_trait(sh, "krugtraeger") else 0.0)],
-		["Bauen", sk * 0.5 + st * 0.3 + sp * 0.2 + (3.0 if has_trait(sh, "meistermaurer") else 0.0)],
+		["Polieren", sk * 0.7 + sa * 0.3, trait_mult(sh, "polierstein") * (2.0 if has_trait(sh, "meisterpolierer") else 1.0)],
+		["Schleppen", st * 0.6 + sp * 0.4, g * (Cfg.TRAIT_OX_WORK if has_trait(sh, "lastentraeger") else 1.0) * (1.4 if has_trait(sh, "laufbursche") else 1.0)],
+		["Lehm tragen", sa * 0.6 + sp * 0.4, g * (2.0 if has_trait(sh, "lehmgraeber") else 1.5 if has_trait(sh, "krugtraeger") else 1.0)],
+		["Bauen", sk * 0.5 + st * 0.3 + sp * 0.2, g * (1.5 if has_trait(sh, "meistermaurer") else 1.0)],
 	]
+	var out := []
 	for e in a:
-		e[1] = clampi(int(round(e[1] / 10.0 * 100.0)), 1, 100)
-	a.sort_custom(func(x, y): return x[1] > y[1])
-	return a
+		var m: float = mean * Cfg.APT_MEAN_SHARE + float(e[1]) * (1.0 - Cfg.APT_MEAN_SHARE)
+		out.append([e[0], maxi(1, int(round(100.0 * sqrt(maxf(m, 0.0) / Cfg.APT_BASE_LEVEL) * float(e[2]))))])
+	out.sort_custom(func(x, y): return x[1] > y[1])
+	return out
 
 static func work_mult(ws: WorldState, sid: int) -> float:
 	var sh: Dictionary = ws.shabti[sid]

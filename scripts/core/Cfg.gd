@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.105"
+const GAME_VERSION := "0.9.110"
 const SAVE_VERSION := 12   # 0.9.86: holes, layers_paid
-const NET_PROTOCOL := 115   # 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP; 0.9.104: Waschpfanne/Wiege/Tiegel-Upgrades nach vR2; 0.9.103: Teeküche-Folgepreis ×1,4; 0.9.102: Stapel 3 + 1 je Stärke, Stärke Lv 0 = 60 XP; 0.9.101: Ventilator-Reichweite I kostet 50; 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 120   # 0.9.110: Händlerkarte Gerberhandschuhe (leather); 0.9.109: Belebungsformel II 2.500, Goldwandlung 1.400 mit Preisstreuung; 0.9.108: Stärke-XP-Kurve nach Videos; 0.9.107: Lehm-Fassung wächst mit der Stärke; 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP; 0.9.104: Waschpfanne/Wiege/Tiegel-Upgrades nach vR2; 0.9.103: Teeküche-Folgepreis ×1,4; 0.9.102: Stapel 3 + 1 je Stärke, Stärke Lv 0 = 60 XP; 0.9.101: Ventilator-Reichweite I kostet 50; 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -130,10 +130,10 @@ const TONSCHOEPFER_RPM_X1 := 16.0     # [V „16 U/min = ×1 Tempo · doppelte D
 const TONSCHOEPFER_BANK := 9.0       # [A] wie das Schlammrad (im Video am Ufer neben einem Lehmvorkommen gebaut)
 const TONSCHOEPFER_THROW_G := 1000    # [A] Ton je Wurf (Menge pro Wurf im Video nicht ablesbar)
 const TONSCHOEPFER_DRIVE_S := 20.0    # [A] so lange treibt ein Spieler nach E an („Bagger anwerfen, treibt es an wie ein Shabti“ [V])
-const TONSCHOEPFER_DIG := [1.0, 1.5, 2.0, 2.6]        # [V ×1 → ×1,5 → ×2 (v5 2:56:43); A 2,6]
-const TONSCHOEPFER_DIG_COST := [3000, 9000, 20000]   # [V 3.000 v5 2:54:47, V 9.000 v5 2:56:43; A 20.000]
-const TONSCHOEPFER_TROG_KG := [40, 80, 120]          # [V 40 → 80 kg; A 120]
-const TONSCHOEPFER_TROG_COST := [1500, 3500]         # [V 1.500; A Rest]
+const TONSCHOEPFER_DIG := [1.0, 1.5, 2.0, 3.0]        # [V ×1 → ×1,5 → ×2 (v5 2:56:43); V ×2 → ×3 (vPT 0:12:09)]
+const TONSCHOEPFER_DIG_COST := [3000, 9000, 24000]   # [V 3.000 v5 2:54:47, V 9.000 v5 2:56:43, V 24.000 vPT 0:12:09]
+const TONSCHOEPFER_TROG_KG := [40, 80, 160]          # [V 40 → 80 kg; V 80 → 160 kg vPT 0:12:09]
+const TONSCHOEPFER_TROG_COST := [1500, 5000]         # [V 1.500; V 5.000 vPT 0:12:09]
 const TONSCHOEPFER_RANGE := [3.5, 4.5, 6.0]          # [V 3,5 m frisch gebaut (v5 2:52:52), 4,5 → 6 m]
 const TONSCHOEPFER_RANGE_COST := [300, 1200]         # [V vI 1:42:06 300; V 1.200]
 const TONSCHOEPFER_INTERVAL := [0.4, 0.25, 0.15]     # [V vI 1:42:06 0,4 → 0,25; V 0,25 → 0,15 s]
@@ -178,6 +178,8 @@ const POLISH_MAX_RATE := 0.4        # [A] Fortschritt pro Sekunde: Schreiberbank
 const BOWL_LEVELS := [
 	[1000, 150, 0.25], [3000, 375, 0.15], [8000, 600, 0.14], [16000, 900, 0.13],   # Stufe 1: 3 kg, 375 g / 0,15 s [V vG 0:07:12]; Stufe 3: 16 kg, 900 g / 0,13 s [V v5 1:13:43]
 	[24000, 1100, 0.12], [32000, 1300, 0.11], [40000, 1600, 0.1]]   # [A]
+## Lehm-Fassung × (1 + 0,15 · Stärke) [A, passt auf V: Lv 0 1,0 kg, Lv 1 „1.2 kg“ (H7jvIwo_1Kw 0:16), Lv 6 5,7 kg mit Amphore I = 3 kg (FpJR4V3I4h8 0:42)]
+const CLAY_PER_STR := 0.15
 
 # --- Spieler ------------------------------------------------------------
 const INTERACT_REACH := 4.0
@@ -237,7 +239,9 @@ static func xp_needed(level: int, stat: String = "strength") -> int:
 		return int(round(15.57 + 57.43 * sqrt(float(level))))   # [V Lv 1 = 73, Lv 27 = 314 (vR2 1:07:00); Lv 2 = 97, Video 95]
 	if level <= 0:
 		return 60   # [V Wyzcorn H7jvIwo_1Kw 0:16 „Lv 0 · 0/60 XP“]
-	return int(round(100.0 * pow(1.22, level)))   # [V] Lv 1 → 122 XP; Verlauf ab Lv 2 [A offen]
+	# [V Lv 1 = 122 (H7jvIwo_1Kw), Lv 6 = 295 (vG 1:03:32), Lv 19 = 571 (vT 0:09:42), Lv 51 = 1.022 (vT 0:42:45)];
+	# Kurve angepasst (±2 XP), Zwischenstufen [A] (0.9.108)
+	return int(round(36.0 + 86.0 * pow(float(level), 0.62)))
 
 ## Shabti haben eine eigene, flachere Kurve [V vG 1:10–1:15 Profile: Wert 2 → 147 XP … 10 → 301 XP];
 ## außerhalb 2–10 dieselbe Form fortgesetzt (≈ 16 + 90·√Wert) [A].
@@ -285,6 +289,9 @@ const TRADER_CARDS := {
 	"leinenhandschuhe": {"name": "Handbinden", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "linen",   # [V v2 0:55:24]
 		"desc": "Fest gewickelte Leinenbinden für die Hände. Jeder Klick setzt 2 Ziegel: den angezielten und den nächsten freien Platz.",
 		"coins": 400, "z": 9737, "need": {"clay": 40000, "m1": 125}},
+	"lederhandschuhe": {"name": "Gerberhandschuhe", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "linen",   # [V vPT 2:27:29: 3 Ziegel/Klick, 1.150 + 320 polierte bei 18.732 Ziegeln]
+		"desc": "Weich gegerbtes Ziegenleder mit festen Nähten. Jeder Klick setzt 3 Ziegel: den angezielten und die nächsten freien Plätze.",
+		"coins": 1150, "z": 18732, "need": {"m2": 320}},
 	"montu_gewichte": {"name": "Gewichte des Kriegers", "kind": "TRAINING · FÜR ALLE", "icon": "weights",   # [V v2 0:55:24]
 		"desc": "Für alle: Die Kupfergewichte steigen um eine Stufe. Schwere Bronzescheiben aus einer Kaserne am Oberlauf.",
 		"coins": 700, "z": 9737, "need": {"m1": 600}},
@@ -316,7 +323,7 @@ const TRADER_CARDS := {
 	# Der Shabti wird von Hand zum Kai gebracht (LMB): der nächste in den Armen wird dort zum Gold-Shabti (WorldState.trader_swap_shabti).
 	"shabti_tausch": {"name": "Goldwandlung", "kind": "SHABTI · TAUSCH", "icon": "shabti_gold",
 		"desc": "Selten! Bring einen deiner Shabti in den Armen zum Kai: Der Händler hüllt ihn in Blattgold – danach arbeitet er überall 20 % besser.",
-		"coins": 1300, "z": 4467, "need": {"shabti": 1}},
+		"coins": 1400, "z": 4467, "var": 0.4, "need": {"shabti": 1}},   # [V vPT 4.100/4.600/3.100/2.200 bei 12–19k Ziegeln: streut stark → ±40 %, Mittel 1.400 A]
 	# 0.9.67: Gunst des Händlers [V vR 0:42:28 / 0:45:20 „kostenlose Markt-Neuwürfe“ mit Restzeit, Gong „frei“]; Karte selbst nie gesehen →
 	# Preis [A]: wie die Mittagsglut im selben Besuch (1.050 bei 4.467 Ziegeln) rund 1.000.
 	"segen_haendler": {"name": "Feilscherglück", "kind": "SEGEN · 10 MIN.", "icon": "gong",
@@ -346,6 +353,7 @@ const SWAP_TRAIT := "goldglanz"      # Eigenschaft des getauschten Gold-Shabti (
 const SWAP_GOLD_WORK := 1.2          # [B vR 0:40:36–41:07] „arbeitet überall 20 % besser“ – bei uns an jedem Arbeitsplatz, beim Bauen und Schöpfen [A]
 const SHOES_WALK_MULT := 1.05        # [V] Schuhwerk „5 % schneller laufen“
 const LINEN_PER_CLICK := 2            # [V] Leinenhandschuhe
+const LEATHER_PER_CLICK := 3         # [V vPT 2:27:29] Lederhandschuhe (0.9.110)
 const GLOVES_PER_CLICK := 4          # [V] Vergoldete Handschuhe
 ## Konsole (0.9.9, Wunsch von Nick – im Original nicht vorhanden, eigene Hilfe gegen Fehler): Grenzen der Befehle
 const CONSOLE_MAX_COINS := 1000000    # höchstens so viele Münzen auf einmal (eigener Wert)
@@ -753,7 +761,7 @@ const TEAM_UPGRADES := {
 		"text": "Alle sammeln beim Training ×%s Erfahrung.", "vals": [1, 2, 5, 10, 20, 50]},   # [V vT 1:00:38 Maximum x50]
 	"sonnentrocknung": {"name": "Trockenkunde", "max": 5, "costs": [200, 800, 3000, 9000, 22500],   # [V vG 1:40:20 Stufe II 800 für 40 %; V vT 1:00:38 Stufe IV 9.000 für 80 %; III und V A]
 		"text": "Formen trocknen um %s %% schneller.", "vals": [0, 20, 40, 60, 80, 100]},
-	"shabti_zauber": {"name": "Belebungsformel", "max": 3, "costs": [600, 1800, 5000],
+	"shabti_zauber": {"name": "Belebungsformel", "max": 3, "costs": [600, 2500, 5000],   # [V 600; V 2.500 vPT 0:44:09; A 5.000]
 		"text": "Shabti: +%s %% Tempo und Traglast.", "vals": [0, 25, 50, 75]},
 	"geschmierte_rollen": {"name": "Talgachsen", "max": 3, "costs": [400, 1500, 3600],   # [V I 400, II 1.500 für 50 % (v5 1:13:43), III 75 % MAXIMUM (v5 2:36:12); Preis III A]
 		"text": "Förderbänder: +%s %% Tempo.", "vals": [0, 25, 50, 75]},
@@ -1026,7 +1034,9 @@ const WIEGE_BIN_COST := [500, 2000]                    # [V 500, V 2.000 v5 2:17
 const WIEGE_BOWL := [120, 250, 500]                    # Schale [V 120 → 250 → 500 v5 2:17:26]
 const WIEGE_BOWL_COST := [400, 1500]                   # [V 400, V 1.500 v5 2:17:26]
 const WIEGE_SEATS := [2, 3, 4]                         # [V „2 seats → 3 Plätze“, „up to 4“]
-const WIEGE_SEAT_COST := [3000, 6000]                  # [V 3.000, A]
+const APT_BASE_LEVEL := 8.0     # „Am besten in“: Schnitt 8 = 100 % [B vPT, 4 Profile ±3 %]
+const APT_MEAN_SHARE := 0.75    # Anteil des Gesamtschnitts, Rest Gewichtung je Tätigkeit [A]
+const WIEGE_SEAT_COST := [3000, 9000]                  # [V 3.000, V 9.000 vPT 1:04:09]
 # Goldener Ziegel in der Form [V v5 2:01:35 Meldung „×30 beim Setzen“; Häufigkeit A]
 const GOLDEN_MOLD_CHANCE := 0.005              # [B vR 0:02:27 Aussage im Video „Goldblock hat eine Chance von 0,5 %“, im Bild nicht zu sehen] 1 von 200 getrockneten Ziegeln
 const TIEGEL_MELT := 3.0                       # [V „Schmilzt bis zu 3.0 Goldplättchen pro Sekunde“]

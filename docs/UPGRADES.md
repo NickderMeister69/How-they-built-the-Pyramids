@@ -30,7 +30,7 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | Stufe | Preis | Wirkung |
 |---|---|---|
 | I | 600 | Shabti: +25 % Tempo und Traglast. |
-| II | 1.800 | Shabti: +50 % Tempo und Traglast. |
+| II | 2.500 | Shabti: +50 % Tempo und Traglast. |
 | III | 5.000 | Shabti: +75 % Tempo und Traglast. |
 
 ### Talgachsen
@@ -92,4 +92,4 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.105 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.110 (`tools\docs.ps1`). Nicht von Hand ändern.

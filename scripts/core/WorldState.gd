@@ -653,8 +653,11 @@ func team_lvl(id: String) -> int:
 func stack_cap(pname: String) -> int:
 	return Cfg.stack_capacity(int(ensure_player(pname).strength)) + int(round(blessing_value("koloss")))
 
+## Amphore je Stufe; Fassung wächst mit der Stärke (Cfg.CLAY_PER_STR).
 func bowl_level(pname: String) -> Array:
-	return Cfg.BOWL_LEVELS[pers_lvl(pname, "amphore")]
+	var l: Array = Cfg.BOWL_LEVELS[pers_lvl(pname, "amphore")].duplicate()
+	l[0] = int(round(float(l[0]) * (1.0 + Cfg.CLAY_PER_STR * int(ensure_player(pname).strength))))
+	return l
 
 func place_reach(pname: String) -> float:
 	var r := float(Cfg.PERSONAL_UPGRADES.lange_arme.vals[pers_lvl(pname, "lange_arme")]) + 1.5 * team_lvl("weite_reichweite")
@@ -664,7 +667,7 @@ func throw_speed() -> float:
 	return Cfg.THROW_SPEED + Cfg.THROW_PER_REACH_LVL * team_lvl("weite_reichweite")
 
 func bricks_per_click(pname: String) -> int:
-	var g := Cfg.GLOVES_PER_CLICK if gloves else (Cfg.LINEN_PER_CLICK if linen else 1)
+	var g := Cfg.GLOVES_PER_CLICK if gloves else (Cfg.LEATHER_PER_CLICK if leather else (Cfg.LINEN_PER_CLICK if linen else 1))
 	return maxi(1 + pers_lvl(pname, "zus_haende"), g)
 
 func fan_hand_mult(pname: String) -> float:
@@ -761,6 +764,7 @@ var _coin_frac := 0.0   # Münz-Bruchteile aus der Gunst der Sphinx (nur Server)
 var trader := {"here": false, "t": Cfg.TRADER_AWAY, "name": "", "offers": [], "active": -1, "got": {}, "visits": 0}
 var gloves := false          # Vergoldete Handschuhe (fürs Team)
 var linen := false           # Leinenhandschuhe (fürs Team, 2 Ziegel je Klick) – 0.9.17
+var leather := false         # Lederhandschuhe (fürs Team, 3 Ziegel je Klick) – 0.9.110
 var shoes := false           # Schuhwerk vom Händler (fürs Team, Laufen +5 %) – 0.9.17
 var pantry := {}             # Teeküchen-Zutaten vom Händler (id → true) – 0.9.17
 var boons := {}              # Segen vom Händler: Karten-ID → play_time, bis wann er wirkt – 0.9.17
@@ -829,7 +833,9 @@ func trader_card_useful(id: String) -> bool:
 		"goldhandschuhe":
 			return not gloves
 		"leinenhandschuhe":
-			return not gloves and not linen
+			return not gloves and not linen and not leather
+		"lederhandschuhe":
+			return not gloves and not leather
 		"schilflaeufer":
 			return not shoes
 		"sonnenobelisk":
@@ -878,7 +884,8 @@ func trader_offers(rng: RandomNumberGenerator) -> Array:
 	var out := []
 	for id in ids.slice(0, Cfg.TRADER_OFFERS):
 		var c: Dictionary = Cfg.TRADER_CARDS[id]
-		var f := 1.0 + rng.randf_range(-Cfg.TRADER_PRICE_VAR, Cfg.TRADER_PRICE_VAR)
+		var v := float(c.get("var", Cfg.TRADER_PRICE_VAR))
+		var f := 1.0 + rng.randf_range(-v, v)
 		var need := {}
 		var coins := float(c.coins) * f * trader_price_scale(int(c.z))
 		var mix: bool = (c.need as Dictionary).has("m1")
@@ -974,6 +981,8 @@ func trader_grant(id: String) -> bool:
 			gloves = true
 		"leinenhandschuhe":
 			linen = true
+		"lederhandschuhe":
+			leather = true
 		"schilflaeufer":
 			shoes = true
 		"ras_almanach":
@@ -1005,12 +1014,13 @@ func trader_grant(id: String) -> bool:
 
 ## Alles, was Händlerkarten dauerhaft oder auf Zeit freischalten – so geht es an die Gäste.
 func trader_perks() -> Dictionary:
-	return {"gloves": gloves, "linen": linen, "shoes": shoes, "pantry": pantry.duplicate(), "boons": boons.duplicate(),
+	return {"gloves": gloves, "linen": linen, "leather": leather, "shoes": shoes, "pantry": pantry.duplicate(), "boons": boons.duplicate(),
 		"blueprints": blueprints.duplicate(), "team": team.duplicate()}
 
 func set_trader_perks(d: Dictionary) -> void:
 	gloves = bool(d.get("gloves", false))
 	linen = bool(d.get("linen", false))
+	leather = bool(d.get("leather", false))
 	shoes = bool(d.get("shoes", false))
 	pantry = {}
 	for k in d.get("pantry", {}):
@@ -1571,6 +1581,7 @@ func to_dict() -> Dictionary:
 		"trader": trader.duplicate(true),
 		"gloves": gloves,
 		"linen": linen,
+		"leather": leather,
 		"shoes": shoes,
 		"pantry": pantry.duplicate(),
 		"boons": boons.duplicate(),
@@ -1729,6 +1740,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 		ws.team[k] = int(d.team[k])
 	ws.gloves = bool(d.get("gloves", false))
 	ws.linen = bool(d.get("linen", false))
+	ws.leather = bool(d.get("leather", false))
 	ws.shoes = bool(d.get("shoes", false))
 	for k in d.get("pantry", {}):
 		ws.pantry[str(k)] = true

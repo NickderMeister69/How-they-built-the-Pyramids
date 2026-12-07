@@ -76,7 +76,14 @@ func _initialize() -> void:
 	ws.ensure_player("Anna").upgrades = {"lange_arme": 1, "zus_haende": 1, "amphore": 2}
 	check(ws.place_reach("Anna") == 10.0 and ws.bricks_per_click("Anna") == 2, "Greifzange I: 10 m · Doppelgriff I: 2 Ziegel")
 	check(int(ws.bowl_level("Anna")[0]) == 8000, "Amphore Stufe 2: 8 kg")
+	# 0.9.107: Lehm wächst mit der Stärke [V Lv 6 + Amphore I = 5,7 kg]
+	ws.ensure_player("Anna").strength = 6
+	ws.ensure_player("Anna").upgrades.amphore = 1
+	check(int(ws.bowl_level("Anna")[0]) == 5700, "Stärke 6 mit Amphore I: 5,7 kg Lehm")
+	ws.ensure_player("Anna").strength = 0
+	ws.ensure_player("Anna").upgrades.amphore = 2
 	check(Cfg.xp_needed(1) == 122, "Stärke Lv 1 braucht 122 XP")
+	check(absi(Cfg.xp_needed(6) - 295) <= 3 and absi(Cfg.xp_needed(19) - 571) <= 3 and absi(Cfg.xp_needed(51) - 1022) <= 3, "Stärke-XP wie im Video: Lv 6 ≈ 295, Lv 19 ≈ 571, Lv 51 ≈ 1.022")
 	var leveled := ws.add_xp("Anna", "strength", 100)
 	check(leveled and int(ws.ensure_player("Anna").strength) == 1 and ws.stack_cap("Anna") == 4, "100 XP → Stärke Lv 1, 4 Ziegel pro Stapel")
 	ws.blessings["anubis"] = true
@@ -671,6 +678,7 @@ func _trader0917_tests() -> void:
 	# Handschuhe: Leinen 2, Gold 4; Leinen gibt es nach Gold nicht mehr
 	check(ws.bricks_per_click("Anna") == 1 and ws.trader_grant("leinenhandschuhe") and ws.bricks_per_click("Anna") == 2, "Handbinden: 2 Ziegel je Klick [V]")
 	check(not ws.trader_grant("leinenhandschuhe"), "Handbinden nur einmal")
+	check(ws.trader_grant("lederhandschuhe") and ws.bricks_per_click("Anna") == 3 and not ws.trader_card_useful("lederhandschuhe"), "Gerberhandschuhe: 3 Ziegel je Klick, nur einmal [V vPT]")
 	ws.trader_grant("goldhandschuhe")
 	check(ws.bricks_per_click("Anna") == 4 and not ws.trader_card_useful("leinenhandschuhe"), "Goldfäustlinge schlagen Handbinden (4 je Klick)")
 	# Schuhwerk +5 %
@@ -706,7 +714,7 @@ func _trader0917_tests() -> void:
 		"Mittagsglut: Fayenceofen 25 % schneller, Goldschmelze heißer [V]")
 	# Speichern und an Gäste
 	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
-	check(back.linen and back.shoes and back.pantry.has("gerste") and back.boon_on("segen_ra") and back.boon_on("segen_thoth"), "Händlerkäufe und Segen werden gespeichert")
+	check(back.linen and back.leather and back.shoes and back.pantry.has("gerste") and back.boon_on("segen_ra") and back.boon_on("segen_thoth"), "Händlerkäufe und Segen werden gespeichert")
 	var guest := WorldState.new()
 	guest.play_time = ws.play_time
 	guest.set_trader_perks(JSON.parse_string(JSON.stringify(ws.trader_perks())))
@@ -2729,6 +2737,14 @@ func _spec_tests() -> void:
 	check(is_equal_approx(MachineSim.shabti_factor(with.call("meisterpolierer")), MachineSim.shabti_factor(base) * 2.0), "Meisterpolierer poliert am Schleifrad doppelt so gut")
 	var ap := ShabtiSim.aptitudes(with.call("meistermaurer"))
 	check(ap[0][0] == "Bauen", "Profil „Am besten in“: Meistermaurer ganz oben bei Bauen")
+	# 0.9.106: Mittel der Eignungen wie die Video-Profile vPT (±6 %), kein Deckel bei 100
+	for p in [[[7, 8, 7, 7], [], 92.0], [[11, 12, 8, 9], [], 107.0], [[8, 11, 12, 12], [], 114.0], [[10, 12, 13, 20], [Cfg.SWAP_TRAIT], 150.0]]:
+		var d := base.duplicate(true)
+		d.str = p[0][0]; d.spd = p[0][1]; d.sta = p[0][2]; d.skl = p[0][3]; d.traits = p[1]
+		var sum := 0.0
+		for e in ShabtiSim.aptitudes(d):
+			sum += e[1]
+		check(absf(sum / 4.0 - p[2]) <= p[2] * 0.06, "Am besten in: Profil %s im Mittel %d (Video %d)" % [str(p[0]), int(sum / 4.0), int(p[2])])
 	# Laufbursche: schneller nur bei Schleppen/Bauen
 	var post := ws.add_object("arbeitsposten", Vector3(0, 0, -60), 0.0)
 	ws.objects[post].mode = "bauen"
