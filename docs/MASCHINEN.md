@@ -118,9 +118,8 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Polierstein
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Behälter | Wie viele Ziegel auf dem Stein und im fertigen Stapel Platz haben. | ×1 → ×2 → ×4 | 100 / 300 |
-| Schrubbzeit | Wie lange du an einem Ziegel reibst, bis er glänzt. | 0,35 s → 0,28 s | 150 |
-| Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 1 Platz → 2 Plätze | 250 |
+| Behälter | Wie viele Ziegel auf dem Stein und im fertigen Stapel Platz haben. | ×1 → ×2 → ×4 | 100 / 400 |
+| Schrubbzeit | Wie lange du an einem Ziegel reibst, bis er glänzt. | 0,35 s → 0,28 s → 0,2 s | 150 / 600 |
 
 ## Arbeitsposten
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -165,6 +164,11 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Trainingsgewinn | Wie viel Erfahrung jede Runde bringt – für Spieler und Shabti. | ×1 → ×1,25 → ×1,5 → ×2 | 100 / 400 / 1.200 |
 | Bahnen | Wie viele Shabti zugleich darauf laufen, einer hinter dem anderen. | 1 Platz → 2 Plätze | 600 |
 
+## Tretrad
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Läufer | Shabti laufen nebeneinander in der Trommel. Der schnellste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4). | 2 Plätze → 3 Plätze | 1.500 |
+
 ## Ziegelkiste
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
@@ -176,4 +180,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.115 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.119 (`tools\docs.ps1`). Nicht von Hand ändern.

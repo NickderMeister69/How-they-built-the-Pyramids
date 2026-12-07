@@ -240,7 +240,6 @@ const UPGRADES := {
 	"polierstein": {
 		"bin": {"name": "Behälter", "text": "Wie viele Ziegel auf dem Stein und im fertigen Stapel Platz haben.", "levels": Cfg.POLIERSTEIN_BIN, "costs": Cfg.POLIERSTEIN_BIN_COST, "fmt": "x"},
 		"zeit": {"name": "Schrubbzeit", "text": "Wie lange du an einem Ziegel reibst, bis er glänzt.", "levels": Cfg.POLIERSTEIN_SCRUB, "costs": Cfg.POLIERSTEIN_SCRUB_COST, "fmt": "s"},
-		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.POLIERSTEIN_SEATS, "costs": Cfg.POLIERSTEIN_SEAT_COST, "fmt": "seats"},
 	},
 	# 0.9.52 [V vG 0:41:01 „LEVEL 1/6“] – Texte eigen
 	"arbeitsposten": {
@@ -275,6 +274,10 @@ const UPGRADES := {
 	"laufband": {
 		"xp": {"name": "Trainingsgewinn", "text": "Wie viel Erfahrung jede Runde bringt – für Spieler und Shabti.", "levels": Cfg.GYM_XP, "costs": Cfg.GYM_XP_COST, "fmt": "mult"},
 		"crew": {"name": "Bahnen", "text": "Wie viele Shabti zugleich darauf laufen, einer hinter dem anderen.", "levels": Cfg.TREAD_LANES, "costs": Cfg.TREAD_LANES_COST, "fmt": "seats"},
+	},
+	# 0.9.119 [V vHA 0:34:17 „LEVEL 1/2“] – Text eigen
+	"tretrad": {
+		"crew": {"name": "Läufer", "text": "Shabti laufen nebeneinander in der Trommel. Der schnellste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4).", "levels": Cfg.TRETRAD_RUNNERS, "costs": Cfg.TRETRAD_RUNNERS_COST, "fmt": "seats"},
 	},
 	# 0.9.94 [V vG 0:54:49 „LEVEL 1/6“] – Texte eigen
 	"crate": {

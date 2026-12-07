@@ -93,9 +93,11 @@ func _initialize() -> void:
 	ws.objects[ps].mud = 3
 	check(not ws.add_polish(ps, 0.6) and ws.add_polish(ps, 0.5) and int(ws.objects[ps].mud) == 2 and int(ws.objects[ps].pol) == 1, "Polierstein: Lehmziegel wird zu poliertem Ziegel")
 	# 0.9.39: Behälter 20 / 40, Upgrades Behälter ×2 (100) und Schrubbzeit 0,35 → 0,28 s (150), 2 Plätze [V]
-	check(WorldState.polish_caps(ws.objects[ps]) == [20, 40] and MachineSim.slots(ws.objects[ps]) == 1, "Polierstein fasst 20 Lehm → 40 poliert, anfangs 1 Shabti-Platz [V]")
+	check(WorldState.polish_caps(ws.objects[ps]) == [20, 40] and MachineSim.slots(ws.objects[ps]) == 2, "Polierstein fasst 20 Lehm → 40 poliert, fest 2 Shabti-Plätze [V vSE]")
 	check(MachineSim.upgrade_cost("polierstein", "bin", 0) == 100 and MachineSim.upgrade_cost("polierstein", "zeit", 0) == 150 and MachineSim.max_level("polierstein") == 5 \
-		and MachineSim.upgrade_levels("polierstein", "crew") == [1, 2], "Polierstein-Upgrades 100 / 150, Mannschaft 1 → 2, LEVEL x/5 [V]")
+		and MachineSim.upgrade_cost("polierstein", "bin", 1) == 400 and MachineSim.upgrade_cost("polierstein", "zeit", 1) == 600 \
+		and not MachineSim.UPGRADES.polierstein.has("crew"), "Polierstein-Upgrades 100/400 und 150/600, kein Mannschafts-Upgrade, LEVEL x/5 [V vSE]")
+	check(Cfg.TEAM_UPGRADES.bronzehanteln.costs[3] == 6000 and Cfg.TEAM_UPGRADES.bronzehanteln.vals[4] == 25, "Kupfergewichte IV: 6.000 für ×25 [V vSE]")
 	ws.objects[ps].up = {"bin": 1, "zeit": 1}
 	check(WorldState.polish_caps(ws.objects[ps]) == [40, 80] and is_equal_approx(float(MachineSim.level_value(ws.objects[ps], "zeit")), 0.28), "Polierstein Stufe 2: 40 / 80, 0,28 s")
 	ws.objects[ps].up = {"bin": 0, "zeit": 0}
@@ -2140,15 +2142,11 @@ func _shabti_tests() -> void:
 	var to1 := (po.pos as Vector3) - psp1
 	check(absf((psp0 - (po.pos as Vector3)).x) > 0.8 and absf((psp1 - (po.pos as Vector3)).x) > 0.8 and (psp0 - (po.pos as Vector3)).x * (psp1 - (po.pos as Vector3)).x < 0.0 \
 		and absf(angle_difference(atan2(to0.x, to0.z), atan2(to1.x, to1.z))) > 3.1, "Beide Sitze außerhalb des Tisches an gegenüberliegenden Enden, Blick jeweils zum Stein")
-	# Mannschaft: anfangs 1 Platz, mit Upgrade 2 – nie zwei Shabti auf demselben Platz
+	# Mannschaft: fest 2 Plätze (0.9.116 [V vSE]) – nie zwei Shabti auf demselben Platz
 	ws3.offers = [{"name": "Tepi", "tier": 0, "str": 2, "spd": 2, "sta": 2, "skl": 2, "traits": [], "price": 120}]
 	var s5 := ShabtiSim.buy(ws3, 0, (po.pos as Vector3) + Vector3(0, 0, 3))
 	ws3.shabti[s5].job = pol
-	for i in 50:
-		ShabtiSim.tick(ws3, 0.1)
-	check(str(ws3.shabti[s5].status) == "Kein Platz mehr am Polierstein" and not ws3.shabti[s5].has("face"), "Ohne Upgrade nur 1 Platz: zweiter Shabti wartet")
-	po.up.crew = 1
-	for i in 100:
+	for i in 150:
 		ShabtiSim.tick(ws3, 0.1)
 	var p4: Vector3 = ws3.shabti[s4].pos
 	var p5: Vector3 = ws3.shabti[s5].pos
@@ -3112,6 +3110,43 @@ func _fun_tests() -> void:
 	check(Cfg.plan_price("sphinx", 0) == 3000 and Cfg.plan_price("koloss", 0) == 6000 and Cfg.plan_price("palmenschleuder", 1) == 144, "Sphinx 3.000, Koloss 6.000, Palmenwippe 120 → 144 [V/B]")
 	check(Cfg.TEAM_UPGRADES.sonnentrocknung.costs[3] == 9000 and Cfg.TEAM_UPGRADES.weite_reichweite.costs[1] == 1200 and Cfg.TEAM_UPGRADES.bronzehanteln.vals[-1] == 50, "Ziegelbasar: Trockenkunde IV 9.000, Wurfarm II 1.200, Gewichte bis ×50 [V]")
 	check(Cfg.PERSONAL_UPGRADES.lange_arme.vals[-1] == 30 and Cfg.PERSONAL_UPGRADES.zus_haende.costs[3] == 45000, "Greifzange bis 30 m, Doppelgriff IV 45.000 [V]")
+	var wn := WorldState.new()
+	var d0 := wn.dry_mult()
+	check(wn.trader_grant("segen_nil") and is_equal_approx(wn.dry_mult(), d0 * 1.25), "Flutsegen: Formen trocknen 25 % schneller [V vHK]")
+	check(Cfg.PERSONAL_UPGRADES.lange_arme.costs[3] == 20000 and Cfg.PERSONAL_UPGRADES.zus_haende.costs[2] == 12000, "Greifzange IV 20.000, Doppelgriff III 12.000 [V vHA 0:43:19]")
+	var mw := WorldState.new()
+	check(mw.milestone_bonus(25) == 40 and mw.milestone_bonus(1000) == 320 and mw.milestone_bonus(2500) == 0 and mw.milestone_bonus(4000) == 300
+		and mw.milestone_bonus(11000) == 600 and mw.milestone_bonus(11500) == 0 and mw.milestone_bonus(12000) == 1200 and mw.milestone_bonus(20000) == 1800
+		and mw.milestone_bonus(26) == 0, "Meilensteine 0,8 × b: 25 → 40, 1.000 → 320, 4.000 → 300, 11.000 → 600, 12.000 → 1.200, 20.000 → 1.800; 2.500/11.500 nichts [V vHK, vSE]")
+	for i in 24:
+		mw.apply_place(i, Cfg.MAT_PLAIN)
+	var mc := mw.coins
+	mw.apply_place(24, Cfg.MAT_PLAIN)
+	var got := mw.coins - mc
+	mw.chisel(24)
+	mw.holes.clear()
+	var mc2 := mw.coins
+	mw.apply_place(24, Cfg.MAT_PLAIN)
+	check(got == 1 + 40 and mw.pending_ms.size() == 1 and mw.coins - mc2 == 1 and WorldState.from_dict(mw.to_dict()).ms_paid == 25,
+		"25. Ziegel: +40 Prämie einmal, nicht nach Meißeln und Nachfüllen; gespeichert (%d)" % got)
+	var tw := WorldState.new()
+	var tr := tw.add_object("tretrad", Vector3(30, 0, -80), 0.0)
+	tw.coins = 100000
+	var runners := []
+	for i in 3:
+		ShabtiSim.refresh_offers(tw)
+		var s := ShabtiSim.buy(tw, 0, tw.objects[tr].pos)
+		tw.shabti[s].traits = []
+		tw.shabti[s].spd = 0
+		tw.shabti[s].job = tr
+		tw.shabti[s].pos = tw.objects[tr].pos
+		runners.append(s)
+	var r2 := float(PowerSim.source_output(tw, tr)[0])
+	tw.objects[tr].up.crew = 1
+	var r3 := float(PowerSim.source_output(tw, tr)[0])
+	check(MachineSim.slots(tw.objects[tr]) == 3 and MachineSim.upgrade_def("tretrad", "crew").costs[0] == 1500
+		and is_equal_approx(r2, 6.0 * 1.6) and is_equal_approx(r3, 6.0 * 2.0),
+		"Tretrad: 2 Läufer (6 × 1,6), Upgrade 1.500 auf 3 (6 × 2,0) [V vHA 0:34:17] (%s/%s)" % [r2, r3])
 	var kws := WorldState.new()
 	var kk := kws.add_object("karren", Vector3(0, 0, 0), 0.0, false)
 	check(Cfg.plan_price("karren", 0) == 60 and Cfg.plan_price("karren", 2) == 101 and kws.trolley_cap(kws.objects[kk]) == 30, "Ziegelwagen: 60, 101 bei Besitz 2, schiebt 30 Ziegel [V]")

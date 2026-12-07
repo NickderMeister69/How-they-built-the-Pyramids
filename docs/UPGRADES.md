@@ -14,7 +14,7 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | I | 60 | Alle sammeln beim Training ×2 Erfahrung. |
 | II | 500 | Alle sammeln beim Training ×5 Erfahrung. |
 | III | 1.500 | Alle sammeln beim Training ×10 Erfahrung. |
-| IV | 4.000 | Alle sammeln beim Training ×20 Erfahrung. |
+| IV | 6.000 | Alle sammeln beim Training ×25 Erfahrung. |
 | V | 10.000 | Alle sammeln beim Training ×50 Erfahrung. |
 
 ### Trockenkunde
@@ -80,7 +80,7 @@ Ohne Upgrade: Setzweite für Ziegel: 6 m.
 | I | 25 | Setzweite für Ziegel: 10 m. |
 | II | 100 | Setzweite für Ziegel: 15 m. |
 | III | 450 | Setzweite für Ziegel: 22 m. |
-| IV | 3.000 | Setzweite für Ziegel: 30 m. |
+| IV | 20.000 | Setzweite für Ziegel: 30 m. |
 
 ### Doppelgriff
 Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
@@ -89,7 +89,7 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 |---|---|---|
 | I | 300 | 2 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | II | 2.500 | 3 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
-| III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
+| III | 12.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.115 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.119 (`tools\docs.ps1`). Nicht von Hand ändern.

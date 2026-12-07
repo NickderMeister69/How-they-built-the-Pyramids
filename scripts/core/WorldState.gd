@@ -727,6 +727,8 @@ func xp_mult() -> int:
 func dry_mult() -> float:
 	var m := 1.0 + float(Cfg.TEAM_UPGRADES.sonnentrocknung.vals[team_lvl("sonnentrocknung")]) / 100.0
 	m *= 1.0 + blessing_value("obelisk") / 100.0
+	if boon_on("segen_nil"):
+		m *= 1.25   # Flutsegen [V vHK 3:23:42]
 	return m
 
 # --- Monumente und Segen ------------------------------------------------------
@@ -1084,6 +1086,12 @@ func apply_place(id: int, mat: int, by := "") -> int:
 		var bonus := layer_bonus(l)
 		coins += bonus
 		pending_layers.append([l, bonus])
+	if placed_count > ms_paid:
+		ms_paid = placed_count
+		var mb := milestone_bonus(placed_count)
+		if mb > 0:
+			coins += mb
+			pending_ms.append([placed_count, mb])
 	if holes.has(id):   # „Ein wieder gefülltes Loch bringt keine Münzen“ [V vR 0:43:32]
 		holes.erase(id)
 		return 0
@@ -1179,6 +1187,8 @@ var crowned := {}         # leer bis zur Krönung: {name, by, date, time, cap, p
 var holes := {}           # ausgemeißelte Zellen -> true: wieder gefüllt bringen sie keine Münzen [V vR 0:43:32] (0.9.86)
 var layers_paid := {}     # Schichten, deren Fertig-Bonus schon gezahlt ist (kein zweiter Bonus nach Meißeln) (0.9.86)
 var pending_layers := []  # Server: frisch fertige Schichten [schicht, bonus] → Banner
+var ms_paid := 0          # höchste Ziegelzahl, deren Meilenstein-Prämie gezahlt ist (Meißeln + Nachfüllen zahlt nicht doppelt)
+var pending_ms := []      # Server: erreichte Meilensteine [N, prämie] → Meldung
 
 ## Lager abbauen [V v2 74:30]: nach der Krönung beamt das Mutterschiff alles hoch, was im Lager steht.
 func packup_active() -> bool:
@@ -1257,6 +1267,23 @@ func chisel(id: int) -> bool:
 ## Bonus für eine fertige Schicht [V]: 80 % ihres Ziegelwerts.
 func layer_bonus(l: int) -> int:
 	return int(round(Cfg.LAYER_BONUS_SHARE * layout.layer_size(l) * Cfg.layer_value(l, layout.layers)))
+
+## Meilenstein-Prämie, wenn der n-te Ziegel liegt (0 = kein Meilenstein) [V vHK, vSE].
+func milestone_bonus(n: int) -> int:
+	var b := 0
+	for m in Cfg.MILESTONES:
+		if int(m[0]) == n:
+			b = int(m[1])
+	if n >= Cfg.MILESTONE_MID_FROM and n <= Cfg.MILESTONE_MID_TO and n % 500 == 0:
+		b = Cfg.MILESTONE_MID_B
+	if n >= Cfg.MILESTONE_HI_FROM and n < layout.total and n % 1000 == 0:
+		var acc := 0
+		var l := 0
+		while acc + layout.layer_size(l) < n:   # Schicht, in der der n-te Ziegel liegt
+			acc += layout.layer_size(l)
+			l += 1
+		b = Cfg.MILESTONE_HI_B * Cfg.layer_value(l, layout.layers)
+	return int(round(Cfg.LAYER_BONUS_SHARE * b))
 
 func capstone_id() -> int:
 	return layout.cell_id(layout.layers - 1, 0, 0)
@@ -1639,6 +1666,7 @@ func to_dict() -> Dictionary:
 		"crowned": crowned.duplicate(true),
 		"holes": holes.keys(),
 		"layers_paid": layers_paid.keys(),
+		"ms_paid": ms_paid,
 		"belts": _belts_out(),
 		"shafts": _shafts_out(),
 	}
@@ -1834,6 +1862,7 @@ static func from_dict(d: Dictionary) -> WorldState:
 		for l in ws.layout.layers:
 			if ws.layer_complete(l):
 				ws.layers_paid[l] = true
+	ws.ms_paid = int(d.get("ms_paid", ws.placed_count))   # ältere Stände: keine Prämien rückwirkend
 	# Bis 0.8.6 ließ sich die Spitze frei setzen: ohne Krönung wieder herausnehmen, damit man krönen kann
 	var cap := ws.capstone_id()
 	if ws.crowned.is_empty() and int(ws.placed[cap]) != 0:

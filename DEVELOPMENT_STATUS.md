@@ -1,6 +1,29 @@
 # Entwicklungsstand
 
-**Version 0.9.115 · 07.12.2026 · Voller Testlauf 0.9.111–0.9.115**
+**Version 0.9.119 · 07.12.2026 · voll getestet: Logik 1090/1090, Netzwerk 229/229, 8 Spieler ok (Laptop)**
+
+## Neu in 0.9.119 (voll getestet: Logik 1090/1090, Netzwerk 229/229, 8 Spieler ok)
+- Fehlerbehebung: `WorldObjectView.apply` las das in 0.9.116 entfernte Mannschafts-Upgrade des Polierstein weiter und warf 59 SCRIPT ERRORs (Index −1) im Netzwerktest; jetzt feste Plätze aus `ShabtiSim.job_slots`, wenn das Upgrade fehlt. Danach 0 SCRIPT ERRORs.
+- Hinweis: Der Netzwerktest ist zeitempfindlich (`TEST_BELT` wartet 1 s auf 1.300 Ziegel-Ereignisse): bei hoher CPU-Last (z. B. ffmpeg parallel) schlugen 5 Band-Checks fehl, allein läuft er grün.
+- Tretrad-Upgrade „Läufer“: 2 → 3 Shabti nebeneinander für 1.500 [V vHA 0:34:17, „LEVEL 1/2“, Text: jeder weitere Läufer bringt etwas weniger]. Drehzahl = schnellster Läufer voll + 0,6 + 0,4 der nächsten (Gewichte wie Polierrad [A]); ein laufender Spieler zählt wie bisher, der höhere Wert gilt. Shabti stehen nebeneinander auf der Achse (−0,7 / 0 / +0,7 m). NET_PROTOCOL 129.
+- Kein Screenshot der drei Läufer gemacht (nur Positionsänderung in der Logik).
+
+## Neu in 0.9.118 (Logik getestet 1089/1089; Netzwerk bei 0.9.120)
+- Meilenstein-Prämien: beim N-ten gesetzten Ziegel zahlt das Team 0,8 × b(N) Münzen (Teamfaktor fest 0,8 wie beim Schichtbonus) [V vHK, vSE]. b: 25/50 → 50, 100 → 100, 250 → 150, 350 → 200, 500/800 → 300, 1.000 → 400, 1.250–2.000 → 500, 2.300 → 600, 3.000 → 525, 3.500–10.000 alle 500 → 375, ab 11.000 alle 1.000 → 750 × Ziegelwert der Schicht des N-ten Ziegels (passt auf 11.000 → 750, 12.000–16.000 → 1.500, 20.000/21.000 → 2.250); 2.500 und 11.500 ohne Prämie [V]. Zwischenschritte 7.000–9.500, 17.000–19.000, ab 22.000 [A]. Meldung im Ereignis-Feed.
+- Nur einmal je Meilenstein (`ms_paid`, gespeichert; Meißeln + Nachfüllen zahlt nicht erneut). Alte Spielstände bekommen keine Prämien rückwirkend. NET_PROTOCOL 128.
+- Offen: Teamfaktor (0,8 / 1,281 / 1,369) weiter unklar; Tretrad 2–3 Läufer.
+
+## Neu in 0.9.117 (Logik getestet 1087/1087; Netzwerk bei 0.9.120)
+- Greifzange (`lange_arme`) Stufe IV: 20.000 statt 3.000 [V vHA 0:43:19]; Doppelgriff (`zus_haende`) Stufe III: 12.000 statt 4.000 [V vHA 0:43:19].
+- Neue Händlerkarte „Flutsegen“ (`segen_nil`): Segen 10 Min., alle Formen trocknen 25 % schneller, 300 Münzen + 55 kg Ton bei ca. 11.600 Ziegeln [V vHK 3:23:42; Name eigen]; `docs/KONSOLE.md` ergänzt. NET_PROTOCOL 127.
+- Bestätigt ohne Änderung: Wurfarm II Fangwinkel ±120° [V vHA 0:43:19]; Schnitzkurve `CARVE_CURVE` [V vHA 0:19:26–0:19:54]; Spieler-Lehm 3 × (1 + 0,15·Stärke) [V vHA 0:42:56]; Shabti-Preise Grundpreis × 1,18^n [V vHA 0:09:00]; Sonnenkalender 300 + 370, Zwiebel 1.600, Belebungsrolle 400 + 160 [V vHK].
+- Offen, nicht eingebaut: (1) Teamfaktor T für Schichtbonus und Meilensteine: 0,80 (vHA), 1,281 (vSE), 1,369 (vHK), Ursache unklar (Spielerzahl? [A]); wir nutzen fest 0,8. (2) Meilenstein-Prämien = T × b(N): b 50→50, 100→100, 250→150, 350→200, 500–800→300, 1.000→400, 1.250–2.000→500, 2.300→600, 3.000→525, 3.500–10.000→375, 11.000→750, 12.000–16.000→1.500, 20.000/21.000→2.250 (ab 11.000 × Ziegelwert der Schicht); keine Prämie bei 2.500 und 11.500 [V vHK, vSE]; Stufenliste unvollständig. (3) Tretrad-Mannschaft 2 → 3 Läufer für 1.500 [V vHA 0:34:17]: bei uns 1 Läufer, braucht Umbau. (4) Ziegenmilch 1.850 bei ca. 11.600 [V vHK] gegen Cfg 3.600 bei 22.018: Preisformel unklar.
+
+## Neu in 0.9.116 (Logik getestet 1085/1085; Netzwerk bei 0.9.120)
+- Kupfergewichte Stufe IV: 6.000 Münzen für ×25 [V vSE 2:15:06] (vorher [A] 4.000 / ×20).
+- Polierstein: Behälter ×2 → ×4 für 400, Reibzeit 0,28 → 0,2 s für 600 [V vSE 1:26:35]; Mannschafts-Upgrade entfällt (Fenster zeigt nur 2 Karten, fest 2 Plätze).
+- Laufband Trainings-XP ×1,25 → ×1,5 für 400 [V vSE 1:32:32].
+- Offen: Meilenstein-Prämien (Regel klären), Schichtbonus-Widerspruch prüfen (vSE 1,281 × Ziegel gegen LAYER_BONUS_SHARE 0,8), Streams Nr. 10 (LCyq4p38_-w) und 11 (UYNIo11qxqQ) aus `build/video_frames/web/BERICHT_0998.md`.
 
 ## Neu in 0.9.115 (voll getestet: Logik 1085/1085, Netzwerk 229/229, 8 Spieler ok)
 - Testversion: Netzwerktest handelt jetzt die „Gunst des Schreibers“ (Segen ohne Waren) statt des Sonnenkalenders; die Binsensohlen bleiben für die spätere Konsolen-Prüfung frei. NET_PROTOCOL 125. Kein EXE-Build (Nick: „erst später“).

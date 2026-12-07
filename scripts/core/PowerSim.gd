@@ -113,8 +113,16 @@ static func source_output(ws: WorldState, oid: int) -> Array:
 			var rpm := 0.0
 			if float(o.get("crank_until", 0.0)) > ws.play_time:
 				rpm = float(o.get("run_rpm", 6.0))
+			# Mehrere Läufer nebeneinander: schnellster voll, jeder weitere weniger [V vHA 0:34:17; Gewichte A]
+			var rs := []
 			for sh in _shabti_at(ws, oid):
-				rpm = maxf(rpm, shabti_rpm(sh))
+				rs.append(shabti_rpm(sh))
+			rs.sort()
+			rs.reverse()
+			var crew_rpm := 0.0
+			for i in mini(rs.size(), mini(MachineSim.seats(o), Cfg.POLIERRAD_SEAT_WEIGHT.size())):
+				crew_rpm += float(rs[i]) * float(Cfg.POLIERRAD_SEAT_WEIGHT[i])
+			rpm = maxf(rpm, crew_rpm)
 			return [rpm, rpm * float(Cfg.POWER_SOURCES.tretrad.cap_per_rpm)]
 		"wasserrad":
 			# Pfleger: je +20 % [V], Leichtfuß 15 % mehr [V]

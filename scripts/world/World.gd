@@ -3175,6 +3175,10 @@ func _tick_summit(delta: float) -> void:
 		var top := state.layer_top(int(e[0]))
 		ev_coins.rpc(state.coins)
 		ev_layer_done.rpc(int(e[0]), int(e[1]), str(top[0]), int(top[1]))
+	while not state.pending_ms.is_empty():
+		var m: Array = state.pending_ms.pop_front()
+		ev_coins.rpc(state.coins)
+		ev_feed.rpc("%d Ziegel verbaut – das Team erhält %d Münzen!" % [int(m[0]), int(m[1])])
 	if state.packup_active():
 		_ship_t += delta
 		if _ship_t >= Cfg.SHIP_BEAM_INTERVAL:

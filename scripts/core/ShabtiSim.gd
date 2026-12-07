@@ -453,7 +453,8 @@ static func job_slots(type: String) -> int:
 	match type:
 		"arbeitsposten": return Cfg.SHABTI_POST_SLOTS   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"polierstein": return 2   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
-		"schreiberbank", "hantelbank", "laufband", "handkurbel", "tretrad": return 1
+		"schreiberbank", "hantelbank", "laufband", "handkurbel": return 1
+		"tretrad": return 3   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"polierrad", "goldtiegel", "wiegesieb", "ziegeltribok": return 4   # Höchstzahl; die tatsächlichen Plätze: MachineSim.slots
 		"glasurofen": return 3
 		"wasserrad": return 2
@@ -875,13 +876,24 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				sh.status = "Wartet an der Sänfte"
 			else:
 				sh.status = "Läuft zur Sänfte"
-		"handkurbel", "tretrad", "wasserrad":
+		"tretrad":
+			var lane := _crew_index(ws, sid, job)
+			if lane >= MachineSim.slots(o):
+				sh.status = "Kein Platz mehr im Tretrad"
+				return
+			var at: Vector3 = (o.pos as Vector3) + Vector3([0.0, -0.7, 0.7][mini(lane, 2)], 0.0, 0.0).rotated(Vector3.UP, float(o.rot))   # nebeneinander auf der Achse
+			if not _move(ws, sh, at, dt):
+				sh.status = "Läuft zum Tretrad"
+				return
+			sh.pos = at
+			sh.status = "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.shabti_rpm(sh))
+			sh.act = "push"
+		"handkurbel", "wasserrad":
 			if not _move(ws, sh, o.pos, dt):
 				sh.status = "Läuft zum %s" % Cfg.PLANS[o.type].name
 				return
-			sh.status = {"handkurbel": "Kurbelt", "tretrad": "Läuft im Tretrad (%s U/min)" % PowerSim._n(PowerSim.shabti_rpm(sh)),
-				"wasserrad": "Pflegt das Strömungsrad"}[o.type]
-			sh.act = {"handkurbel": "bow", "tretrad": "push", "wasserrad": ""}[o.type]
+			sh.status = {"handkurbel": "Kurbelt", "wasserrad": "Pflegt das Strömungsrad"}[o.type]
+			sh.act = {"handkurbel": "bow", "wasserrad": ""}[o.type]
 		"hantelbank", "laufband":
 			var lane := _crew_index(ws, sid, job)
 			if lane >= MachineSim.slots(o):

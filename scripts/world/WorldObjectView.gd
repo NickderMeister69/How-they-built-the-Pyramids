@@ -1430,7 +1430,10 @@ func apply(d: Dictionary) -> void:
 	position = d.pos
 	rotation.y = float(d.rot)
 	if not _mats.is_empty() and MachineSim.UPGRADES.has(type):
-		var n := int(MachineSim.level_value_of(type, data, "crew"))
+		# Ohne Mannschafts-Upgrade (z. B. Polierstein seit 0.9.116) zählen die festen Plätze
+		var n: int = ShabtiSim.job_slots(type)
+		if not MachineSim.upgrade_levels(type, "crew").is_empty():
+			n = int(MachineSim.level_value_of(type, data, "crew"))
 		for i in _mats.size():
 			_mats[i].visible = i < n
 	match type:

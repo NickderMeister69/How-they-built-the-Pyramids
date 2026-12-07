@@ -658,3 +658,17 @@ Vier kurze YouTube-Videos (Yqz8w8OUtvs, lli9-Mmzta8, Bq3jRw1-aTk, FpJR4V3I4h8), 
 - Handbinden: zusätzlich Sonnenhitze −40 % [V 5:06:29]. Palmwedel Stufe I 15 / ×2,5 [V]; Stufe II 3.000 / ×3,5 [A, vPT 0:44:09].
 - Bestätigt: Bazarpreise (Amphore, Kupfergewichte, Trockenkunde II, Belebungsformel I, Talgachsen, Wurfarm I/II, Lange Arme II, Zusatzhände I/II), Händlerpreise Gerste/Thoth/Goldwandlung, Schlammrad-Fenster Level 1/11.
 - Offen: Wurfarm-Fangwinkel ±95° (I) / ±120° (II), Setzweite +3 m (II); Palmwedel II „4,5 m, 8 Formen“; Sonnenkalender 300 + 370 Lehmziegel bei 8.015; Zutat Zwiebel+Rettich 1.600; „Schaft-Lifter“ (Antrieb-Bauplanseite 5:02:48).
+
+## Nachtrag 0.9.117 (Streams vHA = LCyq4p38_-w, 53 min persisch, und vHK = UYNIo11qxqQ, Hiura Kuro, neue Partie 4–5 Spieler; Auswertung build/video_frames/lang/BERICHT_HIURA.md)
+- Übernommen: Greifzange Stufe IV 20.000 [V vHA 0:43:19]; Doppelgriff Stufe III 12.000 [V vHA 0:43:19]; Händlerkarte „Flutsegen“ (Segen 10 Min., Formen trocknen 25 % schneller, 300 Münzen + 55 kg Ton bei ca. 11.600 Ziegeln) [V vHK 3:23:42], Name eigen.
+- Bestätigt: Wurfarm II Fangwinkel ±120° [V vHA 0:43:19]; Schnitzkurve passt [V vHA 0:19:26–0:19:54]; Spieler-Lehm 3 × (1 + 0,15·Stärke) [V vHA 0:42:56]; Shabti-Preise Grundpreis × 1,18^n [V vHA 0:09:00]; Sonnenkalender 300 + 370, Zwiebel 1.600, Belebungsrolle 400 + 160 [V vHK].
+- Offen: Teamfaktor T (Schichtbonus/Meilensteine) = 0,80 (vHA), 1,281 (vSE), 1,369 (vHK), Ursache unklar (Spielerzahl? [A]). Meilenstein-Prämien = T × b(N), b: 50→50, 100→100, 250→150, 350→200, 500–800→300, 1.000→400, 1.250–2.000→500, 2.300→600, 3.000→525, 3.500–10.000→375, 11.000→750, 12.000–16.000→1.500, 20.000/21.000→2.250 (ab 11.000 × Ziegelwert der Schicht); keine Prämie bei 2.500 und 11.500 [V vHK, vSE]. Tretrad-Mannschaft 2 → 3 Läufer für 1.500 [V vHA 0:34:17]. Ziegenmilch 1.850 bei ca. 11.600 [V vHK] gegen Cfg 3.600 bei 22.018.
+
+## Nachtrag 0.9.116 (Streams vTI = LXg5AkYU3EQ und vSE = fFhYectuOH0, Auswertung build/video_frames/lang/BERICHT_TIER.md und BERICHT_SETO.md)
+- vTI ist dieselbe Live-Sitzung wie vKL (Versatz ca. 2:00:39): keine neuen Händler oder Preise. Bestätigt: Glasurofen Glasurzeit Stufe II 7.000, Durchgang 1.500, Crew 4.000 [V vTI 2:40:33].
+- Kupfergewichte Stufe IV: 6.000 Münzen für ×25 [V vSE 2:15:06] (vorher [A] 4.000 / ×20) – übernommen.
+- Polierstein Level 3/5: Behälter ×2 → ×4 für 400, Reibzeit 0,28 → 0,2 s für 600 [V vSE 1:26:35]. Das Fenster zeigt nur 2 Karten und „Crew 1/2“: kein Mannschafts-Upgrade, fest 2 Plätze – übernommen.
+- Laufband Trainings-XP ×1,25 → ×1,5 für 400 [V vSE 1:32:32] – bestätigt.
+- Shabti-Marktpreise passen zu Grundpreis 350/525/875 × 1,18 je gehaltenem Shabti [V vSE 1:29:15, 1:37:01, 1:23:02, 2:10:02].
+- Offen, NICHT eingebaut: Münzprämien bei Ziegel-Meilensteinen (25 → +64, 50 → +64, 100 → +128, 250 → +192, 500 → +384, 800 → +384, 1.000 → +512, 1.250 → +640, 1.500/1.750/2.000 → +640, 2.300 → +768, 3.000 → +672, 4.000–6.500 je +480; Regel unbekannt) [V vSE 0:17:57–2:15:04].
+- Offen: Schichtbonus vSE 1,281 × Ziegel (Schicht 1: +3.332 bei 2.601; Schicht 2: +3.076 bei 2.401) gegen unser LAYER_BONUS_SHARE 0,8 × Ziegelwert [B, Widerspruch zu v2, zu prüfen].

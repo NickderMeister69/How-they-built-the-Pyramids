@@ -1,4 +1,26 @@
-# Übergabe (Stand 07.12.2026 – 0.9.115; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.119; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.119, nach /clear)
+- Nick wechselt kurz an den Laptop und committet/pusht selbst. Auf diesem PC liefen noch: voller Test (test, nettest, nettest8) für 0.9.119 und Auswertung Streams Nr. 12 (M9KOlY7FN80) / Nr. 14 (lgNkG_Y2yrs) → `build/video_frames/s12|s14/BERICHT.md` (nicht im Git). Ergebnis des vollen Tests war beim Sichern noch offen.
+- DEVELOPMENT_STATUS-Kopf auf 0.9.119 korrigiert.
+- **Nächste Schritte:** Testergebnis prüfen; Commit 0.9.116–0.9.119 (Nick); Screenshot Tretrad mit 3 Shabti; Funde aus s12/s14 einbauen (Teamfaktor, Meilenstein-Zwischenschritte, Ziegenmilch-Preis, Wertungstafel).
+
+## Stand (07.12.2026 – 0.9.119)
+- 0.9.119: Tretrad 2 → 3 Läufer für 1.500 (`MachineSim.UPGRADES.tretrad.crew`, `PowerSim.source_output`, Laufplatz in `ShabtiSim._tick_one`). Bild: `build/video_frames/tretrad/t_3.png`. NET_PROTOCOL 129. Logik 1090/1090, uncommittet.
+- **Nächste Schritte:** 0.9.120 = voller Test (test, nettest, nettest8) + Commit/Push 0.9.116–0.9.120; Screenshot Tretrad mit 3 Shabti; Streams Nr. 12–14 aus `build/video_frames/web/BERICHT_0998.md`.
+
+## Stand (07.12.2026 – 0.9.118)
+- 0.9.118: Meilenstein-Prämien 0,8 × b(N) (`Cfg.MILESTONES`, `WorldState.milestone_bonus`, `ms_paid`, Feed-Meldung in `World.gd`). NET_PROTOCOL 128. Logik 1089/1089, uncommittet (letzter Commit 0.9.115 fe20409).
+- Achtung: Dateien nie mit `Get-Content -Raw … | Set-Content` ersetzen (PS 5.1 liest UTF-8 ohne BOM als ANSI → Umlaute kaputt); Edit-Werkzeug nehmen.
+- **Nächste Schritte:** Tretrad 2–3 Läufer für 1.500 (Opus); Streams Nr. 12–14 aus `build/video_frames/web/BERICHT_0998.md`; voller Test (nettest, nettest8) + Commit bei 0.9.120.
+
+## Stand (07.12.2026 – 0.9.117)
+- 0.9.117: Werte aus Streams vHA (LCyq4p38_-w) und vHK (UYNIo11qxqQ): Greifzange IV 20.000, Doppelgriff III 12.000, Händlerkarte Flutsegen (`segen_nil`, Formen trocknen 25 % schneller, 300 + 55 kg Ton). NET_PROTOCOL 127. Logik 1087/1087, uncommittet (letzter Commit 0.9.115 fe20409).
+- **Nächste Schritte:** Meilenstein-Prämien mit Faktor 0,8 bauen (Opus; Liste b(N) in DEVELOPMENT_STATUS „Neu in 0.9.117“); Tretrad 2–3 Läufer für 1.500 (Opus); weitere Streams aus `build/video_frames/web/BERICHT_0998.md` Nr. 12–14 (M9KOlY7FN80 Krönung/Wertung, lgNkG_Y2yrs); nächster voller Test + Commit bei 0.9.120.
+
+## Stand (07.12.2026 – 0.9.116)
+- 0.9.116: Werte aus Streams vTI/vSE: Kupfergewichte IV 6.000 / ×25, Polierstein Behälter ×4 (400) und Reibzeit 0,2 s (600), kein Mannschafts-Upgrade, Laufband-XP ×1,5. Logik 1085/1085, uncommittet (letzter Commit 0.9.115 fe20409).
+- **Nächste Schritte:** Streams Nr. 10 (LCyq4p38_-w) und 11 (UYNIo11qxqQ) auswerten; Meilenstein-Prämien und Schichtbonus klären; nächster voller Test + Commit bei 0.9.120.
 
 ## Stand (07.12.2026 – 0.9.115)
 - 0.9.115: voller Test (Logik 1085/1085, Netzwerk 229/229, 8 Spieler ok), committet und gepusht (0.9.111–0.9.115). NET_PROTOCOL 125. Kein EXE-Build.

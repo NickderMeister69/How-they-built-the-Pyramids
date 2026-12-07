@@ -1,5 +1,17 @@
 # Testen
 
+## Testbericht 0.9.119
+- Logik 1090/1090 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler), neu: Tretrad mit 3 Shabti dreht 6 × 1,6 bei 2 Plätzen und 6 × 2,0 nach dem Upgrade. Kein Netzwerktest (kommt bei 0.9.120).
+
+## Testbericht 0.9.118
+- Logik 1089/1089 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler), neu: Meilenstein-Tabelle und einmalige Auszahlung beim 25. Ziegel. Kein Netzwerktest (kommt bei 0.9.120).
+
+## Testbericht 0.9.117
+- Logik 1087/1087 (test.ps1: 0 Fehler). Kein Netzwerktest, kein EXE-Build (kommt bei 0.9.120).
+
+## Testbericht 0.9.116
+- Logik 1085/1085 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler). Kein Netzwerktest, kein EXE-Build (kommt bei 0.9.120).
+
 ## Testbericht 0.9.115 (voller Test)
 - Logik 1085/1085 (0 Fehler, Ladeprüfung 0 Fehler).
 - Netzwerk 229/229: HOST_HASH = CLIENT_HASH = 4197988053, fails=0. Erster Lauf hatte 1 Fehler („Binsensohlen: Gast läuft 5 % schneller“), weil der Handel die Sohlen schon vorher gekauft hatte → Handel auf „Gunst des Schreibers“ umgestellt.
