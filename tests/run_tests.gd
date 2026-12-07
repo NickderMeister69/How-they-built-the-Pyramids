@@ -213,6 +213,11 @@ func _initialize() -> void:
 	_names0976_tests()
 	_litter0978_tests()
 	_nav0980_tests()
+	_holes0986_tests()
+	_placement0991_tests()
+	_crate0994_tests()
+	_gym0995_tests()
+	_jump0996_tests()
 	_mantle0979_tests()
 	_serve0921_tests()
 	_mudwheel0922_tests()
@@ -755,13 +760,18 @@ func _nav0980_tests() -> void:
 	ShabtiSim._nav_sync(ws)
 	check(not ShabtiSim._nav_line(ws, sh.pos, target, []), "Wegsuche 0.9.80: das Lager steht im geraden Weg")
 	var inside := 0
-	var arrived := false
-	for i in 400:
-		if ShabtiSim._move(ws, sh, target, 0.1):
-			arrived = true
-			break
-		if ws.nav_block.get(ShabtiSim.nav_tile(ws, sh.pos), -1) == lid:
-			inside += 1
+	var arrived := true
+	for spd in [0, 3, 6, 9, 12]:   # mehrere Tempi: der Schrägschritt darf bei keiner Schrittweite eine Ecke schneiden
+		sh.spd = spd
+		sh.pos = c + Vector3(0.3 * spd, 0, -(half + 20.0))
+		var got := false
+		for i in 400:
+			if ShabtiSim._move(ws, sh, target, 0.1):
+				got = true
+				break
+			if ws.nav_block.get(ShabtiSim.nav_tile(ws, sh.pos), -1) == lid:
+				inside += 1
+		arrived = arrived and got
 	check(arrived and inside == 0, "Wegsuche 0.9.80: Shabti geht um das Lager herum und kommt an (an=%s, im Lager=%d)" % [arrived, inside])
 	# Ziel im Gebäude selbst: hingehen ist erlaubt
 	sh.pos = c + Vector3(0, 0, -(half + 20.0))
@@ -771,6 +781,83 @@ func _nav0980_tests() -> void:
 			arrived = true
 			break
 	check(arrived, "Wegsuche 0.9.80: zum Lager selbst kommt der Shabti hin")
+
+## 0.9.91: Platzierung nach Modellmaß (Rechtecke, Mindestlücke, Formgestelle bündig)
+func _placement0991_tests() -> void:
+	var p0 := Vector3.ZERO
+	check(WorldState.build_overlap("rack", p0, 0.0, "rack", Vector3(3.1, 0, 0), 0.0) == false, "Zwei Formgestelle dürfen bündig nebeneinander stehen (3,1 m)")
+	check(WorldState.build_overlap("rack", p0, 0.0, "rack", Vector3(3.0, 0, 0), 0.0), "Formgestelle dürfen sich nicht überlappen (3,0 m)")
+	check(WorldState.build_overlap("hopper", p0, 0.0, "hopper", Vector3(2.0, 0, 0), 0.0), "Zwei Lehmtrichter brauchen Lücke (2,0 m zu nah)")
+	check(WorldState.build_overlap("hopper", p0, 0.0, "hopper", Vector3(2.15, 0, 0), 0.0) == false, "Lehmtrichter mit 0,3 m Lücke gehen (2,15 m)")
+	check(WorldState.build_overlap("hopper", p0, 0.0, "rack", Vector3(2.6, 0, 0), 0.0) and not WorldState.build_overlap("hopper", p0, 0.0, "rack", Vector3(2.8, 0, 0), 0.0), "Lehmtrichter: Gestell in 2,6 m im Weg, in 2,8 m frei (Kopf darf überragen, Reichweite 3,5 m bleibt nutzbar)")
+	check(not WorldState.build_overlap("tonschoepfer", p0, 0.0, "rack", Vector3(0, 0, 3.45), 0.0) and WorldState.build_overlap("tonschoepfer", p0, 0.0, "rack", Vector3(0, 0, -3.45), 0.0) and not WorldState.build_overlap("tonschoepfer", p0, PI, "rack", Vector3(0, 0, -3.45), 0.0), "Lehmbagger: Schaufelseite braucht mehr Platz, gedreht auf der anderen Seite")
+	# Drehung: Polierrad ist 1,3 breit und 2,05 tief; um 90° gedreht tauscht es
+	check(WorldState.build_overlap("polierrad", p0, 0.0, "fan", Vector3(0, 0, 2.5), 0.0), "Polierrad längs: Ventilator in 2,5 m vorn zu nah")
+	check(WorldState.build_overlap("polierrad", p0, PI * 0.5, "fan", Vector3(0, 0, 2.5), 0.0) == false, "Polierrad quer gedreht: Ventilator in 2,5 m geht")
+	check(WorldState.build_overlap("rack", p0, 0.0, "rack", Vector3(0, 2.4, 0), 0.0) == false, "Zwei Stufen höher stört nicht")
+	var ws := WorldState.new()
+	var rk := ws.add_object("rack", Vector3(30, 0, -60), 0.0)
+	check(ws.build_blocker("brennofen", Vector3(32.5, 0, -60), 0.0) == rk and ws.build_blocker("brennofen", Vector3(33.1, 0, -60), 0.0) == -1, "Brennofen: 2,5 m vom Gestell im Weg, 3,1 m frei")
+
+func _jump0996_tests() -> void:
+	var a := Vector3(0, 1, 0)
+	check(not WorldState.pose_jump(a, a + Vector3(1.5, 0, 0), 0.05) and not WorldState.pose_jump(a, a + Vector3(0, 0.9, 1.2), 0.05), "Sprunggrenze 0.9.96: Sprint und Aufschwingen in einer Meldung sind erlaubt")
+	check(WorldState.pose_jump(a, a + Vector3(40, 0, 0), 0.05) and WorldState.pose_jump(a, a + Vector3(0, 12, 0), 0.05), "Sprunggrenze 0.9.96: 40 m zur Seite oder 12 m hinauf in 0,05 s ist ein Sprung")
+	check(not WorldState.pose_jump(a, a + Vector3(0, -60, 0), 0.05), "Sprunggrenze 0.9.96: Fallen ist frei")
+	check(not WorldState.pose_jump(a, a + Vector3(20, 0, 0), 0.6) and WorldState.pose_jump(a, a + Vector3(60, 0, 0), 30.0), "Sprunggrenze 0.9.96: Meldelücke zählt mit, aber höchstens 1 s")
+
+func _gym0995_tests() -> void:
+	var ws := WorldState.new()
+	var b := {"type": "hantelbank", "pos": Vector3.ZERO}   # alter Stand ohne „up“
+	var base := MachineSim.train_xp(ws, b, 4)
+	b["up"] = MachineSim.default_up("hantelbank")
+	b.up.xp = 1
+	check(base == 24 * ws.xp_mult() and MachineSim.train_xp(ws, b, 4) == 30 * ws.xp_mult(), "Training 0.9.95: Trainingsgewinn ×1 → ×1,25 [V vG 1:03:30] (%d)" % base)
+	check(MachineSim.max_level("hantelbank") == 4 and MachineSim.max_level("laufband") == 5 and MachineSim.upgrade_cost("laufband", "xp", 0) == 100 and MachineSim.upgrade_cost("laufband", "crew", 0) == 600, "Training 0.9.95: LEVEL x/4 bzw. x/5, Preise 100/600 [V]")
+	var t := {"type": "laufband", "pos": Vector3(5, 0, 5), "rot": 0.0, "up": MachineSim.default_up("laufband")}
+	check(MachineSim.slots(t) == 1 and ShabtiSim.train_spot(t, 0) == t.pos and MachineSim.slots(b) == 1, "Training 0.9.95: Laufband 1 Bahn, Shabti in der Mitte; Hantelbank 1 Platz")
+	t.up.crew = 1
+	var a0 := ShabtiSim.train_spot(t, 0)
+	var a1 := ShabtiSim.train_spot(t, 1)
+	check(MachineSim.slots(t) == 2 and absf(a0.distance_to(a1) - 2.0 * Cfg.TREAD_LANE_GAP) < 0.01 and is_equal_approx(a0.x, 5.0), "Training 0.9.95: zwei Bahnen, Shabti hintereinander längs des Bands [V]")
+
+func _crate0994_tests() -> void:
+	var r := {"type": "rack", "pos": Vector3.ZERO, "rot": 0.0}
+	var c := {"type": "crate", "pos": Vector3(2.7, 0, 0), "bricks": []}   # alter Stand ohne „up“, bündig am Gestell
+	check(WorldState.crate_reaches(c, r) and BeltSim.cap_of("crate", c) == 40, "Ziegelkiste 0.9.94: bündig am Gestell fängt sie, Fassung 40 (auch ohne Stufenfeld)")
+	var far := {"type": "crate", "pos": Vector3(1.55 + 2.4, 0, 0), "bricks": [], "up": MachineSim.default_up("crate")}
+	check(not WorldState.crate_reaches(far, r), "Ziegelkiste 0.9.94: 2,4 m vom Gestellrand zu weit für Fangweite 2,2 m [V vG 0:54:49]")
+	far.up.radius = 1
+	far.up.cap = 1
+	check(WorldState.crate_reaches(far, r) and BeltSim.cap_of("crate", far) == 80, "Ziegelkiste 0.9.94: nach Upgrades 3 m Fangweite und 80 Ziegel [V]")
+	check(MachineSim.upgrade_cost("crate", "cap", 0) == 80 and MachineSim.upgrade_cost("crate", "radius", 0) == 100 and MachineSim.max_level("crate") == 6, "Ziegelkiste 0.9.94: Preise 80/100, LEVEL x/6 [V]")
+	check(not WorldState.crate_reaches({"type": "crate", "pos": Vector3(2.7, 1.2, 0)}, r), "Ziegelkiste 0.9.94: eine Stufe höher fängt nicht")
+
+func _holes0986_tests() -> void:
+	var ws := WorldState.new()
+	var r1 := ws.apply_place(0, Cfg.MAT_PLAIN)
+	ws.chisel(0)
+	var r2 := ws.apply_place(0, Cfg.MAT_PLAIN)
+	var r3 := 0
+	ws.chisel(0)
+	ws.holes.clear()   # ohne Lochmarke zahlt derselbe Platz wieder
+	r3 = ws.apply_place(0, Cfg.MAT_PLAIN)
+	check(r1 > 0 and r2 == 0 and r3 > 0 and ws.holes.is_empty(), "Meißel 0.9.86: wieder gefülltes Loch bringt keine Münzen [V vR 0:43:32] (%d/%d/%d)" % [r1, r2, r3])
+	for id in ws.layout.layer_size(0):   # unterste Schicht fertig: Bonus einmal
+		if ws.placed[id] == 0:
+			ws.apply_place(id, Cfg.MAT_PLAIN)
+	var paid := ws.layers_paid.has(0) and ws.pending_layers.size() == 1
+	ws.chisel(5)
+	var c0 := ws.coins
+	ws.apply_place(5, Cfg.MAT_PLAIN)
+	check(paid and ws.coins == c0 and ws.pending_layers.size() == 1, "Meißel 0.9.86: Schichtbonus nur einmal, auch nach Meißeln und Nachfüllen")
+	var old: Dictionary = JSON.parse_string(JSON.stringify(ws.to_dict()))
+	old.erase("layers_paid")   # Stand vor 0.9.86 mit fertiger Schicht 0
+	var ws3 := WorldState.from_dict(old)
+	ws.chisel(7)
+	var ws2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(ws2.holes.has(7) and ws2.layers_paid.has(0) and ws3.layers_paid.has(0),
+		"Meißel 0.9.86: Löcher und bezahlte Schichten werden gespeichert; alte Stände leiten sie ab")
 
 func _names0976_tests() -> void:
 	var ws := WorldState.new()
@@ -833,11 +920,47 @@ func _anim0973_tests() -> void:
 				vis += 1
 		shown.append(vis)
 		f.free()
+	var sh_h := 1.55 * ShabtiView.SIZE   # Figur im Maßstab 1 ≈ 1,55 m; Spielerfigur ≈ 2,0 m (Avatar: Kopf 1,5 + Haube)
+	check(sh_h >= 2.0 / 3.0 and sh_h <= 2.0 * 0.55, "Grafik 0.9.84: Shabti etwa halb so hoch wie der Spieler wie im Original (%.2f m)" % sh_h)
+	check(ShabtiView.show_hoe({}, "", false) and not ShabtiView.show_hoe({"load": [1]}, "", false)
+		and not ShabtiView.show_hoe({}, "scrub", false) and not ShabtiView.show_hoe({}, "", true) and not ShabtiView.show_hoe({"job": 5}, "", false),
+		"Grafik 0.9.83: Hacke nur ohne Job, nicht mit Last, bei der Arbeit oder im Sitzen")
 	check(shown[0] > shown[1] and shown[2] == shown[0], "Grafik 0.9.81: Fayence-Haube ohne Goldband und Zopf, Ton und Lapis mit (%s)" % str(shown))
 	var ac: Array = ShabtiView.arm_pose(-1.0, true)
 	var ar: Array = ShabtiView.arm_pose(1.0, false)
 	check(ac[0].z > 0.3 and ac[0].y < 0.9 and ac[0].x < 0.0 and is_equal_approx(ac[1].y, PI * 0.5) and ar[0].z < 0.3 and ar[1].z > 0.4,
 		"Grafik 0.9.75: mit Last Arme nach vorn unter die Ladung, sonst verschränkt")
+	var b_up: Array = ShabtiView.work_arm("bow", 1.0, 0.0)
+	var b_dn: Array = ShabtiView.work_arm("bow", 1.0, PI / 5.0)   # tiefster Punkt der Verbeugung
+	var b_l: Array = ShabtiView.work_arm("bow", -1.0, PI / 5.0)
+	var p_r: Array = ShabtiView.work_arm("push", 1.0, 0.2)
+	var p_l: Array = ShabtiView.work_arm("push", -1.0, 0.2)
+	var shoulder_ok := true
+	for ap in [b_up, b_dn, b_l, p_r, p_l]:   # Schulter bleibt fest: Armmitte minus halbe Armlänge in Zeigerichtung
+		var dn: float = -float(ap[1].z) * signf(ap[0].x)
+		var sh: Vector3 = ap[0] - Vector3(0, -sin(dn), cos(dn)) * ShabtiView.ARM_HALF
+		shoulder_ok = shoulder_ok and absf(absf(sh.x) - 0.15) < 0.001 and absf(sh.y - 0.85) < 0.001 and absf(sh.z - 0.18) < 0.001
+	check(ShabtiView.work_arm("", 1.0, 0.0).is_empty() and ShabtiView.work_arm("scrub", 1.0, 0.0).is_empty()
+		and b_dn[0].y < b_up[0].y - 0.05 and b_dn[0].z > 0.2 and is_equal_approx(b_l[0].x, -b_dn[0].x)
+		and absf(p_r[0].y - p_l[0].y) > 0.02 and shoulder_ok,
+		"Grafik 0.9.97: Arme arbeiten mit (Verbeugen greift nach unten, Stemmen pumpt abwechselnd, Schulter fest)")
+	var f0: Array = ShabtiView.strike_arm(1.0, 0.1)
+	var f1: Array = ShabtiView.strike_arm(1.0, 0.2)
+	var fist: Vector3 = f0[0] + Vector3(cos(f0[1].z), sin(f0[1].z), 0) * ShabtiView.ARM_HALF   # Hand am Armende (+x)
+	check(ShabtiView.strike_arm(-1.0, 0.1).is_empty() and fist.y > ShabtiView.NECK_Y + 0.2 and fist.x > 0.25
+		and absf(float(f0[1].z) - float(f1[1].z)) > 0.05 and is_equal_approx(float(ShabtiView.strike_arm(1.0, 1.0)[1].z), 1.2)
+		and not ShabtiView.show_hoe({"strike": true}, "", false),
+		"Grafik 0.9.98: Streik – rechte Faust über dem Kopf, geschüttelt in Schüben, linker Arm verschränkt")
+	check(Cfg.plan_price("blasebalg", 1) == 1125 and Cfg.plan_price("druckpresse", 1) == 5400 and Cfg.plan_price("tonschoepfer", 1) == 4500
+		and Cfg.plan_price("tonschoepfer", 0) == 3000 and is_equal_approx(float(Cfg.CRATE_RADIUS[-1]), 4.0),
+		"Werte 0.9.99: Folgepreise Topfblasebalg +25 %, Musterpresse +35 %, Lehmbagger +50 %; Ziegelkiste fängt höchstens 4 m weit")
+	var fun_unlock := {"peitsche": 100, "conga": 200, "bastet": 250, "saenfte": 400, "horn": 500, "palmenschleuder": 800, "tonkatapult": 1000, "ziegeltribok": 1200}
+	var fun_ok := true
+	for fid in fun_unlock:
+		fun_ok = fun_ok and Cfg.PLANS.has(fid) and int(Cfg.PLANS[fid].unlock) == int(fun_unlock[fid])
+	check(fun_ok and int(Cfg.CRATE_CAP_LV[2]) == 150 and int(Cfg.CRATE_CAP_COST[1]) == 400 and int(Cfg.TROLLEY_CAP[-1]) == 140
+		and Cfg.plan_price("ziegeltribok", 1) == 1400,
+		"Werte 0.9.100 [V vB]: Freischaltungen Spaß 100/200/250/400/500/800/1.000/1.200, Kiste 80 → 150 für 400, Wagen bis 140, Blide 1.000 → 1.400")
 	check(ShabtiView.LABEL_TO_BUBBLE >= 0.5, "Grafik 0.9.74: Sprechblase über dem zweizeiligen Namensschild (Name/STREIK)")
 
 func _music_tests() -> void:
@@ -1559,8 +1682,35 @@ func _power_tests() -> void:
 	var r3 := ws2.add_object("rack", Vector3(40, 0, -80), 0.0)
 	ws2.add_object("brennofen", Vector3(42, 0, -80), 0.0)
 	check(absf(ws2.rack_fan_rate(r3) - 4.0) < 0.01, "Brennofen: 4× so schnell")
+	# 0.9.87: Reichweite 3,4 m [V vG 2:01:43]
+	var kn := ws2.add_object("brennofen", Vector3(60, 0, -80), 0.0)
+	var r_in := ws2.add_object("rack", Vector3(63.3, 0, -80), 0.0)
+	var r_out := ws2.add_object("rack", Vector3(60, 0, -76.5), 0.0)
+	check(absf(ws2.rack_fan_rate(r_in) - 4.0) < 0.01 and is_equal_approx(ws2.rack_fan_rate(r_out), 1.0), "Brennofen: Regal in 3,3 m wird beheizt, in 3,5 m nicht")
+	check(ws2.kiln_racks(kn) == 1, "Brennofen zählt die beheizten Formgestelle (1)")
+	# 0.9.93: Upgrades [V vG 2:02:52]: Glut +300 → +400 %, Wärmekreis ×1 → ×1,2
+	check(MachineSim.max_level("brennofen") == 7, "Brennofen hat LEVEL x/7 wie im Original")
+	ws2.objects[kn].up = {"heat": 1, "radius": 0}
+	check(absf(ws2.rack_fan_rate(r_in) - 5.0) < 0.01, "Brennofen Glut Stufe 2: +400 % (×5)")
+	check(is_equal_approx(ws2.rack_fan_rate(r_out), 1.0), "Ohne Wärmekreis-Upgrade bleibt das Gestell in 3,5 m kalt")
+	ws2.objects[kn].up = {"heat": 0, "radius": 1}
+	check(absf(ws2.rack_fan_rate(r_out) - 4.0) < 0.01 and ws2.kiln_racks(kn) == 2, "Wärmekreis ×1,2 (4,08 m) erreicht das Gestell in 3,5 m")
+	ws2.objects[kn].up = {"heat": 0, "radius": 0}
+	# 0.9.89: Tooltip nennt Sammler und Zulieferer [V vG 2:04:01]
+	var kcr := ws2.add_object("crate", Vector3(65, 0, -80), 0.0)
+	var hp := ws2.add_object("hopper", Vector3(63.3, 0, -82), 0.0)
+	var lk := ws2.rack_links(r_in)
+	check(lk.collect == ["crate"] and lk.feed == ["hopper"] and ws2.rack_links(r_out).collect.is_empty(), "Formgestell kennt Ziegelkiste (leert) und Lehmtrichter (befüllt)")
+	ws2.remove_object(kcr)
+	ws2.remove_object(hp)
+	ws2.remove_object(r_in)
+	ws2.remove_object(r_out)
+	ws2.remove_object(kn)
 	ws2.add_object("fan", Vector3(40, 0, -83), 0.0)
 	check(absf(ws2.rack_fan_rate(r3) - 4.5) < 0.01, "Brennofen + Ventilator addieren sich je weniger (×4,5)")
+	# 0.9.88: Quellenliste fürs Tooltip [V vG 2:04:01 „Brennofen +300 %, Standventilator +50 %“]
+	var ds := ws2.dry_sources(ws2.objects[r3].pos)
+	check(ds.size() == 2 and ds[0][0] == "brennofen" and is_equal_approx(float(ds[0][1]), 3.0) and ds[1][0] == "fan" and is_equal_approx(float(ds[1][1]), 0.5), "Trocknungsquellen: Brennofen +300 %, Ventilator +50 % (halbiert)")
 	# Wellenaufsatz trägt die Kraft eine Stufe hinauf
 	var ws3 := WorldState.new()
 	ws3.setup_new_world("Aufsatz")
@@ -3140,14 +3290,15 @@ func _polish_pose_tests() -> void:
 		var h := ShabtiView.head_pitch(a, gl)
 		# Auge: Hals (1,05) im Körper geneigt, dann 0,23 hoch / 0,2 vor im Kopf (Neigung a + h)
 		var g := a + h
-		var eye_f := 1.05 * sin(a) + 0.23 * sin(g) + 0.2 * cos(g)
-		var eye_y := seat + gl + 1.05 * cos(a) + 0.23 * cos(g) - 0.2 * sin(g)
+		var k := ShabtiView.SIZE   # Körpermaße → Welt (0.9.84)
+		var eye_f := (1.05 * sin(a) + 0.23 * sin(g) + 0.2 * cos(g)) * k
+		var eye_y := seat + gl + (1.05 * cos(a) + 0.23 * cos(g) - 0.2 * sin(g)) * k
 		var want := atan2(eye_y - ShabtiView.POLISH_BRICK_Y, dist - eye_f)
 		worst = maxf(worst, absf(g - want))
 		look_ok = look_ok and absf(g - want) <= deg_to_rad(10.0)
 		var tz := ShabtiView.scrub_tool_z(a)
-		var front := 0.99 * sin(a) + (0.73 + tz) * cos(a)
-		var ty := seat + gl + 0.99 * cos(a) - (0.73 + tz) * sin(a)
+		var front := (0.99 * sin(a) + (0.73 + tz) * cos(a)) * k
+		var ty := seat + gl + (0.99 * cos(a) - (0.73 + tz) * sin(a)) * k
 		var face_d := dist - ShabtiView.POLISH_BRICK_HALF
 		tool_ok = tool_ok and front <= face_d and front > face_d - 0.02 \
 			and ty > ShabtiView.POLISH_BRICK_Y - ShabtiView.POLISH_BRICK_HALF and ty < ShabtiView.POLISH_BRICK_Y + ShabtiView.POLISH_BRICK_HALF
@@ -3157,8 +3308,9 @@ func _polish_pose_tests() -> void:
 	check(tool_ok, "Polierstein-Haltung: Schrubbklotz liegt an der Ziegelfläche, nicht darin, und in ihrer Höhe (FR-005/006)")
 	var tilt := Vector3(0.3, 0, 0.1)
 	var gl2 := ShabtiView.ground_lift(tilt)
-	check(ShabtiView.ground_lift(Vector3.ZERO) == 0.0 and gl2 >= 0.22 * sin(0.3) and gl2 >= 0.22 * sin(0.1) \
-		and ShabtiView.ground_lift(ShabtiView.pose_tilt("nap")) >= 0.22 * sin(ShabtiView.pose_tilt("nap").x),
+	var br := 0.22 * ShabtiView.SIZE
+	check(ShabtiView.ground_lift(Vector3.ZERO) == 0.0 and gl2 >= br * sin(0.3) and gl2 >= br * sin(0.1) \
+		and ShabtiView.ground_lift(ShabtiView.pose_tilt("nap")) >= br * sin(ShabtiView.pose_tilt("nap").x),
 		"Polierstein-Haltung: Sockelkante sinkt beim Kippen nicht ins Podest (auch beim Nickerchen, SC-004)")
 	var l := 0.0
 	var steps := 0

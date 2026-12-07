@@ -196,6 +196,9 @@ static func migrate(d: Dictionary) -> Dictionary:
 				if (o.inp as Array).is_empty():
 					o["progress"] = 0.0
 		v = 11
+	if v < 12:
+		# 0.9.86: Löcher (ausgemeißelt) und bezahlte Schichtboni – fehlen sie, leitet WorldState.from_dict sie ab
+		v = 12
 	d["save_version"] = v
 	return d
 

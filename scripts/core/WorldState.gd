@@ -217,6 +217,37 @@ static func footprint(type: String) -> float:
 		"steinrampe": return 1.25   # Abstand zur Mitte; die Länge prüft ramp_ok über die Felder
 	return 1.6
 
+## Grundriss eines Modells in Weltkoordinaten (umschließendes Rechteck bei Drehung rot): Rect2 in x/z.
+static func build_rect(type: String, pos: Vector3, rot: float) -> Rect2:
+	var f := footprint(type) - 0.5
+	var r: Array = Cfg.BUILD_RECT.get(type, [-f, f, -f, f])
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for x in [r[0], r[1]]:
+		for z in [r[2], r[3]]:
+			var w := Vector3(float(x), 0, float(z)).rotated(Vector3.UP, rot)
+			lo = lo.min(Vector2(w.x, w.z))
+			hi = hi.max(Vector2(w.x, w.z))
+	return Rect2(lo + Vector2(pos.x, pos.z), hi - lo)
+
+## Stoßen zwei Modelle aneinander (mit Mindestlücke, außer beide dürfen bündig stehen)? Höhenunterschied ab 2 m: nein.
+static func build_overlap(ta: String, pa: Vector3, ra: float, tb: String, pb: Vector3, rb: float) -> bool:
+	if absf(pa.y - pb.y) >= 2.0:
+		return false
+	var gap := 0.0 if (ta in Cfg.BUILD_FLUSH and tb in Cfg.BUILD_FLUSH) else Cfg.BUILD_GAP
+	# 1 cm Spiel, damit bündig gesetzte Gestelle nicht an Rundungsfehlern scheitern
+	return build_rect(ta, pa, ra).grow(gap * 0.5 - 0.005).intersects(build_rect(tb, pb, rb).grow(gap * 0.5 - 0.005))
+
+## Erstes Gebäude, das einem neuen Modell im Weg steht (-1 = keins). Gerüste und Steinrampen prüfen sich selbst.
+func build_blocker(type: String, pos: Vector3, rot: float) -> int:
+	for oid in objects:
+		var o: Dictionary = objects[oid]
+		if is_deck(o.type) or o.type == "steinrampe":
+			continue
+		if build_overlap(type, pos, rot, o.type, o.pos, float(o.get("rot", 0.0))):
+			return oid
+	return -1
+
 ## Steinrampe: Blickrichtung (BeltSim.DIRS-Index) = Richtung, in die sie ansteigt.
 static func ramp_dir(rot: float) -> int:
 	return BeltSim.dir_from_yaw(rot)
@@ -1004,10 +1035,14 @@ func apply_place(id: int, mat: int, by := "") -> int:
 		var lb: Dictionary = layer_by.get(l, {})
 		lb[by] = int(lb.get(by, 0)) + 1
 		layer_by[l] = lb
-	if layer_complete(l) and l < layout.layers - 1:
+	if layer_complete(l) and l < layout.layers - 1 and not layers_paid.has(l):
+		layers_paid[l] = true
 		var bonus := layer_bonus(l)
 		coins += bonus
 		pending_layers.append([l, bonus])
+	if holes.has(id):   # „Ein wieder gefülltes Loch bringt keine Münzen“ [V vR 0:43:32]
+		holes.erase(id)
+		return 0
 	# Bruchteile sammeln (Schnitz-Faktor, Sphinx +15 %), damit auch kleine Ziegel auf Dauer genau zählen
 	var f := Cfg.layer_value(l, layout.layers) * Cfg.coin_mult(mat)
 	if blessings.has("sphinx"):
@@ -1097,6 +1132,8 @@ var tauben_placed := 0    # davon vom Taubenschlag (Taubenpost, Prestige)
 var pending_throws := []  # Server: [maschine, zelle, material] → Flug-Anzeige und ev_placed
 var shabti_placed := 0    # von Shabti gesetzte Pyramidenziegel
 var crowned := {}         # leer bis zur Krönung: {name, by, date, time, cap, prestige}
+var holes := {}           # ausgemeißelte Zellen -> true: wieder gefüllt bringen sie keine Münzen [V vR 0:43:32] (0.9.86)
+var layers_paid := {}     # Schichten, deren Fertig-Bonus schon gezahlt ist (kein zweiter Bonus nach Meißeln) (0.9.86)
 var pending_layers := []  # Server: frisch fertige Schichten [schicht, bonus] → Banner
 
 ## Lager abbauen [V v2 74:30]: nach der Krönung beamt das Mutterschiff alles hoch, was im Lager steht.
@@ -1170,6 +1207,7 @@ func chisel(id: int) -> bool:
 	placed[id] = 0
 	placed_count -= 1
 	layer_counts[layout.decode(id).x] -= 1
+	holes[id] = true
 	return true
 
 ## Bonus für eine fertige Schicht [V]: 80 % ihres Ziegelwerts.
@@ -1212,6 +1250,13 @@ func rack_fan_rate(rack_id: int) -> float:
 
 ## Trockenfaktor durch Ventilatoren, Blasebalg und Brennofen an einer Stelle (auch für die Bauvorschau).
 func fan_rate_at(pos: Vector3) -> float:
+	var rate := 1.0
+	for s in dry_sources(pos):
+		rate += float(s[1])
+	return rate
+
+## Trocknungsquellen an einer Stelle, stärkste zuerst: [[typ, wirksamer Bonus], …] (für Rate und Tooltip [V vG 2:04:01]).
+func dry_sources(pos: Vector3) -> Array:
 	var bonuses := []
 	for oid in objects:
 		var o: Dictionary = objects[oid]
@@ -1221,20 +1266,73 @@ func fan_rate_at(pos: Vector3) -> float:
 			"fan", "blasebalg":
 				if _in_cone(o, pos):
 					if o.type == "fan":
-						bonuses.append(float(MachineSim.level_value_of("fan", o, "power")))
+						bonuses.append(["fan", float(MachineSim.level_value_of("fan", o, "power"))])
 					else:
 						var rpm := PowerSim.rpm_of(self, oid)
 						if rpm > 0.0:
-							bonuses.append(Cfg.BLASEBALG_BONUS_PER_RPM * rpm * float(MachineSim.level_value_of("blasebalg", o, "draft")))
+							bonuses.append(["blasebalg", Cfg.BLASEBALG_BONUS_PER_RPM * rpm * float(MachineSim.level_value_of("blasebalg", o, "draft"))])
 			"brennofen":
-				if to.length() <= Cfg.BRENNOFEN_RANGE + 1.2:
-					bonuses.append(Cfg.BRENNOFEN_BONUS)
-	bonuses.sort()
-	bonuses.reverse()
-	var rate := 1.0
+				if to.length() <= kiln_range(o):
+					bonuses.append(["brennofen", float(MachineSim.level_value_of("brennofen", o, "heat"))])
+	bonuses.sort_custom(func(a, b): return float(a[1]) > float(b[1]))
 	for i in bonuses.size():
-		rate += float(bonuses[i]) * pow(0.5, i)
-	return rate
+		bonuses[i][1] = float(bonuses[i][1]) * pow(0.5, i)
+	return bonuses
+
+## Sprunggrenze (0.9.96): ist der Weg zwischen zwei Positionsmeldungen eines Gasts zu weit für die Zeit dazwischen? Fallen ist frei.
+static func pose_jump(from: Vector3, to: Vector3, dt: float) -> bool:
+	var d := to - from
+	return Vector2(d.x, d.z).length() + maxf(d.y, 0.0) > Cfg.POSE_MAX_SPEED * minf(dt, Cfg.POSE_MAX_DT) + Cfg.POSE_SLACK
+
+## Fängt die Kiste die fertigen Ziegel dieses Formgestells? Fangweite [V 2,2 m] von der Kistenmitte bis zum Gestellrand [A].
+static func crate_reaches(c: Dictionary, r: Dictionary) -> bool:
+	if absf(c.pos.y - r.pos.y) > 1.0:
+		return false
+	var rect := build_rect("rack", r.pos, float(r.get("rot", 0.0)))
+	var p := Vector2(c.pos.x, c.pos.z)
+	return p.distance_to(p.clamp(rect.position, rect.end)) <= float(MachineSim.level_value_of("crate", c, "radius"))
+
+## Wer ein Formgestell leert und wer es befüllt (Typen, je einmal) – fürs Tooltip [V vG 2:04:01].
+## Reichweiten wie in tick_racks und PowerSim.dredger_targets.
+func rack_links(rack_id: int) -> Dictionary:
+	var r: Dictionary = objects[rack_id]
+	var out := {"collect": [], "feed": []}
+	for oid in objects:
+		var o: Dictionary = objects[oid]
+		var flat := Vector2(o.pos.x - r.pos.x, o.pos.z - r.pos.z).length()
+		var key := ""
+		match str(o.type):
+			"crate":
+				if crate_reaches(o, r):
+					key = "collect"
+			"hopper":
+				if (r.pos as Vector3).distance_to(o.pos) <= MachineSim.hopper_reach(o):
+					key = "feed"
+			"tonkatapult":
+				if (r.pos as Vector3).distance_to(o.pos) <= Cfg.TONKATAPULT_RANGE:
+					key = "feed"
+			"schlammrad", "tonschoepfer":
+				if flat <= PowerSim.dredger_reach(o):
+					key = "feed"
+		if key != "" and not (out[key] as Array).has(o.type):
+			(out[key] as Array).append(o.type)
+	return out
+
+## Wärmeradius eines Brennofens in m (Grundwert × Upgrade „Wärmekreis“).
+static func kiln_range(o: Dictionary) -> float:
+	return Cfg.BRENNOFEN_RANGE * float(MachineSim.level_value_of("brennofen", o, "radius"))
+
+## Formgestelle in Reichweite eines Brennofens (Anzeige im Tooltip, Original zählt dort die Formen).
+func kiln_racks(kiln_id: int) -> int:
+	var n := 0
+	for oid in objects:
+		var o: Dictionary = objects[oid]
+		if o.type == "rack":
+			var to: Vector3 = o.pos - objects[kiln_id].pos
+			to.y = 0
+			if to.length() <= kiln_range(objects[kiln_id]):
+				n += 1
+	return n
 
 ## Liegt pos im Luftkegel eines Ventilators oder Topfblasebalgs?
 func _in_cone(o: Dictionary, pos: Vector3) -> bool:
@@ -1348,11 +1446,10 @@ func tick(dt: float) -> Array:
 			if rack_ready_count(oid) > 0:
 				for cid in objects:
 					var c: Dictionary = objects[cid]
-					if c.type != "crate" or Vector2(c.pos.x - o.pos.x, c.pos.z - o.pos.z).length() > Cfg.CRATE_RACK_RANGE \
-							or absf(c.pos.y - o.pos.y) > 1.0:
+					if c.type != "crate" or not crate_reaches(c, o):
 						continue
 					for m in o.molds:
-						if int(m.state) == MOLD_READY and (c.bricks as Array).size() < Cfg.CRATE_CAP:
+						if int(m.state) == MOLD_READY and (c.bricks as Array).size() < BeltSim.cap_of("crate", c):
 							(c.bricks as Array).append(take_mold(m))
 							for x in [oid, cid]:
 								if not changed.has(x):
@@ -1495,6 +1592,8 @@ func to_dict() -> Dictionary:
 		"tribok_placed": tribok_placed,
 		"tauben_placed": tauben_placed,
 		"crowned": crowned.duplicate(true),
+		"holes": holes.keys(),
+		"layers_paid": layers_paid.keys(),
 		"belts": _belts_out(),
 		"shafts": _shafts_out(),
 	}
@@ -1680,6 +1779,15 @@ static func from_dict(d: Dictionary) -> WorldState:
 	ws.tribok_placed = int(d.get("tribok_placed", 0))
 	ws.tauben_placed = int(d.get("tauben_placed", 0))
 	ws.crowned = Prestige.crowned_from(d.get("crowned", {}))
+	for h in d.get("holes", []):
+		ws.holes[int(h)] = true
+	if d.has("layers_paid"):
+		for l in d.layers_paid:
+			ws.layers_paid[int(l)] = true
+	else:   # Spielstände vor 0.9.86: jede fertige Schicht hat ihren Bonus schon bekommen
+		for l in ws.layout.layers:
+			if ws.layer_complete(l):
+				ws.layers_paid[l] = true
 	# Bis 0.8.6 ließ sich die Spitze frei setzen: ohne Krönung wieder herausnehmen, damit man krönen kann
 	var cap := ws.capstone_id()
 	if ws.crowned.is_empty() and int(ws.placed[cap]) != 0:

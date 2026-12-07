@@ -14,7 +14,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Schmelztopf | Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können. | 40 Goldsplitter → 80 Goldsplitter → 120 Goldsplitter | 800 / 2.400 |
 | Vergoldedauer | So lange dauert es, bis ein Ziegel seinen Goldüberzug hat. | 2 s → 1,5 s → 1 s | 1.000 / 4.000 |
-| Hitzeverlust | Hitze, die das Feuer jede Sekunde verliert. | 4 %/s → 3 %/s → 2 %/s | 600 / 1.800 |
+| Hitzeverlust | Hitze, die das Feuer jede Sekunde verliert. | 4 %/s → 3 %/s → 2 %/s | 600 / 2.500 |
 | Ziegelablage | Platz für Ziegel vor dem Vergolden und für fertige Goldziegel. | ×1 → ×2 → ×4 | 500 / 2.000 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 2 Plätze → 3 Plätze → 4 Plätze | 1.500 / 4.000 |
 
@@ -71,6 +71,12 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Fassung | So viel Ton passt in den Trichter. | 20 kg → 40 kg → 80 kg → 120 kg | 200 / 900 / 2.500 |
 | Wurftakt | Pause zwischen zwei Tonwürfen – je kürzer, desto schneller füllen sich die Formen. | 0,6 s → 0,45 s → 0,3 s → 0,2 s | 250 / 1.000 / 3.500 |
 | Wurfweite | Bis zu dieser Entfernung erreicht der Ton leere Formen. | 3,5 m → 4,5 m → 6 m | 300 / 1.200 |
+
+## Brennofen
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Glut | Wie stark der Ofen die Formen ringsum beschleunigt. | +300 % Trocknen → +400 % Trocknen → +500 % Trocknen → +600 % Trocknen | 1.000 / 2.500 / 6.000 |
+| Wärmekreis | Wie weit seine Wärme reicht. | ×1 → ×1,2 → ×1,4 → ×1,6 | 800 / 2.000 / 5.000 |
 
 ## Wedelständer
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -133,13 +139,13 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Brieftaubenturm
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Schwarm | Wie oft seine Tauben losfliegen. | ×1 → ×1,5 → ×2,2 | 2.500 / 6.000 |
-| Fassung | So viele Ziegel hält der Turm. | ×1 → ×2 → ×3 | 2.000 / 5.000 |
+| Schwarm | Wie oft seine Tauben losfliegen. | ×1 → ×1,5 → ×2,2 | 2.000 / 6.000 |
+| Fassung | So viele Ziegel hält der Turm. | ×1 → ×2 → ×3 | 1.500 / 5.000 |
 
 ## Ziegelwagen
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Ladefläche | So viele Ziegel passen in den Wagen. | 30 Ziegel → 60 Ziegel → 90 Ziegel → 120 Ziegel → 150 Ziegel | 150 / 450 / 1.200 / 3.000 |
+| Ladefläche | So viele Ziegel passen in den Wagen. | 30 Ziegel → 60 Ziegel → 90 Ziegel → 120 Ziegel → 140 Ziegel | 150 / 450 / 1.200 / 3.000 |
 | Räder | Wie flott du ihn schiebst. | ×1 → ×1,08 → ×1,16 → ×1,24 | 300 / 900 / 2.400 |
 
 ## Lehmhaufen
@@ -147,9 +153,26 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viel Ton der Haufen hält. | 40 kg → 80 kg → 120 kg | 300 / 900 |
 
+## Hantelbank
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Trainingsgewinn | Wie viel Erfahrung jede Wiederholung bringt – für Spieler und Shabti. | ×1 → ×1,25 → ×1,5 → ×2 | 100 / 400 / 1.200 |
+
+## Laufband
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Trainingsgewinn | Wie viel Erfahrung jede Runde bringt – für Spieler und Shabti. | ×1 → ×1,25 → ×1,5 → ×2 | 100 / 400 / 1.200 |
+| Bahnen | Wie viele Shabti zugleich darauf laufen, einer hinter dem anderen. | 1 Platz → 2 Plätze | 600 |
+
+## Ziegelkiste
+| Upgrade | Was es ändert | Stufen | Kosten |
+|---|---|---|---|
+| Fassung | So viele Ziegel passen in die Kiste. | 40 Ziegel → 80 Ziegel → 150 Ziegel → 250 Ziegel | 80 / 400 / 1.200 |
+| Fangweite | Bis zu dieser Entfernung fängt sie fertige Ziegel aus den Formgestellen. | 2,2 m → 3 m → 4 m | 100 / 400 |
+
 ## Ziegelspeicher
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.81 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.100 (`tools\docs.ps1`). Nicht von Hand ändern.

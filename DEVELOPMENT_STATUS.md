@@ -1,10 +1,141 @@
 # Entwicklungsstand
 
-**Version 0.9.81 · 07.12.2026 · Shabti-Figur näher am Original**
+**Version 0.9.100 · 07.12.2026 · Werte aus neuem Video vB, voller Test**
+
+## Neu in 0.9.100 (voll getestet: Logik, Netzwerk, 8 Spieler)
+- Neues Video „vB“ (YouTube LTA38z3gAL8, 14.11.2026, mit yt-dlp geladen; Bericht `build/video_frames/vB/BERICHT.md`):
+  - **Freischaltungen „Spaß und Chaos“** [V vB 4:48]: Peitsche 100, Tanztrommel 200, Tempelkatze 250, Palmenwippe 800, Lehmschleuder 1.000 Ziegel (vorher alle sofort); Sänfte 400, Horn 500, Blide 1.200, Taubenschlag 3.000 waren schon so.
+  - **Ziegelkiste Fassung** Stufe 3: 80 → 150 für 400 [V vB 28:18] (vorher 120 für 250 [A]); Stufe 4 250 für 1.200 [A].
+  - **Wagen** Ladefläche bis 140 [V vB 21:02 „63 / 140“] statt 150 [A]; als Höchststufe [A].
+  - Bestätigt: alle Spaß-Preise, Bänder-Preise, Blide 1.000 → 1.400, Wagen-Folgepreis 60 × 1,3, Lager 300 × 1,4ⁿ, Tontrichter-Upgrades Stufe 1.
+- NET_PROTOCOL 110, Spielstand unverändert.
+- Tests: Logik 1059/1059 (neue Prüfung „Werte 0.9.100 [V vB]“), Netzwerk 229/229 (HOST_HASH = CLIENT_HASH 854372747, fails=0), 8 Spieler (jeder Gast roster=8 players=8). Kein EXE-Build (Nick: erst später). Commit/Push von 0.9.82–0.9.100.
+
+
+## Neu in 0.9.99 (Logik getestet)
+- **Ziegelkiste:** höchste Fangweite 4 m statt 3,8 m [V v5 2:45:00 „Sammelradius Maximum 4 m“, Level 3/6].
+- **Folgepreise** Topfblasebalg +25 %, Musterpresse +35 %, Lehmbagger +50 % je gebautem Stück statt fester Aufschläge (+150/+500/+400) – [A Webquelle: Steam-Leitfaden zu 0.44, `build/video_frames/web/BERICHT_0998.md`]. In keinem Video belegt; der Leitfaden stimmt aber bei allen schon belegten Erstpreisen und Aufschlägen (Strömungsrad +10 %, Fayenceofen +40 %, Waschpfanne +25 %, Goldschmelze/Schüttelsieb +40 %) genau.
+- Gegengeprüft, unverändert (Video bestätigt unsere Werte): Taubenschlag 54 m [V vI 1:45:13, Webquelle 42 m verworfen], Polierrad-Stufen und -Preise, Goldschmelze-Upgrades, Tontrichter-Upgrades, Ziegelkiste-Fassung, Hantelbank/Laufband, Ventilator-Stapelung (+150/+75/+25/+12 % = Halbierung je weiterer Quelle, ×3,63 [V v5 2:44:52]), Ziegelkiste-Folgepreis 40 × 1,1ⁿ. Bericht: `build/video_frames/auswertung0998/BERICHT.md`.
+- NET_PROTOCOL 109, Spielstand unverändert.
+- Tests: Logik 1058/1058 (neue Prüfung „Werte 0.9.99“). Uncommittet (0.9.82–0.9.99).
+
+
+## Neu in 0.9.98 (Logik getestet, Screenshot)
+- **Streik-Faust** (Shabti-Animationen, eigenes Aussehen): Ein streikender Shabti reckt die rechte Faust seitlich über den Kopf und schüttelt sie in Schüben, im Takt des Kopfschüttelns (`ShabtiView.strike_arm`); der linke Arm bleibt verschränkt, die Hacke ist beim Streik weg (`show_hoe`).
+- Screenshot-Schalter `--strikeshabti 1` (mit `--freeshabti T`).
+- Nebenbei laufen die Videoauswertung (lokale Videos) und die Internetsuche (Bericht `build/video_frames/web/BERICHT_0998.md`); neues Video LTA38z3gAL8 („vB“) liegt unter `Videos/`. yt-dlp installiert (Nick 07.12.2026). Funde werden erst nach Prüfung eingebaut.
+- NET_PROTOCOL 108, Spielstand unverändert.
+- Tests: Logik 1057/1057 (neue Prüfung „Grafik 0.9.98: Streik – rechte Faust …“). Screenshot `streik098`. Kein Netzwerk-/EXE-Lauf (bei 0.9.100). Uncommittet (0.9.82–0.9.98).
+
+
+## Neu in 0.9.97 (Logik getestet, Screenshot)
+- **Arme bei der Arbeit** (Nick 07.12.2026: „Mehr Shabti-Animationen“, Liste Nr. 6; eigenes Aussehen, ohne Videovorlage): Bei der Arbeit sind die Arme nicht mehr verschränkt, sondern nach vorn gestreckt (`ShabtiView.work_arm`). „bow“ (schöpfen, schüren, setzen, kurbeln …) greift im Takt des Vorbeugens nach unten, „push“ (Schleifrad, Tretrad, Laufband) pumpt links/rechts abwechselnd, „rock“ (Sieb, Wiege) hält still. Die Schulter bleibt fest; beim Schrubben am Polierstein bleibt alles wie bisher. Armhaltung wird jetzt je Bild in `_process` gesetzt statt nur bei `apply`.
+- Netzwerktest robuster: „Baugerüst gebaut für 40 (Client)“ wartet bis 3 s statt fest 0,6 s auf die Antwort und schreibt bei einem Fehler eine Diagnosezeile (Gerüst-Nr., Münzen vorher/nachher, Figur- und Zielposition). Ursache des einmaligen Fehlers in 0.9.96 bleibt offen (Log nicht mehr vorhanden).
+- NET_PROTOCOL 107, Spielstand unverändert.
+- Tests: Logik 1056/1056 (neue Prüfung „Grafik 0.9.97: Arme arbeiten mit“). Screenshot `arme097c` (Schleifrad: Arme an der Speiche). Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.100). Uncommittet (0.9.82–0.9.97).
+
+## Neu in 0.9.96 (Logik und Netzwerk getestet)
+- **Sprunggrenze für Gast-Positionen** (bekanntes Problem aus dem Code-Audit 05.12.2026: `World._near` vertraute der selbst gemeldeten Gast-Position). Der Server merkt sich je Gast die letzte Positionsmeldung (`World._check_jump`, Prüfung `WorldState.pose_jump`). Springt sie weiter als 30 m/s × Zeit seit der letzten Meldung (höchstens 1 s) + 4 m Spiel (waagerecht plus aufwärts, Fallen ist frei), sperrt der Server 0,3 s lang alle Aktionen dieses Gasts, die `_near` prüfen. Werte `Cfg.POSE_MAX_SPEED/_MAX_DT/_SLACK/_BLOCK`, alle [A] (eigene Absicherung, kein Originalwert). Die Position wird trotzdem übernommen (kein Ruckeln). Host-Log: „SPRUNG: …“ und „SPERRE: …“.
+- Ausnahmen (`World._pose_grace`): Palmenwippe (Flugzeit + 1,5 s; hebt auch eine schon gesetzte Sperre auf, weil der Gast vor der Zusage losfliegt), Schrägaufzug (Fahrtdauer + 1 s), Konsole „befreien“ (1,5 s), Station betreten/verlassen und Sänfte ein-/aussteigen (1 s). Hochbeamen bewegt keine Spieler. Zurücksetzen nach Sturz unter die Welt: kurze Sperre, harmlos.
+- Grenze: Gegen einen gezielt umgebauten Gast, der sich in kleinen Schritten bewegt oder nach dem Sprung 0,3 s wartet, hilft das nicht; es verhindert nur „von überall aus handeln“ in einem Schritt. Unter Freunden ausreichend.
+- NET_PROTOCOL 106, Spielstand unverändert.
+- Tests: Logik 1055/1055 (neuer Test `_jump0996_tests`, 4 Prüfungen), Netzwerk 229/229 (neuer Check „Sprunggrenze: direkt nach dem Sprung abgewiesen, kurz danach erlaubt“), zweimal hintereinander grün; Prüfsummen gleich, fails=0; im Host-Log nur die eine beabsichtigte Sperre. Kein EXE-Build. Uncommittet (0.9.82–0.9.96, Commit bei 0.9.100).
+
+## Neu in 0.9.95 (Logik und Netzwerk getestet, gebündelt für 0.9.91–0.9.95)
+- **Hantelbank und Laufband haben Upgrades wie im Original** [V vG 1:03:30 „Hantelbank · LEVEL 1/4“, vG 1:03:38 „Laufband · LEVEL 1/5“, Bilder `build/video_frames/upgrades0994/`]: „Trainingsgewinn“ ×1 → ×1,25 für 100 [V], weiter ×1,5/×2 für 400/1.200 [A]; gilt für Spieler (Minispiel-XP, `MachineSim.train_xp`) und Shabti. Namen und Texte eigen.
+- Laufband zusätzlich „Bahnen“ 1 → 2 Shabti für 600 [V „einer hinter dem anderen“, „up to 2“]; die beiden Shabti laufen 0,55 m vor/hinter der Mitte [A] (`ShabtiSim.train_spot`, `Cfg.TREAD_LANE_GAP`). Spieler trainieren weiter einzeln je Gerät (im Original Bahnen nur für Shabti belegt). Neue Werte `Cfg.GYM_XP/_COST`, `TREAD_LANES/_COST`.
+- Tooltip „Laufband · Stufe 1/5“ mit F-Zeile, ab Stufe 2 „XP ×1,25“ (Screenshot `build/shots/gym_tread.png` geprüft).
+- Alte Spielstände: Geräte starten auf Stufe 1. NET_PROTOCOL 105, Spielstand unverändert.
+- Tests: Logik 1051/1051 (neuer Test `_gym0995_tests`, 4 Prüfungen), Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 1502663380, fails=0) – gilt gebündelt für 0.9.91–0.9.95. Kein EXE-Build (Nick: erst später). Uncommittet (0.9.82–0.9.95, Commit bei 0.9.100).
+
+## Neu in 0.9.94 (Logik getestet, Tooltip per Screenshot; Netzwerk bei 0.9.95)
+- **Ziegelkiste hat Upgrades wie im Original** [V vG 0:54:49, Fenster „LEVEL 1/6“, Bilder `build/video_frames/upgrades0994/`]: „Fassung“ 40 → 80 Ziegel für 80 [V], weiter 120/160 für 250/600 [A]; „Fangweite“ 2,2 → 3 m für 100 [V], weiter 3,8 m für 400 [A]. Namen und Texte eigen.
+- Fangweite jetzt von der Kistenmitte bis zum Rand des Formgestells [A] (vorher 3,8 m Mitte–Mitte [A]); bündig angestellte Kisten fangen weiter. Neu `WorldState.crate_reaches`; `BeltSim.cap_of` liest die Fassung aus der Stufe; `Cfg.CRATE_RACK_RANGE` entfällt (neu `Cfg.CRATE_CAP_LV/_COST`, `CRATE_RADIUS/_COST`). Alte Spielstände: Kisten starten auf Stufe 1; Kisten mehr als 2,2 m vom Gestellrand fangen erst nach dem Upgrade.
+- Preise jetzt belegt: Brieftaubenturm Schwarm 2.000 (vorher 2.500 [A]) und Fassung 1.500 (vorher 2.000 [A]) [V v5 2:25:09]; Goldschmelze Hitzeverlust 3 → 2 %/s für 2.500 (vorher 1.800 [A]) [V v5 2:19:24].
+- Abgeglichen, unverändert: Lehmtrichter, Ziegelblide, Schlammschöpfrad, Lehmbagger, Schleifrad, Fayenceofen, Brennofen. Formgestell hat im Original keine Upgrades [V vG 2:05:15].
+- Hantelbank/Laufband seit 0.9.95 umgesetzt: Hantelbank und Laufband haben Upgrades [V vG 1:03:30/1:03:38]: Trainings-XP ×1 → ×1,25 für 100 (je 4 Stufen), Laufband zusätzlich Bahnen 1 → 2 Trainierende für 600. Kein Fenster gefunden: Greifarm, Bänder, Palmenwippe, Ziegelspeicher-Rest, Teeküche, Wasserrad (nur Tooltip), Handkurbel hat keine Upgrades (Tooltip ohne F-Zeile [V v5 1:27:00]); F am Getriebe öffnet nur den Übersetzungsregler [V v5 1:28:33] – beides wie bei uns.
+- NET_PROTOCOL 104, Spielstand unverändert. Tests: Logik 1047/1047 (neuer Test `_crate0994_tests`, 5 Prüfungen). Tooltip per Screenshot `build/shots/dry_crate.png` geprüft („Ziegelkiste · Stufe 1/6 · 0 / 40 Ziegel · fängt bis 2,2 m · F Upgrades“). Kein Netzwerk-/EXE-Lauf. Uncommittet (0.9.82–0.9.94, Commit bei 0.9.100).
+
+
+## Neu in 0.9.93 (Logik getestet, Tooltip per Screenshot; Netzwerk bei 0.9.95)
+- **Brennofen hat Upgrades wie im Original** [V vG 2:02:52, Fenster „LEVEL 1/7 · bezahlt aus der Teamkasse“, Bild `build/video_frames/brennofen/vG_2_02_52.png`, Bericht `build/video_frames/brennofen/BERICHT.md`]: „Glut“ +300 → +400 % für 1.000 [V], weiter +500/+600 % [A]; „Wärmekreis“ ×1 → ×1,2 für 800 [V] (3,4 → 4,1 m), weiter ×1,4/×1,6 [A]. Preise ab Stufe 2 [A] (2.500/6.000 bzw. 2.000/5.000). Namen und Texte eigen.
+- `Cfg.BRENNOFEN_HEAT/_RADIUS` (+ Kosten), `MachineSim.UPGRADES.brennofen`, `WorldState.kiln_range`; Tooltip „Brennofen · Stufe 1/7“ mit F-Zeile, Reichweite und Faktor aus der Stufe. Alte Spielstände: Brennöfen starten auf Stufe 1.
+- NET_PROTOCOL 103, Spielstand unverändert. Tests: Logik 1042/1042 (5 neue Prüfungen). Kein Netzwerk-/EXE-Lauf.
+
+
+## Neu in 0.9.92 (Logik und Netzwerk getestet; EXE erst später)
+- **Karren sinkt nicht mehr in die Steinrampe** (Bekanntes Problem): Der Server tastet mit einem Strahl den Boden unter dem geschobenen Karren ab (`World._trolley_ground`), nur ±1 m um die Höhe des Schiebers – so steigt er nicht auf Kisten oder die nächste Stufe. Screenshot `--ramps 1 --rampcart 1`: Karren auf 0,98 m statt 0,2 m.
+- **Gerüstgeländer läuft nicht mehr durch Gebäude** (Bekanntes Problem): Geländer wird in Abschnitten zwischen den Pfosten gebaut; Abschnitte und Pfosten im Grundriss eines Gebäudes (`WorldState.build_rect`) entfallen. Neu aufgebaut bei jedem neuen/abgerissenen Gebäude (`World._refresh_deck_rails`, `WorldObjectView.deck_rail`). Screenshot `--demo 9000 --decks 1`: Geländer endet am Lager.
+- NET_PROTOCOL 102, Spielstand unverändert. Tests: Logik 1038/1038, Netzwerk 228/228. Kein EXE-Build (Nick).
+
+
+## Neu in 0.9.91 (Logik und Netzwerk getestet; EXE erst später, Nick)
+- **Platzierung nach echtem Grundriss** (Nick: Bauelemente sollen nicht direkt aneinander oder ineinander stehen, wo es nicht nötig ist): Statt Kreisen um die Mitte (Abstand footprint + footprint − 1 m, ließ z. B. Polierrad, Wiegesieb, Palmenschleuder oder Schöpfrad ineinander ragen) prüft der Bau jetzt Rechtecke aus dem gemessenen Grundriss jedes Modells am Boden (`Cfg.BUILD_RECT`, je Seite einzeln, mit Drehung) und verlangt **0,3 m Lücke** [A] (`Cfg.BUILD_GAP`).
+- **Ausnahme:** Formgestelle und Ziegelkisten dürfen bündig aneinander stehen (`Cfg.BUILD_FLUSH`), wie die Formreihen im Original [B v5 0:11:20]. Gestelle stehen jetzt dichter als vorher (3,1 statt 3,4 m).
+- Teile in der Höhe (Trichterkopf, Schöpfarme) zählen nicht, sie dürfen über niedrige Gebäude ragen – sonst könnte ein Lehmtrichter mit 3,5 m Wurfweite kein Gestell mehr erreichen. Monumente: weiter alte Kreisregel (gemessen wurde nur ihr Bauzustand).
+- Neu: `WorldState.build_rect`, `build_overlap`, `build_blocker` (in `World.placement_why`); Messwerkzeug Screenshot `--footprints 1`.
+- Alte Spielstände: schon gebaute Gebäude bleiben stehen, auch wenn sie nach der neuen Regel zu dicht wären.
+- NET_PROTOCOL 101, Spielstand unverändert. Tests: Logik 1038/1038 (neuer Test `_placement0991_tests`, 10 Prüfungen), Netzwerk 228/228. Kein EXE-Build (Nick: „erst später“).
+
+## Neu in 0.9.90 (Logik, Netzwerk und EXE getestet; gilt gebündelt für 0.9.86–0.9.90)
+- **Fehler behoben (aus 0.9.87/0.9.88):** Tooltips von Brennofen und Formgestell stürzten beim Hinsehen ab (`notes` fehlte im Tooltip, nur im Screenshot sichtbar, nicht in Logik-Tests). Jetzt wird `notes` in beiden Zweigen gesetzt; damit läuft auch der alte Hinweis „goldener Ziegel“ sicher.
+- Screenshot-Schalter `--dryshow 1` (Formgestell mit Lehm, Brennofen, Ziegelkiste, Lehmtrichter, Ventilator): Bilder `build/shots/dry_rack.png`, `dry_kiln.png` geprüft – „Trocknung ×4,5 · Brennofen +300 %, Wedelständer +50 % (halb, weil zusätzlich) · Ziegel gehen in: Ziegelkiste · Lehm kommt von: Lehmtrichter“, Brennofen „Wärmt 1 Formgestell“.
+- NET_PROTOCOL 100. Nicht committet (Nick: erst bei 0.9.100).
+- Tests: Logik 1028/1028, Netzwerk 228/228, EXE 0.9.90.0 gebaut, EXE-Netzwerktest 228/228.
+
+## Neu in 0.9.89 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.90)
+- **Formgestell-Tooltip nennt, wohin die Ziegel gehen und woher der Lehm kommt** [V vG 2:04:01, vI 1:29:37]: „Ziegel gehen in: Ziegelkiste · Lehm kommt von: Lehmtrichter“ (auch Lehmschleuder, Schlammschöpfrad, Lehmbagger). Neue Funktion `WorldState.rack_links` mit denselben Reichweiten wie die Simulation; `PowerSim.dredger_reach` aus `dredger_targets` herausgezogen (Verhalten gleich).
+- NET_PROTOCOL 99, Spielstand unverändert. Tests: Logik 1028/1028 (1 neue Prüfung). Tooltips aus 0.9.87–0.9.89 nicht per Screenshot geprüft. Kein Netzwerk-/EXE-Lauf.
+
+## Neu in 0.9.88 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.90)
+- **Formgestell-Tooltip listet die Trocknungsquellen** wie im Original [V vG 2:04:01, vI 1:29:37]: z. B. „Brennofen +300 %, Standventilator +50 % (halb, weil zusätzlich)“ – stärkste Quelle zuerst, jede weitere mit ihrer halbierten Wirkung. Neue Funktion `WorldState.dry_sources`, `fan_rate_at` rechnet daraus (Rechnung unverändert).
+- NET_PROTOCOL 98, Spielstand unverändert. Tests: Logik 1027/1027 (1 neue Prüfung). Tooltip nicht per Screenshot geprüft. Kein Netzwerk-/EXE-Lauf.
+
+## Neu in 0.9.87 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.90)
+- **Brennofen wärmt bis 3,4 m** [V vG 2:01:43, Tooltip „3.4 m“; Bild `build/video_frames/0955/vG_2_01_43.png`]: vorher 2,4 m plus 1,2 m Zuschlag (Wert aus 0.6.0 ohne Videobeleg). Gemessen bis zur Gestellmitte [A]. Texte in Bauplan und Spielerdoku angepasst.
+- Tooltip des Brennofens zählt die beheizten Formgestelle (`WorldState.kiln_racks`); das Original zählt dort „Formen“ – ob einzelne Formen oder Gestelle, ist nicht klar [A].
+- Offen: Der Brennofen hat im Original ein Upgrade-Fenster (Taste F im Tooltip [V]), Inhalt nicht gesehen – bei uns keine Upgrades.
+- NET_PROTOCOL 97, Spielstand unverändert. Tests: Logik 1026/1026 (2 neue Prüfungen). Kein Netzwerk-/EXE-Lauf.
+
+## Neu in 0.9.86 (Logik getestet; Netzwerk/EXE gebündelt bei 0.9.90)
+- **Gestopftes Loch zahlt nichts** [V vR 0:43:32]: Der Maurermeißel merkt sich die Zelle (`WorldState.holes`); Nachfüllen zahlt 0 Münzen und löscht die Marke. Der Hinweis beim Zielen zeigt 0 Münzen und erklärt es (`PlayerInteraction.gd`).
+- **Schicht-Fertigbonus nur einmal** (`WorldState.layers_paid`) [A, eigene Regel]: vorher ließ er sich durch Meißeln und Nachfüllen wiederholen.
+- Spielstand 12 (`Cfg.SAVE_VERSION`, `SaveSystem.migrate`): speichert holes und layers_paid; alte Stände: fertige Schichten gelten als bezahlt, keine Löcher. NET_PROTOCOL 96.
+- Tests: Logik 1024/1024 (neuer Test `_holes0986_tests`, 3 Prüfungen). Kein Netzwerk-/EXE-Lauf.
+
+## Neu in 0.9.85 (Logik, Netzwerk und EXE getestet; gilt gebündelt für 0.9.81–0.9.85)
+- Kein neuer Code, nur Versionsnummer (GAME_VERSION 0.9.85, NET_PROTOCOL 95) und voller Testlauf. Tests: Logik 1021/1021, Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 2470698871, fails=0), EXE-Build OK, EXE-Netzwerktest 228/228 (Hash gleich, fails=0).
+- Commit und Push von 0.9.82–0.9.90 erst bei 0.9.90 (Nick, 07.12.2026).
+
+## Neu in 0.9.84 (Logik getestet, Screenshots geprüft; Netzwerk/EXE gebündelt bei 0.9.85)
+- **Shabti-Größe:** etwa halb so hoch wie die Spielerfigur [B v3 0:13:50, v5 3:03:11] (Nick: „So wie Orginal“): `ShabtiView.SIZE` 0,65 (≈ 1,0 m statt 1,55 m), Namensschild `LABEL_Y` 1,4, kleinere Kollision, Ladung hängt an der Figur. Sitz-/Schrubbrechnung am Polierstein auf SIZE umgestellt (`head_pitch`, `scrub_tool_z`, `ground_lift`; Test `_polish_pose_tests` angepasst).
+- **Polierstein-Hocker** näher am Stein: `Cfg.WORK_SPOTS.polierstein` x 1,35 → 1,1 [A], damit der kleine Shabti den Ziegel erreicht.
+- **Schleifrad** niedriger (`MachineModels._polierrad`): Balken ≈ 0,65 m statt 1,5 m (Schulterhöhe der Shabti) [A]. **Sänfte:** Tragstangen `Cfg.LITTER_POLE_Y` 0,62 statt 0,85 [A].
+- **Hacke** nur noch bei Shabti ohne Job (wie im Video, „?“ über dem Kopf); Logik-Test erweitert.
+- **Fehler behoben (aus 0.9.80):** Die Wegsuche schnitt bei manchen Lauftempi eine Gebäudeecke; jetzt erst zur eigenen Feldmitte, wenn der Schrägschritt nicht frei ist (`ShabtiSim.nav_aim`). Test läuft mit 5 Tempi.
+- **Grafik:** Aufgaben aus der Shabti-Auswertung erledigt; offen nur Gehzyklus/Ziegeltragen (im Video nicht geklärt) [A]. NET_PROTOCOL 94, Spielstand unverändert.
+- Logik 1021/1021. Nächster voller Test bei 0.9.85; Commit/Push von 0.9.82–0.9.85 dann.
+
+## Vorher: 0.9.83 · Shabti tragen Hacke und Korb
+
+## Neu in 0.9.83 (Logik getestet, Screenshots geprüft; Netzwerk/EXE gebündelt bei 0.9.85)
+- **Hacke und Korb:** Shabti tragen eine Hacke über der rechten Schulter und einen kleinen Korb an der linken Seite [B v3 0:14:00], eigenes Aussehen (`ShabtiView.figure`, Knoten „Hacke“/„Korb“). Die Hacke zeigt sich nur beim freien Laufen/Stehen, nicht mit Last, bei Arbeitsbewegung oder im Sitzen (`ShabtiView.show_hoe`, neuer Logik-Test). In den Händen des Spielers ohne Hacke.
+- **Nachbesserung 0.9.82:** Beim Tragen rücken die Ego-Hände unter Fuß- und Kopfende, der Shabti liegt quer auf beiden Händen, kein Schatten auf die Hände; bei anderem Werkzeug ausgeblendet (`ViewModel.gd`, `HAND_SHABTI`/`HAND_REST`).
+- Neuer Screenshot-Schalter `--freeshabti T`. NET_PROTOCOL 93, Spielstand unverändert.
+- **Offen (Grafik):** nur Größe der Shabti (Original 1/3–1/2 der Spielerhöhe [B]; ändert Arbeitsplätze/Sitzhöhen), wartet auf Nicks Entscheidung.
+- Commit-Regel (Nick 07.12.2026): nur alle 5 Versionen committen/pushen; nächster Commit bei 0.9.85 (gilt für 0.9.82–0.9.85).
+- Logik 1020/1020. Nächster voller Test bei 0.9.85.
+
+## Neu in 0.9.82 (Logik getestet, Screenshots geprüft; Netzwerk/EXE gebündelt bei 0.9.85)
+- **Shabti tragen:** Der getragene Shabti liegt waagerecht zwischen den Händen in der Ich-Ansicht, Kopf nach rechts, Gesicht zum Spieler [B v2 0:11:07] (`ViewModel.set_shabti`, `CARRY_SHABTI_SCALE` 0,22 [A]; Aufruf in `PlayerInteraction.gd`, zeigt den „next“-Shabti, Mausrad wechselt die Figur; Ziegelstapel in der Hand wird ausgeblendet).
+- **Absetzen:** kurzer Goldfunkenstoß über dem Kopf [B v2 0:11:09] (`ShabtiView.apply`, `Fx.sparkle`, rein lokal). Das Original-Zeichen bewusst nicht übernommen (eigenes Aussehen).
+- Neuer Screenshot-Schalter `--carryshabti T` (Material 0–3). Kein Logik-Test möglich (Autoloads fehlen unter -s). NET_PROTOCOL 92, Spielstand unverändert.
+- **Offen (Grafik):** Werkzeug in der Hand beim Gehen [B v3 0:14:00]; Größe der Shabti (nur nach Rückfrage bei Nick).
+- Logik 1019/1019. Nächster voller Test bei 0.9.85.
 
 ## Neu in 0.9.81 (Logik getestet, Screenshot geprüft; Netzwerk/EXE gebündelt bei 0.9.85)
 - **Shabti-Figur näher am Original** (`ShabtiView.gd`, `figure(color, scale, tier)`; auch die Figuren am Shabti-Markt in `WorldObjectView.gd`): Gesicht in Materialfarbe statt Hautfarbe, große runde Augen, dicke Brauen, dunkler Mittelstreifen mit Goldkante am Bauch, runde Hände an den gekreuzten Armen (beim Tragen zeigen beide Hände nach vorn). Kopfbedeckung je Material: Ton/Gold gestreiftes Tuch, Fayence glatte dunkelblaue Haube mit schwarzen Locken (ohne Goldband/Zopf), Lapis Haube im Körperton mit Goldband. Aufbau nach [B v3 0:28:50, v3 0:13:50, v2 0:11:07], Farben und Formen eigen. Nur Darstellung, Spielstand unverändert. NET_PROTOCOL 91.
-- **Offen (Grafik):** Größe der Shabti (im Original nur 1/3–1/2 der Spielerhöhe [B], bei uns größer; ändert Arbeitsplätze/Sitzhöhen, nur nach Rückfrage bei Nick), Werkzeug in der Hand beim Gehen [B v3 0:14:00], waagerecht in beiden Händen getragen [B v2 0:11:07], goldene Funken beim Absetzen [B v2 0:11:09]. Gehzyklus und Ziegeltragen im Video nicht geklärt.
+- **Offen (Grafik):** Größe der Shabti (im Original nur 1/3–1/2 der Spielerhöhe [B], bei uns größer; ändert Arbeitsplätze/Sitzhöhen, nur nach Rückfrage bei Nick), Werkzeug in der Hand beim Gehen [B v3 0:14:00] (waagerechtes Tragen und Absetzfunken seit 0.9.82 erledigt). Gehzyklus und Ziegeltragen im Video nicht geklärt.
 - Logik 1019/1019. Nächster voller Test bei 0.9.85.
 
 ## Vorher: 0.9.80 · Shabti gehen um Gebäude herum
@@ -1204,9 +1335,9 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 2. ~~Shabti-Feinheiten~~ – abgehakt 06.12.2026 (Rest nicht belegt, bleibt [A]): Eigenschaften nach Video seit 0.9.19. Offen: Wurfmaschinen-Tempo, Gewicht in den Armen und Scheu vor Wurfmaschinen (Mechanik fehlt bei uns), ~~Afraid of Heights~~ seit 0.9.49 als „Schwindelkopf“ (Wirkung [A Webquelle], im Video nur der Name); Short Legs ist seit 0.9.46 als „Trippelschritt“ drin; Hates Getting Wet ist seit 0.9.29 als „Wasserscheu“ drin), Häufigkeit von Nickerchen und Stolpern [A]. Ob Shabti aus dem Tablett der Teeküche trinken („serve the crew“), ist nicht belegt – bei uns trinken nur Spieler.
 3. ~~Veredeln-Feinheiten~~ – abgehakt 06.12.2026 (höhere Stufen auch in vG 1:22–2:19 nicht gefunden, bleiben [A]; Nebenfund Polierrad „Mannschaft 1/2 +77 %“ [V vG 1:26:00]): Upgrades für Druckerpresse und Glasurofen seit 0.9.8. Offen: die höheren Stufen (im Video nur der erste Schritt je Wert) und was die Ofen-Mannschaft im Original genau bewirkt.
 4. ~~**Gold-Feinheiten**~~ – erledigt (06.12.2026 abgehakt, nichts mehr offen): Upgrades für Siebschale und Wiegesieb sowie der goldene Ziegel in der Form gibt es seit 0.9.8. ~~Goldsplitter auf Bändern~~: seit 0.9.47 [V], Aussehen auf dem Band [A]. ~~Wie oft goldene Ziegel kommen~~: seit 0.9.63 1 von 200 („0,5 %“ [B vR 2:27], nur gesagt, nicht im Bild).
-5. ~~**Aus Video vR (Bildprüfung 06.12.2026)**~~ – abgehakt 06.12.2026 (Preisformel und Pharaos Eile nicht ableitbar, bleiben [A]): ~~Prestige-Boni Taubenpost/Belagerung/Shabti~~ seit 0.9.64. ~~Händlerkarten Shabti-Tausch, Honig, Gunst des Händlers~~ seit 0.9.66/0.9.67 (Goldwandlung, Honig, Feilscherglück; Sirup gab es schon seit 0.9.17). Offen: Händlerpreise im Vergleich (Formel [A]; aus einem einzigen vR-Besuch nicht ableitbar), Pharaos Eile ×1,5 mit Crew-Stunden (Bildprüfung 06.12.: Rechnung der „angepassten Stunden“ im Bild nicht ablesbar, bleibt ×1,25 [A]), ~~„Ein wieder gefülltes Loch bringt keine Münzen“~~ (bei uns gegenstandslos: Pyramidenziegel lassen sich nicht entfernen, es gibt keine Löcher; erst relevant, falls ein Abbau-Werkzeug nach Original kommt), Große Pyramide: Modus existiert und ist seit 0.9.69 geprüft; Freischaltung seit 0.9.70; 16 Spieler bewusst nicht (bleibt 8, Nick).
+5. ~~**Aus Video vR (Bildprüfung 06.12.2026)**~~ – abgehakt 06.12.2026 (Preisformel und Pharaos Eile nicht ableitbar, bleiben [A]): ~~Prestige-Boni Taubenpost/Belagerung/Shabti~~ seit 0.9.64. ~~Händlerkarten Shabti-Tausch, Honig, Gunst des Händlers~~ seit 0.9.66/0.9.67 (Goldwandlung, Honig, Feilscherglück; Sirup gab es schon seit 0.9.17). Offen: Händlerpreise im Vergleich (Formel [A]; aus einem einzigen vR-Besuch nicht ableitbar), Pharaos Eile ×1,5 mit Crew-Stunden (Bildprüfung 06.12.: Rechnung der „angepassten Stunden“ im Bild nicht ablesbar, bleibt ×1,25 [A]), ~~„Ein wieder gefülltes Loch bringt keine Münzen“~~ (seit 0.9.86 umgesetzt), Große Pyramide: Modus existiert und ist seit 0.9.69 geprüft; Freischaltung seit 0.9.70; 16 Spieler bewusst nicht (bleibt 8, Nick).
 5. ~~Spielende~~ – abgehakt 06.12.2026 (Rest [A]): vollständig seit 0.9.20 (Zierband, Original „Frieze Master“: „30 frieze bricks in a row on layer 6“ [V v2 1:14:04]). ~~Globus/Weltrangliste~~ ist **gestrichen** (Nick, 03.12.2026: geht ohne Server nicht, 0-€-Budget). Offen [A]: Mindestlänge (bei uns 20), ob nur Schicht 6 zählt, ob die Reihe um Ecken laufen darf. ~~Schnitzen nach Original~~: seit 0.9.43 Faktor je Qualität auf jede Ziegelart, seit 0.9.44 Minispiel. Seit 0.9.45 Ein- und Ausgangsfach je 6 [V]. Seit 0.9.46 schnitzen Shabti mit 62 % [V vG 1:23:40, ein Messpunkt]. Schnitzdauer der Shabti seit 0.9.49 50 s [A Webquelle] (06.12.2026 gesucht in v2, v3, v5 ab 1:48, vI 0:44 und vG 1:22–1:24: keine Szene, in der man sie stoppen kann). Offen [A]: Vorlagen-Reihenfolge.
-6. Grafik: Shabti-Figuren näher am Original (Gesicht, Augen, Hände, Kopfbedeckung je Material seit 0.9.81; offen: Werkzeug in der Hand beim Gehen, waagerechtes Tragen, goldene Funken beim Absetzen, Größe nur nach Rückfrage), mehr Animationen; ~~Musik~~ (seit 0.9.72 eigene berechnete Musik). Seit 0.9.28 haben die Shabti eine Arbeitsbewegung (eigenes Aussehen, ohne Videovorlage); seit 0.9.73 Watschelgang, Blinzeln, Umschauen, Kopfschütteln beim Streik; seit 0.9.74 rundes Kopftuch. Videoauswertung 0.9.29: Am Polierstein sitzt der Shabti im Original auf Ziegelstufen und schrubbt [B vI 0:28:06], am Schlammrad steht er aufrecht [B]. Sitzen am Polierstein seit 0.9.40 (auf dem Brett statt im Hocker, eigenes Aussehen); seit 0.9.42 feste Plätze am Schleifrad (stehend an den Speichen) und an der Waschpfanne (auf Ziegelpodest). Übrige Maschinen: kein Video-Bild mit Shabti gefunden (BERICHT_0942/0942b).
+6. Grafik: Shabti-Figuren näher am Original (Gesicht, Augen, Hände, Kopfbedeckung je Material seit 0.9.81; Tragen auf beiden Händen und Goldfunken seit 0.9.82, Hacke seit 0.9.83, Größe seit 0.9.84, Arme bei der Arbeit seit 0.9.97, Streik-Faust seit 0.9.98), mehr Animationen; ~~Musik~~ (seit 0.9.72 eigene berechnete Musik). Seit 0.9.28 haben die Shabti eine Arbeitsbewegung (eigenes Aussehen, ohne Videovorlage); seit 0.9.73 Watschelgang, Blinzeln, Umschauen, Kopfschütteln beim Streik; seit 0.9.74 rundes Kopftuch. Videoauswertung 0.9.29: Am Polierstein sitzt der Shabti im Original auf Ziegelstufen und schrubbt [B vI 0:28:06], am Schlammrad steht er aufrecht [B]. Sitzen am Polierstein seit 0.9.40 (auf dem Brett statt im Hocker, eigenes Aussehen); seit 0.9.42 feste Plätze am Schleifrad (stehend an den Speichen) und an der Waschpfanne (auf Ziegelpodest). Übrige Maschinen: kein Video-Bild mit Shabti gefunden (BERICHT_0942/0942b).
 7. ~~Reiter „Pyramide“~~: vollständig seit 0.9.5 (Schrägaufzug mit [A]-Werten). Die große Videoauswertung (0.9.29) hat alle bisher offenen Abschnitte durchgesehen: Der Schrägaufzug kommt nicht vor, die Werte bleiben [A]. Der rote Blockade-Hinweis ist seit 0.9.6 drin.
 8. ~~Rest von „Spaß und Chaos“~~: seit 0.9.7 vollständig (Sänfte mit [A]-Ablauf, Horn ab 500). Videoauswertung 0.9.29: Die Sänfte wird in keinem Abschnitt benutzt, Ablauf bleibt [A].
 18. ~~**Aus der Videoauswertung 0.9.29, noch zu entscheiden (Nick)**~~ – erledigt (06.12.2026 abgehakt, alles entschieden):
@@ -1230,14 +1361,21 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 
 ## Bekannte Probleme / Einschränkungen
 
-- Steinrampe: Der geschobene Karren folgt dem Schieber auf dessen Höhe und sinkt auf der Schräge optisch etwas ein (keine Auswirkung auf Spiel oder Netzwerk). Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
+- Ziegelkiste (0.9.94): Messpunkt der Fangweite (Kistenmitte bis Gestellrand) ist [A]; Kisten, die in alten Spielständen mehr als 2,2 m vom Gestellrand stehen, fangen erst nach dem Upgrade „Fangweite“. Preise ab Stufe 3 [A]; Höchstwert 4 m seit 0.9.99 [V].
+- Folgepreise Topfblasebalg/Musterpresse/Lehmbagger (0.9.99) stammen aus einem Spieler-Leitfaden (Steam, von Steam beanstandet), nicht aus Video – ersetzen, sobald ein Bau-Fenster mit Besitzzahl gefunden wird.
+
+- Brennofen (0.9.87): Reichweite jetzt 3,4 m statt effektiv 3,6 m – Gestelle zwischen 3,4 und 3,6 m in alten Spielständen trocknen nicht mehr schneller. Upgrades seit 0.9.93 (Stufe 2 belegt, höhere Stufen [A]). Tooltip seit 0.9.90 per Screenshot geprüft.
+
+- Schleifrad, Polierstein-Hocker und Sänfte wurden in 0.9.84 für die kleineren Shabti umgebaut; Spieler schieben das Schleifrad jetzt auf Hüfthöhe (nur per Screenshot geprüft, nicht von Hand gespielt).
+- Steinrampe: Der geschobene Karren steht seit 0.9.92 auf der Rampenfläche (Strahl nach unten, ±1 m um den Schieber; Screenshot `--rampcart 1`). Er kippt nicht mit der Schräge. Laufen mit Karren die Rampe hinauf ist nur über die Kollision belegt (Figur steht auf der Schräge), nicht von Hand mit Tastatur getestet.
 - Sounds: Nick fand die Sounds von 0.9.3 „bisschen zu hart, vor allem beim Laufen“. Seit 0.9.9 sind sie weicher, aber nur über Messwerte geprüft, nicht angehört (kein Lautsprecher-Zugriff). Nicks Rückmeldung steht aus. Seit 0.9.77 schaltet die Taste M den Ton aus und an.
 - Ziegel am Stufenrand (0.9.11): nur in Logik-Tests geprüft, noch nicht von Hand im Spiel. Strg+K ebenso nur über Logik-Test (Tastenereignis), nicht auf echter Tastatur.
 - Konsole: `zurueck` geht höchstens eine Minute zurück (Autosave alle 60 s), `zurueck sicherung` etwa zwei. Laufende Sachen wie Stationen, Polier- und Siebtakte und die Polonaise werden beim Laden beendet. Von Hand nicht gespielt; geprüft über Logik- und Netzwerktest.
 - Prunksänfte: fährt seit 0.9.78 die Pyramide hinauf (nur im Screenshot-Ablauf geprüft, nicht von Hand). (Die Figur, die unter der Sitzfläche durchhing, ist seit 0.9.26 behoben.)
 - Aussehen (Modelle, Farben, Kartenlayout) ist noch nicht auf Nähe zum Original geprüft (Bericht 0.9.2).
 - Die Windows-EXE ist seit 0.9.27 unter Windows im Netzwerktest geprüft (`tools\exetest.ps1`, headless, beide Instanzen auf einem PC). Mit Fenster von Hand gespielt hat sie bisher nur Nick.
-- Reichweitenprüfung (`World._near`) nutzt die Position, die der Gast selbst meldet (`req_pose`). Ein veränderter Gast könnte von überall aus handeln. Unter Freunden egal; eine Sprunggrenze bräuchte Ausnahmen für Palmenschleuder, Aufzug, Hochbeamen, Respawn und Konsole (Code-Audit 05.12.2026, bewusst zurückgestellt).
+- Reichweitenprüfung (`World._near`) nutzt die Position, die der Gast selbst meldet (`req_pose`). Seit 0.9.96 gibt es eine Sprunggrenze (`World._check_jump`, Ausnahmen in `_pose_grace`). Restgrenze: Ein gezielt umgebauter Gast, der sich in kleinen Schritten bewegt oder nach dem Sprung 0,3 s wartet, kann weiter von überall aus handeln. Unter Freunden ausreichend.
+- Einmaliger Netzwerktest-Fehler vor dem Abschluss von 0.9.96: „Baugerüst gebaut für 40 (Client)“ schlug einmal fehl (ohne Sperr-Protokoll im Host-Log, Ursache unklar, danach zweimal grün). Beobachten, falls es wieder auftritt.
 - Online über zwei reale Netzwerke noch nicht erprobt (Router, UPnP, Firewall). Alle automatischen Tests laufen über 127.0.0.1.
 - Werte mit [A] in `scripts/core/Cfg.gd` sind geschätzt (u. a. Trocknungszeit, spätere Stufenpreise, Hitze-Raten).
 - Hitze und die Trink-Pause werden lokal je Spieler berechnet (nicht serverseitig) und nicht gespeichert: Nach dem Laden startet man mit 0 % Hitze.
@@ -1253,11 +1391,11 @@ Ziegel tragen/werfen/fallen lassen/aufheben, Kiste, Standventilator, Tontrichter
 - Bänder und Wellen lassen sich nicht tragen (im Original nicht gesehen), nur abreißen.
 - Gebäude tragen und Schrägaufzug: headless über Netzwerktest geprüft, nicht von Hand mit Tastatur/Maus gespielt. Ob man beim Tragen klettern kann, ist im Original nicht belegt; bei uns geht es.
 - Schrägaufzug: Die Schienen zeigen den Stand beim Bauen bzw. der letzten Fahrt. Man fährt nur über eine durchgehende Reihe fertiger Stufen direkt vor dem Aufzug. Ein Karren, den man schiebt, fährt nicht gezielt mit.
-- Baugerüste: Größe nur grob aus den Bildern [B]. Das Geländer ist reine Optik (keine Kollision) und läuft durch Gebäude, die bis an den Rand reichen; man kann vom Deck fallen. Pfosten richten sich nach dem Zustand beim Bauen und können durch Dinge auf der tieferen Stufe ragen. Shabti nutzen Decks nicht gezielt.
+- Baugerüste: Größe nur grob aus den Bildern [B]. Das Geländer ist reine Optik (keine Kollision); seit 0.9.92 spart es Gebäude auf dem Deck aus (Abschnitte zwischen Pfosten). Man kann vom Deck fallen. Pfosten richten sich nach dem Zustand beim Bauen und können durch Dinge auf der tieferen Stufe ragen. Shabti nutzen Decks nicht gezielt.
 
 ## Letzte Tests
 
-Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.31):
-- 688/688 Logik-Tests
-- 197/197 Netzwerk-Checks (Client), Prüfsummen identisch, ebenso mit der fertigen EXE
+Siehe [TESTING.md](TESTING.md). Alles bestanden (Stand 0.9.100):
+- 1059/1059 Logik-Tests
+- 229/229 Netzwerk-Checks (Client), Prüfsummen identisch; 8 Spieler beitreten grün; EXE zuletzt bei 0.9.90 gebaut und getestet (228/228)
 - 8-Spieler-Test (Stand 0.9.26)

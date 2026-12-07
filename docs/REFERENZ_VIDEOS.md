@@ -611,3 +611,16 @@ Nur das automatische Transkript ausgewertet (noch keine Bilder; das Video liegt 
 - Gesicht: sehr große runde Augen, dicke Brauen, kleine Nase [B v3 0:28:50, v3 0:14:00].
 - Größe: im Feld nur etwa 1/3 bis 1/2 der Spielerhöhe [B v3 0:13:50, v5 3:03:11]; Meterwert nicht ablesbar [A].
 - Bewegung: Gehen mit Werkzeug in der Hand, watschelnd [B v3 0:14:00]; getragen waagerecht quer in beiden Händen [B v2 0:11:07]; Absetzen mit goldenen Funken [B v2 0:11:09]. Gehzyklus und Ziegeltragen nicht geklärt. Bilder: `build/video_frames/shabti_aussehen/`.
+
+## Upgrade-Fenster weiterer Maschinen (Auswertung 07.12.2026, nach 0.9.93, Bericht `build/video_frames/upgrades0994/BERICHT.md`)
+- Tontrichter (bei uns Lehmtrichter) vG 1:58:42 „LEVEL 2/9“: Fassung 20 → 40 kg für 200, Wurfintervall Stufe 2/4 0,45 → 0,3 s für 1.000, Wurfweite 1/3 3,5 → 4,5 m für 300 [V] – stimmt mit `Cfg.HOPPER_*` überein.
+- Formgestell hat **keine Upgrades**: Tooltip ohne F-Zeile [V vG 2:05:15, 2:06:45].
+- Kein Fenster gefunden für Ziegelkiste, Greifarm, Tretrad, Wasserrad, Bänder, Palmenwippe, Handkurbel, Getriebe. Durchsucht: vG 1:57:30–2:02:30, 2:05:00–Ende (2:19:20), vG 0:00–0:10, v5 0:00–0:10. Nicht durchgesehen: vG 2:02:30–2:05:00, vG 0:10–1:22, v5 0:10–2:56. (Teils überholt durch „Nachtrag 2“ unten.)
+- **Nachtrag 2** (Einzelbilder, Bericht „Nachtrag 2“): Zählregel [B]: Kopf-LEVEL = 1 + Summe(Reihenstufe − 1), Maximum = 1 + Summe(Reihenmax − 1); stimmt bei allen Fenstern (Tontrichter 1+3+3+2 = 9).
+  - Ziegelkiste vG 0:54:49, LEVEL 1/6: Kapazität 1/4 „40 → 80 Ziegel“ für 80; Sammelradius 1/3 „2,2 → 3 m“ für 100 [V].
+  - Hantelbank vG 1:03:30, LEVEL 1/4: Trainings-XP 1/4 ×1 → ×1,25 für 100 [V]. Laufband vG 1:03:38, LEVEL 1/5: Trainings-XP ×1 → ×1,25 für 100; Bahnen 1/2 „1 → 2 Trainierende“ für 600 [V].
+  - Taubenschlag v5 2:25:09, LEVEL 1/5: Schwarm 1/3 ×1 → ×1,5 für 2.000; Kapazität 1/3 ×1 → ×2 für 1.500 [V].
+  - Goldschmiedetiegel v5 2:19:24, LEVEL 4/11: Hitzeverlust 2/3 3 → 2 %/s für 2.500 [V] (außerdem Tiegel 40 → 80 für 800, Gusszeit 1,5 → 1 s für 4.000, Ziegelbehälter ×2 → ×4 für 2.000, Mannschaft 2 → 3 für 1.500).
+  - Passt schon (unverändert): Lehmtrichter, Ziegelblide (Katapult v5 1:45:36), Schlammschöpfrad (v5 2:37:52), Lehmbagger (v5 2:54:46), Schleifrad (Polierrad vG 2:04:51), Fayenceofen (Glasurofen v5 1:55:29), Brennofen (vG 2:02:52).
+  - Weiter ohne Fenster: Greifarm, Nil-Wasserrad (nur Tooltip), Bänder, Palmenwippe, Ziegelspeicher, Teeküche.
+  - Nachtrag 3 (v5 1:06–1:30 im 3-s-Raster): Handkurbel-Tooltip **ohne** F-Zeile („Erzeugt 8 U/min · 64 Belastung“, Überlast-Zeile, LMB kurbeln) [V v5 1:27:00] → keine Upgrades. Tempo-Zahnräder: „F … Verhältnis ändern“ öffnet nur den Regler „Drehzahlräder ×3“, kein LEVEL/KAUFEN [V v5 1:28:33]. Tretrad/Wellenaufsatz: kein Fenster gesehen.

@@ -304,12 +304,17 @@ static func dredger_rate(ws: WorldState, oid: int) -> float:
 static func dredger_cap(o: Dictionary) -> float:
 	return float(MachineSim.level_value(o, "trog")) * 1000.0
 
-## Ziele in Wurfweite, nächstes zuerst: Formenregale mit leerer Form und Tontrichter mit Platz.
-static func dredger_targets(ws: WorldState, oid: int) -> Array:
-	var o: Dictionary = ws.objects[oid]
+## Wurfweite von Schlammrad/Tonschöpfer (waagerecht ab der Mitte).
+static func dredger_reach(o: Dictionary) -> float:
 	var reach := float(MachineSim.level_value(o, "weite"))
 	if o.type == "schlammrad":
 		reach += Cfg.SCHLAMMRAD_EDGE   # gemessen ab dem Radrand, wie vor 0.9.22 – alte Anlagen laufen weiter
+	return reach
+
+## Ziele in Wurfweite, nächstes zuerst: Formenregale mit leerer Form und Tontrichter mit Platz.
+static func dredger_targets(ws: WorldState, oid: int) -> Array:
+	var o: Dictionary = ws.objects[oid]
+	var reach := dredger_reach(o)
 	var found := []
 	for rid in ws.objects:
 		var r: Dictionary = ws.objects[rid]

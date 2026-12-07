@@ -76,6 +76,16 @@ func _run() -> void:
 		var kr := ws.add_object("karren", BeltSim.tile_center(ws, BeltSim.key(i0 - 3, -(half + 2), 0)), PI * 0.5)
 		ws.objects[kr].bricks = [1, 1, 2, 1, 1, 1, 2, 1, 1, 1]
 		world._apply_full_state()
+		# 0.9.92: --rampcart 1 – Spieler unten an der ersten Rampe, Blick bergauf, schiebt den Karren
+		if args.has("rampcart"):
+			var dv: Vector2i = BeltSim.DIRS[1]
+			var up := Vector3(dv.x, 0, dv.y)
+			var pl: Node3D = world.player_node(multiplayer.get_unique_id())
+			pl.global_position = BeltSim.tile_center(ws, BeltSim.key(i0, -(half + 1), 0)) - up * 3.2 + Vector3(0, 0.3, 0)
+			pl.set("_yaw", atan2(-up.x, -up.z))
+			ws.objects[kr].pusher = world.my_name()
+			await get_tree().create_timer(1.5).timeout
+			print("RAMPCART spieler=", pl.global_position, " karren=", ws.objects[kr].pos)
 	# 0.9.5: Ziegelgröße prüfen – N Ziegel in der Hand, ein Formenregal und lose Ziegel vor der Kamera (Kamera bei 0,1.6,-60 Blick -z)
 	if args.has("bricks") and world.is_server():
 		var ws := world.state
@@ -150,6 +160,64 @@ func _run() -> void:
 		var co := ws.add_object(str(args.carry), Vector3(6, 0, -88), 0.0)
 		ws.pick_up(co, world.my_name())
 		world._apply_full_state()
+	# 0.9.91: --footprints 1 misst die Modellgröße jedes Bauplans (halbe Ausdehnung x/z) gegen WorldState.footprint
+	if args.has("footprints") and world.is_server():
+		var ws := world.state
+		var ids := {}
+		var i := 0
+		for t in Cfg.PLANS:
+			if WorldState.is_deck(t) or t in ["steinrampe"] or Cfg.PLANS[t].get("belt", false):
+				continue
+			ids[t] = ws.add_object(t, Vector3(-150 + (i % 12) * 14, 0, -150 + (i / 12) * 14), 0.0)
+			i += 1
+		world._apply_full_state()
+		await get_tree().create_timer(1.0).timeout
+		for t in ids:
+			var v: Node3D = world.views.get(ids[t])
+			if v == null:
+				print("FP ", t, " keine Ansicht")
+				continue
+			var box := AABB()
+			var first := true
+			for n in v.find_children("*", "MeshInstance3D", true, false):
+				var mi := n as MeshInstance3D
+				if not mi.is_visible_in_tree():
+					continue
+				if (mi.global_transform * mi.get_aabb()).position.y - ws.objects[ids[t]].pos.y > 0.8:
+					continue   # nur Teile, die bis zum Boden reichen (Trichterköpfe, Arme dürfen überragen)
+				var bb := mi.global_transform * mi.get_aabb()
+				box = bb if first else box.merge(bb)
+				first = false
+			var c: Vector3 = ws.objects[ids[t]].pos
+			print("FP %s x=%.2f..%.2f z=%.2f..%.2f" % [t, box.position.x - c.x, box.end.x - c.x, box.position.z - c.z, box.end.z - c.z])
+	# 0.9.90: --dryshow 1 stellt Formgestell (mit Lehm), Brennofen, Ziegelkiste, Lehmtrichter und Ventilator zusammen (Tooltips 0.9.87–0.9.89)
+	if args.has("dryshow") and world.is_server():
+		var ws := world.state
+		var rk := ws.add_object("rack", Vector3(0, 0, -80), 0.0)
+		ws.add_object("brennofen", Vector3(2.4, 0, -80), 0.0)
+		ws.add_object("crate", Vector3(-2.2, 0, -80), 0.0)
+		ws.add_object("hopper", Vector3(0, 0, -82.6), 0.0)
+		ws.add_object("fan", Vector3(-2.2, 0, -83), 0.0)
+		ws.pour_into_rack(rk, 2400)
+		world._apply_full_state()
+	# 0.9.82: --carryshabti T trägt einen Shabti aus Material T (0–3) in den Händen
+	if args.has("carryshabti") and world.is_server():
+		var ws := world.state
+		ShabtiSim.refresh_offers(ws)
+		var csid := ShabtiSim.buy(ws, 0, Vector3(6, 0, -88))
+		ws.shabti[csid].tier = clampi(int(args.carryshabti), 0, 3)
+		ws.shabti[csid].carried_by = world.my_name()
+		(ws.ensure_player(world.my_name()).carried as Array).append(csid)
+		world._apply_full_state()
+	# 0.9.83: --freeshabti T stellt einen Shabti ohne Arbeit aus Material T bei (0, 0, -84) hin
+	if args.has("freeshabti") and world.is_server():
+		var ws := world.state
+		ws.coins = 100000   # sonst Streik beim ersten Lohn
+		ShabtiSim.refresh_offers(ws)
+		var fsid := ShabtiSim.buy(ws, 0, Vector3(0, 0, -84))
+		ws.shabti[fsid].tier = clampi(int(args.freeshabti), 0, 3)
+		ws.shabti[fsid].strike = args.has("strikeshabti")   # 0.9.98: --strikeshabti 1 zeigt die Streik-Faust
+		world._apply_full_state()
 	# 0.9.7: Sänfte mit vier Trägern an den Stangen
 	if args.has("litter") and world.is_server():
 		var ws := world.state
@@ -195,6 +263,7 @@ func _run() -> void:
 			BeltSim.add_tile(ws, BeltSim.key(i, -half - 1, 2), "schilfband", 1)
 		ws.add_object("lager", BeltSim.tile_center(ws, BeltSim.key(3, -(half - 1), 3)), 0.0)
 		world._apply_full_state()
+		print("DECKS lager=", BeltSim.tile_center(ws, BeltSim.key(3, -(half - 1), 3)))
 	# 0.9.35: Shabti-Markt mit Schildern, Gong und einem verkauften Platz (--market 1)
 	if args.has("market") and world.is_server():
 		ShabtiSim.refresh_offers(world.state)

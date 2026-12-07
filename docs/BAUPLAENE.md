@@ -9,9 +9,9 @@
 | Wedelständer | 40 | +10 % | 50 | Verdoppelt das Trocknungstempo der Formen davor. |
 | Lehmtrichter | 150 | +25 % | 400 | Fasst 20 kg Ton und füllt damit leere Formen in der Nähe. |
 | Schlammschöpfrad | 500 | +25 % | 1.500 | Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen. |
-| Lehmbagger | 3.000 | +400 | 6.000 | Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße. |
-| Topfblasebalg | 900 | +150 | 3.600 | Bläst per Wellenkraft Luft auf die Formen davor. |
-| Brennofen | 1.200 | +200 | 800 | Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell. |
+| Lehmbagger | 3.000 | +50 % | 6.000 | Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße. |
+| Topfblasebalg | 900 | +25 % | 3.600 | Bläst per Wellenkraft Luft auf die Formen davor. |
+| Brennofen | 1.200 | +200 | 800 | Strahlt Hitze ab: Formen bis 3,4 m trocknen viermal so schnell. |
 | Glutnadel | 600 | +200 | Bauplan vom Nilhändler | Formen bis 7 m entfernt trocknen 60 % schneller. |
 
 ## Transportieren
@@ -53,7 +53,7 @@
 | Schleifrad | 900 | +35 % | 1.500 | Poliert automatisch, solange Shabti die Speichen drehen. |
 | Ritzbank | 900 | +35 % | 1.500 | Verzier Ziegel von Hand (oder lass einen Shabti ran): bis zu dreifacher Wert. |
 | Fayenceofen | 2.000 | +40 % | 2.601 | Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert. |
-| Musterpresse | 4.000 | +500 | 6.000 | Prägt Ziegeln per Wellenkraft im Takt ein Muster ein. |
+| Musterpresse | 4.000 | +35 % | 6.000 | Prägt Ziegeln per Wellenkraft im Takt ein Muster ein. |
 
 ## Gold
 | Name | Preis | jedes weitere | frei ab (Ziegel) | Kurz |
@@ -99,14 +99,14 @@
 |---|---|---|---|---|
 | Weckhorn | 350 | +100 | 500 | Ein kräftiger Ton spornt das ganze Team an. |
 | Prunksänfte | 250 | +80 | 400 | Vier Shabti tragen dich – ein Peitschenknall macht ihnen Beine. |
-| Miu, die Tempelkatze | 150 | +50 | sofort | Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen. |
-| Palmenwippe | 120 | +20 % | sofort | Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert. |
-| Antreiberpeitsche | 40 | +25 % | sofort | Ein Knall, und die Shabti vor dir legen sich ins Zeug. |
-| Tanztrommel | 60 | +20 | sofort | Trommelst du, reihen sich die Shabti tanzend hinter dir ein. |
-| Lehmschleuder | 700 | +200 | sofort | Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb. |
+| Miu, die Tempelkatze | 150 | +50 | 250 | Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen. |
+| Palmenwippe | 120 | +20 % | 800 | Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert. |
+| Antreiberpeitsche | 40 | +25 % | 100 | Ein Knall, und die Shabti vor dir legen sich ins Zeug. |
+| Tanztrommel | 60 | +20 | 200 | Trommelst du, reihen sich die Shabti tanzend hinter dir ein. |
+| Lehmschleuder | 700 | +200 | 1.000 | Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb. |
 | Brieftaubenturm | 2.000 | +40 % | 3.000 | Brieftauben bringen Ziegel Stück für Stück nach oben. |
 | Ziegelblide | 1.000 | +40 % | 1.200 | Wirft ganze Ziegelladungen auf die Pyramide. |
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.81 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.100 (`tools\docs.ps1`). Nicht von Hand ändern.

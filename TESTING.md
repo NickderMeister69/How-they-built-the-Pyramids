@@ -1,5 +1,63 @@
 # Testen
 
+## Testbericht 0.9.100 (voller Test, gilt gebündelt für 0.9.97–0.9.100)
+- Logik 1059/1059 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.100 [V vB]“). Netzwerk (nettest) 229/229, HOST_HASH = CLIENT_HASH 854372747, fails=0 (Gerüst-Check mit neuer Wartezeit grün). 8 Spieler (nettest8): HOST_MAX_ROSTER 8, alle 7 Gäste roster=8 players=8. Kein EXE-Build (Nick: erst später).
+
+## Testbericht 0.9.99
+- Logik 1058/1058 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.99: Folgepreise Topfblasebalg +25 %, Musterpresse +35 %, Lehmbagger +50 %; Ziegelkiste fängt höchstens 4 m weit“). Spielerdoku neu erzeugt. Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.100).
+
+## Testbericht 0.9.98
+- Logik 1057/1057 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Grafik 0.9.98: Streik – rechte Faust über dem Kopf, geschüttelt in Schüben, linker Arm verschränkt“, inkl. keine Hacke beim Streik). Screenshot `streik098` (`--freeshabti 1 --strikeshabti 1`): Faust neben dem Kopf, keine Hacke. Kein Netzwerk-/EXE-Lauf.
+
+## Testbericht 0.9.97
+- Logik 1056/1056 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Grafik 0.9.97: Arme arbeiten mit“ für `ShabtiView.work_arm`: leer ohne Arbeit und beim Schrubben, Verbeugen senkt die Hand, Seiten spiegelgleich, Stemmen abwechselnd, Schulter fest). Screenshot `arme097c`: Shabti am Schleifrad mit den Armen an der Speiche. Netzwerktest-Check „Baugerüst gebaut für 40“ wartet jetzt bis 3 s und schreibt Diagnose; nettest erst bei 0.9.100.
+
+## Testbericht 0.9.96
+- Logik 1055/1055 (0 Fehler; 4 neue Prüfungen `_jump0996_tests`: Sprunggrenze `WorldState.pose_jump`). Netzwerk (nettest) 229/229, neuer Check „Sprunggrenze: direkt nach dem Sprung abgewiesen, kurz danach erlaubt“; zweimal hintereinander grün, Prüfsummen gleich, fails=0; im Host-Log nur die eine beabsichtigte Sperre. Ein früherer Lauf hatte einmal „Baugerüst gebaut für 40 (Client)“ als Fehler (ohne Sperr-Protokoll, Ursache unklar, danach zweimal grün). Kein EXE-Build.
+
+## Testbericht 0.9.95 (gilt gebündelt für 0.9.91–0.9.95)
+- Logik 1051/1051 (0 Fehler; 4 neue Prüfungen `_gym0995_tests`: Trainingsgewinn Hantelbank/Laufband, Laufband-Bahnen). Netzwerk (nettest) 228/228, HOST_HASH = CLIENT_HASH 1502663380, fails=0. Screenshot `gym_tread`: „Laufband · Stufe 1/5“ mit F-Zeile, ab Stufe 2 „XP ×1,25“. Kein EXE-Build (Nick: erst später).
+
+## Testbericht 0.9.94
+- Logik 1047/1047 (0 Fehler; 5 neue Ziegelkisten-Prüfungen `_crate0994_tests`). Screenshot `dry_crate`: „Ziegelkiste · Stufe 1/6 · 0 / 40 Ziegel · fängt bis 2,2 m · F Upgrades“. Kein Netzwerk-/EXE-Lauf (nettest bei 0.9.95).
+
+## Testbericht 0.9.93
+- Logik 1042/1042 (0 Fehler, Ladeprüfung 0 Fehler; 5 neue Brennofen-Prüfungen, einzeln im Lauf bestätigt). Screenshot `dry_kiln`: „Brennofen · Stufe 1/7“, F Upgrades. Kein Netzwerk-/EXE-Lauf.
+
+## Testbericht 0.9.92
+- Logik 1038/1038 (0 Fehler, Ladeprüfung 0 Fehler). Netzwerk 228/228, HOST_HASH = CLIENT_HASH 1779158216, fails=0. Screenshots `rampcart` (Karren y 0,98 auf der Rampe) und `decks_rail` (Geländer endet am Lager) geprüft. Kein EXE-Build.
+
+## Testbericht 0.9.91
+- Logik 1038/1038 (0 Fehler, Ladeprüfung 0 Fehler; neuer Test `_placement0991_tests`). Netzwerk (nettest) 228/228, HOST_HASH = CLIENT_HASH 1003060676, fails=0 (erster Lauf mit symmetrischen Vollmaßen scheiterte an 2 Abläufen: Regal vor Schöpfrad/Lehmbagger – deshalb Grundriss am Boden und je Seite). Kein EXE-Build (Nick). Modellmaße per `--footprints 1` gemessen.
+
+## Testbericht 0.9.90 (gilt gebündelt für 0.9.86–0.9.90)
+- Logik 1028/1028 (0 Fehler, Ladeprüfung 0 Fehler). Netzwerk (nettest) 228/228, HOST_HASH = CLIENT_HASH 2149073466, fails=0. EXE-Build ohne FEHLER (Version 0.9.90.0). EXE-Netzwerktest 228/228, HOST_HASH = CLIENT_HASH 2163023406, fails=0.
+- Screenshots `dry_rack`, `dry_kiln` (`--dryshow 1`): Tooltips korrekt, keine SCRIPT ERROR (vorher Absturz durch fehlendes `notes`).
+
+## Testbericht 0.9.89
+- Logik 1028/1028 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung Ziegelkiste/Lehmtrichter am Formgestell). Tooltip nicht per Screenshot geprüft. Netzwerk/EXE gebündelt bei 0.9.90.
+
+## Testbericht 0.9.88
+- Logik 1027/1027 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung Trocknungsquellen Brennofen +300 % / Ventilator +50 %). Tooltip nicht per Screenshot geprüft. Netzwerk/EXE gebündelt bei 0.9.90.
+
+## Testbericht 0.9.87
+- Logik 1026/1026 (0 Fehler, Ladeprüfung 0 Fehler; Brennofen-Reichweite 3,3 m innen / 3,5 m außen, Zählung der beheizten Gestelle). Tooltip nicht per Screenshot geprüft. Netzwerk/EXE gebündelt bei 0.9.90.
+
+## Testbericht 0.9.86
+- Logik 1024/1024 (0 Fehler, Ladeprüfung 0 Fehler; neuer Test `_holes0986_tests`). Netzwerk/EXE gebündelt bei 0.9.90 (zuletzt 0.9.85: 228/228).
+
+## Testbericht 0.9.85 (gilt gebündelt für 0.9.81–0.9.85)
+- Logik 1021/1021 (0 Fehler, Ladeprüfung 0 Fehler). Netzwerk (nettest) 228/228, HOST_HASH = CLIENT_HASH 2470698871, fails=0. EXE-Build ohne FEHLER (Version 0.9.85.0). EXE-Netzwerktest 228/228, HOST_HASH = CLIENT_HASH 1502481835, fails=0.
+
+## Testbericht 0.9.84
+- Logik 1021/1021 (0 Fehler, Ladeprüfung 0 Fehler; `_polish_pose_tests` auf SIZE angepasst, Hacken-Test erweitert, Wegsuche-Test mit 5 Tempi). Screenshots Polierstein, Schleifrad, Sänfte geprüft. Netzwerk/EXE gebündelt bei 0.9.85 (zuletzt 0.9.80: 228/228).
+
+## Testbericht 0.9.83
+- Logik 1020/1020 (0 Fehler, Ladeprüfung 0 Fehler; neuer Test zu `ShabtiView.show_hoe`). Hacke/Korb und 0.9.82-Nachbesserung (Ego-Hände) per Screenshot geprüft (`--freeshabti`, `--carryshabti`). Netzwerk/EXE gebündelt bei 0.9.85 (zuletzt 0.9.80: 228/228).
+
+## Testbericht 0.9.82
+- Logik 1019/1019 (0 Fehler, Ladeprüfung 0 Fehler). Tragen/Funken nur per Screenshot geprüft (ViewModel braucht Autoloads). Netzwerk/EXE gebündelt bei 0.9.85 (zuletzt 0.9.80: 228/228).
+
 ## Testbericht 0.9.81
 - Logik 1019/1019 (0 Fehler, Ladeprüfung 0 Fehler), Screenshot der Shabti-Figur geprüft. Netzwerk/EXE gebündelt bei 0.9.85 (zuletzt 0.9.80: 228/228).
 

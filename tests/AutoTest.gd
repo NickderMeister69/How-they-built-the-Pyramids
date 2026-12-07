@@ -1100,8 +1100,14 @@ func _deck_run() -> void:
 	await goto(anchor + Vector3(0, 0.2, 0))
 	var c0 := ws.coins
 	world.req_build.rpc_id(1, "geruest", WorldState.deck_aim(anchor, Vector3.UP), WorldState.yaw_of_dir(2))
-	await wait(0.6)
-	var dk := _first("geruest")
+	var dk := -1
+	for i in 15:   # bis 3 s: unter Last kam die Antwort einmal nicht in 0,6 s (0.9.96)
+		await wait(0.2)
+		dk = _first("geruest")
+		if dk >= 0:
+			break
+	if dk < 0 or ws.coins != c0 - 40:
+		print("  (Gerüst-Diagnose: dk=%d Münzen %d→%d, Figur %s, Ziel %s)" % [dk, c0, ws.coins, me().global_position, anchor])
 	check(dk >= 0 and ws.coins == c0 - 40, "Baugerüst gebaut für 40 (Client)")
 	if dk < 0:
 		return
@@ -1631,6 +1637,22 @@ func _console_run() -> void:
 	world.req_console.rpc_id(1, "befreien")
 	await wait(0.5)
 	check(me().global_position.distance_to(Cfg.CONSOLE_FREE_POS) < 3.0, "befreien setzt mich ins Lager")
+	# 0.9.96 Sprunggrenze: wer sich weit wegmeldet und sofort handelt, wird kurz abgewiesen
+	var bench := _first("hantelbank")
+	if bench >= 0:
+		await wait(1.2)   # Schonfrist von „befreien“ (1,5 s) abwarten
+		await goto(Vector3(150, 1, 150))
+		me().global_position = (world.state.objects[bench].pos as Vector3) + Vector3(1.2, 0.2, 0)
+		await wait(0.12)
+		world.req_station.rpc_id(1, bench)
+		await wait(0.15)
+		var refused: bool = me().station_oid < 0
+		await wait(0.5)
+		world.req_station.rpc_id(1, bench)
+		await wait(0.4)
+		check(refused and me().station_oid == bench, "Sprunggrenze: direkt nach dem Sprung abgewiesen, kurz danach erlaubt")
+		world.req_station.rpc_id(1, -1)
+		await wait(0.4)
 	world.req_console.rpc_id(1, "speichern")
 	await wait(0.6)
 	check(_console_ok, "speichern über die Konsole")

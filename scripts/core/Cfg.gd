@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.81"
-const SAVE_VERSION := 11
-const NET_PROTOCOL := 91   # 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const GAME_VERSION := "0.9.100"
+const SAVE_VERSION := 12   # 0.9.86: holes, layers_paid
+const NET_PROTOCOL := 110   # 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -155,9 +155,19 @@ const LAGER_CAP_LV := [400, 1000, 2000]            # [V 400 → 1.000 für 800; 
 const LAGER_CAP_COST := [800, 2500]                # [V 800; A]
 const CRATE_CAP := 40               # [V] „Lagert 40 Ziegel“
 const LAGER_CAP := 400              # [V] „Ein Speicher für 400 Ziegel“
-const CRATE_RACK_RANGE := 3.8       # [A] „fertige Formen daneben werfen ihre rein“
+# Hantelbank [V vG 1:03:30 „LEVEL 1/4“] und Laufband [V vG 1:03:38 „LEVEL 1/5“]
+const GYM_XP := [1.0, 1.25, 1.5, 2.0]              # Trainings-XP [V ×1 → ×1,25 für 100; A Rest]
+const GYM_XP_COST := [100, 400, 1200]              # [V 100; A]
+const TREAD_LANES := [1, 2]                        # Shabti hintereinander auf dem Laufband [V 1 → 2 für 600, „up to 2“]
+const TREAD_LANES_COST := [600]                    # [V]
+const TREAD_LANE_GAP := 0.55                       # [A] Abstand der beiden Läufer zur Mitte (Band 2,6 m lang)
+# Ziegelkiste [V vG 0:54:49 „LEVEL 1/6“]: Fassung 1/4, Sammelradius 1/3
+const CRATE_CAP_LV := [40, 80, 150, 250]           # [V 40 → 80 für 80; V 80 → 150 für 400 vB 28:18; A 250]
+const CRATE_CAP_COST := [80, 400, 1200]            # [V 80, 400; A 1.200]
+const CRATE_RADIUS := [2.2, 3.0, 4.0]              # [V 2,2 → 3 m für 100; V Höchststufe 4 m v5 2:45:00 (0.9.99)] – gemessen von der Kistenmitte bis zum Gestellrand [A]
+const CRATE_RADIUS_COST := [100, 400]              # [V 100; A]
 # Wagen [V v5 1:00:54 Lv 1/8: Kapazität 30 → 60 für 150, Räder ×1 → ×1,08 für 300; „42/90“ vI → 90 ist eine Ausbaustufe]; weitere Stufen [A]
-const TROLLEY_CAP := [30, 60, 90, 120, 150]
+const TROLLEY_CAP := [30, 60, 90, 120, 140]       # [V 30, 60, 90; V 140 „63 / 140“ vB 21:02 – als Höchststufe A; A 120]
 const TROLLEY_CAP_COST := [150, 450, 1200, 3000]
 const TROLLEY_WHEELS := [1.0, 1.08, 1.16, 1.24]
 const TROLLEY_WHEELS_COST := [300, 900, 2400]
@@ -172,6 +182,12 @@ const BOWL_LEVELS := [
 # --- Spieler ------------------------------------------------------------
 const INTERACT_REACH := 4.0
 const SERVER_REACH_TOLERANCE := 4.0
+# Sprunggrenze (0.9.96, eigene Absicherung, kein Original-Wert): springt die gemeldete Gast-Position schneller als
+# POSE_MAX_SPEED (Sprint mit hohem Tempo-Level, Rollsteig, Fallen ist frei), sperrt der Server kurz seine Aktionen [A]
+const POSE_MAX_SPEED := 30.0         # [A] m/s waagerecht + aufwärts
+const POSE_MAX_DT := 1.0             # [A] s, längere Meldelücken zählen nur so viel
+const POSE_SLACK := 4.0              # [A] m Spiel für gebündelte Pakete und Aufschwingen
+const POSE_BLOCK := 0.3              # [A] s Aktionssperre nach einem Sprung
 const WALK_SPEED := 5.5             # [A]
 const SPRINT_MULT := 1.5            # [A]
 const CLIMB_SPEED := 2.6            # [A] Klettern an Wänden ohne erreichbare Kante (Rückfall)
@@ -364,9 +380,9 @@ const TAUBEN_INTERVAL := 2.0          # [A] s pro Taube
 const TAUBEN_RANGE := 54.0            # [B vI 1:45:13 „54 m“, Ziffern halb verdeckt]
 ## Brieftaubenturm-Upgrades [V vI 1:44:03 „LEVEL 3/5“: Schwarm ×1,5 → ×2,2 für 6.000, Fassung ×2 → ×3 für 5.000; erste Stufe A]
 const TAUBEN_FLOCK := [1.0, 1.5, 2.2]
-const TAUBEN_FLOCK_COST := [2500, 6000]       # [A 2.500; V 6.000]
+const TAUBEN_FLOCK_COST := [2000, 6000]       # [V 2.000 v5 2:25:09; V 6.000]
 const TAUBEN_CAP_MULT := [1.0, 2.0, 3.0]
-const TAUBEN_CAP_COST := [2000, 5000]         # [A 2.000; V 5.000]
+const TAUBEN_CAP_COST := [1500, 5000]         # [V 1.500 v5 2:25:09; V 5.000]
 const RAMP_LEN := 3                   # [V] Steinrampe: „drei Blöcke lang“ (Felder à 2,5 m), steigt eine Stufe
 ## Baugerüste [V vS 1:04, 1:16–1:23; v5 3:02–3:07]: Holzdeck auf Höhe einer Stufenoberkante, ragt über die Kante
 ## hinaus, Pfosten bis auf die tieferen Stufen. Größe in Feldern [B] grob aus den Bildern: x = entlang der Kante,
@@ -387,6 +403,7 @@ const PALM_FLIGHT := 2.4
 ## Bau und Benutzung zeigt kein Video → Ablauf, Tempo und Aussehen [A]. Name eigen.
 const LITTER_BEARERS := 4             # [V] vier Träger
 ## Plätze der Träger an den Tragstangen (lokal, vorn ist −z) [A]
+const LITTER_POLE_Y := 0.62   # Höhe der Tragstangen: Schulter der Shabti (0.9.84, vorher 0,85 für größere Figuren) [A]
 const LITTER_POLES := [Vector3(-0.55, 0, -1.6), Vector3(0.55, 0, -1.6), Vector3(-0.55, 0, 1.6), Vector3(0.55, 0, 1.6)]
 const LITTER_READY_DIST := 1.5        # [A] so nah müssen die Träger an ihren Plätzen stehen, bevor es losgeht
 ## Sitzhaltung (nur Anzeige, eigenes Modell): Kissen-Oberkante 1,02, Baldachin-Unterkante 3,17;
@@ -500,7 +517,7 @@ const PLANS := {
 	"glasurofen": {"name": "Fayenceofen", "cat": "veredeln", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 2601, "grid": true, "power": true,   # [V v5 0:54:38 2.000 bei 0, v5 1:42 2.800 (bei 1)] → ×1,4 [B]; Welle optional seit 0.9.30
 		"short": "Macht aus polierten Ziegeln türkis glasierte: fünffacher Wert.",
 		"desc": "Leg polierte Ziegel hinein (Linksklick) oder lass sie per Band einfahren. Der Ofen brennt sie nacheinander zu glasierten Ziegeln, die fünffach zahlen. Er brennt auch ohne Antrieb; eine Welle macht ihn schneller, bei 32 U/min doppelt so schnell (4 Belastung je U/min)."},
-	"druckpresse": {"name": "Musterpresse", "cat": "veredeln", "cost": 4000, "step": 500, "unlock": 6000, "grid": true, "power": true,
+	"druckpresse": {"name": "Musterpresse", "cat": "veredeln", "cost": 4000, "step": 0, "mult": 1.35, "unlock": 6000, "grid": true, "power": true,   # Folgepreis +35 % [A Webquelle: Steam-Leitfaden 0.44, 0.9.99; vorher +500 A]
 		"short": "Prägt Ziegeln per Wellenkraft im Takt ein Muster ein.",
 		"desc": "Drückt jedem Lehmziegel eine Hieroglyphenreihe ein – bei 16 U/min einen alle 10 s. Läuft nur mit Welle und gibt geschnitzte Ziegel (×3) aus."},
 	# --- Gold [V v5 1:47:20 / 1:52:50]: Preise [V], Texte eigen; 2. Exemplar 312 / 2.100 / 180 [V] ---
@@ -555,15 +572,15 @@ const PLANS := {
 	"schlammrad": {"name": "Schlammschöpfrad", "cat": "ton", "cost": 500, "step": 0, "mult": 1.25, "unlock": 1500, "grid": true, "power": true,   # [V v3 0:38:08 500, v5 2:45:58 977 bei 3; frei ab 1.500 vG 0:46:20]
 		"short": "Holt Lehm aus dem Fluss und verteilt ihn in nahe Formen.",
 		"desc": "Am Flussufer bauen: schöpft von selbst 15 kg Lehm pro Minute und schleudert ihn in Formen im Umkreis von 3,5 m. Zwei Shabti als Läufer (oder du selbst mit E) holen bis zu viermal so viel, eine Welle macht es zusätzlich schneller (6 Belastung je U/min). F: Schöpfleistung, Trog, Wurfweite und Wurftakt verbessern."},
-	"tonschoepfer": {"name": "Lehmbagger", "cat": "ton", "cost": 3000, "step": 400, "unlock": 6000, "grid": true, "power": true,
+	"tonschoepfer": {"name": "Lehmbagger", "cat": "ton", "cost": 3000, "step": 0, "mult": 1.5, "unlock": 6000, "grid": true, "power": true,   # Folgepreis +50 % [A Webquelle: Steam-Leitfaden 0.44, 0.9.99; vorher +400 A]
 		"short": "Großes Schöpfrad am Ufer: gräbt viel Ton und versorgt eine ganze Formenstraße.",
 		"desc": "Am Flussufer bauen, per Welle antreiben und einen Shabti hineinsetzen (oder selbst mit E antreiben). Gräbt bei 16 U/min 1,2 kg Ton pro Sekunde in seinen Kasten (40 kg) und wirft ihn in Formen und Lehmtrichter im Umkreis von 3,5 m. F: Grabkraft, Kasten, Wurfweite und Wurftakt verbessern. Braucht 10 Belastung je U/min."},
-	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 150, "unlock": 3600, "grid": true, "power": true,   # frei ab 3.600 [V vG 0:46:20]
+	"blasebalg": {"name": "Topfblasebalg", "cat": "ton", "cost": 900, "step": 0, "mult": 1.25, "unlock": 3600, "grid": true, "power": true,   # frei ab 3.600 [V vG 0:46:20]; Folgepreis +25 % [A Webquelle: Steam-Leitfaden 0.44, 0.9.99; vorher +150 A]
 		"short": "Bläst per Wellenkraft Luft auf die Formen davor.",
 		"desc": "Per Welle antreiben. Formen in seinem Kegel (5 m) trocknen schneller – bei 8 U/min doppelt so schnell. 4 Belastung je U/min."},
 	"brennofen": {"name": "Brennofen", "cat": "ton", "cost": 1200, "step": 200, "unlock": 800, "grid": true,   # frei ab 800 [V vG 0:46:20]
-		"short": "Strahlt Hitze ab: Formen bis 2,4 m trocknen viermal so schnell.",
-		"desc": "Ein kleiner Lehmofen voller Glut. Formen in 2,4 m trocknen viermal so schnell; mit Ventilatoren zusammen etwas weniger als die Summe."},
+		"short": "Strahlt Hitze ab: Formen bis 3,4 m trocknen viermal so schnell.",
+		"desc": "Ein kleiner Lehmofen voller Glut. Formen in 3,4 m trocknen viermal so schnell; mit Ventilatoren zusammen etwas weniger als die Summe."},
 	"zahnradhand": {"name": "Greifarm", "cat": "transport", "cost": 1800, "step": 200, "unlock": 3200, "grid": true, "power": true,   # frei ab 3.200 [V vG 0:57:00]; die alte Angabe 3.800 „v3 0:34:36“ hat kein Bild (dort ist die Ton-Seite)
 		"short": "Greift per Wellenkraft fertige Ziegel aus den Formen vor sich.",
 		"desc": "Per Welle antreiben. Pflückt fertige Ziegel aus dem Formgestell vor ihm und legt sie hinter sich ab: auf ein Band, in eine Kiste oder ein Lager. 8 Belastung je U/min."},
@@ -626,20 +643,20 @@ const PLANS := {
 	"saenfte": {"name": "Prunksänfte", "cat": "spass", "cost": 250, "step": 80, "unlock": 400,
 		"short": "Vier Shabti tragen dich – ein Peitschenknall macht ihnen Beine.",
 		"desc": "Setz vier Shabti als Träger an die Sänfte (Linksklick mit einem Shabti in der Hand). E: einsteigen. Du lenkst, die Träger laufen in ihrem eigenen Tempo – der langsamste gibt es vor. Knall mit der Peitsche, dann laufen alle vier eine Weile schneller; übertreib es, und sie setzen dich ab. Unter dem Baldachin ist Schatten. E oder Leertaste: aussteigen (Werte geschätzt)."},
-	"bastet": {"name": "Miu, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 0,
+	"bastet": {"name": "Miu, die Tempelkatze", "cat": "spass", "cost": 150, "step": 50, "unlock": 250,   # Freischaltung [V vB 4:48, 0.9.100]
 		"short": "Eine Tempelkatze: Gestreichelt lässt ihr Schnurren nahe Formen schneller trocknen.",
 		"desc": "E: streicheln. 30 Sekunden lang schnurrt sie, und Formen in 6 m trocknen 50 % schneller (Werte geschätzt)."},
-	"palmenschleuder": {"name": "Palmenwippe", "cat": "spass", "cost": 120, "step": 0, "mult": 1.2, "unlock": 0,   # [V vT 1:05:14 144 bei Besitz 1 → x1,2]
+	"palmenschleuder": {"name": "Palmenwippe", "cat": "spass", "cost": 120, "step": 0, "mult": 1.2, "unlock": 800,   # [V vT 1:05:14 144 bei Besitz 1 → x1,2]; Freischaltung [V vB 4:48]
 		"short": "Eine gespannte Palme, die dich mitsamt Ladung auf die Pyramide katapultiert.",
 		"desc": "E: einsteigen. Die gebogene Palme schleudert dich mit allem, was du trägst, hoch auf die Pyramide."},
 	# Peitsche [V vT 1:05:14 erste Karte im Reiter Spaß; vI 40, vT 50, v5 98 bei 4 → x1,25 B]; jeder kauft seine eigene, nichts wird aufgestellt (Taste 4)
-	"peitsche": {"name": "Antreiberpeitsche", "cat": "spass", "cost": 40, "step": 0, "mult": 1.25, "unlock": 0, "buy": true,   # [V vT 1:05:14 40; ältere Fassung vG 1:41:06 / v5 0:54:08: 50, 98 bei Besitz 3]
+	"peitsche": {"name": "Antreiberpeitsche", "cat": "spass", "cost": 40, "step": 0, "mult": 1.25, "unlock": 100, "buy": true,   # Freischaltung [V vB 4:48]   # [V vT 1:05:14 40; ältere Fassung vG 1:41:06 / v5 0:54:08: 50, 98 bei Besitz 3]
 		"short": "Ein Knall, und die Shabti vor dir legen sich ins Zeug.",
 		"desc": "Jeder kauft seine eigene, danach liegt sie auf Taste 4. Linksklick knallt: Shabti vor dir arbeiten eine Weile schneller – zu oft, und sie protestieren. Rechtsklick ruft dem Team etwas zu."},
-	"conga": {"name": "Tanztrommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 0,
+	"conga": {"name": "Tanztrommel", "cat": "spass", "cost": 60, "step": 20, "unlock": 200,   # Freischaltung [V vB 4:48]
 		"short": "Trommelst du, reihen sich die Shabti tanzend hinter dir ein.",
 		"desc": "Eine Bechertrommel. Mit [E] aufheben, mit [LMB] spielen: Shabti in der Nähe lassen fallen, was sie tragen, und tanzen dir in einer Reihe hinterher. Noch einmal [LMB], und sie halten an."},
-	"tonkatapult": {"name": "Lehmschleuder", "cat": "spass", "cost": 700, "step": 200, "unlock": 0,
+	"tonkatapult": {"name": "Lehmschleuder", "cat": "spass", "cost": 700, "step": 200, "unlock": 1000,   # Freischaltung [V vB 4:48]
 		"short": "Füllt viele leere Formen mit einem Wurf Ton – oder beliefert ein Sieb.",
 		"desc": "Fasst 40 kg Ton (Lehmschale oder Band mit Tonklumpen). Alle 6 s füllt sie auf einen Schlag alle leeren Formen in 10 m – findet sie keine, wirft sie den Ton in eine Waschpfanne oder ein Schüttelsieb (Werte geschätzt)."},
 	"taubenschlag": {"name": "Brieftaubenturm", "cat": "spass", "cost": 2000, "step": 0, "mult": 1.4, "unlock": 3000,   # [V v5 2:24:46 / 2:26:06: 2.000 → 2.800]
@@ -850,8 +867,41 @@ const BLASEBALG_DRAFT := [1.0, 1.3, 1.6]             # Luftzug [V ×1 → ×1,3;
 const BLASEBALG_DRAFT_COST := [1200, 3000]           # [V 1.200; A]
 const BLASEBALG_CONE := [4.0, 5.5, 7.0]              # Reichweite in m [V 4 → 5,5; A 7]
 const BLASEBALG_CONE_COST := [900, 2400]             # [V 900; A]
-const BRENNOFEN_RANGE := 2.4                # [V]
-const BRENNOFEN_BONUS := 3.0                # [V] ×4
+## 0.9.91 Platzierung: Grundriss der Modelle am Boden bei Drehung 0 als [x_min, x_max, z_min, z_max] relativ zur Mitte,
+## gemessen mit Screenshot `--footprints 1` (nur Teile, die bis 0,8 m herabreichen – Trichterköpfe und Arme dürfen überragen) [B Modellmaß].
+## Fehlt ein Typ (Monumente), gilt footprint − 0,5 rundum (alte Kreisregel).
+const BUILD_RECT := {
+	"rack": [-1.55, 1.55, -1.5, 1.5], "fan": [-0.35, 0.35, -0.35, 0.35], "hopper": [-0.9, 0.9, -0.9, 0.9],
+	"lehmhaufen": [-1.35, 1.35, -1.35, 1.35], "polierstein": [-0.8, 1.9, -0.8, 0.8],
+	"polierrad": [-1.3, 1.3, -2.05, 1.95], "schreiberbank": [-1, 1, -0.5, 0.5],
+	"glasurofen": [-1.1, 1.1, -1.6, 1.7], "druckpresse": [-1, 1, -1.4, 0.8],
+	"siebschale": [-1.85, 0.9, -0.7, 0.9], "goldtiegel": [-1.75, 0.95, -0.8, 1.4],
+	"goldtruhe": [-0.7, 0.7, -0.5, 0.5], "wiegesieb": [-1.3, 1.3, -1.7, 1], "karren": [-1.15, 1.15, -1.35, 1.35],
+	"arbeitsposten": [-0.8, 0.8, -0.8, 0.8], "crate": [-1.15, 1.15, -0.8, 0.8], "lager": [-3.6, 3.6, -3.6, 3.6],
+	"handkurbel": [-0.8, 0.8, -0.75, 0.75], "tretrad": [-1.4, 1.4, -2.1, 2.1],
+	"wasserrad": [-1.75, 1.75, -5.75, 3.35], "schlammrad": [-1.2, 1.2, -1.7, 1.35],
+	"tonschoepfer": [-1.2, 1.2, -2.2, 1.6], "blasebalg": [-0.55, 0.55, -1.2, 1.15],
+	"brennofen": [-1.2, 1.2, -1.2, 1.2], "zahnradhand": [-0.7, 0.7, -0.85, 1.75],
+	"hantelbank": [-0.65, 0.65, -1, 1], "laufband": [-0.55, 0.55, -1.3, 1.3],
+	"sonnensegel": [-1.9, 1.9, -1.9, 1.9], "wasserkrug": [-0.5, 0.5, -0.5, 0.5],
+	"schilfliege": [-0.5, 0.5, -1.1, 1.1], "herd": [-1.1, 1.15, -0.5, 0.55],
+	"tablett": [-0.35, 0.35, -0.25, 0.25], "garderobe": [-0.7, 1, -0.3, 0.35], "horn": [-0.4, 0.4, -0.05, 0.05],
+	"saenfte": [-0.6, 0.6, -1.8, 1.8], "bastet": [-0.45, 0.45, -0.6, 0.45],
+	"palmenschleuder": [-0.7, 0.7, -0.8, 1.7], "conga": [-0.3, 0.3, -0.3, 0.3],
+	"tonkatapult": [-1.3, 1.3, -0.85, 0.85], "taubenschlag": [-1.3, 1.3, -1.3, 1.3],
+	"ziegeltribok": [-1.6, 1.6, -1.1, 1.1], "schlittenaufzug": [-1.1, 1.1, -1.2, 1.1],
+	"nilkai": [-3, 3, -9.2, 2.25], "sonnenobelisk": [-0.7, 0.7, -0.7, 0.7],
+	"schattenhuette": [-2.05, 2.05, -1.9, 1.85],
+}
+const BUILD_GAP := 0.3                       # [A] Mindestlücke zwischen zwei Modellen
+const BUILD_FLUSH := ["rack", "crate"]       # dürfen bündig aneinander stehen [B v5 0:11:20 Formreihen bündig]
+const BRENNOFEN_RANGE := 3.4               # [V vG 2:01:43 Tooltip „3.4 m“]; gemessen bis zur Regalmitte [A]
+const BRENNOFEN_BONUS := 3.0                # [V] ×4 (Stufe 1 von BRENNOFEN_HEAT)
+## 0.9.93 Brennofen-Upgrades [V vG 2:02:52 „LEVEL 1/7“, je Reihe LEVEL 1/4; Bild build/video_frames/brennofen/vG_2_02_52.png]
+const BRENNOFEN_HEAT := [3.0, 4.0, 5.0, 6.0]          # Trockenbonus [V +300 → +400 %; A +500, +600 %]
+const BRENNOFEN_HEAT_COST := [1000, 2500, 6000]       # [V 1.000; A]
+const BRENNOFEN_RADIUS := [1.0, 1.2, 1.4, 1.6]        # Faktor auf BRENNOFEN_RANGE [V ×1 → ×1,2; A ×1,4, ×1,6]
+const BRENNOFEN_RADIUS_COST := [800, 2000, 5000]      # [V 800; A]
 const ZAHNRADHAND_REVS_PER_BRICK := 1.0     # [A]
 const WASSERRAD_PFLEGER_BONUS := 0.2        # [V] zwei Pfleger bis +40 %
 const CRANK_HOLD := 0.6
@@ -872,7 +922,8 @@ const POLIERSTEIN_SEAT_COST := [250]                  # [A]
 ## Schleifrad (0.9.42): stehend am Balkenende, schiebt mit beiden Armen [V v5 1:09:48]; zwei Plätze gegenüber
 ## [V „Mannschaft 2/2“, Lage B vG 1:44:48]; Abstand knapp außerhalb der Speichenenden [A]. Ein- und Ausgabe liegen auf ±Z,
 ## deshalb stehen Platz 3 und 4 (bis 4 Plätze [V]) schräg daneben [A].
-const WORK_SPOTS := {"polierstein": [Vector3(1.35, 0, 0), Vector3(-1.35, 0, 0)],
+# 0.9.84: Polierstein-Hocker 1,35 → 1,1 m (direkt am Steinsockel), damit der kleinere Shabti (ShabtiView.SIZE) den Ziegel erreicht
+const WORK_SPOTS := {"polierstein": [Vector3(1.1, 0, 0), Vector3(-1.1, 0, 0)],
 	"polierrad": [Vector3(1.55, 0, 0), Vector3(-1.55, 0, 0), Vector3(0.8, 0, 1.35), Vector3(-0.8, 0, -1.35)],
 	# Waschpfanne (0.9.42): steht auf einem gemauerten Ziegelpodest an der Schmalseite neben dem Pendel/Trichter,
 	# über die Schale gebeugt [V vT 0:19:48]; zweiter Platz am anderen Ende [A, im Video eine Figur je Schale]

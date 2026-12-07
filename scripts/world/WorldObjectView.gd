@@ -264,15 +264,52 @@ func _build_deck(d: Dictionary) -> void:
 					var br := _part(Vector3(sqrt(span * span + h * h), 0.12, 0.12), Vector3((prev.x + x) * 0.5, -h * 0.5, z), WOOD)
 					br.rotation.z = ang * sgn
 			prev = Vector2(x, depth)
-	# Geländer außen und an beiden Seiten (nur Optik, keine Kollision)
-	var rail_y := 1.0
-	_part(Vector3(w, 0.1, 0.1), Vector3(ctr.x, rail_y, z_out + 0.05), WOOD)
+	# Geländer außen und an beiden Seiten (nur Optik, keine Kollision); 0.9.92: eigener Knoten, spart Gebäude aus
+	_deck_rail_lines = [[Vector3(0.5 * b - 0.05, 0, z_out + 0.05), Vector3(0.5 * b - w + 0.05, 0, z_out + 0.05), sz.x * 2 + 1]]
 	for sx in [0.5 * b - 0.05, 0.5 * b - w + 0.05]:
-		_part(Vector3(0.1, 0.1, dep), Vector3(sx, rail_y, ctr.z), WOOD)
-		for i in sz.y * 2 + 1:
-			_part(Vector3(0.1, rail_y, 0.1), Vector3(sx, rail_y * 0.5, z_in - 0.05 - i * (dep - 0.1) / (sz.y * 2)), WOOD)
-	for i in sz.x * 2 + 1:
-		_part(Vector3(0.1, rail_y, 0.1), Vector3(0.5 * b - 0.05 - i * (w - 0.1) / (sz.x * 2), rail_y * 0.5, z_out + 0.05), WOOD)
+		_deck_rail_lines.append([Vector3(sx, 0, z_in - 0.05), Vector3(sx, 0, z_out + 0.05), sz.y * 2 + 1])
+	deck_rail()
+
+var _deck_rail: Node3D
+var _deck_rail_lines: Array = []   # [Anfang, Ende, Pfostenzahl] in Ansichtskoordinaten
+
+## Geländer neu aufbauen: Abschnitte und Pfosten, die in einem Gebäude auf dem Deck stünden, entfallen (0.9.92).
+func deck_rail() -> void:
+	if _deck_rail_lines.is_empty():
+		return
+	if _deck_rail != null:
+		_deck_rail.free()
+	_deck_rail = Node3D.new()
+	add_child(_deck_rail)
+	const RAIL_Y := 1.0
+	for ln in _deck_rail_lines:
+		var a: Vector3 = ln[0]
+		var e: Vector3 = ln[1]
+		var n: int = ln[2]
+		var free := []
+		for i in n:
+			free.append(_rail_free(a.lerp(e, float(i) / float(n - 1))))
+		for i in n:
+			var p := a.lerp(e, float(i) / float(n - 1))
+			if free[i]:
+				_part(Vector3(0.1, RAIL_Y, 0.1), p + Vector3(0, RAIL_Y * 0.5, 0), WOOD, _deck_rail)
+			if i < n - 1 and free[i] and free[i + 1]:
+				var q := a.lerp(e, float(i + 1) / float(n - 1))
+				var dq := q - p
+				_part(Vector3(absf(dq.x) + 0.1, 0.1, absf(dq.z) + 0.1), (p + q) * 0.5 + Vector3(0, RAIL_Y, 0), WOOD, _deck_rail)
+
+## Steht an dieser Geländerstelle (Ansichtskoordinaten) ein Gebäude auf derselben Höhe?
+func _rail_free(local: Vector3) -> bool:
+	if world == null or world.state == null or not world.state.objects.has(oid):
+		return true
+	var me: Dictionary = world.state.objects[oid]
+	var g: Vector3 = (me.pos as Vector3) + local.rotated(Vector3.UP, float(me.get("rot", 0.0)))
+	for o in world.state.objects.values():
+		if WorldState.is_deck(o.type) or o.type == "steinrampe" or absf(float(o.pos.y) - g.y) > 1.5:
+			continue
+		if WorldState.build_rect(o.type, o.pos, float(o.get("rot", 0.0))).grow(0.1).has_point(Vector2(g.x, g.z)):
+			return false
+	return true
 
 ## Wie tief reicht ein Pfosten unter dem Deckfeld k? Bis zum nächsten Boden (Stufe, Erdboden, tieferes Gerüst).
 static func _deck_drop(ws: WorldState, k: int) -> float:
@@ -648,9 +685,9 @@ func _build_bottle_crate() -> void:
 func _build_litter() -> void:
 	var red := Color(0.55, 0.14, 0.10)
 	for x in [-0.55, 0.55]:
-		_part(Vector3(0.09, 0.09, 3.6), Vector3(x, 0.85, 0), WOOD_DARK)            # Tragstangen
+		_part(Vector3(0.09, 0.09, 3.6), Vector3(x, Cfg.LITTER_POLE_Y, 0), WOOD_DARK)            # Tragstangen
 		for z in [-1.75, 1.75]:
-			_part(Vector3(0.11, 0.11, 0.1), Vector3(x, 0.85, z), GOLD)              # Goldkappen
+			_part(Vector3(0.11, 0.11, 0.1), Vector3(x, Cfg.LITTER_POLE_Y, z), GOLD)              # Goldkappen
 	for x in [-0.45, 0.45]:
 		for z in [-0.4, 0.4]:
 			_part(Vector3(0.08, 0.8, 0.08), Vector3(x, 0.4, z), WOOD_DARK)          # Füße
@@ -1583,6 +1620,20 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 					_: empty_g += Cfg.MOLD_CLAY_G - int(m.clay)
 			var rate := ws.rack_rate(oid)
 			t.sub = "Trocknung ×%s" % _fmt_mult(rate)
+			t.notes = []
+			var src := []
+			for s in ws.dry_sources(data.pos):
+				src.append("%s +%d %%%s" % [Cfg.PLANS[str(s[0])].name, int(round(float(s[1]) * 100.0)), " (halb, weil zusätzlich)" if src.size() > 0 else ""])
+			if not src.is_empty():
+				t.notes.append(", ".join(src))
+			var links := ws.rack_links(oid)
+			var link_txt := []
+			if not (links.collect as Array).is_empty():
+				link_txt.append("Ziegel gehen in: " + ", ".join((links.collect as Array).map(func(k): return Cfg.PLANS[k].name)))
+			if not (links.feed as Array).is_empty():
+				link_txt.append("Lehm kommt von: " + ", ".join((links.feed as Array).map(func(k): return Cfg.PLANS[k].name)))
+			if not link_txt.is_empty():
+				t.notes.append(" · ".join(link_txt))
 			if drying > 0:
 				t.sub += " · trocknet %d %%" % int(pct * 100)
 			if ready > 0:
@@ -1621,7 +1672,9 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			MachineModels._upgrade_tip(self, ws, t)
 		"crate", "lager":
 			t.sub = "%d / %d Ziegel" % [(data.bricks as Array).size(), BeltSim.cap_of(type, data)]
-			if type == "lager":
+			if type == "crate":
+				t.sub += " · fängt bis %s m" % PowerSim._n(float(MachineSim.level_value_of("crate", data, "radius")))
+			if MachineSim.UPGRADES.has(type):
 				t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
 				MachineModels._upgrade_tip(self, ws, t)
 			var outs: Array = ws.obj_out.get(oid, [])
@@ -1664,6 +1717,11 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			t.sub = "%s Lv %d · %d / %d XP" % ["Stärke" if stat == "strength" else "Tempo", int(p[stat]),
 				int(p["str_xp" if stat == "strength" else "spd_xp"]), Cfg.xp_needed(int(p[stat]))]
 			t.lines.append(["E", "Trainieren"])
+			var gx := float(MachineSim.level_value_of(type, data, "xp"))
+			if gx > 1.0:
+				t.sub += " · XP ×%s" % PowerSim._n(gx)
+			t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+			MachineModels._upgrade_tip(self, ws, t)
 		"handkurbel", "tretrad", "wasserrad", "schlammrad", "tonschoepfer", "blasebalg", "zahnradhand":
 			t.notes = PowerSim.status_lines(ws, oid)
 			match type:
@@ -1704,7 +1762,12 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 			MachineModels.tip(self, ws, t, tool, p.stack)
 			t.erase("_gold")
 		"brennofen":
-			t.sub = "Formen im Umkreis von %s m trocknen 4× so schnell" % PowerSim._n(Cfg.BRENNOFEN_RANGE)
+			t.sub = "Formen im Umkreis von %s m trocknen %d× so schnell" % [PowerSim._n(snappedf(WorldState.kiln_range(data), 0.1)), int(round(1.0 + float(MachineSim.level_value_of("brennofen", data, "heat"))))]
+			t.lines.append(["F", MachineModels._upgrade_key(self, ws)])
+			MachineModels._upgrade_tip(self, ws, t)
+			var racks := ws.kiln_racks(oid)
+			if racks > 0:
+				t.notes = ["Wärmt %d Formgestell%s" % [racks, "" if racks == 1 else "e"]]
 		"sonnensegel":
 			t.sub = "Im Schatten kühlst du ab"
 		"nilkai":

@@ -249,6 +249,7 @@ func req_pose(pos: Vector3, yaw: float, pitch: float, tool: int, stack_n: int) -
 	if not roster.has(s):
 		return
 	if s != multiplayer.get_unique_id():
+		_check_jump(s, pos)
 		var p := player_node(s)
 		if p:
 			p.apply_pose(pos, yaw, pitch, tool, stack_n)
@@ -267,9 +268,37 @@ func _sender() -> int:
 	var id := multiplayer.get_remote_sender_id()
 	return id if id != 0 else multiplayer.get_unique_id()
 
+var _pose_last := {}    # Gast -> [Position, Zeit] (nur Server)
+var _pose_block := {}   # Gast -> Zeit, bis seine Aktionen gesperrt sind
+var _pose_free := {}    # Gast -> Zeit, bis Sprünge erlaubt sind (Palmenwippe, Aufzug, Konsole)
+
+static func _clock() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+## Sprunggrenze: eine Positionsmeldung, die schneller springt als möglich, sperrt kurz die Aktionen des Gasts.
+func _check_jump(s: int, pos: Vector3) -> void:
+	var now := _clock()
+	var last: Array = _pose_last.get(s, [])
+	_pose_last[s] = [pos, now]
+	if last.is_empty() or now < float(_pose_free.get(s, 0.0)):
+		return
+	if WorldState.pose_jump(last[0], pos, now - float(last[1])):
+		_pose_block[s] = now + Cfg.POSE_BLOCK
+		print("SPRUNG: Gast %d meldet %s nach %s – Aktionen kurz gesperrt" % [s, pos, last[0]])
+
+## Der Server bewegt den Gast selbst (oder erlaubt es): Sprünge zählen eine Weile nicht.
+## clear: auch eine schon gesetzte Sperre aufheben (nur Palmenwippe – dort fliegt der Gast los, bevor der Server zusagt).
+func _pose_grace(s: int, secs: float, clear := false) -> void:
+	_pose_free[s] = _clock() + secs
+	if clear:
+		_pose_block.erase(s)
+
 func _near(sender: int, pos: Vector3, reach := Cfg.INTERACT_REACH) -> bool:
 	var p := player_node(sender)
 	if p == null:
+		return false
+	if _clock() < float(_pose_block.get(sender, 0.0)):
+		print("SPERRE: Aktion von Gast %d bei %s abgewiesen (gerade gesprungen)" % [sender, pos])
 		return false
 	return (p.global_position + Vector3(0, 1.6, 0)).distance_to(pos) <= reach + Cfg.SERVER_REACH_TOLERANCE
 
@@ -789,11 +818,9 @@ func placement_why(pos: Vector3, type := "", on_pyramid_ok := false, rot := 0.0)
 		return "Zu dicht an der Pyramide."
 	if pos.z < WorldBuilder.BANK_Z - 1.0:
 		return "Das ist schon der Fluss."
-	for o in state.objects.values():
-		if WorldState.is_deck(o.type):
-			continue
-		if (o.pos as Vector3).distance_to(pos) < footprint(type) + footprint(o.type) - 1.0:
-			return BLOCKED
+	# 0.9.91: Rechtecke nach Modellmaß statt Kreisen, mit Mindestlücke (Cfg.BUILD_RECT/BUILD_GAP, Grundriss am Boden)
+	if state.build_blocker(type, pos, rot) >= 0:
+		return BLOCKED
 	return ""
 
 ## Steht ein Spieler auf diesem Baugerüst? (Server: Positionen der Spielerknoten)
@@ -975,6 +1002,7 @@ func ev_obj_add(oid: int, d: Dictionary, coins: int, bought: Dictionary) -> void
 		state.plans_bought = bought
 		state.rebuild_caches()
 	_spawn_view(oid)
+	_refresh_deck_rails()
 	coins_changed.emit(state.coins)
 
 @rpc("authority", "call_local", "reliable")
@@ -998,7 +1026,14 @@ func ev_obj_remove(oid: int, coins: int, bought: Dictionary) -> void:
 	if views.has(oid):
 		views[oid].queue_free()
 		views.erase(oid)
+	_refresh_deck_rails()
 	coins_changed.emit(state.coins)
+
+## Gerüst-Geländer neu aufbauen, wenn Gebäude dazukommen oder verschwinden (0.9.92).
+func _refresh_deck_rails() -> void:
+	for v in views.values():
+		if WorldState.is_deck(v.type):
+			v.deck_rail()
 
 # ============================================================== Polierstein
 var _last_polish := {}
@@ -1366,12 +1401,27 @@ func _move_trolleys(delta: float) -> void:
 			continue
 		var yaw := pl.rotation.y
 		o.pos = pl.global_position + Vector3(-sin(yaw), 0, -cos(yaw)) * 2.4
+		o.pos.y = _trolley_ground(o.pos, oid, pl)
 		o.rot = yaw
 		if views.has(oid):
 			views[oid].position = o.pos
 			views[oid].rotation.y = yaw
 		if send:
 			ev_trolley_pose.rpc(oid, o.pos, yaw)
+
+## Boden unter dem Karren (Steinrampe, Gelände): Strahl von oben; nur bis ±1 m um den Schieber, sonst dessen Höhe
+## (kein Aufsteigen auf Kisten oder die nächste Stufe). 0.9.92: vorher sank der Karren auf der Rampe ein.
+func _trolley_ground(p: Vector3, oid: int, pl: Node3D) -> float:
+	var base := pl.global_position.y
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, base + 1.0, p.z), Vector3(p.x, base - 1.0, p.z), WorldBuilder.L_WORLD | WorldBuilder.L_PYRAMID)
+	var ex := []
+	if views.has(oid) and views[oid] is CollisionObject3D:
+		ex.append((views[oid] as CollisionObject3D).get_rid())
+	if pl is CollisionObject3D:
+		ex.append((pl as CollisionObject3D).get_rid())
+	q.exclude = ex
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return base if hit.is_empty() else float((hit.position as Vector3).y)
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func ev_trolley_pose(oid: int, pos: Vector3, yaw: float) -> void:
@@ -2047,8 +2097,10 @@ func req_station(oid: int) -> void:
 			ev_station.rpc_id(s, s, -1, 0)
 			return
 		stations[s] = oid
+		_pose_grace(s, 1.0)   # Platz nehmen versetzt die Figur
 		ev_station.rpc(s, oid, seat)
 		return
+	_pose_grace(s, 1.0)
 	stations.erase(s)
 	ev_station.rpc(s, -1, 0)
 
@@ -2086,7 +2138,7 @@ func req_train_hit(oid: int, combo: int) -> void:
 		return
 	_last_train[s] = state.play_time
 	var stat := "strength" if o.type == "hantelbank" else "speed"
-	var amount := 6 * clampi(combo, 1, 10) * state.xp_mult()
+	var amount := MachineSim.train_xp(state, o, combo)
 	var up := state.add_xp(pname, stat, amount)
 	ev_train_rep.rpc(s, oid)
 	_tut(pname, WorldState.TUT_TRAIN)
@@ -2229,6 +2281,7 @@ func req_console(line: String) -> void:
 		"free":
 			if stations.has(s):
 				ev_station.rpc(s, -1, 0)
+			_pose_grace(s, 1.5)
 			ev_teleport.rpc_id(s, Cfg.CONSOLE_FREE_POS)
 			r.text = "Zurück ins Lager gesetzt."
 		"save":
@@ -2793,6 +2846,7 @@ func req_litter(oid: int) -> void:
 	var pname := name_of(s)
 	if pname == "":
 		return
+	_pose_grace(s, 1.0)   # Ein- und Aussteigen versetzt die Figur
 	var own := state.litter_of(pname)
 	if own >= 0:
 		_litter_off(own, "")
@@ -3045,6 +3099,7 @@ func req_palm(oid: int) -> void:
 	var s := _sender()
 	if name_of(s) == "" or state.objects[oid].type != "palmenschleuder" or not _near(s, state.objects[oid].pos):
 		return
+	_pose_grace(s, Cfg.PALM_FLIGHT + 1.5, true)   # der Flug ist schneller als die Sprunggrenze
 	ev_palm.rpc(oid)
 
 @rpc("authority", "call_local", "reliable")
@@ -3073,6 +3128,7 @@ func req_lift(oid: int) -> void:
 		return
 	var dur := WorldState.lift_time(top.z)
 	_lift_until[oid] = state.play_time + dur * 2.0
+	_pose_grace(s, dur + 1.0)
 	ev_lift.rpc(oid, s, BeltSim.tile_center(state, BeltSim.key(top.x, top.y, top.z)), top.z, dur)
 
 ## Käfig fährt hinauf und leer zurück; der Fahrgast fährt mit (Bewegung macht sein eigener Rechner)

@@ -189,6 +189,9 @@ func _process(delta: float) -> void:
 	if carry_oid >= 0 and player.tool != Player.TOOL_HANDS:
 		player.set_tool(Player.TOOL_HANDS)   # beim Tragen hält man nur das Gebäude [V]
 	player.viewmodel.set_carry(w.state.held[carry_oid].o if carry_oid >= 0 else {}, w)
+	var cs: Array = inv.get("carried", [])
+	var csid := int(cs[0]) if cs.size() > 0 and w.state.shabti.has(int(cs[0])) else -1
+	player.viewmodel.set_shabti(csid, int(w.state.shabti[csid].tier) if csid >= 0 else 0)
 	player.viewmodel.update_state(player.tool, int(inv.get("bowl", 0)), inv.get("stack", []), moving, delta)
 	_update_target(w, inv)
 	if carry_oid < 0 and target_kind == "object" and not tip.is_empty() and _carryable(w, target_oid):
@@ -391,10 +394,12 @@ func _update_target(w: World, inv: Dictionary) -> void:
 	if place_cell >= 0:
 		var mat: int = stack[-1]
 		var l := w.state.layout.decode(place_cell).x
-		var val := roundi(Cfg.layer_value(l, w.state.layout.layers) * Cfg.coin_mult(mat))
+		var hole := w.state.holes.has(place_cell)
+		var val := 0 if hole else roundi(Cfg.layer_value(l, w.state.layout.layers) * Cfg.coin_mult(mat))
 		tip = {"title": "%s · %s %s" % [Cfg.mat_name(mat).capitalize(),Ui.fmt(val), "Münze" if val == 1 else "Münzen"],
 			"sub": ("Blockiert – hier steht ein Band oder Gebäude" if not place_ok
-				else "Stufenrand: Die Ebene darüber beginnt eine Reihe weiter innen" if place_edge else ""),
+				else "Stufenrand: Die Ebene darüber beginnt eine Reihe weiter innen" if place_edge
+				else "Hier war schon ein Ziegel – ein gestopftes Loch zahlt nichts" if hole else ""),
 			"lines": [["Linksklick", "Platzieren (%d übrig)" % stack.size()]] if place_ok else []}
 		return
 	match target_kind:

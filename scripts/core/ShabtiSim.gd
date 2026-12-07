@@ -394,6 +394,12 @@ static func wage_total(ws: WorldState) -> int:
 		t += wage(sh)
 	return t
 
+## Platz auf Hantelbank/Laufband; mit zwei Bahnen laufen sie hintereinander [V „einer hinter dem anderen“].
+static func train_spot(o: Dictionary, lane: int) -> Vector3:
+	if MachineSim.slots(o) < 2:
+		return o.pos
+	return (o.pos as Vector3) + Vector3(0, 0, Cfg.TREAD_LANE_GAP * (1.0 if lane == 0 else -1.0)).rotated(Vector3.UP, float(o.get("rot", 0.0)))
+
 static func _crew_index(ws: WorldState, sid: int, oid: int) -> int:
 	var i := 0
 	for other in ws.shabti:
@@ -549,7 +555,12 @@ static func nav_aim(ws: WorldState, pos: Vector3, target: Vector3) -> Vector3:
 	var nx = m[s]
 	if not nx is Vector2i:
 		return target
-	return ws.layout.center + Vector3(nx.x * Cfg.BRICK, 0.0, nx.y * Cfg.BRICK)
+	var aim := ws.layout.center + Vector3(nx.x * Cfg.BRICK, 0.0, nx.y * Cfg.BRICK)
+	# Abseits der Feldmitte würde der Schrägschritt eine Gebäudeecke schneiden: erst zur Mitte des eigenen Feldes
+	var mid := ws.layout.center + Vector3(s.x * Cfg.BRICK, 0.0, s.y * Cfg.BRICK)
+	if Vector2(pos.x - mid.x, pos.z - mid.z).length() > 0.1 and not _nav_line(ws, pos, aim, ok):
+		return mid
+	return aim
 
 const STORES := ["crate", "lager"]
 
@@ -867,11 +878,17 @@ static func _tick_one(ws: WorldState, sid: int, sh: Dictionary, dt: float, ev: A
 				"wasserrad": "Pflegt das Strömungsrad"}[o.type]
 			sh.act = {"handkurbel": "bow", "tretrad": "push", "wasserrad": ""}[o.type]
 		"hantelbank", "laufband":
-			if not _move(ws, sh, o.pos, dt):
+			var lane := _crew_index(ws, sid, job)
+			if lane >= MachineSim.slots(o):
+				sh.status = "Kein Platz mehr auf dem Laufband"
+				return
+			var at := train_spot(o, lane)
+			if not _move(ws, sh, at, dt):
 				sh.status = "Läuft zum Training"
 				return
+			sh.pos = at
 			var stat := "str" if o.type == "hantelbank" else "spd"
-			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0 * (2.0 if has_trait(sh, "kraftsportler") else 1.0) * learn_mult(ws) * learn_trait(sh))))
+			sh.xp = int(sh.xp) + maxi(1, int(round(1.0 * dt * work_mult(ws, sid) * 10.0 * (2.0 if has_trait(sh, "kraftsportler") else 1.0) * learn_mult(ws) * learn_trait(sh) * float(MachineSim.level_value(o, "xp")))))
 			var need := Cfg.shabti_xp_need(int(sh[stat])) * 10   # intern ×10, Anzeige in XP
 			if int(sh.xp) >= need:
 				sh.xp = 0

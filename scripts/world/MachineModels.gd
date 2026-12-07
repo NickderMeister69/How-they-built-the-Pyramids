@@ -22,15 +22,16 @@ static func build(v: WorldObjectView) -> void:
 
 static func _polierrad(v: WorldObjectView) -> void:
 	# Polierrad [V]: liegender Schleifstein mit Speichen zum Schieben, schwarzer Eingangskasten, Ablage
-	v._cyl(1.05, 1.15, 0.35, Vector3(0, 0.18, 0), Color(0.66, 0.60, 0.50))
+	# 0.9.84: niedriger gebaut – die Balken liegen auf Schulterhöhe der (kleinen) Shabti, ≈ 0,65 m (vorher 1,5 m)
+	v._cyl(1.05, 1.15, 0.25, Vector3(0, 0.125, 0), Color(0.66, 0.60, 0.50))
 	v._spin = Node3D.new()
-	v._spin.position = Vector3(0, 0.55, 0)
+	v._spin.position = Vector3(0, 0.4, 0)
 	v.add_child(v._spin)
 	v._cyl(0.95, 0.95, 0.3, Vector3.ZERO, STONE, v._spin)
-	v._cyl(0.18, 0.18, 1.3, Vector3(0, 0.45, 0), WorldObjectView.WOOD_DARK, v._spin)
+	v._cyl(0.18, 0.18, 0.6, Vector3(0, 0.2, 0), WorldObjectView.WOOD_DARK, v._spin)
 	for i in 4:
 		var a := TAU * i / 4.0
-		var bar := v._part(Vector3(0.14, 0.14, 2.6), Vector3(0, 0.95, 0), WorldObjectView.WOOD, v._spin)
+		var bar := v._part(Vector3(0.14, 0.14, 2.6), Vector3(0, 0.25, 0), WorldObjectView.WOOD, v._spin)
 		bar.rotation.y = a * 0.5   # 4 Balken → 8 Speichenenden zum Schieben
 	v._spin_axis = Vector3.UP
 	var inbox := v._part(Vector3(0.9, 0.6, 0.9), Vector3(0, 0.3, -1.5), BLACK_BOX)

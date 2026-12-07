@@ -340,7 +340,7 @@ static func tick(ws: WorldState, dt: float, authority := true) -> Array:
 
 ## Fassung eines bestimmten Speichers: der Ziegelspeicher hängt an seiner Upgrade-Stufe (0.9.31).
 static func cap_of(type: String, o: Dictionary) -> int:
-	if type == "lager":
+	if type == "lager" or type == "crate":
 		return int(MachineSim.level_value_of(type, o, "cap"))
 	if type == "ziegeltribok":
 		return MachineSim.tribok_cap(o)

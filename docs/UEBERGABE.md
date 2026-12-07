@@ -1,4 +1,86 @@
-# Übergabe (Stand 07.12.2026 – 0.9.81; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.100; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.100)
+- 0.9.100: Werte aus Video vB (Spaß-Freischaltungen, Kiste 150, Wagen 140). Voll getestet (1059, Netz 229/229, 8 Spieler). Committet und gepusht (0.9.82–0.9.100).
+- **Nächste Schritte:** dauerhafte Videoauswertung weiter: nächste Kandidaten aus `build/video_frames/web/BERICHT_0998.md` einzeln laden (yt-dlp, nicht parallel, sonst 429) und auswerten; vB-Lücken (Wagen-Upgrade-Fenster, Blide-Upgrades) ggf. nachsehen. Nächster voller Test + Commit bei 0.9.105.
+
+## Stand (07.12.2026 – 0.9.99)
+- 0.9.99: Ziegelkiste Fangweite max. 4 m [V]; Folgepreise Topfblasebalg/Musterpresse/Lehmbagger als Prozent [A Webquelle]. NET_PROTOCOL 109. Logik 1058/1058. Lokale Videoauswertung fertig (`build/video_frames/auswertung0998/BERICHT.md`), fast alles deckte sich mit unseren Werten. vB-Auswertung (`Videos/web_LTA38z3gAL8_*`) noch offen (529-Abbruch).
+- **Nächste Schritte:** 0.9.100 voller Test (Logik, nettest, nettest8; EXE nur wenn Nick will) + Commit/Push 0.9.82–0.9.100; danach vB-Auswertung fortsetzen, weitere Kandidaten aus BERICHT_0998 einzeln laden.
+
+## Stand (07.12.2026 – 0.9.98)
+- 0.9.98: Streik-Faust (`ShabtiView.strike_arm`, Hacke beim Streik aus), Shot-Schalter `--strikeshabti 1`. NET_PROTOCOL 108. Logik 1057/1057. Uncommittet (0.9.82–0.9.98).
+- Dauerhafte Videoauswertung (Nick): Web-Bericht `build/video_frames/web/BERICHT_0998.md` (Steam-Leitfaden 0.44: Erstpreise/bekannte Aufschläge stimmen; abweichende Folgepreise Topfblasebalg +25 %, Druckerpresse +35 %, Lehmbagger +50 % statt fester Schritte; Taubenschlag 42 statt 54 m?). Lokale Auswertung `build/video_frames/auswertung0998/` und vB-Auswertung (`Videos/web_LTA38z3gAL8_*`, `build/video_frames/vB/`) wegen Serverüberlastung (529) mehrfach abgebrochen – fortsetzen. yt-dlp installiert (Pfad im Gedächtnis).
+- **Nächste Schritte:** 0.9.99 belegte Funde einbauen (Folgepreise nach Prüfung); 0.9.100 voller Test + Commit/Push 0.9.82–0.9.100.
+
+## Stand (07.12.2026 – 0.9.97)
+- 0.9.97: Shabti-Arme arbeiten mit (`ShabtiView.work_arm`, Nick wählte „Mehr Shabti-Animationen“ – die übrige Liste ist abgearbeitet). Gerüst-Check im nettest wartet bis 3 s + Diagnosezeile. NET_PROTOCOL 107. Logik 1056/1056. Uncommittet (0.9.82–0.9.97).
+- **Nächste Schritte:** 0.9.98–0.9.99 weitere Shabti-Animationen (Ideen: Jubeln bei fertiger Schicht, Strecken/Gähnen im langen Leerlauf, Stampfen beim Streik); 0.9.100 voller Test + Commit/Push 0.9.82–0.9.100.
+
+## Stand (07.12.2026 – 0.9.96)
+- 0.9.96: Sprunggrenze für Gast-Positionen (`World._check_jump`, `WorldState.pose_jump`, Ausnahmen `World._pose_grace`; `Cfg.POSE_MAX_SPEED/_MAX_DT/_SLACK/_BLOCK` [A]). NET_PROTOCOL 106, Spielstand unverändert. Logik 1055/1055, Netzwerk 229/229 (zweimal grün, Prüfsummen gleich). Einmaliger Fehler „Baugerüst gebaut für 40 (Client)“ in einem früheren Lauf, Ursache unklar (unter Bekannte Probleme). Kein EXE-Build. Uncommittet (0.9.82–0.9.96).
+- **Nächste Schritte:** 0.9.97–0.9.99 weitere Aufgaben; 0.9.100 voller Test (Logik, Netz, 8 Spieler; EXE nur wenn Nick will) und Commit/Push von 0.9.82–0.9.100.
+
+## Stand (07.12.2026 – 0.9.95)
+- 0.9.95: Hantelbank/Laufband-Upgrades „Trainingsgewinn“ ×1 → ×1,25 für 100 [V vG 1:03:30/1:03:38] (weiter ×1,5/×2 [A]), Laufband „Bahnen“ 1 → 2 Shabti für 600 [V] (`ShabtiSim.train_spot`, `Cfg.TREAD_LANE_GAP` 0,55 m [A]). NET_PROTOCOL 105, Spielstand unverändert. Logik 1051/1051, Netzwerk 228/228 (HOST_HASH = CLIENT_HASH 1502663380), gebündelt für 0.9.91–0.9.95. Kein EXE-Build. Uncommittet (0.9.82–0.9.95).
+- **Nächste Schritte:** 0.9.96 nächste Aufgabe (Fenstersuche Handkurbel/Getriebe erledigt: beide ohne Upgrades wie bei uns, Nachtrag 3 in build/video_frames/upgrades0994/BERICHT.md); Commit/Push von 0.9.82–0.9.100 bei 0.9.100.
+
+## Stand (07.12.2026 – 0.9.94)
+- 0.9.94: Ziegelkiste-Upgrades Fassung (40 → 80 für 80 [V]) und Fangweite (2,2 → 3 m für 100 [V]), LEVEL 1/6 [V vG 0:54:49]; Fangweite bis Gestellrand [A] (`WorldState.crate_reaches`); Taubenschlag-/Goldschmelze-Preise belegt [V v5]. NET_PROTOCOL 104. Logik 1047/1047. Uncommittet (0.9.82–0.9.94).
+- **Nächste Schritte:** 0.9.95 Hantelbank/Laufband-Upgrades (Trainings-XP ×1 → ×1,25 für 100, Laufband Bahnen 1 → 2 für 600 [V vG 1:03:30/1:03:38]) + nettest (ohne EXE); Commit bei 0.9.100.
+
+## Stand (07.12.2026 – 0.9.93)
+- 0.9.93: Brennofen-Upgrades Glut (+300 → +400 % für 1.000 [V]) und Wärmekreis (×1 → ×1,2 für 800 [V]), LEVEL 1/7 [V vG 2:02:52]; höhere Stufen [A]. NET_PROTOCOL 103. Logik 1042/1042. Uncommittet (0.9.82–0.9.93).
+- **Nächste Schritte:** 0.9.94 nächste Aufgabe; 0.9.95 nettest (ohne EXE); Commit bei 0.9.100.
+
+## Stand (07.12.2026 – 0.9.92)
+- 0.9.92: Karren steht auf der Steinrampe (`World._trolley_ground`), Gerüstgeländer spart Gebäude aus (`WorldObjectView.deck_rail`). NET_PROTOCOL 102. Logik 1038/1038, Netzwerk 228/228. Uncommittet (0.9.82–0.9.92).
+- **Nächste Schritte:** 0.9.93 nächste Aufgabe; 0.9.95 nettest (ohne EXE); Commit bei 0.9.100.
+
+## Stand (07.12.2026 – 0.9.91)
+- 0.9.91: Platzierung nach Modell-Grundriss am Boden (`Cfg.BUILD_RECT`, 0,3 m Lücke, Formgestelle/Kisten bündig erlaubt), `WorldState.build_blocker`. NET_PROTOCOL 101. Logik 1038/1038, Netzwerk 228/228. Uncommittet (0.9.82–0.9.91).
+- Nick 07.12.2026: **keine EXE bauen, erst später** (auch nicht bei 0.9.95). Commit erst bei 0.9.100.
+- **Nächste Schritte:** von Hand prüfen lassen, ob die Abstände sich gut anfühlen (0,3 m Lücke [A]); weitere Aufgaben bis 0.9.95 (dort nettest ohne EXE).
+
+## Stand (07.12.2026 – 0.9.90)
+- 0.9.90: Sammelversion, voll getestet (Logik 1028/1028, Netzwerk 228/228, EXE 228/228). Tooltip-Absturz aus 0.9.87/88 behoben (`notes` fehlte). Screenshot-Schalter `--dryshow 1`. NET_PROTOCOL 100. Nicht committet (0.9.82–0.9.90 uncommittet, letzter Commit fe3fee4 = 0.9.81).
+- **Nächste Schritte:** Aufgaben 0.9.91–0.9.95, bei 0.9.95 voller Test ohne Commit; Commit/Push von 0.9.82–0.9.100 erst bei 0.9.100. Lehre: neue Tooltip-Zeilen immer per Screenshot prüfen (Logik-Tests führen WorldObjectView nicht aus).
+
+## Stand (07.12.2026 – 0.9.89)
+- 0.9.89: Formgestell-Tooltip nennt Ziegelkiste und Lehm-Zulieferer (`WorldState.rack_links`, `PowerSim.dredger_reach`). NET_PROTOCOL 99. Logik 1028/1028. Uncommittet (0.9.82–0.9.89).
+- **Nächste Schritte:** 0.9.90 mit vollem Test (nettest, Build, exetest), dabei einen Screenshot der neuen Tooltips (Brennofen, Formgestell) ansehen – kein Commit. Commit/Push erst bei 0.9.100.
+
+## Stand (07.12.2026 – 0.9.88)
+- 0.9.88: Formgestell-Tooltip listet Trocknungsquellen (`WorldState.dry_sources`) [V vG 2:04:01]. NET_PROTOCOL 98. Logik 1027/1027. Uncommittet wie 0.9.82–0.9.87.
+- **Nächste Schritte:** 0.9.89, dann 0.9.90 voller Test (nettest, Build, exetest) ohne Commit; ebenso 0.9.95. Commit/Push von 0.9.82–0.9.100 erst bei 0.9.100 (Nick, 07.12.2026: „Committe erst bei .100“).
+
+## Stand (07.12.2026 – 0.9.87)
+- 0.9.87: Brennofen-Reichweite 3,4 m [V vG 2:01:43] statt 2,4 + 1,2 m, Tooltip zählt beheizte Formgestelle (`WorldState.kiln_racks`). NET_PROTOCOL 97. Logik 1026/1026. Uncommittet wie 0.9.82–0.9.86.
+- **Nächste Schritte:** weitere Aufgaben bis 0.9.90 (Ideen: Brennofen-Upgrades erst, wenn ein Fenster im Video gefunden ist; offene [A]-Punkte). Bei 0.9.90 voller Test und Commit/Push von 0.9.82–0.9.90.
+
+## Stand (07.12.2026 – 0.9.86)
+- Uncommittet im Arbeitsbaum seit 0.9.81 (letzter Commit fe3fee4): 0.9.82 Shabti-Tragen/Goldfunken, 0.9.83 Hacke und Korb, 0.9.84 Shabti halb so groß (Polierstein-Hocker, Schleifrad, Sänfte angepasst), 0.9.85 Sammelversion, 0.9.86 gestopftes Loch zahlt nichts (`WorldState.holes`) und Schicht-Bonus nur einmal (`layers_paid`), Spielstand 12, NET_PROTOCOL 96.
+- Tests: 0.9.85 voll getestet (Logik 1021/1021, Netzwerk 228/228, EXE 228/228). 0.9.86: Logik 1024/1024, kein Netzwerk-/EXE-Lauf.
+- **Nächste Schritte:** weitere Aufgaben bis 0.9.90 (Nick: „Erstmal Aufgaben weiter“; Ideen: offene [A]-Punkte, Bekannte Probleme). Bei 0.9.90 voller Test (nettest, Build, exetest) und Commit/Push von 0.9.82–0.9.90; danach Nick fragen, ob künftig alle 5 oder alle 10 Versionen committet wird.
+
+## Stand (07.12.2026 – 0.9.85)
+- 0.9.85: Sammelversion ohne neuen Code (NET_PROTOCOL 95). Voller Test grün: Logik 1021/1021, Netzwerk 228/228, EXE-Build OK, EXE-Netzwerktest 228/228. Noch NICHT committet und NICHT gepusht (Änderung von Nick).
+- **Nächster Schritt:** Nick fragen, welche große Aufgabe als Nächstes. Commit und Push von 0.9.82–0.9.90 erst bei 0.9.90 (Nick); nächster voller Test (nettest, Build, exetest) ebenfalls bei 0.9.90.
+
+## Stand (07.12.2026 – 0.9.84)
+- 0.9.84: Shabti halb so hoch wie der Spieler (`ShabtiView.SIZE` 0,65, Namensschild `LABEL_Y` 1,4), Polierstein-Hocker x 1,1, Schleifrad-Balken ≈ 0,65 m, Sänfte `LITTER_POLE_Y` 0,62, Hacke nur ohne Job, Wegsuche-Fix (`ShabtiSim.nav_aim`). NET_PROTOCOL 94, Spielstand unverändert.
+- Tests: Logik 1021/1021. Netzwerk/EXE gebündelt bei 0.9.85. Offen (Grafik): Gehzyklus/Ziegeltragen [A]. Schleifrad auf Hüfthöhe nur per Screenshot geprüft.
+- **Nächster Schritt:** 0.9.85: voller Test (nettest, build, exetest), dann Commit/Push von 0.9.82–0.9.85.
+
+## Stand (07.12.2026 – 0.9.83)
+- 0.9.83: Shabti tragen Hacke (rechte Schulter) und Korb (links) [B v3 0:14:00], Hacke nur beim freien Laufen/Stehen (`ShabtiView.show_hoe`). Nachbesserung 0.9.82: Ego-Hände unter Fuß-/Kopfende beim Tragen (`ViewModel.gd`, `HAND_SHABTI`/`HAND_REST`). Screenshot-Schalter `--freeshabti T`. Nur Darstellung, NET_PROTOCOL 93.
+- Tests: Logik 1020/1020. Netzwerk/EXE gebündelt bei 0.9.85. Commit/Push nur alle 5 Versionen: erst bei 0.9.85 (0.9.82–0.9.85 zusammen).
+- **Nächster Schritt:** Nick wegen Shabti-Größe fragen (Original 1/3–1/2 der Spielerhöhe, ändert Arbeitsplätze/Sitzhöhen); 0.9.85: voller Test (nettest, Build, exetest) und Commit/Push von 0.9.82–0.9.85.
+
+## Stand (07.12.2026 – 0.9.82)
+- 0.9.82: Getragener Shabti liegt waagerecht zwischen den Händen (Ich-Ansicht, `ViewModel.set_shabti`, `CARRY_SHABTI_SCALE` 0,22 [A]; Mausrad wechselt die Figur), Goldfunken beim Absetzen (`ShabtiView.apply`, lokal). Nur Darstellung, NET_PROTOCOL 92. Screenshot-Schalter `--carryshabti T`.
+- Tests: Logik 1019/1019 (kein Logik-Test möglich, per Screenshot geprüft). Netzwerk/EXE gebündelt bei 0.9.85. Commit/Push erst bei 0.9.85 (Nick).
+- **Nächster Schritt:** Werkzeug in der Hand beim Gehen [B v3 0:14:00]; danach Nick wegen Shabti-Größe fragen; voller Test bei 0.9.85.
 
 ## Stand (07.12.2026 – 0.9.81)
 - 0.9.81: Shabti-Figur näher am Original (Gesicht in Materialfarbe, große Augen, Brauen, Bauchstreifen, runde Hände, Kopfbedeckung je Material; auch Markt-Figuren). Nur Darstellung, NET_PROTOCOL 91. Quelle: `build/video_frames/shabti_aussehen/BERICHT.md`.

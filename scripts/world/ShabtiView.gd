@@ -15,6 +15,7 @@ var _pose_t := 0.0
 var _tool: Node3D             # Stielschrubber, nur im Sitzen am Polierstein
 var _head: Node3D             # Kopf der Figur (Drehpunkt am Hals)
 var _eyes: Node3D             # Augen, zum Blinzeln (0.9.73)
+var _hoe: Node3D              # Hacke über der Schulter (0.9.83)
 var _sit_lift := 0.0          # aktueller Sitzhub, folgt dem Ziel weich
 
 ## Haltungen (0.9.23, eigenes Aussehen): Neigung der Figur um die Füße [x = nach vorn, z = zur Seite].
@@ -70,6 +71,40 @@ static func arm_pose(side: float, carrying: bool) -> Array:
 		return [Vector3(0.15 * side, 0.85, 0.36), Vector3(0, -PI * 0.5 * side, 0)]   # Hand (Armende) zeigt nach vorn
 	return [Vector3(0, 0.8, 0.22), Vector3(0, 0, 0.45 * side)]
 
+## Arme bei der Arbeit (0.9.97, eigenes Aussehen, ohne Videovorlage): nach vorn gestreckt und im Takt der
+## Arbeitsbewegung – beim Vorbeugen greifen sie nach unten, beim Stemmen pumpen sie abwechselnd, beim Schaukeln
+## halten sie still. `down` senkt die Hand (Bogenmaß), die Schulter bleibt fest. Leer = Haltung aus arm_pose.
+const ARM_SHOULDER := Vector3(0.15, 0.85, 0.18)
+const ARM_HALF := 0.18
+static func work_arm(act: String, side: float, t: float) -> Array:
+	var down := 0.0
+	match act:
+		"bow":    # gleiche Phase wie work_motion „bow“
+			down = 0.3 + (0.5 - 0.5 * cos(t * 5.0)) * 0.6
+		"push":
+			down = 0.05 + sin(t * 7.0 + (0.0 if side > 0 else PI)) * 0.12
+		"rock":
+			down = 0.3
+		_:
+			return []
+	var dir := Vector3(0, -sin(down), cos(down))
+	return [Vector3(ARM_SHOULDER.x * side, ARM_SHOULDER.y, ARM_SHOULDER.z) + dir * ARM_HALF, Vector3(0, -PI * 0.5 * side, -down * side)]
+
+## Streik (0.9.98, eigenes Aussehen): rechte Faust seitlich über den Kopf gereckt, geschüttelt im Takt des
+## Kopfschüttelns (head_yaw); der linke Arm bleibt verschränkt (leer = arm_pose).
+const FIST_SHOULDER := Vector3(0.25, 0.95, 0.0)
+static func strike_arm(side: float, t: float) -> Array:
+	if side < 0:
+		return []
+	var a := 1.2 + (sin(t * 14.0) * 0.18 if fmod(t, 2.0) < 0.8 else 0.0)
+	return [FIST_SHOULDER + Vector3(cos(a), sin(a), 0) * ARM_HALF, Vector3(0, 0, a)]
+
+## Größe der Figur in der Welt (0.9.84, Nick: „so wie Original“): Shabti sind etwa halb so hoch wie die Spielerfigur
+## [B v3 0:13:50, v5 3:03:11] – Spieler ≈ 2,0 m, Figur im Maßstab 1 ≈ 1,55 m → ≈ 1,0 m. Alle Maße im Körper unten
+## gelten für Maßstab 1; in Weltmaße umrechnen mit SIZE.
+const SIZE := 0.65
+const LABEL_Y := 1.4             # Namensschild über dem (kleinen) Kopf
+
 ## --- Sitzhaltung am Polierstein (0.9.62, specs/001) ---
 const NECK_Y := 1.05             # Drehpunkt des Kopfes im Körper
 const BASE_R := 0.22             # Sockelradius: so weit taucht die Kante beim Kippen ein
@@ -81,19 +116,19 @@ const SEAT_TIME := 0.4           # s für Hinsetzen bzw. Aufstehen (FR-008: höc
 
 ## Hub, damit die Sockelkante beim Kippen um den Fußpunkt nicht unter die Sitzfläche taucht.
 static func ground_lift(tilt: Vector3) -> float:
-	return BASE_R * sqrt(sin(tilt.x) * sin(tilt.x) + sin(tilt.z) * sin(tilt.z))
+	return BASE_R * SIZE * sqrt(sin(tilt.x) * sin(tilt.x) + sin(tilt.z) * sin(tilt.z))
 
 ## Zusatzneigung des Kopfes, damit er bei Körperneigung `lean` und Hub `lift` über dem Sitz auf die Ziegelmitte blickt.
 static func head_pitch(lean: float, lift: float) -> float:
 	var dist := absf(float(Cfg.WORK_SPOTS.polierstein[0].x))
-	var eye_f := NECK_Y * sin(lean) + 0.2
-	var eye_y := Cfg.WORK_SEAT_H + lift + NECK_Y * cos(lean) + 0.23
+	var eye_f := (NECK_Y * sin(lean) + 0.2) * SIZE
+	var eye_y := Cfg.WORK_SEAT_H + lift + (NECK_Y * cos(lean) + 0.23) * SIZE
 	return atan2(eye_y - POLISH_BRICK_Y, dist - eye_f) - lean
 
 ## Verschiebung des Werkzeugs nach vorn (im Körper), damit der Klotz bei Neigung `lean` gerade an der Ziegelfläche anliegt.
 static func scrub_tool_z(lean: float) -> float:
 	var face_d := absf(float(Cfg.WORK_SPOTS.polierstein[0].x)) - POLISH_BRICK_HALF - 0.005
-	return (face_d - TOOL_TIP_Y * sin(lean)) / cos(lean) - TOOL_TIP_Z
+	return (face_d - TOOL_TIP_Y * SIZE * sin(lean)) / (SIZE * cos(lean)) - TOOL_TIP_Z
 
 ## Sitzhub weich nachführen statt springen.
 static func seat_step(cur: float, target: float, delta: float) -> float:
@@ -204,7 +239,24 @@ static func figure(color: Color, scale := 1.0, tier := 0) -> Node3D:
 	tail.bottom_radius = 0.04 * s
 	tail.height = 0.16 * s
 	_put(head, tail, WorldBuilder.mat(gold), (hc + Vector3(0, -0.29, -0.15)) * s).visible = tier != 1
+	# Hacke über der rechten Schulter und Korb an der linken Seite [B v3 0:14:00], eigenes Aussehen (0.9.83)
+	var hoe := Node3D.new()
+	hoe.name = "Hacke"
+	root.add_child(hoe)
+	# Stiel von der rechten Hand (0,12 | 0,85 | 0,25) schräg über die Schulter nach hinten oben (0,30 | 1,55 | −0,20)
+	var handle := _cyl(hoe, 0.025 * s, 0.025 * s, 0.85 * s, Vector3(0.21, 1.2, 0.025) * s, Color(0.55, 0.38, 0.2))
+	handle.rotation = Vector3(-0.57, 0, -0.21)
+	var blade := _box(hoe, Vector3(0.06, 0.24, 0.13) * s, Vector3(0.3, 1.47, -0.3) * s, Color(0.62, 0.6, 0.56))
+	blade.rotation.x = 0.9
+	var basket := _cyl(root, 0.1 * s, 0.075 * s, 0.15 * s, Vector3(-0.24, 0.62, -0.1) * s, Color(0.78, 0.64, 0.38))
+	basket.name = "Korb"
+	_cyl(basket, 0.105 * s, 0.105 * s, 0.025 * s, Vector3(0, 0.075, 0) * s, Color(0.62, 0.48, 0.26))   # Rand
 	return root
+
+## Hacke nur beim Shabti ohne Arbeit (belegt nur so: „?“ über dem Kopf, B v3 0:14:00) und ohne Last/Bewegung – 0.9.83
+static func show_hoe(d: Dictionary, act: String, sitting: bool) -> bool:
+	return int(d.get("job", -1)) < 0 and act == "" and not sitting and (d.get("load", []) as Array).is_empty() \
+		and int(d.get("clay", 0)) == 0 and not bool(d.get("strike", false))   # Streik: Faust statt Hacke (0.9.98)
 
 static var _stripe_mats := {}
 
@@ -270,9 +322,11 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	set_meta("kind", "shabti")
 	set_meta("sid", sid)
 	_fig = figure(Cfg.SHABTI_TIER_COLORS[int(d.tier)], 1.0, int(d.tier))
+	_fig.scale = Vector3.ONE * SIZE   # Kinder von _fig (Werkzeug, Ladung) rechnen in Körpermaßen
 	add_child(_fig)
 	_head = _fig.get_node("Kopf")
 	_eyes = _head.get_node("Augen")
+	_hoe = _fig.get_node("Hacke")
 	# Stielschrubber für den Sitzplatz (eigenes Aussehen): Stiel aus den Händen schräg nach vorn, Reibklotz am Ende
 	_tool = Node3D.new()
 	_tool.visible = false
@@ -283,22 +337,22 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	_box(_tool, Vector3(0.22, 0.12, 0.1), Vector3(0, 0.99, 0.68), Color(0.72, 0.72, 0.68))
 	var cs := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.4
-	shape.height = 1.5
+	shape.radius = 0.3
+	shape.height = 1.05
 	cs.shape = shape
-	cs.position.y = 0.75
+	cs.position.y = 0.52
 	add_child(cs)
 	_label = Label3D.new()
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.font_size = 48
 	_label.pixel_size = 0.006
 	_label.outline_size = 10
-	_label.position.y = 1.9
+	_label.position.y = LABEL_Y
 	_label.no_depth_test = false
 	add_child(_label)
 	_load_root = Node3D.new()
-	_load_root.position = Vector3(0, 1.0, 0.35)
-	add_child(_load_root)
+	_load_root.position = Vector3(0, 1.0, 0.35)   # Körpermaße: hängt an der Figur, zwischen den gestreckten Armen
+	_fig.add_child(_load_root)
 	_zzz = Label3D.new()
 	_zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_zzz.font_size = 40
@@ -315,7 +369,7 @@ func setup(p_sid: int, d: Dictionary) -> void:
 	sm.height = 0.04
 	_spill.mesh = sm
 	_spill.material_override = WorldBuilder.mat(Color(0.40, 0.28, 0.18))
-	_spill.position = Vector3(0.1, 0.02, 1.7)
+	_spill.position = Vector3(0.1, 0.02, 1.7 * SIZE)   # dort, wo der Kopf beim Stolpern landet
 	_spill.visible = false
 	add_child(_spill)
 	position = d.pos
@@ -331,8 +385,18 @@ func bubble_height() -> float:
 const LABEL_TO_BUBBLE := 0.55   # halbe Höhe zweier Zeilen (48 px × 0,006 m ≈ 0,35 m je Zeile) plus Luft
 
 func apply(d: Dictionary) -> void:
+	var was_carried := str(data.get("carried_by", "")) != ""
 	data = d.duplicate(true)
 	var carried := str(d.carried_by) != ""
+	if was_carried and not carried and is_inside_tree() and DisplayServer.get_name() != "headless":
+		# Absetzen: kurzer Goldfunkenstoß über dem Kopf [B v2 0:11:09], eigenes Aussehen (0.9.82)
+		var p := Fx.sparkle(self, Vector3(0, 1.5, 0), 0.35)
+		p.one_shot = true
+		p.explosiveness = 0.85
+		p.amount = 18
+		p.initial_velocity_max = 1.3
+		p.emitting = true
+		get_tree().create_timer(2.0).timeout.connect(p.queue_free)
 	visible = not carried
 	collision_layer = 0 if carried else WorldBuilder.L_INTERACT
 	if not carried and position.distance_to(d.pos) > 6.0:
@@ -367,12 +431,6 @@ func apply(d: Dictionary) -> void:
 		c.mesh = cm
 		c.material_override = WorldBuilder.mat(Color(0.40, 0.28, 0.18))
 		_load_root.add_child(c)
-	var carrying := not load.is_empty() or int(d.get("clay", 0)) > 0
-	for side in [-1.0, 1.0]:
-		var arm: Node3D = _fig.get_node("ArmL" if side < 0 else "ArmR")
-		var ap := arm_pose(side, carrying)
-		arm.position = ap[0]
-		arm.rotation = ap[1]
 
 func _process(delta: float) -> void:
 	var tgt: Vector3 = get_meta("target_pos", position)
@@ -397,6 +455,16 @@ func _process(delta: float) -> void:
 		want += Vector3(w.x, 0, w.z)
 		if act != "":
 			_fig.position.y = w.y
+		var carrying := not (data.get("load", []) as Array).is_empty() or int(data.get("clay", 0)) > 0
+		for side in [-1.0, 1.0]:
+			var arm: Node3D = _fig.get_node("ArmL" if side < 0 else "ArmR")
+			var ap := work_arm(act, side, _pose_t)
+			if ap.is_empty() and bool(data.get("strike", false)) and not moving:
+				ap = strike_arm(side, _pose_t)
+			if ap.is_empty():
+				ap = arm_pose(side, carrying)
+			arm.position = ap[0]
+			arm.rotation = ap[1]
 		var waddle := moving and pose == ""
 		if waddle:
 			var wm := walk_motion(_bob, not (data.get("load", []) as Array).is_empty() or int(data.get("clay", 0)) > 0)
@@ -410,7 +478,8 @@ func _process(delta: float) -> void:
 			lift = _sit_lift + ground_lift(_fig.rotation)
 		_fig.position.y += lift
 		_tool.visible = sitting   # Schrubber nur auf dem Podest
-		_label.position.y = 1.9 + lift
+		_hoe.visible = show_hoe(data, act, sitting)
+		_label.position.y = LABEL_Y + lift
 		_tool.position.z = scrub_tool_z(_fig.rotation.x) if sitting else 0.0
 		_tool.position.x = sin(_pose_t * 6.0) * 0.08 if act == "scrub" else 0.0   # über die Ziegelfläche hin und her
 		var look := head_pitch(_fig.rotation.x, lift - Cfg.WORK_SEAT_H) if sitting and pose == "" else 0.0
@@ -421,6 +490,6 @@ func _process(delta: float) -> void:
 		_eyes.scale.y = 0.1 if pose == "nap" or pose == "trip" else blink(_pose_t, sid)
 		_zzz.visible = pose == "nap"
 		if _zzz.visible:
-			_zzz.position = Vector3(0.55, 1.35 + fmod(_pose_t * 0.25, 0.35), 0.25)   # seitlich neben dem Kopf, unter dem Namen
+			_zzz.position = Vector3(0.4, 0.95 + fmod(_pose_t * 0.25, 0.35), 0.2)   # seitlich neben dem Kopf, unter dem Namen
 		_spill.visible = pose == "trip"
 		_load_root.visible = pose != "trip"

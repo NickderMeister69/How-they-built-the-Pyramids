@@ -63,6 +63,10 @@ static func put(o: Dictionary, mat: int) -> bool:
 	(o.inp as Array).append(mat)
 	return true
 
+## XP für einen Treffer im Trainings-Minispiel (combo 1..10): Bronzehanteln × Trainingsgewinn der Station [V].
+static func train_xp(ws: WorldState, o: Dictionary, combo: int) -> int:
+	return int(round(6 * clampi(combo, 1, 10) * ws.xp_mult() * float(level_value(o, "xp"))))
+
 # --- Polierrad -----------------------------------------------------------------------
 static func seats(o: Dictionary) -> int:
 	if upgrade_levels(str(o.type), "crew").is_empty():
@@ -160,7 +164,7 @@ const UPGRADES := {
 	"goldtiegel": {
 		"tiegel": {"name": "Schmelztopf", "text": "Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können.", "levels": [40, 80, 120], "costs": [800, 2400], "fmt": "chips"},   # [V 40 → 80, 800; A Rest]
 		"guss": {"name": "Vergoldedauer", "text": "So lange dauert es, bis ein Ziegel seinen Goldüberzug hat.", "levels": [2.0, 1.5, 1.0], "costs": [1000, 4000], "fmt": "s"},   # [V vT 0:06:12 2 → 1,5 für 1.000; V 1,5 → 1 für 4.000]
-		"hitze": {"name": "Hitzeverlust", "text": "Hitze, die das Feuer jede Sekunde verliert.", "levels": [0.04, 0.03, 0.02], "costs": [600, 1800], "fmt": "pct"},   # [V 4 → 3 %/s für 600; A Rest]
+		"hitze": {"name": "Hitzeverlust", "text": "Hitze, die das Feuer jede Sekunde verliert.", "levels": [0.04, 0.03, 0.02], "costs": [600, 2500], "fmt": "pct"},   # [V 4 → 3 %/s für 600; V 3 → 2 %/s für 2.500 v5 2:19:24]
 		"bin": {"name": "Ziegelablage", "text": "Platz für Ziegel vor dem Vergolden und für fertige Goldziegel.", "levels": [1, 2, 4], "costs": [500, 2000], "fmt": "x"},   # [V vT 0:06:12 ×1 → ×2 für 500; V ×2 → ×4 für 2.000]
 		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": [2, 3, 4], "costs": [1500, 4000], "fmt": "seats"},   # [V 2 → 3 für 1.500; A Rest]
 	},
@@ -212,6 +216,11 @@ const UPGRADES := {
 		"weite": {"name": "Wurfweite", "text": "Bis zu dieser Entfernung erreicht der Ton leere Formen.", "levels": Cfg.HOPPER_REACH, "costs": Cfg.HOPPER_REACH_COST, "fmt": "m"},
 	},
 	# 0.9.57 [V v5 2:47:25–32 „LEVEL 3/7“] – Texte eigen
+	# 0.9.93 [V vG 2:02:52] – Texte eigen
+	"brennofen": {
+		"heat": {"name": "Glut", "text": "Wie stark der Ofen die Formen ringsum beschleunigt.", "levels": Cfg.BRENNOFEN_HEAT, "costs": Cfg.BRENNOFEN_HEAT_COST, "fmt": "dry"},
+		"radius": {"name": "Wärmekreis", "text": "Wie weit seine Wärme reicht.", "levels": Cfg.BRENNOFEN_RADIUS, "costs": Cfg.BRENNOFEN_RADIUS_COST, "fmt": "mult"},
+	},
 	"fan": {
 		"power": {"name": "Fächerkraft", "text": "Zusätzliches Trockentempo für Formen im Luftstrom.", "levels": Cfg.FAN_POWER, "costs": Cfg.FAN_POWER_COST, "fmt": "dry"},
 		"range": {"name": "Windreichweite", "text": "Wie weit der Luftstrom reicht.", "levels": Cfg.FAN_RANGES, "costs": Cfg.FAN_RANGE_COST, "fmt": "m"},
@@ -257,6 +266,19 @@ const UPGRADES := {
 	# 0.9.31 [V vG 1:30:24 „80 kg“, B vI 0:15:36]
 	"lehmhaufen": {
 		"cap": {"name": "Fassung", "text": "So viel Ton der Haufen hält.", "levels": Cfg.LEHMHAUFEN_CAP_KG, "costs": Cfg.LEHMHAUFEN_CAP_COST, "fmt": "kg"},
+	},
+	# 0.9.95 [V vG 1:03:30 „LEVEL 1/4“, 1:03:38 „LEVEL 1/5“] – Texte eigen
+	"hantelbank": {
+		"xp": {"name": "Trainingsgewinn", "text": "Wie viel Erfahrung jede Wiederholung bringt – für Spieler und Shabti.", "levels": Cfg.GYM_XP, "costs": Cfg.GYM_XP_COST, "fmt": "mult"},
+	},
+	"laufband": {
+		"xp": {"name": "Trainingsgewinn", "text": "Wie viel Erfahrung jede Runde bringt – für Spieler und Shabti.", "levels": Cfg.GYM_XP, "costs": Cfg.GYM_XP_COST, "fmt": "mult"},
+		"crew": {"name": "Bahnen", "text": "Wie viele Shabti zugleich darauf laufen, einer hinter dem anderen.", "levels": Cfg.TREAD_LANES, "costs": Cfg.TREAD_LANES_COST, "fmt": "seats"},
+	},
+	# 0.9.94 [V vG 0:54:49 „LEVEL 1/6“] – Texte eigen
+	"crate": {
+		"cap": {"name": "Fassung", "text": "So viele Ziegel passen in die Kiste.", "levels": Cfg.CRATE_CAP_LV, "costs": Cfg.CRATE_CAP_COST, "fmt": "bricks"},
+		"radius": {"name": "Fangweite", "text": "Bis zu dieser Entfernung fängt sie fertige Ziegel aus den Formgestellen.", "levels": Cfg.CRATE_RADIUS, "costs": Cfg.CRATE_RADIUS_COST, "fmt": "m"},
 	},
 	# 0.9.31 [V v5 1:18:00]
 	"lager": {

@@ -160,6 +160,32 @@ func set_carry(d: Dictionary, world: World) -> void:
 	_carry.position = Vector3(0.2, -0.36, -0.85)   # rechts unter der Mitte, wie das Lager im Original [V v2 1:06:30]
 	_carry.rotation.y = 0.5
 
+var _shabti: Node3D         # getragener Shabti (0.9.82)
+var _shabti_key := -1
+
+## Getragener Shabti liegt waagerecht in beiden Händen, Kopf nach rechts [B v2 0:11:07] (sid < 0 = keiner)
+func set_shabti(sid: int, tier: int) -> void:
+	var key := -1 if sid < 0 else sid * 8 + tier
+	if key == _shabti_key:
+		return
+	_shabti_key = key
+	if _shabti:
+		_shabti.queue_free()
+		_shabti = null
+	if sid < 0:
+		return
+	_shabti = ShabtiView.figure(Cfg.SHABTI_TIER_COLORS[tier], CARRY_SHABTI_SCALE, tier)
+	_shabti.rotation = Vector3(0.25, 0, -PI * 0.5)   # liegend (Kopf +x), leicht zum Spieler gekippt: Gesicht sichtbar
+	_shabti.get_node("Hacke").visible = false   # in der Hand ohne Hacke
+	_shabti.position = Vector3(-0.18, -0.175, -0.6)   # liegt auf beiden Händen (s. update_state)
+	for mi in _shabti.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # Hände nicht abdunkeln
+	add_child(_shabti)
+
+const CARRY_SHABTI_SCALE := 0.24   # ~0,36 m lang in den Händen [A]
+const HAND_REST := Vector3(0.258, -0.3, -0.5)      # normale Handhaltung (x je Seite)
+const HAND_SHABTI := Vector3(0.155, -0.25, -0.54)   # Hände unter Fuß- und Kopfende des getragenen Shabti
+
 func swing() -> void:
 	_swing = 1.0
 
@@ -187,7 +213,12 @@ func update_state(tool: int, bowl_g: int, stack: Array, moving: bool, delta: flo
 			b.material_override = WorldBuilder.brick_material(int(stack[stack_n - 1 - i]))
 			b.position = Vector3(randf_range(-0.01, 0.01), i * (Cfg.HAND_BRICK + 0.004), 0)
 			_stack.add_child(b)
-	_stack.visible = tool == 1 and _carry == null
+	_stack.visible = tool == 1 and _carry == null and _shabti == null
+	if _shabti:
+		_shabti.visible = tool == 1
+	var hp := HAND_SHABTI if _shabti else HAND_REST
+	for h in _hands.get_children():
+		h.position = Vector3(hp.x * (-1.0 if h.name == "HandL" else 1.0), hp.y, hp.z)
 	if moving:
 		_bob += delta * 9.0
 	_swing = maxf(0.0, _swing - delta * 4.0)
