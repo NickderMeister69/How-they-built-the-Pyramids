@@ -30,8 +30,20 @@ const SIEGE_SHARE := 0.25
 const SIEGE_MULT := 1.1
 const POST_SHARE := 0.15
 const POST_MULT := 1.05
-const BRISK_HOURS := 12.0         # [A] Video: 9 h 11 min ergab ×1,25
-const BRISK_MULT := 1.25          # [V]
+## Zeitfaktor nach Bauzeit (ws.play_time) und Spielerzahl (0.9.120), Staffel in Sekunden je Spielerzahl:
+## [Grenze ×1,5, Grenze ×1,25, Grenze ×1,0]; darüber ×0,9.
+## [V Leitfaden F4llen 0.44.0, Drittquelle/Spielerangabe] 1 Sp. 8:00/16:00/30:00, 2 Sp. 5:39/11:19/21:13,
+## 3 Sp. 4:37/9:14/17:19, 4 Sp. 4:00/8:00/15:00; langsamer ×0,9.
+## [V Stream s12 ≈ 8504 s] 2 Spieler, 10 h 28 min → ×1,25 (passt). [V älteres Video] 9 h 11 min → ×1,25.
+## [A] Stufen statt Übergang; genau auf der Grenze zählt die bessere Stufe; 5+ Spieler wie 4; 0 Spieler wie 1.
+const TIME_TIERS := {
+	1: [8 * 3600, 16 * 3600, 30 * 3600],
+	2: [5 * 3600 + 39 * 60, 11 * 3600 + 19 * 60, 21 * 3600 + 13 * 60],
+	3: [4 * 3600 + 37 * 60, 9 * 3600 + 14 * 60, 17 * 3600 + 19 * 60],
+	4: [4 * 3600, 8 * 3600, 15 * 3600],
+}
+const TIME_MULTS := [1.5, 1.25, 1.0]   # [V]
+const SLOW_MULT := 0.9                 # [V] langsamer als die dritte Grenze
 
 ## Auszeichnungen für einzelne Spieler [V Name + Wert, Beschreibung teils A]: [Schlüssel, Name, Wert, Statistik, Text]
 const AWARDS := [
@@ -119,9 +131,12 @@ static func compute(ws: WorldState) -> Dictionary:
 	if built > 0 and float(ws.tauben_placed) / built >= POST_SHARE:
 		mult *= POST_MULT
 		items.append(_item("taubenpost", "Federpost", "", 0, POST_MULT, "%d %% von Brieftauben geliefert." % int(floor(100.0 * ws.tauben_placed / built))))
-	if ws.play_time <= BRISK_HOURS * 3600.0:
-		mult *= BRISK_MULT
-		items.append(_item("flott", "Flotte Dynastie", "", 0, BRISK_MULT, "Gebaut in %s" % duration(ws.play_time)))
+	var tm := time_mult(ws.play_time, ws.players.size())
+	mult *= tm
+	if tm > 1.0:
+		items.append(_item("flott", "Flotte Dynastie", "", 0, tm, "Gebaut in %s" % duration(ws.play_time)))
+	elif tm < 1.0:
+		items.append(_item("gemaechlich", "Gemächliche Dynastie", "", 0, tm, "Gebaut in %s" % duration(ws.play_time)))
 	var prestige := int(round(sum * mult))
 	var rank: Array = RANKS[RANKS.size() - 1]
 	for r in RANKS:
@@ -133,6 +148,14 @@ static func compute(ws: WorldState) -> Dictionary:
 	return {"items": items, "sum": sum, "prestige": prestige, "rank": rank[1], "title": rank[2],
 		"stats": {"time": ws.play_time, "bricks": ws.placed_count, "golden": int(count[Cfg.MAT_GOLD]),
 			"carved": int(count[Cfg.MAT_CARVED]), "shabti": ws.shabti_placed}, "crew": crew}
+
+## Zeitfaktor der Krönungswertung nach Bauzeit in Sekunden und Spielerzahl (Staffel TIME_TIERS).
+static func time_mult(play_time_s: float, players: int) -> float:
+	var tiers: Array = TIME_TIERS[clampi(players, 1, 4)]
+	for i in tiers.size():
+		if play_time_s <= float(tiers[i]):
+			return float(TIME_MULTS[i])
+	return SLOW_MULT
 
 static func _item(key: String, name: String, who: String, value: int, mult: float, desc: String) -> Dictionary:
 	return {"key": key, "name": name, "who": who, "value": value, "mult": mult, "desc": desc}

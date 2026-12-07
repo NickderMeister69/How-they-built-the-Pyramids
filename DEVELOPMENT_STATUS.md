@@ -1,6 +1,13 @@
 # Entwicklungsstand
 
-**Version 0.9.119 · 07.12.2026 · voll getestet: Logik 1090/1090, Netzwerk 229/229, 8 Spieler ok (Laptop)**
+**Version 0.9.120 · 07.12.2026 · voll getestet: Logik 1109/1109, Netzwerk 229/229, 8 Spieler ok (Laptop)**
+
+## Neu in 0.9.120 (voll getestet: Logik 1109/1109, Netzwerk 229/229, 8 Spieler ok)
+- **Annahmen zuerst [A]:** Die Zeitstaffel ist als feste Stufen gelesen (kein Übergang dazwischen); genau auf einer Grenze zählt die bessere Stufe. Gezählt wird `ws.players.size()` (alle, die im Spielstand mitgespielt haben), der Leitfaden meint die Spielerzahl bei der Krönung. 5 bis 8 Spieler nutzen die 4-Spieler-Zeile (keine Werte dafür). Gemessen wird die Weltzeit `play_time`, der Leitfaden spricht von der längsten Spielzeit. Der Leitfaden ist eine Drittquelle (Spielerangaben).
+- Zeitfaktor der Krönungswertung nach Bauzeit und Spielerzahl statt fest 12 h (`Prestige.TIME_TIERS`, `TIME_MULTS`, `SLOW_MULT`, `time_mult()`): ×1,5 / ×1,25 / ×1,0 bis 8:00 / 16:00 / 30:00 (1 Spieler), 5:39 / 11:19 / 21:13 (2), 4:37 / 9:14 / 17:19 (3), 4:00 / 8:00 / 15:00 (4), langsamer ×0,9 [V Leitfaden F4llen 0.44.0]. Belegt am Stream s12 (2 Spieler, 10 h 28 min → ×1,25, Endwert 3.242.549 × 1,15 × 1,1 × 1,25 = 5.127.281) und an einem älteren Video (9 h 11 min → ×1,25). Neuer Posten „Gemächliche Dynastie“ (×0,9, eigener Name) bei langsamem Bau; bei ×1,0 kein Posten. Keine SAVE_VERSION-Änderung, alte gespeicherte Krönungen behalten ihre Posten. NET_PROTOCOL 130.
+- Wertungstafel der Krönung aus Stream s12 (2 Spieler, Rang S, 5.127.281 Punkte) steht in `docs/REFERENZ_VIDEOS.md` („Nachtrag 0.9.120“).
+- Fehlerbehebung (in 0.9.119 committet): Anzeige der Polierstein-Sitze, siehe dort.
+- **Offen:** (1) Teamfaktor T (0,80 / 1,281 / 1,369), Ursache unklar; s12 hat 2 Spieler. (2) Meilenstein-Zwischenschritte 7.000–9.500, 17.000–19.000, ab 22.000. (3) Ziegenmilch 1.850 bei ca. 11.600 gegen Cfg 3.600 bei 22.018. (4) Stream s14 (lgNkG_Y2yrs) und die Punkte 1–3 aus s12 sind noch nicht ausgewertet (`build/video_frames/s12/BERICHT.md` hat nur die Wertungstafel). (5) Screenshot Tretrad mit 3 Shabti.
 
 ## Neu in 0.9.119 (voll getestet: Logik 1090/1090, Netzwerk 229/229, 8 Spieler ok)
 - Fehlerbehebung: `WorldObjectView.apply` las das in 0.9.116 entfernte Mannschafts-Upgrade des Polierstein weiter und warf 59 SCRIPT ERRORs (Index −1) im Netzwerktest; jetzt feste Plätze aus `ShabtiSim.job_slots`, wenn das Upgrade fehlt. Danach 0 SCRIPT ERRORs.

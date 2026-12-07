@@ -672,3 +672,11 @@ Vier kurze YouTube-Videos (Yqz8w8OUtvs, lli9-Mmzta8, Bq3jRw1-aTk, FpJR4V3I4h8), 
 - Shabti-Marktpreise passen zu Grundpreis 350/525/875 × 1,18 je gehaltenem Shabti [V vSE 1:29:15, 1:37:01, 1:23:02, 2:10:02].
 - Offen, NICHT eingebaut: Münzprämien bei Ziegel-Meilensteinen (25 → +64, 50 → +64, 100 → +128, 250 → +192, 500 → +384, 800 → +384, 1.000 → +512, 1.250 → +640, 1.500/1.750/2.000 → +640, 2.300 → +768, 3.000 → +672, 4.000–6.500 je +480; Regel unbekannt) [V vSE 0:17:57–2:15:04].
 - Offen: Schichtbonus vSE 1,281 × Ziegel (Schicht 1: +3.332 bei 2.601; Schicht 2: +3.076 bei 2.401) gegen unser LAYER_BONUS_SHARE 0,8 × Ziegelwert [B, Widerspruch zu v2, zu prüfen].
+
+## Nachtrag 0.9.120 (Stream s12 = M9KOlY7FN80, 2 Spieler, 10 h 28 min; Auswertung build/video_frames/s12/BERICHT.md, nicht im Git)
+- **Wertungstafel der Krönung (2 Spieler)** [V]: Steinmetz +1.003.480 (23.426 Ziegel, davon poliert 4.038); Gold in der Wand +1.129.500 (3.765 Goldziegel); Veredelte Ringe ×24 +197.960; Gravierter Fries ×11 +95.040; Goldene Spitze +40.000 (×1,15); Goldkrone +7.500; Hieroglyphen-Galerie +734.568 (2.839 Skulpturen, Ø-Qualität 86); Friesmeister +22.000 (Schicht 15, 88 Friesziegel in Folge); Hauptarchitekt +2.500 (9.317 von Hand); Midas +2.500 (1.022 Goldziegel); Schreiber +2.000 (Skulpturenqualität 100); Schlammwurf-Meister +1.500; Katapult-Fan +1.500 (1.424 Salven); Mittelmanager +1.500 (22 Shabti gemietet); Bazar-Tycoon +1.000 (3.477.574 Münzen); Trostpreis +1.
+- Rechnung [V, nachgerechnet]: Zwischensumme 3.242.549 × 1,15 (Goldspitze) × 1,1 (53 % Katapult) × 1,25 (Bauzeit 10:28) = 5.127.281; Rang S.
+- **Zeitbonus nach Spielerzahl** (seit 0.9.120, `Prestige.TIME_TIERS`): Leitfaden F4llen 0.44.0 (Drittquelle) [V]; Bauzeit-Grenzen für ×1,5 / ×1,25 / ×1,0, darüber ×0,9: 1 Spieler 8:00 / 16:00 / 30:00; 2 Spieler 5:39 / 11:19 / 21:13; 3 Spieler 4:37 / 9:14 / 17:19; 4 Spieler 4:00 / 8:00 / 15:00. 5+ Spieler wie 4 [A].
+- Belege für ×1,25: s12 (2 Spieler, 10:28 liegt zwischen 5:39 und 11:19) [V]; älteres Video 9 h 11 min (2 Spieler) → ×1,25 [V].
+- Annahmen [A]: Stufen statt gleitendem Übergang; Spielerzahl = alle im Spielstand, nicht nur die bei der Krönung Anwesenden; Weltzeit statt „längster Spielzeit“. Die frühere feste Grenze von 12 h war [A] und entfällt.
+- Noch nicht ausgewertet: Punkte 1–3 aus s12 und Stream s14 (lgNkG_Y2yrs).

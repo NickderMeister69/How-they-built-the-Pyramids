@@ -1,5 +1,10 @@
 # Testen
 
+## Testbericht 0.9.120
+- Voll getestet am Laptop: Logik 1109/1109 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler, 0 SCRIPT ERROR), Netzwerk 229/229 (Prüfsummen Host = Gast 3628591458, `fails=0`, 0 SCRIPT ERROR in beiden Logs), 8 Spieler ok (jeder Gast `roster=8 players=8`). Neu: 19 Prüfungen zum Zeitfaktor der Krönungswertung (Staffel je Spielerzahl, Grenzen, 5+ Spieler wie 4, ×0,9 „Gemächliche Dynastie“, Fall Stream s12 mit 5.127.281).
+- Hinweis zum Netzwerktest auf dem Laptop (i5-8265U): Er hat feste Wartezeiten (z. B. `TEST_BELT` 1 s für 1.300 Ziegel-Ereignisse). Bei hoher CPU-Last (ffmpeg, Windows Update) schlugen 5 bis 22 Checks fehl, jedes Mal andere, teils mit SCRIPT ERROR in `crew_bonus`, obwohl am Ende die Prüfsummen gleich waren. Allein und bei ruhigem Rechner läuft er grün. Netzwerktests deshalb nie parallel zu anderer Last laufen lassen.
+- Zwischenfund: Der Lauf mit der Polierstein-Anzeige (0.9.116 entfernte das Mannschafts-Upgrade) hatte 59 SCRIPT ERRORs (Index −1 in `WorldObjectView.apply`), obwohl die Tests „bestanden“ meldeten. Behoben; seitdem immer auch die SCRIPT ERROR-Zeilen in `pyr_gast.log` und `pyr_host.log` zählen (UTF-16).
+
 ## Testbericht 0.9.119
 - Logik 1090/1090 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler), neu: Tretrad mit 3 Shabti dreht 6 × 1,6 bei 2 Plätzen und 6 × 2,0 nach dem Upgrade. Kein Netzwerktest (kommt bei 0.9.120).
 

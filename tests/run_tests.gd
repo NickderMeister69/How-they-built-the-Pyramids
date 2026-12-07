@@ -2847,7 +2847,7 @@ func _ending_tests() -> void:
 	var keys2 := []
 	for it in pr2.items:
 		keys2.append(it.key)
-	check(not "handarbeit" in keys2 and not "flott" in keys2, "Ohne 90 % Handarbeit und nach 50 Std. keine Multiplikatoren")
+	check(not "handarbeit" in keys2 and not "flott" in keys2 and "gemaechlich" in keys2, "Ohne 90 % Handarbeit kein Handarbeitsbonus; nach 50 Std. keine Flotte, sondern Gemächliche Dynastie ×0,9")
 	# Krönung wird gespeichert
 	full.crowned = {"name": "Schlammberg", "by": "Nick", "date": "2026-12-01", "time": full.play_time, "cap": Cfg.MAT_GOLD, "prestige": pr}
 	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(full.to_dict())))
@@ -2986,6 +2986,50 @@ func _frieze_tests() -> void:
 		inn.placed[inn.layout.cell_id(0, x, 5)] = Cfg.MAT_CARVED
 	check(int(Prestige.frieze(inn).len) == 0, "28 geschnitzte Ziegel im Inneren der Schicht: kein Zierband (nur Außenring)")
 	_full_ring_tests()
+	_zeitbonus_tests()
+
+## 0.9.120: Zeitfaktor der Krönung nach Bauzeit und Spielerzahl [V Leitfaden 0.44.0, Stream s12]
+func _zeitbonus_tests() -> void:
+	var h := 3600.0
+	var m := 60.0
+	# [Spieler, Grenzen in s]
+	var rows := [[1, [8 * h, 16 * h, 30 * h]], [2, [5 * h + 39 * m, 11 * h + 19 * m, 21 * h + 13 * m]],
+		[3, [4 * h + 37 * m, 9 * h + 14 * m, 17 * h + 19 * m]], [4, [4 * h, 8 * h, 15 * h]]]
+	for r in rows:
+		var n: int = r[0]
+		var g: Array = r[1]
+		check(is_equal_approx(Prestige.time_mult(g[0], n), 1.5) and is_equal_approx(Prestige.time_mult(g[0] + 1.0, n), 1.25),
+			"%d Spieler: genau auf der ersten Grenze ×1,5, eine Sekunde später ×1,25" % n)
+		check(is_equal_approx(Prestige.time_mult(g[1], n), 1.25) and is_equal_approx(Prestige.time_mult(g[1] + 1.0, n), 1.0),
+			"%d Spieler: zweite Grenze ×1,25, danach ×1,0" % n)
+		check(is_equal_approx(Prestige.time_mult(g[2], n), 1.0) and is_equal_approx(Prestige.time_mult(g[2] + 1.0, n), 0.9),
+			"%d Spieler: dritte Grenze ×1,0, danach ×0,9" % n)
+	check(is_equal_approx(Prestige.time_mult(8 * h, 5), 1.25) and is_equal_approx(Prestige.time_mult(15 * h + 1.0, 8), 0.9)
+		and is_equal_approx(Prestige.time_mult(4 * h, 8), 1.5), "5–8 Spieler zählen wie 4 [A]")
+	check(is_equal_approx(Prestige.time_mult(0.0, 0), 1.5) and is_equal_approx(Prestige.time_mult(100 * h, 1), 0.9), "0 Spieler wie 1; 100 Std. ×0,9")
+	check(is_equal_approx(Prestige.time_mult(10 * h + 28 * m, 2), 1.25), "Stream s12: 2 Spieler, 10 Std. 28 Min. → ×1,25 [V]")
+	check(int(round(3242549 * 1.15 * 1.1 * 1.25)) == 5127281, "Stream s12: 3.242.549 × 1,15 × 1,1 × 1,25 = 5.127.281 [V]")
+	# Posten in der Wertung
+	var ws := WorldState.new()
+	ws.setup_new_world("Zeit")
+	ws.stat_add("Nick", "hand", 10)
+	ws.stat_add("Anna", "hand", 10)
+	var keys := func(w: WorldState) -> Dictionary:
+		var d := {}
+		for it in Prestige.compute(w).items:
+			d[it.key] = it
+		return d
+	ws.play_time = 10 * h + 28 * m
+	var k: Dictionary = keys.call(ws)
+	check(k.has("flott") and is_equal_approx(float(k.flott.mult), 1.25) and not k.has("gemaechlich"), "2 Spieler nach 10:28: Flotte Dynastie ×1,25")
+	ws.play_time = 15 * h
+	k = keys.call(ws)
+	check(not k.has("flott") and not k.has("gemaechlich"), "2 Spieler nach 15 Std.: ×1,0, kein Zeitposten")
+	ws.play_time = 22 * h
+	var pr := Prestige.compute(ws)
+	k = keys.call(ws)
+	check(k.has("gemaechlich") and is_equal_approx(float(k.gemaechlich.mult), 0.9) and str(k.gemaechlich.desc).begins_with("Gebaut in")
+		and int(pr.prestige) == int(round(int(pr.sum) * 1.15 * 0.9)), "2 Spieler nach 22 Std.: Gemächliche Dynastie ×0,9 (mit Handarbeit ×1,15)")
 
 ## Gravierter Fries und Goldener Ring (vR 0:48:14: „Lage 1 · 336 Ziegel“, Fries +60.480 [V], Gold 160 je Ziegel [A])
 func _full_ring_tests() -> void:
@@ -3338,7 +3382,7 @@ func _v0964_tests() -> void:
 	var prm := Prestige.compute(pm)
 	var km: Array = ks.call(pm)
 	check("belagerung" in km and "taubenpost" in km and not "handarbeit" in km and "flott" in km, "Gemischter Bau: Schleuderkunst, Federpost, Flotte Dynastie – keine Handarbeit bei 60 %")
-	check(int(prm.prestige) == int(round(int(prm.sum) * 1.1 * 1.05 * 1.25)), "Prestige = Summe × 1,1 × 1,05 × 1,25 (Faktoren werden multipliziert)")
+	check(int(prm.prestige) == int(round(int(prm.sum) * 1.1 * 1.05 * 1.5)), "Prestige = Summe × 1,1 × 1,05 × 1,5 (Faktoren werden multipliziert; 1 Spieler unter 8 Std.)")
 	var pw2 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pw.to_dict())))
 	pw2.tribok_placed = 7
 	var pw3 := WorldState.from_dict(JSON.parse_string(JSON.stringify(pw2.to_dict())))

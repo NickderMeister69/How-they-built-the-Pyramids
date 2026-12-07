@@ -1,4 +1,10 @@
-# Übergabe (Stand 07.12.2026 – 0.9.119; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.120; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.120)
+- 0.9.116–0.9.119 sind committet (`4f43333`), 0.9.120 (Zeitfaktor der Krönungswertung nach Spielerzahl, `Prestige.time_mult`) ist voll getestet (Logik 1109/1109, Netzwerk 229/229, 8 Spieler ok) und wird committet.
+- **Nächste Schritte:** (1) Stream s14 (lgNkG_Y2yrs) und s12 Punkte 1–3 auswerten (Teamfaktor T mit Spielerzahl, Meilenstein-Zwischenschritte, Ziegenmilch-Preis) → `build/video_frames/s12|s14/BERICHT.md` (nicht im Git; s12 hat bisher nur die Wertungstafel). (2) Funde einbauen (schwer → Opus). (3) Screenshot Tretrad mit 3 Shabti. (4) Nächster voller Test + Commit bei 0.9.125.
+- **Laptop (Nick wechselt zeitweise):** Git-Identität nur repo-lokal (NickderMeister69, GitHub-Noreply), ffmpeg und uv per winget installiert, Agentbus als lokaler MCP-Eintrag mit `E:/`-Pfaden (die eingecheckte `.mcp.json` hat den PC-Pfad und bleibt so). Der Netzwerktest ist zeitempfindlich: nie parallel zu ffmpeg, Windows Update oder anderer Last laufen lassen (sonst wechselnde falsche FAILs und SCRIPT ERRORs in `crew_bonus`).
+- Immer auch die SCRIPT-ERROR-Zeilen in `%TEMP%\pyr_gast.log` und `pyr_host.log` zählen (UTF-16), nicht nur `fails=0`.
 
 ## Stand (07.12.2026 – 0.9.119, nach /clear)
 - Nick wechselt kurz an den Laptop und committet/pusht selbst. Auf diesem PC liefen noch: voller Test (test, nettest, nettest8) für 0.9.119 und Auswertung Streams Nr. 12 (M9KOlY7FN80) / Nr. 14 (lgNkG_Y2yrs) → `build/video_frames/s12|s14/BERICHT.md` (nicht im Git). Ergebnis des vollen Tests war beim Sichern noch offen.
