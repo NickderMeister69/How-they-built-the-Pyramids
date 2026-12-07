@@ -78,7 +78,7 @@ func _initialize() -> void:
 	check(int(ws.bowl_level("Anna")[0]) == 8000, "Amphore Stufe 2: 8 kg")
 	check(Cfg.xp_needed(1) == 122, "Stärke Lv 1 braucht 122 XP")
 	var leveled := ws.add_xp("Anna", "strength", 100)
-	check(leveled and int(ws.ensure_player("Anna").strength) == 1 and ws.stack_cap("Anna") == 6, "100 XP → Stärke Lv 1, 6 Ziegel pro Stapel")
+	check(leveled and int(ws.ensure_player("Anna").strength) == 1 and ws.stack_cap("Anna") == 4, "100 XP → Stärke Lv 1, 4 Ziegel pro Stapel")
 	ws.blessings["anubis"] = true
 	check(is_equal_approx(ws.move_mult("Anna"), 1.12), "Schakalwächter: Laufen +12 %")
 	# Polierstein und Karren
@@ -961,6 +961,16 @@ func _anim0973_tests() -> void:
 	check(fun_ok and int(Cfg.CRATE_CAP_LV[2]) == 150 and int(Cfg.CRATE_CAP_COST[1]) == 400 and int(Cfg.TROLLEY_CAP[-1]) == 140
 		and Cfg.plan_price("ziegeltribok", 1) == 1400,
 		"Werte 0.9.100 [V vB]: Freischaltungen Spaß 100/200/250/400/500/800/1.000/1.200, Kiste 80 → 150 für 400, Wagen bis 140, Blide 1.000 → 1.400")
+	check(Cfg.stack_capacity(0) == 3 and Cfg.stack_capacity(1) == 4 and Cfg.stack_capacity(6) == 9 and Cfg.xp_needed(0) == 60 and Cfg.xp_needed(1) == 122,
+		"Werte 0.9.102 [V Wyzcorn]: Stapel 3 + 1 je Stärke (0 → 3, 1 → 4, 6 → 9), Stärke Lv 0 braucht 60 XP")
+	check(is_equal_approx(float(Cfg.SIEB_WASH[-1]), 1.8) and Cfg.SIEB_GOLD_COST == [600, 2500, 8000] and is_equal_approx(float(Cfg.SIEB_GOLD[-1]), 6.0) and int(Cfg.SIEB_BIN_COST[1]) == 800 and int(Cfg.SIEB_BOWL_COST[1]) == 600
+		and is_equal_approx(float(Cfg.WIEGE_ROCK[-1]), 3.0) and int(MachineSim.UPGRADES.goldtiegel.tiegel.levels[-1]) == 160 and Cfg.shabti_xp_need(12) == 329,
+		"Werte 0.9.104 [V vR2/vJ]: Waschpfanne bis ×1,8 und 6,0 Splitter/kg, Wiege bis ×3, Tiegel bis 160, Shabti Lv 12 = 329 XP")
+	check(Cfg.xp_needed(0, "speed") == 48 and Cfg.xp_needed(1, "speed") == 73 and absi(Cfg.xp_needed(2, "speed") - 95) <= 2 and absi(Cfg.xp_needed(27, "speed") - 314) <= 2
+		and Cfg.xp_needed(1) == 122 and absf(6.1 * Cfg.speed_mult(28) - 9.8) < 0.05 and absf(6.1 * Cfg.speed_mult(1) - 6.8) < 0.05 and is_equal_approx(Cfg.speed_mult(0), 1.0),
+		"Werte 0.9.105 [V]: Tempo-XP 48/73/95/…/314 (Lv 27), Stärke Lv 1 = 122; Tempo 6,1 + 0,7·√Stufe (Lv 1 = 6,8, Lv 28 = 9,8 m/s)")
+	check(Cfg.plan_price("herd", 0) == 150 and Cfg.plan_price("herd", 1) == 210, "Werte 0.9.103 [V Wyzcorn]: Teeküche 150, zweite 210")
+	check(int(Cfg.FAN_RANGE_COST[0]) == 50,"Werte 0.9.101 [V Wyzcorn]: Ventilator-Reichweite 4,5 → 5 m kostet 50")
 	check(ShabtiView.LABEL_TO_BUBBLE >= 0.5, "Grafik 0.9.74: Sprechblase über dem zweizeiligen Namensschild (Name/STREIK)")
 
 func _music_tests() -> void:
@@ -3611,7 +3621,7 @@ func _deck_tests() -> void:
 	check(Cfg.plan_price("geruest", 0) == 40 and Cfg.plan_price("geruest", 1) == 43, "Baugerüst: 40, das zweite 43 [V]")
 	check(Cfg.plan_price("geruest_breit", 0) == 70 and Cfg.plan_price("geruest_breit", 9) == 140 and Cfg.plan_price("geruest_breit", 10) == 151, "Breites Baugerüst: 70 … 140 → 151 [V]")
 	check(Cfg.plan_price("geruest_breit", 44) / 2 == 1034 and Cfg.plan_price("geruest_breit", 45) / 2 == 1117 and Cfg.plan_price("geruest_breit", 1) / 2 == 38, "Halbe Erstattung passt zu den Video-Werten +1.034, +1.117, +38 [V]")
-	check(Cfg.plan_price("herd", 2) == 250, "Baupläne ohne Beleg behalten den festen Aufschlag")
+	check(Cfg.plan_price("garderobe", 2) == 250, "Baupläne ohne Beleg behalten den festen Aufschlag")
 	# Welt mit drei fertigen Schichten
 	var ws := WorldState.new()
 	ws.setup_new_world("Gerüst")

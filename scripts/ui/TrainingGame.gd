@@ -91,8 +91,8 @@ func _refresh() -> void:
 	var p := world.state.ensure_player(world.my_name())
 	var lvl := int(p[_stat])
 	var xp := int(p["str_xp" if _stat == "strength" else "spd_xp"])
-	_info.text = "%s Lv %d · %d / %d XP" % ["Stärke" if _stat == "strength" else "Tempo", lvl, xp, Cfg.xp_needed(lvl)]
-	_xp_bar.max_value = Cfg.xp_needed(lvl)
+	_info.text = "%s Lv %d · %d / %d XP" % ["Stärke" if _stat == "strength" else "Tempo", lvl, xp, Cfg.xp_needed(lvl, _stat)]
+	_xp_bar.max_value = Cfg.xp_needed(lvl, _stat)
 	_xp_bar.value = xp
 	_combo_label.text = "×%d XP" % _combo
 

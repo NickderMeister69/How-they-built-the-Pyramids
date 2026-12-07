@@ -1,5 +1,20 @@
 # Testen
 
+## Testbericht 0.9.105 (voller Test, gilt gebündelt für 0.9.101–0.9.105)
+- Logik 1064/1064 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.105 [V]: Tempo-XP …, Tempo 6,1 + 0,7·√Stufe“). Netzwerk (nettest) erst 5 Fehler (Polierstein/Ritzbank/Karren erwarteten 4 Ziegel, seit 0.9.102 trägt Stärke 0 nur 3) → Testaufbau TEST_POLISH gibt Stärke 1; danach 229/229, HOST_HASH = CLIENT_HASH 4203527135, fails=0. 8 Spieler (nettest8): HOST_MAX_ROSTER 8, alle 7 Gäste roster=8 players=8 (ENet-Meldungen „max channels: 0“ beim Trennen am Ende). Kein EXE-Build.
+
+## Testbericht 0.9.104
+- Logik 1063/1063 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.104 [V vR2/vJ]: Waschpfanne bis ×1,8 und 6,0 Splitter/kg, Wiege bis ×3, Tiegel bis 160, Shabti Lv 12 = 329 XP“). Spielerdoku neu erzeugt. Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105).
+
+## Testbericht 0.9.103
+- Logik 1062/1062 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.103 [V Wyzcorn]: Teeküche 150, zweite 210“; „Baupläne ohne Beleg behalten den festen Aufschlag“ prüft jetzt die Spiegelecke statt der Teeküche). Spielerdoku neu erzeugt. Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105).
+
+## Testbericht 0.9.102
+- Logik 1061/1061 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.102 [V Wyzcorn]: Stapel 3 + 1 je Stärke, Stärke Lv 0 braucht 60 XP“; „100 XP → Stärke Lv 1, 4 Ziegel pro Stapel“ angepasst). Spielerdoku neu erzeugt. Netzwerktest-Stelle Tribok geprüft: Stapel wird dort direkt gesetzt, nicht betroffen. Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105).
+
+## Testbericht 0.9.101
+- Logik 1060/1060 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.101 [V Wyzcorn]: Ventilator-Reichweite 4,5 → 5 m kostet 50“). Spielerdoku neu erzeugt. Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105).
+
 ## Testbericht 0.9.100 (voller Test, gilt gebündelt für 0.9.97–0.9.100)
 - Logik 1059/1059 (0 Fehler, Ladeprüfung 0 Fehler; neue Prüfung „Werte 0.9.100 [V vB]“). Netzwerk (nettest) 229/229, HOST_HASH = CLIENT_HASH 854372747, fails=0 (Gerüst-Check mit neuer Wartezeit grün). 8 Spieler (nettest8): HOST_MAX_ROSTER 8, alle 7 Gäste roster=8 players=8. Kein EXE-Build (Nick: erst später).
 

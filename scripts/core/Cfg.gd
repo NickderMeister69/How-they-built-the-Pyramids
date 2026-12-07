@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.100"
+const GAME_VERSION := "0.9.105"
 const SAVE_VERSION := 12   # 0.9.86: holes, layers_paid
-const NET_PROTOCOL := 110   # 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 115   # 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP; 0.9.104: Waschpfanne/Wiege/Tiegel-Upgrades nach vR2; 0.9.103: Teeküche-Folgepreis ×1,4; 0.9.102: Stapel 3 + 1 je Stärke, Stärke Lv 0 = 60 XP; 0.9.101: Ventilator-Reichweite I kostet 50; 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -120,7 +120,7 @@ const FAN_RANGE := 4.5              # [V v5 0:16:04 „4.5 m“] Grundreichweite
 const FAN_POWER := [1.0, 1.5, 2.0, 2.5]           # [V +100 → +150 % für 60, +150 → +200 % für 250; A Stufe 4]
 const FAN_POWER_COST := [60, 250, 800]            # [V 60, 250; A 800]
 const FAN_RANGES := [4.5, 5.0, 5.5, 6.5]          # [V 4,5 (v5 0:16:04), 5 m (Tooltip 2:47:25), 5,5 → 6,5 für 800]
-const FAN_RANGE_COST := [100, 200, 800]           # [A 100; V 200, 800]
+const FAN_RANGE_COST := [50, 200, 800]            # [V 50 (Wyzcorn Bq3jRw1-aTk 0:18, 4,5 → 5 m, Gold 119 → 69), 200, 800]
 const FAN_CONE_DOT := 0.5           # [A] Kegel ±60° (Bild v5 0:16:04 wirkt eher wie ±45°, nicht messbar)
 const HOPPER_CAP_G := 20000         # [V] „Schluckt 20 kg Ton“, Tooltip „Ton 5.8 / 20 kg“
 const LEHMHAUFEN_CAP_G := 40000     # [V] „Lagert 40 kg Ton“
@@ -215,21 +215,33 @@ static func mantle_offset(u: float, h: float) -> Vector3:
 	return Vector3(dip, y, MANTLE_FWD * f * (2.0 - f))
 const JUMP_VELOCITY := 5.0
 const GRAVITY := 16.0
-const BASE_STACK := 4               # [A]
-const STACK_PER_STRENGTH := 2       # [A]
-const SPEED_PER_LEVEL := 0.08       # [A]
+const BASE_STACK := 3               # [V Wyzcorn WXyRdc0To78 0:43 „1/3“ bei Stärke 0]
+const STACK_PER_STRENGTH := 1       # [V H7jvIwo_1Kw 0:38 Lv 1 „carry 4 bricks“; FpJR4V3I4h8 0:42 Lv 6 = 9]
+## Tempo-Stufe: Höchsttempo im Original 6,1 + 0,7·√Stufe m/s [V Lv 1/2/3 = 6,8/7,1/7,3 Wyzcorn lli9-Mmzta8; Lv 28 = 9,8 vR2 1:07:07]
+## → Faktor 1 + 0,115·√Stufe; Grundtempo WALK_SPEED/SPRINT_MULT bleibt [A] (ob „top speed“ Gehen oder Rennen ist, ist offen).
+const SPEED_PER_SQRT_LEVEL := 0.115
 const THROW_SPEED := 11.0           # [A] reicht für ~9 m [V]
 const THROW_PER_REACH_LVL := 1.6    # [A] "Weite Reichweite": 9 → 12 m
 
 static func stack_capacity(strength: int) -> int:
 	return BASE_STACK + STACK_PER_STRENGTH * strength
 
-static func xp_needed(level: int) -> int:
-	return int(round(100.0 * pow(1.22, level)))   # [V] Lv 1 → 122 XP
+static func speed_mult(level: int) -> float:
+	return 1.0 + SPEED_PER_SQRT_LEVEL * sqrt(float(maxi(level, 0)))
+
+## XP bis zur nächsten Stufe; Stärke und Tempo haben eigene Kurven.
+static func xp_needed(level: int, stat: String = "strength") -> int:
+	if stat == "speed":
+		if level <= 0:
+			return 48   # [B Wyzcorn lli9-Mmzta8, klein lesbar]
+		return int(round(15.57 + 57.43 * sqrt(float(level))))   # [V Lv 1 = 73, Lv 27 = 314 (vR2 1:07:00); Lv 2 = 97, Video 95]
+	if level <= 0:
+		return 60   # [V Wyzcorn H7jvIwo_1Kw 0:16 „Lv 0 · 0/60 XP“]
+	return int(round(100.0 * pow(1.22, level)))   # [V] Lv 1 → 122 XP; Verlauf ab Lv 2 [A offen]
 
 ## Shabti haben eine eigene, flachere Kurve [V vG 1:10–1:15 Profile: Wert 2 → 147 XP … 10 → 301 XP];
 ## außerhalb 2–10 dieselbe Form fortgesetzt (≈ 16 + 90·√Wert) [A].
-const SHABTI_XP_NEED := {2: 147, 3: 174, 4: 197, 5: 218, 6: 237, 7: 255, 8: 271, 9: 287, 10: 301}
+const SHABTI_XP_NEED := {2: 147, 3: 174, 4: 197, 5: 218, 6: 237, 7: 255, 8: 271, 9: 287, 10: 301, 12: 329}   # 12 [V vJ M9KOlY7FN80]
 static func shabti_xp_need(value: int) -> int:
 	return int(SHABTI_XP_NEED.get(value, int(round(16.0 + 90.0 * sqrt(float(maxi(value, 1)))))))
 
@@ -625,8 +637,8 @@ const PLANS := {
 		"short": "E: Ein Schluck senkt die Hitze um 20 %.", "desc": "Ein kühler Schluck senkt deine Hitze sofort um 20 % – trinken kannst du alle 2 Minuten."},
 	"schilfliege": {"name": "Ruhematte", "cat": "ausruhen", "cost": 140, "step": 0, "mult": 1.3, "unlock": 0,   # [V vT 0:03:48 140; x1,3 A]
 		"short": "E: kurz hinlegen und ausgeruht aufstehen.", "desc": "Ein kurzes Nickerchen kühlt dich ganz ab. Danach bist du ausgeruht: Hitzeaufnahme −20 %."},
-	# Teeküche [V Preis 150 (v5 2:25:54), Ablauf v2 0:55:46–0:56:50]; Name und Texte eigen, Folgepreis [A]
-	"herd": {"name": "Teeküche", "cat": "ausruhen", "cost": 150, "step": 50, "unlock": 0,
+	# Teeküche [V Preis 150 (v5 2:25:54), Ablauf v2 0:55:46–0:56:50]; Name und Texte eigen; Folgepreis ×1,4 [V Wyzcorn T3XqYdXG8RQ 0:13,5 „210“ bei Besitz 1; Faktor A]
+	"herd": {"name": "Teeküche", "cat": "ausruhen", "cost": 150, "mult": 1.4, "unlock": 0,
 		"short": "Brau aus zwei Zutaten ein Getränk – jedes Glas gibt dem, der es trinkt, einen Segen.",
 		"desc": "E: Zutaten aus dem Teamvorrat wählen und ins Glas gießen (Wasser kostet nichts). Rechtsklick facht das Feuer an, dann braut es schneller. Fertig gibt es ein Tablett mit vier Gläsern: nimm es mit E, stell es ab, wo die anderen sind, und jeder trinkt per Linksklick. Jedes Getränk wirkt eine Weile – ein schlecht gemischtes hat eine Nebenwirkung."},
 	"tablett": {"name": "Tablett", "cat": "ausruhen", "cost": 0, "step": 0, "unlock": 0, "hidden": true,
@@ -982,14 +994,14 @@ const SIEB_PAN_CAP := 60                       # [V „Schale 0 / 60 Goldplättc
 const SIEB_HIT_G := 250                        # [A] Ton je Schwenk
 const SIEB_FLAKES_PER_KG := 4.0                # [V „4.0 chips/kg“ vI 1:13:13] (Grundwert, Upgrades in SIEB_GOLD)
 # Siebschale-Upgrades [V vI 1:13:13, LEVEL 1/12: erster Schritt je Wert belegt, Rest A]
-const SIEB_WASH := [1.0, 1.25, 1.5, 2.0]               # Waschtempo [V ×1 → ×1,25]
-const SIEB_WASH_COST := [400, 1200, 3000]              # [V 400, A]
-const SIEB_GOLD := [4.0, 4.6, 5.2, 5.8]                # Splitter je kg [V 4,0 → 4,6]
-const SIEB_GOLD_COST := [600, 1800, 4000]              # [V 600, A]
+const SIEB_WASH := [1.0, 1.25, 1.5, 1.8]               # Waschtempo [V ×1 → ×1,25 → ×1,5 → max ×1,8 (vR2 lgNkG_Y2yrs)]
+const SIEB_WASH_COST := [400, 1500, 3000]              # [V 400, V 1.500 vR2; A 3.000]
+const SIEB_GOLD := [4.0, 4.6, 5.3, 6.0]                # Splitter je kg [V 4,0 → 4,6 → 5,3 → 6,0 vR2]
+const SIEB_GOLD_COST := [600, 2500, 8000]              # [V 600, 2.500, 8.000 vR2]
 const SIEB_BIN_KG := [6, 12, 24]                       # Tonbehälter [V 6 → 12]
-const SIEB_BIN_COST := [200, 600]                      # [V 200, A]
+const SIEB_BIN_COST := [200, 800]                      # [V 200; V 800 für 12 → 24 vR2]
 const SIEB_BOWL := [60, 120, 250]                      # Schale [V 60 → 120]
-const SIEB_BOWL_COST := [150, 450]                     # [V 150, A]
+const SIEB_BOWL_COST := [150, 600]                     # [V 150; V 600 für 120 → 250 vR2]
 const SIEB_SEATS := [1, 2]                             # [V „1 seats → 2 seats“]
 const SIEB_SEAT_COST := [1500]                         # [V]
 const SIEB_NUGGET := 8                         # [V „hat ein Nugget gefunden! (+8 Splitter)“]
@@ -1005,7 +1017,7 @@ const WIEGE_RPM_FULL := 16.0                   # [V 8 U/min → ×0,5, 36 U/min 
 const WIEGE_RPM_MAX := 32.0                    # [V „max at 32 U/min“]
 const WIEGE_FLAKES_PER_KG := 3.0               # [A] Stufe 1 (Stufe 2 = 3,4 [V])
 # Wiegesieb-Upgrades [V v5 2:17:14–2:17:21, LEVEL 2/12 → 4/12]
-const WIEGE_ROCK := [1.0, 1.5, 2.0, 2.5]               # Schaukeltempo [V ×1 → ×1,5 → ×2; A ×2,5]
+const WIEGE_ROCK := [1.0, 1.5, 2.0, 3.0]               # Schaukeltempo [V ×1 → ×1,5 → ×2; V max ×3 vR2]
 const WIEGE_ROCK_COST := [2000, 6000, 12000]           # [V 2.000, 6.000; A]
 const WIEGE_GOLD := [3.0, 3.4, 3.8]                    # Splitter je kg [V 3,4 → 3,8 (MAXIMUM); A 3,0]
 const WIEGE_GOLD_COST := [1500, 6000]                  # [V 1.500 v5 2:10:40, V 6.000]

@@ -348,6 +348,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		for id in world.roster:
 			if world.roster[id].name == sender:
 				world.state.ensure_player(sender).stack = [1, 1, 1, 1]
+				world.state.ensure_player(sender).strength = maxi(1, int(world.state.ensure_player(sender).strength))   # 0.9.102: Stapel 3 + Stärke, Stärke 1 = 4 Ziegel
 				world._send_inv(sender)
 	elif text == "TEST_PAN":
 		# 0.9.47: 6 Goldsplitter in die erste Waschpfanne – ein Band soll sie zur Goldtruhe fahren

@@ -12,7 +12,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Goldschmelze
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Schmelztopf | Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können. | 40 Goldsplitter → 80 Goldsplitter → 120 Goldsplitter | 800 / 2.400 |
+| Schmelztopf | Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können. | 40 Goldsplitter → 80 Goldsplitter → 160 Goldsplitter | 800 / 2.400 |
 | Vergoldedauer | So lange dauert es, bis ein Ziegel seinen Goldüberzug hat. | 2 s → 1,5 s → 1 s | 1.000 / 4.000 |
 | Hitzeverlust | Hitze, die das Feuer jede Sekunde verliert. | 4 %/s → 3 %/s → 2 %/s | 600 / 2.500 |
 | Ziegelablage | Platz für Ziegel vor dem Vergolden und für fertige Goldziegel. | ×1 → ×2 → ×4 | 500 / 2.000 |
@@ -34,16 +34,16 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 ## Waschpfanne
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Waschtempo | Wie schnell der Schlamm beim vollen Schwenk fortgespült wird. | ×1 → ×1,25 → ×1,5 → ×2 | 400 / 1.200 / 3.000 |
-| Goldgehalt | Goldsplitter, die ein Kilo Ton im Schnitt hergibt. | 4 Splitter/kg → 4,6 Splitter/kg → 5,2 Splitter/kg → 5,8 Splitter/kg | 600 / 1.800 / 4.000 |
-| Tonbehälter | Ton, der aufs Waschen wartet. | 6 kg → 12 kg → 24 kg | 200 / 600 |
-| Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 60 Goldsplitter → 120 Goldsplitter → 250 Goldsplitter | 150 / 450 |
+| Waschtempo | Wie schnell der Schlamm beim vollen Schwenk fortgespült wird. | ×1 → ×1,25 → ×1,5 → ×1,8 | 400 / 1.500 / 3.000 |
+| Goldgehalt | Goldsplitter, die ein Kilo Ton im Schnitt hergibt. | 4 Splitter/kg → 4,6 Splitter/kg → 5,3 Splitter/kg → 6 Splitter/kg | 600 / 2.500 / 8.000 |
+| Tonbehälter | Ton, der aufs Waschen wartet. | 6 kg → 12 kg → 24 kg | 200 / 800 |
+| Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 60 Goldsplitter → 120 Goldsplitter → 250 Goldsplitter | 150 / 600 |
 | Mannschaft | Wie viele Shabti mitarbeiten können. Der erste zählt voll, jeder weitere etwas weniger (×1, +0,6, +0,4, …). | 1 Platz → 2 Plätze | 1.500 |
 
 ## Schüttelsieb
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
-| Schaukeltempo | Wie schnell die Wiege schaukelt und den Ton wäscht. | ×1 → ×1,5 → ×2 → ×2,5 | 2.000 / 6.000 / 12.000 |
+| Schaukeltempo | Wie schnell die Wiege schaukelt und den Ton wäscht. | ×1 → ×1,5 → ×2 → ×3 | 2.000 / 6.000 / 12.000 |
 | Goldgehalt | Goldsplitter, die ein Kilo Ton im Schnitt hergibt. | 3 Splitter/kg → 3,4 Splitter/kg → 3,8 Splitter/kg | 1.500 / 6.000 |
 | Tonbehälter | Ton, der aufs Waschen wartet. | 12 kg → 24 kg → 48 kg | 500 / 2.000 |
 | Schale | Goldsplitter, die hineinpassen, bevor das Waschen stoppt. | 120 Goldsplitter → 250 Goldsplitter → 500 Goldsplitter | 400 / 1.500 |
@@ -82,7 +82,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 | Upgrade | Was es ändert | Stufen | Kosten |
 |---|---|---|---|
 | Fächerkraft | Zusätzliches Trockentempo für Formen im Luftstrom. | +100 % Trocknen → +150 % Trocknen → +200 % Trocknen → +250 % Trocknen | 60 / 250 / 800 |
-| Windreichweite | Wie weit der Luftstrom reicht. | 4,5 m → 5 m → 5,5 m → 6,5 m | 100 / 200 / 800 |
+| Windreichweite | Wie weit der Luftstrom reicht. | 4,5 m → 5 m → 5,5 m → 6,5 m | 50 / 200 / 800 |
 
 ## Topfblasebalg
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -175,4 +175,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.100 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.105 (`tools\docs.ps1`). Nicht von Hand ändern.

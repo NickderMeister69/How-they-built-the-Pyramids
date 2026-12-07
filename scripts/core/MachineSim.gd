@@ -162,7 +162,7 @@ const UPGRADES := {
 		"crew": {"name": "Mannschaft", "text": CREW_TEXT, "levels": Cfg.POLIERRAD_SEATS, "costs": Cfg.POLIERRAD_SEAT_COST, "fmt": "seats"},
 	},
 	"goldtiegel": {
-		"tiegel": {"name": "Schmelztopf", "text": "Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können.", "levels": [40, 80, 120], "costs": [800, 2400], "fmt": "chips"},   # [V 40 → 80, 800; A Rest]
+		"tiegel": {"name": "Schmelztopf", "text": "Wie viel flüssiges Gold im Topf Platz hat und wie viele Splitter oben in der Mulde warten können.", "levels": [40, 80, 160], "costs": [800, 2400], "fmt": "chips"},   # [V 40 → 80, 800; V max 160 (vR2 lgNkG_Y2yrs); Zwischenstufen/2.400 A]
 		"guss": {"name": "Vergoldedauer", "text": "So lange dauert es, bis ein Ziegel seinen Goldüberzug hat.", "levels": [2.0, 1.5, 1.0], "costs": [1000, 4000], "fmt": "s"},   # [V vT 0:06:12 2 → 1,5 für 1.000; V 1,5 → 1 für 4.000]
 		"hitze": {"name": "Hitzeverlust", "text": "Hitze, die das Feuer jede Sekunde verliert.", "levels": [0.04, 0.03, 0.02], "costs": [600, 2500], "fmt": "pct"},   # [V 4 → 3 %/s für 600; V 3 → 2 %/s für 2.500 v5 2:19:24]
 		"bin": {"name": "Ziegelablage", "text": "Platz für Ziegel vor dem Vergolden und für fertige Goldziegel.", "levels": [1, 2, 4], "costs": [500, 2000], "fmt": "x"},   # [V vT 0:06:12 ×1 → ×2 für 500; V ×2 → ×4 für 2.000]

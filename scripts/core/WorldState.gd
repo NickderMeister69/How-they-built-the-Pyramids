@@ -671,7 +671,7 @@ func fan_hand_mult(pname: String) -> float:
 	return float(Cfg.PERSONAL_UPGRADES.handfaecher.vals[pers_lvl(pname, "handfaecher")])
 
 func move_mult(pname: String) -> float:
-	var m := 1.0 + Cfg.SPEED_PER_LEVEL * float(ensure_player(pname).speed)
+	var m := Cfg.speed_mult(int(ensure_player(pname).speed))
 	m *= 1.0 + blessing_value("anubis") / 100.0
 	if horn_until > play_time:
 		m *= Cfg.HORN_WALK_MULT
@@ -737,8 +737,8 @@ func add_xp(pname: String, stat: String, amount: int) -> bool:
 	var key := "str_xp" if stat == "strength" else "spd_xp"
 	p[key] = int(p[key]) + amount
 	var up := false
-	while int(p[key]) >= Cfg.xp_needed(int(p[stat])):
-		p[key] = int(p[key]) - Cfg.xp_needed(int(p[stat]))
+	while int(p[key]) >= Cfg.xp_needed(int(p[stat]), stat):
+		p[key] = int(p[key]) - Cfg.xp_needed(int(p[stat]), stat)
 		p[stat] = int(p[stat]) + 1
 		up = true
 	return up

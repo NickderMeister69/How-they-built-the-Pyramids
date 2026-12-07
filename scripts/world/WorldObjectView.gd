@@ -1715,7 +1715,7 @@ func tip(ws: WorldState, pname: String, tool: int) -> Dictionary:
 		"hantelbank", "laufband":
 			var stat := "strength" if type == "hantelbank" else "speed"
 			t.sub = "%s Lv %d · %d / %d XP" % ["Stärke" if stat == "strength" else "Tempo", int(p[stat]),
-				int(p["str_xp" if stat == "strength" else "spd_xp"]), Cfg.xp_needed(int(p[stat]))]
+				int(p["str_xp" if stat == "strength" else "spd_xp"]), Cfg.xp_needed(int(p[stat]), stat)]
 			t.lines.append(["E", "Trainieren"])
 			var gx := float(MachineSim.level_value_of(type, data, "xp"))
 			if gx > 1.0:

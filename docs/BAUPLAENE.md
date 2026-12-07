@@ -90,7 +90,7 @@
 | Schattentuch | 60 | +30 % | sofort | Ein Tuch auf vier Pfosten spendet Schatten zum Abkühlen. |
 | Wasserkrug | 90 | +30 % | sofort | E: Ein Schluck senkt die Hitze um 20 %. |
 | Ruhematte | 140 | +30 % | sofort | E: kurz hinlegen und ausgeruht aufstehen. |
-| Teeküche | 150 | +50 | sofort | Brau aus zwei Zutaten ein Getränk – jedes Glas gibt dem, der es trinkt, einen Segen. |
+| Teeküche | 150 | +40 % | sofort | Brau aus zwei Zutaten ein Getränk – jedes Glas gibt dem, der es trinkt, einen Segen. |
 | Spiegelecke | 150 | +50 | sofort | Wähl vor dem Bronzespiegel deine Schuh- und Handschuhfarbe. |
 | Schattenhütte | 90 | +30 | sofort | E: Hinsetzen – Schatten und Ventilator. |
 
@@ -109,4 +109,4 @@
 
 Die Monumente stehen ausführlich in `docs/MONUMENTE.md`, die Maschinen-Upgrades in `docs/MASCHINEN.md`.
 
-Erzeugt aus den Spieldaten, Version 0.9.100 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.105 (`tools\docs.ps1`). Nicht von Hand ändern.

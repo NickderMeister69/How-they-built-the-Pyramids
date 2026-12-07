@@ -1,4 +1,25 @@
-# Übergabe (Stand 07.12.2026 – 0.9.100; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.105; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.105)
+- 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP [V]. Voll getestet (1064, Netz 229/229, 8 Spieler). Committet und gepusht (0.9.101–0.9.105).
+- **Nächste Schritte:** offen „Am besten in“ (Formel), Lehm je Stärke, Stärke-XP ab Lv 2, Sänftenlift-Upgrades (Original hat welche). Weitere Streams aus BERICHT_0998 (Nr. 6–11, 13) gezielt. Nächster voller Test + Commit bei 0.9.110.
+
+## Stand (07.12.2026 – 0.9.104)
+- 0.9.104: Waschpfanne/Wiege/Tiegel-Upgrades und Shabti Lv 12 aus vR2/vJ (`build/video_frames/lang/BERICHT.md`). NET_PROTOCOL 114. Logik 1063/1063. Uncommittet (0.9.101–0.9.104).
+- **0.9.105 (geplant, mit Advisor abgestimmt):** Tempo-Stufen nach Video: Faktor 1 + 0,115·√Stufe (aus 6,1 + 0,7·√Stufe m/s: Lv 1/2/3/28 = 6,8/7,1/7,3/9,8 [V]), WALK_SPEED/SPRINT_MULT bleiben [A]. `xp_needed(level, stat)`: Tempo eigene Kurve a + b·√Stufe (73, 95, ~314 bei Lv 27; Lv 0 48 [B]), Stärke bleibt 60 / 100·1,22^Stufe [A offen]. Aufrufer: WorldState.add_xp, TrainingGame, WorldObjectView:1718. Danach voller Test (nettest, nettest8 – auch wegen Stapel 3) + Commit 0.9.101–0.9.105.
+
+## Stand (07.12.2026 – 0.9.103)
+- 0.9.103: Teeküche-Folgepreis ×1,4 [V 210]. Alle 17 Wyzcorn-Spielvideos bis auf 8pJNcvSdPJw (nur geladen) ausgewertet (`build/video_frames/wyz/BERICHT*.md`). NET_PROTOCOL 113. Logik 1062/1062. Uncommittet (0.9.101–0.9.103).
+- **Nächste Schritte:** offen „Am besten in“-Prozentskala (Original 80–83 % bei Werten ~5), Lehm je Stärke, Tempo m/s. Weitere Quellen: BERICHT_0998 Nr. 6–14 (lange Streams, gezielt). Bei 0.9.105 voller Test + Commit.
+
+## Stand (07.12.2026 – 0.9.102)
+- 0.9.102: Stapel 3 + 1 je Stärke, Stärke Lv 0 = 60 XP [V Wyzcorn, `build/video_frames/wyz/BERICHT2.md`]. NET_PROTOCOL 112. Logik 1061/1061. Uncommittet (0.9.101–0.9.102).
+- Wyzcorn-Spielvideos (Kanalsuche): noch nicht geladen Shabti iGDwI-kL6FU, A8k0R3s2hg0, AzTQ_Kj9mD0, 8pJNcvSdPJw; Koop 8arlR9YguB4, Q_-gyloeQU8; Sonne T3XqYdXG8RQ.
+- **Nächste Schritte:** diese Shorts auswerten (Shabti-Werte), offen: Lehm je Stärke, Tempo m/s/XP. Bei 0.9.105 voller Test (nettest achtet auf kleineren Stapel) + Commit.
+
+## Stand (07.12.2026 – 0.9.101)
+- 0.9.101: Wyzcorn-Shorts ausgewertet (`build/video_frames/wyz/BERICHT.md`); Ventilator-Windreichweite I kostet 50 [V]. NET_PROTOCOL 111. Logik 1060/1060. Uncommittet.
+- **Nächste Schritte:** Offene Punkte aus den Shorts (Kraft Lv 6 = 9 Ziegel, Tempo m/s, Tempo-XP) mit weiteren Videos absichern. Weitere Kandidaten aus `build/video_frames/web/BERICHT_0998.md` (Nr. 6–14, lange Videos: nur gezielte Abschnitte) einzeln laden. Bei 0.9.105 voller Test + Commit.
 
 ## Stand (07.12.2026 – 0.9.100)
 - 0.9.100: Werte aus Video vB (Spaß-Freischaltungen, Kiste 150, Wagen 140). Voll getestet (1059, Netz 229/229, 8 Spieler). Committet und gepusht (0.9.82–0.9.100).

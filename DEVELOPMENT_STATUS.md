@@ -1,6 +1,33 @@
 # Entwicklungsstand
 
-**Version 0.9.100 · 07.12.2026 · Werte aus neuem Video vB, voller Test**
+**Version 0.9.105 · 07.12.2026 · Tempo-Stufen und Tempo-XP nach Video, voller Test**
+
+## Neu in 0.9.105 (voll getestet: Logik, Netzwerk, 8 Spieler)
+- Tempo je Stufe nach Video: Faktor 1 + 0,115·√Stufe (Original 6,1 + 0,7·√Stufe m/s, passt auf Lv 1/2/3/28 = 6,8/7,1/7,3/9,8 [V]). Vorher +8 % je Stufe [A] (Lv 28 wäre ×3,2 gewesen, jetzt ×1,6). Grundtempo und Rennen bleiben [A].
+- Stärke und Tempo haben eigene XP-Kurven (`Cfg.xp_needed(level, stat)`): Tempo 48 / 73 / 97 / … / 314 bei Lv 27 [V/B]; Stärke 60 / 122 [V], danach ×1,22 je Stufe [A offen].
+- Netzwerktest: Testspieler bekommt bei TEST_POLISH Stärke 1 (4 Ziegel, wegen Stapel 3 + Stärke seit 0.9.102).
+- NET_PROTOCOL 115. Tests: Logik 1064/1064 (neue Prüfung „Werte 0.9.105“), Netzwerk 229/229 (HOST_HASH = CLIENT_HASH 4203527135, fails=0), 8 Spieler (jeder Gast roster=8 players=8). Kein EXE-Build (Nick: erst später). Commit/Push 0.9.101–0.9.105.
+
+## Neu in 0.9.104
+- Lange Streams ausgewertet (vJ = M9KOlY7FN80, vR2 = lgNkG_Y2yrs; `build/video_frames/lang/BERICHT.md`). Waschpfanne: Tempo bis ×1,8 (Stufe 2 für 1.500), Splitter je kg 4,0/4,6/5,3/6,0 für 600/2.500/8.000, Tonbehälter 12 → 24 für 800, Schale 120 → 250 für 600 [V]. Schaukelwiege bis ×3 [V]. Schmelztopf bis 160 Splitter [V max; Zwischenstufe A]. Shabti Lv 12 = 329 XP [V].
+- Offen: „Am besten in“ (8 neue Profile, keine Formel ableitbar; Mannschaftsanzeige = Summe der Einzelwerte [B vR2 49:07: +181 % = 66 + 115]). Sänftenlift im Original mit Upgrades (Höhe 10 → 16 Stufen für 500, Winde bis ×3) – bei uns kein Gegenstück.
+- NET_PROTOCOL 114. Tests: Logik 1063/1063 (neue Prüfung „Werte 0.9.104“). Committet mit 0.9.105.
+
+## Neu in 0.9.103
+- Wyzcorn-Shorts zu Shabti, Koop und Sonne ausgewertet (`build/video_frames/wyz/BERICHT3.md`). Teeküche kostet als zweites Stück 210 [V] → Folgepreis ×1,4 statt +50.
+- Bestätigt: Shabti-Marktpreise (Fayence 620/Lapis 1.035 bei 1, 3.240/5.405 bei 11), Gong 40, Markt ab 400 Ziegeln, Shabti-XP je Stufe, Tollpatsch, Polierstein-Upgrades, Preise Laufband/Hantelbank/Krug/Spiegelecke/Liege/Schattendach, Liege −20 % Hitze, Koop-Fenster (2–8 Spieler).
+- Offen: „Am besten in“ zeigt im Original 80–83 % bei Werten um 5, bei uns 47–54 %. Die Arbeitsgeschwindigkeit am Polierstein passt ungefähr (Original ×0,8, bei uns 0,6 × 1,25 = 0,75); die Prozentskala ist aus einem Profil nicht ableitbar. Große Pyramide hat im Original 16 Plätze (bei uns bewusst 8, Nick).
+- NET_PROTOCOL 113. Tests: Logik 1062/1062 (neue Prüfung „Werte 0.9.103“; „feste Aufschläge“ prüft jetzt die Spiegelecke). Uncommittet.
+
+## Neu in 0.9.102
+- Weitere Wyzcorn-Shorts ausgewertet (`build/video_frames/wyz/BERICHT2.md`). Stapel = 3 Ziegel + 1 je Stärke-Stufe [V: Lv 0 „1/3“, Lv 1 „carry 4 bricks“, Lv 6 = 9] statt 4 + 2 [A]. Stärke Lv 0 → 1 braucht 60 XP [V] (ab Lv 1 Formel wie bisher, 122). Bestätigt: Wagen 60/30 Ziegel, Rollsteig 20, Kiste 40, Steinrampe 25, Lange Arme I 25, Amphore 8 kg.
+- Offen: Lehm je Stärke (Lv 0 1,0 kg, Lv 1 1,2 kg, Lv 6 5,7 kg – nicht linear, evtl. mit Amphore), Tempo m/s und Tempo-XP.
+- NET_PROTOCOL 112. Tests: Logik 1061/1061 (neue Prüfung „Werte 0.9.102“, Prüfung „100 XP → Stärke Lv 1“ auf 4 Ziegel angepasst). Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105). Uncommittet.
+
+## Neu in 0.9.101
+- Wyzcorn-Shorts ausgewertet (`build/video_frames/wyz/BERICHT.md`, Zusammenfassung in `docs/REFERENZ_VIDEOS.md`). Windreichweite I des Ventilators kostet 50 statt 100 [V]; viele weitere Werte bestätigt. Offen (nicht eingebaut): Kraft Lv 6 = 9 Ziegel (seit 0.9.102 drin), Tempo 6,8/7,1/7,3 m/s, Tempo-XP 73/95 (Tempo hat eine eigene Kurve, 122 gilt für Stärke – kein Versionsunterschied), „Lifting Belt“ ×4 für 300.
+- NET_PROTOCOL 111.
+- Tests: Logik 1060/1060 (neue Prüfung „Werte 0.9.101“). Kein Netzwerk-/EXE-Lauf (voller Test bei 0.9.105). Uncommittet.
 
 ## Neu in 0.9.100 (voll getestet: Logik, Netzwerk, 8 Spieler)
 - Neues Video „vB“ (YouTube LTA38z3gAL8, 14.11.2026, mit yt-dlp geladen; Bericht `build/video_frames/vB/BERICHT.md`):
