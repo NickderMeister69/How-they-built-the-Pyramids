@@ -680,3 +680,20 @@ Vier kurze YouTube-Videos (Yqz8w8OUtvs, lli9-Mmzta8, Bq3jRw1-aTk, FpJR4V3I4h8), 
 - Belege für ×1,25: s12 (2 Spieler, 10:28 liegt zwischen 5:39 und 11:19) [V]; älteres Video 9 h 11 min (2 Spieler) → ×1,25 [V].
 - Annahmen [A]: Stufen statt gleitendem Übergang; Spielerzahl = alle im Spielstand, nicht nur die bei der Krönung Anwesenden; Weltzeit statt „längster Spielzeit“. Die frühere feste Grenze von 12 h war [A] und entfällt.
 - Noch nicht ausgewertet: Punkte 1–3 aus s12 und Stream s14 (lgNkG_Y2yrs).
+
+## Nachtrag 0.9.121 (Teamfaktor T nach Spielerzahl, Streams s12/s14)
+- Teamfaktor T (Schichtbonus = T × Ziegel × Ziegelwert, Meilenstein-Prämie = T × b(N)):
+
+| Spieler | T | Beleg |
+|---|---|---|
+| 1 | 0,80 | [B s14] (3 Schichten), [V v2] |
+| 2 | 1,0644 | [B s12] konstant Schicht 14–24; trifft 1.996/2.252/1.878/1.538/902 exakt (1,0645 träfe nicht alle) |
+| 3 | 1,1727 | [A] Mittelwert aus 2 und 4 |
+| 4 | 1,281 | [B vSE] 4 gleichzeitig online, T [V] |
+| 5 | 1,369 | [V vHK], Spielerzahl 4–5 offen, als 5 gewertet [A] (nur so passt die Kurve) |
+| 6–8 | 1,369 | [A] nicht hochgerechnet |
+
+- vSE (fFhYectuOH0): 4 Spieler, T = 1,281 [V]. Belege (`build/video_frames/lang/BERICHT_SPIELERZAHL.md`, nicht im Git): Schicht 1 Top builders HACCHAAN 1.360 / BubbleCake 1.209 / matchka 21; Schicht 2 BubbleCake 1.286 / HACCHAAN 1.101 / SetoAsahi 14; vier Spieler gleichzeitig ab ca. 1:21 [B]. vLC = vHA (Solo, AliArena) → 1 Spieler 0,8 [B].
+- Kurve abflachend: +0,264, +0,108, +0,108, +0,088. Offen: ob gleichzeitig Online oder alle je Beigetretenen zählen; ob vHK 4 oder 5 Spieler hatte.
+- Meilenstein-Funde: s14 b(17.000) = 1.500, b(18.000) = 2.250 [V s14]; s12 b(22.000) = 3.000, b(23.000) = 4.500 [V s12], im Video 3.192 / 4.788 bei 2 Spielern (mit 1,0644 ergibt das 3.193 / 4.790, Rundung ±2 ungeklärt).
+- Ziegenmilch-Preis: in s14 nicht gefunden (Frage offen: 1.850 bei ca. 11.600 [V vHK] gegen Cfg 3.600 bei 22.018).

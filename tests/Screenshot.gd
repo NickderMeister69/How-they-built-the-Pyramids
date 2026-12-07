@@ -45,6 +45,14 @@ func _run() -> void:
 					for k in nw:
 						var psid := ShabtiSim.buy(world.state, k, world.state.objects[oid].pos + Vector3(0, 0, 1.5 + k))
 						world.state.shabti[psid].job = oid
+			if t == "tretrad" and args.has("tworker"):   # 0.9.121: --tworker N (1–3) Shabti laufen nebeneinander im Tretrad
+				world.state.coins = 100000
+				var tn := clampi(int(args.tworker), 1, 3)
+				world.state.objects[oid].up.crew = tn - 1
+				for k in tn:
+					ShabtiSim.refresh_offers(world.state)
+					var tsid := ShabtiSim.buy(world.state, 0, world.state.objects[oid].pos + Vector3(0, 0, 2.0 + k))
+					world.state.shabti[tsid].job = oid
 			if t == "siebschale" and args.has("sworker"):   # 0.9.42: --sworker N (1–2) Shabti auf den Podesten
 				world.state.objects[oid].ton = 5000
 				world.state.coins = 100000
@@ -129,7 +137,11 @@ func _run() -> void:
 			for rid in Cfg.HERD_RECIPES:
 				if not ws.recipes.has(rid):
 					ws.recipes.append(rid)
-			ws.add_object("herd", Vector3(1.5, 0, -93), 0.0)
+			var hp := Vector3(1.5, 0, -93)
+			if world.local_player != null:   # 0.9.122: nahe am Spieler, sonst schließt sich das Menü (> 7 m)
+				hp = world.local_player.global_position + Vector3(0, 0, -3)
+				hp.y = 0.0
+			ws.add_object("herd", hp, 0.0)
 		var me := ws.ensure_player(world.my_name())
 		me.drinks = {"sirupsprung": ws.play_time + 106.0, HerdSim.SIDE: ws.play_time + 37.0}
 		me.belly = [ws.play_time + 106.0]

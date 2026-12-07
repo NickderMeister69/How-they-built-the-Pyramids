@@ -219,6 +219,10 @@ static func scoop_mult(ws: WorldState, pname: String) -> float:
 static func jump_mult(ws: WorldState, pname: String) -> float:
 	return Cfg.DRINK_JUMP_MULT if active(ws, pname, "sirupsprung") else 1.0
 
+## Klettern (Hochziehen an Stufen und Wänden) mit Zwiebelwasser [A, 0.9.122]; wirkt zusätzlich zum Lauftempo
+static func climb_mult(ws: WorldState, pname: String) -> float:
+	return Cfg.DRINK_ONION_CLIMB if active(ws, pname, "zwiebelwasser") else 1.0
+
 static func reach_mult(ws: WorldState, pname: String) -> float:
 	return Cfg.DRINK_REACH_MULT if active(ws, pname, "schattentee") else 1.0
 

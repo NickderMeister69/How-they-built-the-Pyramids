@@ -3,9 +3,9 @@ class_name Cfg
 ## [V] = aus den Gameplay-Videos abgelesen (docs/REFERENZ_VIDEOS.md)
 ## [B] = aus Text-Quellen belegt · [A] = Annahme (im Original nicht ablesbar)
 
-const GAME_VERSION := "0.9.120"
+const GAME_VERSION := "0.9.122"
 const SAVE_VERSION := 12   # 0.9.86: holes, layers_paid
-const NET_PROTOCOL := 130   # 0.9.120: Zeitbonus der Krönungswertung nach Spielerzahl (Gäste rechnen mit Cfg); 0.9.119: Tretrad 2–3 Läufer (Gäste rechnen mit Cfg); 0.9.118: Meilenstein-Prämien;0.9.112: Händlerkarte Belebungsrolle, Handbinden Hitzeschutz, Palmwedel II; 0.9.111: Taubenschlag-Upgrade Flugweite; 0.9.110: Händlerkarte Gerberhandschuhe (leather); 0.9.109: Belebungsformel II 2.500, Goldwandlung 1.400 mit Preisstreuung; 0.9.108: Stärke-XP-Kurve nach Videos; 0.9.107: Lehm-Fassung wächst mit der Stärke; 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP; 0.9.104: Waschpfanne/Wiege/Tiegel-Upgrades nach vR2; 0.9.103: Teeküche-Folgepreis ×1,4; 0.9.102: Stapel 3 + 1 je Stärke, Stärke Lv 0 = 60 XP; 0.9.101: Ventilator-Reichweite I kostet 50; 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
+const NET_PROTOCOL := 132   # 0.9.122: Händlerkarten Münzvarianten (segen_ra_m, goldhandschuhe_m) und Zwiebeln, Rezept Zwiebelwasser (Gäste kennen die neuen Karten-IDs); 0.9.121: Teamfaktor nach Spielerzahl (Gäste rechnen mit Cfg); 0.9.120: Zeitbonus der Krönungswertung nach Spielerzahl (Gäste rechnen mit Cfg); 0.9.119: Tretrad 2–3 Läufer (Gäste rechnen mit Cfg); 0.9.118: Meilenstein-Prämien;0.9.112: Händlerkarte Belebungsrolle, Handbinden Hitzeschutz, Palmwedel II; 0.9.111: Taubenschlag-Upgrade Flugweite; 0.9.110: Händlerkarte Gerberhandschuhe (leather); 0.9.109: Belebungsformel II 2.500, Goldwandlung 1.400 mit Preisstreuung; 0.9.108: Stärke-XP-Kurve nach Videos; 0.9.107: Lehm-Fassung wächst mit der Stärke; 0.9.105: Tempo-Stufen √-Kurve, eigene Tempo-XP; 0.9.104: Waschpfanne/Wiege/Tiegel-Upgrades nach vR2; 0.9.103: Teeküche-Folgepreis ×1,4; 0.9.102: Stapel 3 + 1 je Stärke, Stärke Lv 0 = 60 XP; 0.9.101: Ventilator-Reichweite I kostet 50; 0.9.96: Sprunggrenze für Gast-Positionen; 0.9.95: Hantelbank-/Laufband-Upgrades; 0.9.94: Ziegelkiste-Upgrades, Preise Taubenturm/Goldschmelze; 0.9.93: Brennofen-Upgrades; 0.9.92: Karren auf Rampe, Geländer spart Gebäude aus; 0.9.91: Platzierung nach Modellmaß; 0.9.90: Sammelversion; 0.9.89: Gestell nennt Kiste/Zulieferer; 0.9.88: Trocknungsquellen im Tooltip; 0.9.87: Brennofen-Reichweite 3,4 m; 0.9.86: gestopftes Loch zahlt nichts, Schicht-Bonus einmal (holes, layers_paid); 0.9.85: Sammelversion (Shabti-Grafik nach Original, nur Darstellung); 0.9.84: Shabti halb so groß wie der Spieler, Polierstein-Hocker näher, Wegsuche-Fix (Gäste rechnen mit Cfg); 0.9.83: Shabti tragen Hacke und Korb (nur Darstellung); 0.9.82: Shabti liegt beim Tragen in den Händen, Goldfunken beim Absetzen (nur Darstellung); 0.9.81: Shabti-Figur näher am Original (nur Darstellung); 0.9.80: Shabti gehen um Gebäude herum (Wegsuche); 0.9.79: Aufschwingen auf Stufen wie im Original; 0.9.78: Sänfte klettert die Pyramide hinauf; 0.9.77: Taste M Ton aus/an; 0.9.76: Shabti-Namen eindeutig; 0.9.75: Shabti tragen mit Armen; 0.9.74: rundes Shabti-Kopftuch, Sprechblase über Namensschild; 0.9.73: Shabti-Animationen (nur Darstellung); 0.9.70: Große Pyramide erst nach gekrönter normaler; 0.9.69: Host-Schalter --layers, Felsen-Sperrzone Große Pyramide; 0.9.68: Prestige-Posten Gravierter Fries und Goldener Ring (Krönungstafel); 0.9.67: Händlerkarten Shabti-Tausch (neue Eigenschaft Blattgold, Gold-Shabti) und Feilscherglück (Gong gratis); 0.9.66: Händlerkarte Honig, Rezepte Honigwasser/Gerstentrunk/Milchtee; 0.9.65: Zierband 250 je Ziegel; 0.9.64: Prestige-Multiplikatoren Gesindewerk/Schleuderkunst/Federpost; 0.9.63: Preise Polierrad/Wiegesieb/Tribok/Schlammrad/Tonschöpfer, Goldchance 0,5 %; 0.9.62: Shabti-Haltung am Polierstein (nur Ansicht); 0.9.61: Arbeitsposten-Preise 800/1.000; 0.9.60: Basarpreis Doppelgriff II; 0.9.59: Tribok-Grundwerte, Brieftaubenturm-Upgrades; 0.9.53: neue Eigenschaft schwerer_bau (alte Gäste kennen sie nicht), Shabti-XP-Kurve; 0.9.52: Arbeitsposten-Upgrades, Basar-/Freischalt-/Glasurofen-Werte; 0.9.51: Tribok-Upgrades und Schützen, Polierrad-Preise; 0.9.50: Schlammrad-Upgradepreis und Brause-Dauer geändert (Gäste rechnen mit Cfg); 0.9.47: Goldsplitter als Bandgut (Material 10); 0.9.46: neue Eigenschaft kurze_beine (alte Gäste kennen sie nicht); 0.9.45: Ritzbank mit Ein-/Ausgangsfach (inp/out); 0.9.44: req_carve_begin/req_carve (Schnitz-Minispiel); 0.9.42: Schleifrad-Plätze, Shabti-Feld sit; 0.9.41: Nil-Kai versetzbar; 0.9.40: Polierstein-Mannschaft (crew), Feld face, Sitzen am Arbeitsplatz; 0.9.39: Polierstein mit Ein- und Ausgang; 0.9.38: Blasebalg heizt Goldtiegel, Händlerpreise wachsen mit den Ziegeln; 0.9.36: Nil-Kai als Bauplan, Abfahrt beim Annehmen verlängert; 0.9.35: Shabti-Markt mit Gong, Umbenennen, ev_offers mit Timer; 0.9.34: Gebetsmatten (Monument-Upgrades), Basar-Freischaltungen; 0.9.33: Peitsche kaufen (req_buy_plan, ev_whip_bought), Wagen-Upgrades; 0.9.32: Upgrade-Reihen für den Topfblasebalg, Lehmhaufen im Reiter Transportieren; 0.9.31: Upgrade-Reihen für Tontrichter, Lehmhaufen und Ziegelspeicher; 0.9.30: Fayenceofen an der Welle; 0.9.29: neue Eigenschaft wasserscheu (alte Gäste kennen sie nicht); 0.9.28: Feld act
 
 # --- Pyramide -----------------------------------------------------------
 const LAYERS_CLASSIC := 26          # [V] 26 Schichten, 23.426 Ziegel
@@ -20,15 +20,29 @@ const HAND_BRICK := 0.26
 const HAND_STACK_SHOW := 10           # [B v3 6:50–11:00: 6/6 und 7/7 stehen als Säule bis zum oberen Bildrand]
 const PYRAMID_CENTER := Vector3(0, 0, 0)
 const CAPSTONE_VALUE := 100         # [V] Schicht 26: "Ziegel im Wert von 100"
-const LAYER_BONUS_SHARE := 0.8       # [V v2 72:30–73:20] Schicht fertig: +80 % ihres Ziegelwerts (121×7×0,8 = 678, 49×8 → 314, 9×10 → 72)
-## Meilenstein-Prämie bei N gesetzten Ziegeln = LAYER_BONUS_SHARE × b(N) (Teamfaktor fest 0,8 wie beim Schichtbonus) [V vHK, vSE: 0,8/1,281/1,369 × b].
+const LAYER_BONUS_SHARE := 0.8       # Teamfaktor bei 1 Spieler (= TEAM_FACTOR_BY_PLAYERS[0]) [V v2 72:30–73:20: 121×7×0,8 = 678, 49×8 → 314, 9×10 → 72; B s14]
+## Teamfaktor T je Spielerzahl (Index 0 = 1 Spieler … 7 = 8 Spieler) seit 0.9.121.
+## Schichtbonus = T × Ziegel der Schicht × Ziegelwert, Meilenstein-Prämie = T × b(N).
+## 1 Spieler 0,80 [V v2, B s14: 3 Schichten]; 2 Spieler 1,0644 [B s12: konstant Schicht 14–24; 1,0644 trifft alle 5 Schichtwerte
+## aus s12 exakt (1.996/2.252/1.878/1.538/902); Meilensteine 22.000/23.000 → 3.193/4.790 statt [V] 3.192/4.788, Rundungsabweichung ±2, ungeklärt];
+## 3 Spieler 1,1727 [A] Mittelwert aus 2 und 4; 4 Spieler 1,281 [B vSE: 4 gleichzeitig online, T = 1,281 [V]];
+## 5 Spieler 1,369 [V vHK, Spielerzahl dort 4–5 offen, als 5 gewertet [A]: nur so passt die abflachende Kurve];
+## 6–8 Spieler 1,369 [A] (nicht hochgerechnet). Kurve: +0,264, +0,108, +0,108, +0,088.
+## Es zählt die Spielerzahl der Welt (WorldState.players, wie beim Zeitfaktor der Krönung) im Moment des Abschlusses [A].
+const TEAM_FACTOR_BY_PLAYERS := [0.8, 1.0644, 1.1727, 1.281, 1.369, 1.369, 1.369, 1.369]
+
+## Teamfaktor T für Schichtbonus und Meilenstein-Prämien; Spielerzahl auf 1..8 geklemmt (0 → 1).
+static func team_factor(players: int) -> float:
+	return float(TEAM_FACTOR_BY_PLAYERS[clampi(players, 1, TEAM_FACTOR_BY_PLAYERS.size()) - 1])
+
+## Meilenstein-Prämie bei N gesetzten Ziegeln = team_factor(Spieler) × b(N) [V vHK, vSE, s12, s14].
 ## [N, b] belegt [V]: 25, 50, 100, 250, 350, 500, 800, 1.000, 1.250–2.000, 2.300, 3.000, 3.500/4.000–6.500/10.000; keine Prämie bei 2.500 [V].
 const MILESTONES := [[25, 50], [50, 50], [100, 100], [250, 150], [350, 200], [500, 300], [800, 300], [1000, 400],
 	[1250, 500], [1500, 500], [1750, 500], [2000, 500], [2300, 600], [3000, 525]]
 const MILESTONE_MID_FROM := 3500     # [V] 3.500 … 10.000 alle 500 Ziegel b = 375 (Zwischenschritte 7.000–9.500 [A])
 const MILESTONE_MID_TO := 10000
 const MILESTONE_MID_B := 375
-const MILESTONE_HI_FROM := 11000     # [V] ab 11.000 alle 1.000 (11.500 ohne Prämie [V]; 17.000–19.000, 22.000+ [A])
+const MILESTONE_HI_FROM := 11000     # [V] ab 11.000 alle 1.000 (11.500 ohne Prämie [V]; 17.000/18.000 [V s14: b 1.500/2.250], 22.000/23.000 [V s12: b 3.000/4.500 = 750 × Wert 4/6]; 19.000, 22.500+ [A])
 const MILESTONE_HI_B := 750          # [V] b = 750 × Ziegelwert der Schicht des N-ten Ziegels (11.000 → 750, 12.000–16.000 → 1.500, 20.000/21.000 → 2.250)
 const SHIP_BEAM_INTERVAL := 2.0     # [A] so oft beamt das Mutterschiff von selbst etwas hoch
 const BEAM_REACH := 40.0             # [A] so weit reicht der Strahl, den ein Spieler lenkt
@@ -340,6 +354,21 @@ const TRADER_CARDS := {
 	"zutat_honig": {"name": "Honig", "kind": "ZUTAT · TEEKÜCHE", "icon": "honey", "herd": "honig",   # [V vR 0:40:36] 1.550 bei 4.467 Ziegeln
 		"desc": "Ein Tontopf dunkler Wabenhonig für die Teeküche. Bleibt für immer im Vorrat und geht nie aus. Mit Nilwasser: Honigwasser (Laufen +15 %).",
 		"coins": 1550, "z": 4467, "need": {}},
+	# 0.9.122: Zwiebeln und Rettich – Zutat im Teamvorrat [V v2 0:55:56, „nur beim Händler“], Karte nie gesehen:
+	# Preis [A] 1.200 bei 4.467 Ziegeln (Größenordnung wie Honig), Wirkung des Rezepts [A] (DRINK_ONION_CLIMB).
+	"zutat_zwiebeln": {"name": "Zwiebeln und Rettich", "kind": "ZUTAT · TEEKÜCHE", "icon": "onion", "herd": "zwiebeln",
+		"desc": "Ein Korb scharfe Zwiebeln und Rettich für die Teeküche. Bleibt für immer im Vorrat und wird nie welk. Mit Nilwasser: Zwiebelwasser (Klettern +15 %).",
+		"coins": 1200, "z": 4467, "need": {}},
+	# 0.9.122: Münzvarianten [V vR 0:40:36, ein Besuch bei 4.467 Ziegeln]: dieselbe Karte nur gegen Münzen.
+	# Mittagsglut 1.050 [V] (sonst 180 + Waren), Goldfäustlinge 4.600 [V] (sonst 2.400 + Waren). Ein Preis je Karte →
+	# feste Werte bei z, danach wie alle Karten mit trader_price_scale [A]. "base" = Karte, deren Wirkung sie gibt;
+	# je Besuch höchstens eine Fassung derselben Karte.
+	"segen_ra_m": {"name": "Mittagsglut", "kind": "SEGEN · 10 MIN.", "icon": "sun", "base": "segen_ra",
+		"desc": "Zehn Minuten lang brennen die Fayenceöfen 25 % schneller, und die Goldschmelzen sind 30 % heißer. Diesmal nur gegen Münzen.", "fx": "Fayenceofen +25 % · Goldschmelze +30 % Hitze",
+		"coins": 1050, "z": 4467, "need": {}},
+	"goldhandschuhe_m": {"name": "Goldfäustlinge", "kind": "AUSRÜSTUNG · FÜRS TEAM", "icon": "gloves", "base": "goldhandschuhe",
+		"desc": "Selten! Prunkhandschuhe aus Pharaos eigener Schatzkammer, besetzt mit einem blauen Skarabäus. Mit ihnen setzt du 4 Ziegel pro Klick. Diesmal nur gegen Münzen.",
+		"coins": 4600, "z": 4467, "need": {}},
 	# 0.9.67: Shabti-Tausch [V vR 0:40:36 Preis 1.300 + 1 Shabti, „selten“; B vR 0:40:36–41:07 Wirkung] – Name und Text eigen.
 	# Der Shabti wird von Hand zum Kai gebracht (LMB): der nächste in den Armen wird dort zum Gold-Shabti (WorldState.trader_swap_shabti).
 	"shabti_tausch": {"name": "Goldwandlung", "kind": "SHABTI · TAUSCH", "icon": "shabti_gold",
@@ -355,6 +384,10 @@ const TRADER_CARDS := {
 		"desc": "Sechs Flaschen prickelnde Dattelbrause, abgestellt am Kai. Wer eine trinkt, läuft mit Ziegeln 25 % schneller und schöpft 25 % mehr Lehm – und muss danach kräftig rülpsen.",
 		"coins": 250, "z": 2528, "need": {}},
 }
+## Karte, deren Wirkung eine Händlerkarte gibt (Münzvariante → Grundkarte, sonst die Karte selbst) – 0.9.122
+static func trader_base(id: String) -> String:
+	return str(TRADER_CARDS[id].get("base", id)) if TRADER_CARDS.has(id) else id
+
 ## Perlbrause aus der Proviant-Kiste (liegt als Objekt "tablett" mit drink = "brause" am Kai)
 const PROVISION_BOTTLES := 6          # [V] „6 Flaschen“
 const BRAUSE := {"name": "Perlbrause", "time": 195.0, "fx": "Mit Ziegeln laufen +25 % · Schöpfen +25 %"}   # Dauer [B vI 0:47:57: erste Anzeige 3:14 direkt nach dem Trinken → 3:15], Wirkung [V]
@@ -516,11 +549,16 @@ const HERD_RECIPES := {
 		"fx": "Schöpfen +20 %"},
 	"milchtee": {"name": "Milchtee", "a": "tee", "b": "ziegenmilch", "mix": 0.5, "time": 180.0,
 		"fx": "Hitze steigt 30 % langsamer"},
+	# 0.9.122: Zwiebeln/Rettich – Wirkung in keinem Video [A]; Mischung und Dauer wie Honigwasser [A]
+	"zwiebelwasser": {"name": "Zwiebelwasser", "a": "wasser", "b": "zwiebeln", "mix": 0.7, "time": 180.0,
+		"fx": "Klettern +15 %"},
 }
 const DRINK_HONEY_WALK := 1.15        # [A] Honigwasser: Laufen +15 %
 const DRINK_BARLEY_SCOOP := 1.2       # [A] Gerstentrunk: Lehm je Schöpfer +20 %
 const DRINK_MILK_HEAT := 0.7          # [A] Milchtee: Hitze ×0,7
-const HERD_RECIPE_SLOTS := 6          # [V] sechs Einträge im Rezeptbuch; drei brauchen Händlerware (Wirkung unbekannt)
+const DRINK_ONION_CLIMB := 1.15       # [A] Zwiebelwasser: Klettern (Hochziehen an Stufen) +15 %
+## [V] Im Video sechs Einträge im Rezeptbuch; seit 0.9.122 sieben, weil Zwiebeln/Rettich ein eigenes Rezept bekommen [A]
+const HERD_RECIPE_SLOTS := 7
 ## Alles andere ergibt eine Brühe mit unklarer Wirkung [V]: eine der drei Wirkungen oder keine, kürzer [A]
 const HERD_MYSTERY := {"name": "Rätselbrühe", "time": 60.0, "fx": "Wirkt … vielleicht"}
 const DRINK_SIDE := {"name": "Wackelbeine", "time": 45.0, "fx": "Laufen −20 %"}   # [V rot, 0:37 Rest; Name eigen, Wirkung A]

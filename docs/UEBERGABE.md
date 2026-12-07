@@ -1,4 +1,12 @@
-# Übergabe (Stand 07.12.2026 – 0.9.120; neuester Abschnitt „Stand“ steht oben)
+﻿# Übergabe (Stand 08.12.2026 – 0.9.122; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (08.12.2026 – 0.9.122)
+- 0.9.122: Tretrad-Läufer sichtbar (`_build_treadwheel`), Händler-Münzvarianten `segen_ra_m` (Mittagsglut 1.050) und `goldhandschuhe_m` (4.600) mit `"base"`/`Cfg.trader_base`, Zwiebeln und Rettich (Karte 1.200 [A], Rezept Zwiebelwasser, Klettern +15 % [A]), `HERD_RECIPE_SLOTS` 7 statt 6 (bewusste Abweichung vom Video). Ring/Fries und Pharaos Eile waren schon gebaut. NET_PROTOCOL 132. Logik 1140/1140, uncommittet, Netzwerk/EXE bei 0.9.125. BIS_1.0 Punkte 1–5 erledigt.
+- **Nächste Schritte:** (1) Ziegenmilch-Preis erledigt (kein Widerspruch: 3.600 bei 22.018 × Skalierung ≈ 2.060 bei 11.600 vs beobachtet 1.850, innerhalb ±20 %, Preis bleibt). (2) Voller Test (test, nettest, nettest8, build, exetest), dann Commit/Push und GitHub-Release v1.6 (Spielstand 0.9.122).
+
+## Stand (07.12.2026 – 0.9.121)
+- 0.9.121: Teamfaktor T nach Spielerzahl (`Cfg.TEAM_FACTOR_BY_PLAYERS`, `Cfg.team_factor`; 1 → 0,8, 2 → 1,0644, 3 → 1,1727 [A], 4 → 1,281 [B vSE], 5–8 → 1,369 [V vHK als 5 gewertet, 6–8 [A]]), genutzt in `WorldState.layer_bonus`/`milestone_bonus`; Screenshot-Schalter `--tworker N`. NET_PROTOCOL 131. Logik 1122/1122, uncommittet (letzter Commit 0.9.120 `f43e6f0`), Netzwerk/EXE gebündelt bei 0.9.125.
+- **Nächste Schritte:** (1) vSE erledigt: 4 Spieler, T = 1,281 eingearbeitet (`build/video_frames/lang/BERICHT_SPIELERZAHL.md`, nicht im Git); offen nur, ob gleichzeitig Online oder alle je Beigetretenen zählen und ob vHK 4 oder 5 hatte. (2) Ziegenmilch-Preis (vSE/vTI/anderer Stream mit Händler). (3) Tretrad-Läufer im Rad sichtbar machen (Latten verdecken sie im Screenshot). (4) Nächster voller Test + Commit bei 0.9.125.
 
 ## Stand (07.12.2026 – 0.9.120)
 - 0.9.116–0.9.119 sind committet (`4f43333`), 0.9.120 (Zeitfaktor der Krönungswertung nach Spielerzahl, `Prestige.time_mult`) ist voll getestet (Logik 1109/1109, Netzwerk 229/229, 8 Spieler ok) und wird committet.
@@ -16,7 +24,7 @@
 - **Nächste Schritte:** 0.9.120 = voller Test (test, nettest, nettest8) + Commit/Push 0.9.116–0.9.120; Screenshot Tretrad mit 3 Shabti; Streams Nr. 12–14 aus `build/video_frames/web/BERICHT_0998.md`.
 
 ## Stand (07.12.2026 – 0.9.118)
-- 0.9.118: Meilenstein-Prämien 0,8 × b(N) (`Cfg.MILESTONES`, `WorldState.milestone_bonus`, `ms_paid`, Feed-Meldung in `World.gd`). NET_PROTOCOL 128. Logik 1089/1089, uncommittet (letzter Commit 0.9.115 fe20409).
+- 0.9.118: Meilenstein-Prämien T × b(N) (damals fester Faktor 0,8, seit 0.9.121 nach Spielerzahl; `Cfg.MILESTONES`, `WorldState.milestone_bonus`, `ms_paid`, Feed-Meldung in `World.gd`). NET_PROTOCOL 128. Logik 1089/1089, uncommittet (letzter Commit 0.9.115 fe20409).
 - Achtung: Dateien nie mit `Get-Content -Raw … | Set-Content` ersetzen (PS 5.1 liest UTF-8 ohne BOM als ANSI → Umlaute kaputt); Edit-Werkzeug nehmen.
 - **Nächste Schritte:** Tretrad 2–3 Läufer für 1.500 (Opus); Streams Nr. 12–14 aus `build/video_frames/web/BERICHT_0998.md`; voller Test (nettest, nettest8) + Commit bei 0.9.120.
 

@@ -1,5 +1,11 @@
 # Testen
 
+## Testbericht 0.9.122
+- Logik 1140/1140 (Opus; Endlauf mit test.ps1 siehe unten in DEVELOPMENT_STATUS). Neu: `_bis10_tests` mit 18 Prüfungen (Münzvarianten, Basispreis, Zwiebelwasser, Klettern +15 %, Rezeptplätze 7, Pharaos Eile ×1,5). Screenshot `build\shots\tretrad3.png` zeigt 3 Läufer. Kein Netzwerktest, kein EXE-Build (gebündelt bei 0.9.125). NET_PROTOCOL 132.
+
+## Testbericht 0.9.121
+- Logik 1121/1121 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler, PASS 1121, FAIL 0, SCRIPT ERROR 0). Neu/angepasst: `_teamfaktor_tests` (T nach Spielerzahl, Klemmung, Schicht 14/15/16/18/21 bei 2 Spielern 1.996/2.252/1.878/1.538/902, Meilensteine 22.000/23.000 mit Toleranz, Abschluss bei 5 Spielern). Tabelle seit der Messung vSE: 3 → 1,1727 [A], 4 → 1,281, 5–8 → 1,369; Nach der Änderung: Logik 1122/1122 (PASS 1122, FAIL 0, SCRIPT ERROR 0; +1 Prüfung für 5 Spieler). Kein Netzwerktest, kein EXE-Build (gebündelt bei 0.9.125).
+
 ## Testbericht 0.9.120
 - Voll getestet am Laptop: Logik 1109/1109 (test.ps1: 0 Fehler, Ladeprüfung 0 Fehler, 0 SCRIPT ERROR), Netzwerk 229/229 (Prüfsummen Host = Gast 3628591458, `fails=0`, 0 SCRIPT ERROR in beiden Logs), 8 Spieler ok (jeder Gast `roster=8 players=8`). Neu: 19 Prüfungen zum Zeitfaktor der Krönungswertung (Staffel je Spielerzahl, Grenzen, 5+ Spieler wie 4, ×0,9 „Gemächliche Dynastie“, Fall Stream s12 mit 5.127.281).
 - Hinweis zum Netzwerktest auf dem Laptop (i5-8265U): Er hat feste Wartezeiten (z. B. `TEST_BELT` 1 s für 1.300 Ziegel-Ereignisse). Bei hoher CPU-Last (ffmpeg, Windows Update) schlugen 5 bis 22 Checks fehl, jedes Mal andere, teils mit SCRIPT ERROR in `crew_bonus`, obwohl am Ende die Prüfsummen gleich waren. Allein und bei ruhigem Rechner läuft er grün. Netzwerktests deshalb nie parallel zu anderer Last laufen lassen.

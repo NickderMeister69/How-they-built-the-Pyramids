@@ -1287,7 +1287,17 @@ func _build_treadwheel() -> void:
 	_spin.position = Vector3(0, 2.3, 0)
 	_spin.rotation.y = PI * 0.5
 	add_child(_spin)
-	_wheel(_spin, 2.1, 1.8, 8, WOOD, 16)
+	# 0.9.122: offene Trommel, damit die Läufer (bis 3 nebeneinander) von außen zu sehen sind:
+	# Speichen nur an den beiden Radkränzen (nicht mehr mitten durch die Läuferbahn), schmale Sprossen mit breiten Lücken.
+	_wheel(_spin, 2.1, 1.8, 0, WOOD, 0)
+	for side in [-0.9, 0.9]:
+		for i in 4:
+			var sp := _part(Vector3(0.12, 4.0, 0.12), Vector3(0, 0, side), WOOD_DARK, _spin)
+			sp.rotation.z = TAU * i / 8.0
+	for i in 16:
+		var a := TAU * i / 16.0
+		var rung := _part(Vector3(0.1, 0.18, 1.8), Vector3(cos(a) * 2.0, sin(a) * 2.0, 0), WOOD.lightened(0.1), _spin)
+		rung.rotation.z = a
 	_spin_axis = Vector3(0, 0, 1)
 	_collider(Vector3(2.2, 4.4, 4.4), Vector3(0, 2.2, 0))
 

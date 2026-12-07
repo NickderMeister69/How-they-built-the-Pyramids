@@ -239,6 +239,13 @@ class _CardIcon extends Control:
 				draw_rect(Rect2(c.x - 24, c.y - 12, 48, 7), Color(0.88, 0.58, 0.12))
 				draw_line(c + Vector2(6, -12), c + Vector2(20, -30), Color(0.7, 0.5, 0.3), 3)
 				draw_circle(c + Vector2(21, -31), 5, Color(0.88, 0.58, 0.12))
+			"onion":   # 0.9.122: violette Zwiebel und roter Rettich mit grünem Kraut
+				draw_line(c + Vector2(-10, -14), c + Vector2(-14, -34), Color(0.35, 0.6, 0.25), 3)
+				draw_line(c + Vector2(-10, -14), c + Vector2(-4, -32), Color(0.35, 0.6, 0.25), 3)
+				draw_circle(c + Vector2(-10, 4), 18, Color(0.62, 0.38, 0.62))
+				draw_line(c + Vector2(14, -6), c + Vector2(22, -30), Color(0.35, 0.6, 0.25), 3)
+				draw_circle(c + Vector2(14, 8), 12, Color(0.82, 0.22, 0.28))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(6, 14), c + Vector2(22, 14), c + Vector2(14, 32)]), Color(0.95, 0.92, 0.88))
 			"shabti_gold":   # Tonfigur → Pfeil → Goldfigur
 				for side in [[-22.0, Cfg.SHABTI_TIER_COLORS[0]], [22.0, gold]]:
 					var x: float = side[0]

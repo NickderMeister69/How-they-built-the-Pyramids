@@ -193,14 +193,15 @@ func _physics_process(delta: float) -> void:
 	# Klettern: gegen eine Stufe laufen zieht die Figur hoch [V] ("läuft und klettert")
 	# 0.9.79: Ist oben eine Kante in Reichweite, schwingt sich die Figur wie im Original in ≈ 0,6 s hinauf (mantle_offset)
 	if not pushing and is_on_wall() and dir.length() > 0.1 and get_wall_normal().dot(dir) < -0.5:
+		var cm := mult * (HerdSim.climb_mult(world.state, player_name) if world and world.state else 1.0)   # 0.9.122: Zwiebelwasser
 		var top := _ledge_top(-get_wall_normal())
 		if not is_nan(top):
 			var fwd := -get_wall_normal()
 			fwd.y = 0.0
-			_mantle = {"a": global_position, "top": top, "fwd": fwd.normalized(), "t": 0.0, "dur": Cfg.MANTLE_TIME / maxf(mult, 0.1)}
+			_mantle = {"a": global_position, "top": top, "fwd": fwd.normalized(), "t": 0.0, "dur": Cfg.MANTLE_TIME / maxf(cm, 0.1)}
 			velocity = Vector3.ZERO
 			return
-		velocity.y = Cfg.CLIMB_SPEED * mult
+		velocity.y = Cfg.CLIMB_SPEED * cm
 	_update_heat(delta, dir.length() > 0.1 or (inv.get("stack", []) as Array).size() > 0)
 	# Schrägaufzug: der Käfig zieht die Figur die Schräge hinauf, knapp über den Stufenkanten
 	if not _ride.is_empty():

@@ -106,6 +106,9 @@ Zum Entscheiden: in der Spalte „Nick“ ✓ (Vorschlag nehmen), ✗ (Name blei
 | Vergoldete Handschuhe | V | Goldfäustlinge | |
 | Ras Almanach | V | Sonnenkalender | |
 | Sonnenobelisk | V | Glutnadel | |
+| Sun of Ra (Segen) | V | Mittagsglut; Münzvariante `segen_ra_m` heißt genauso (0.9.122) | |
+| Goldfäustlinge, Münzvariante | V | `goldhandschuhe_m` heißt wie die Grundkarte (0.9.122) | |
+| Zwiebeln/Rettich (Zutat) | A | Zwiebeln und Rettich, Rezept Zwiebelwasser (0.9.122) | |
 
 ## Prestige-Tafel
 | Jetzt | Beleg | Vorschlag | Nick |

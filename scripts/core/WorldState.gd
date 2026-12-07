@@ -861,6 +861,7 @@ func trader_tick(dt: float, rng: RandomNumberGenerator) -> String:
 
 ## Kann das Team diese Karte noch brauchen? (Einmalige Dinge, die es schon hat, bietet der Händler nicht mehr an.)
 func trader_card_useful(id: String) -> bool:
+	id = Cfg.trader_base(id)   # 0.9.122: Münzvariante zählt wie ihre Karte
 	match id:
 		"goldhandschuhe":
 			return not gloves
@@ -915,8 +916,18 @@ func trader_offers(rng: RandomNumberGenerator) -> Array:
 		var tmp = ids[i]
 		ids[i] = ids[j]
 		ids[j] = tmp
+	# 0.9.122: je Besuch höchstens eine Fassung derselben Karte (Waren- oder Münzvariante)
+	var pick := []
+	var bases := {}
+	for id in ids:
+		if pick.size() >= Cfg.TRADER_OFFERS:
+			break
+		var b := Cfg.trader_base(id)
+		if not bases.has(b):
+			bases[b] = true
+			pick.append(id)
 	var out := []
-	for id in ids.slice(0, Cfg.TRADER_OFFERS):
+	for id in pick:
 		var c: Dictionary = Cfg.TRADER_CARDS[id]
 		var v := float(c.get("var", Cfg.TRADER_PRICE_VAR))
 		var f := 1.0 + rng.randf_range(-v, v)
@@ -1009,6 +1020,7 @@ func trader_complete() -> String:
 func trader_grant(id: String) -> bool:
 	if not Cfg.TRADER_CARDS.has(id) or not trader_card_useful(id):
 		return false
+	id = Cfg.trader_base(id)   # 0.9.122: Münzvariante wirkt wie ihre Karte (Segen läuft unter derselben ID)
 	var c: Dictionary = Cfg.TRADER_CARDS[id]
 	match id:
 		"goldhandschuhe":
@@ -1264,9 +1276,10 @@ func chisel(id: int) -> bool:
 	holes[id] = true
 	return true
 
-## Bonus für eine fertige Schicht [V]: 80 % ihres Ziegelwerts.
+## Bonus für eine fertige Schicht: Teamfaktor × Ziegelzahl × Ziegelwert [V/B, Cfg.TEAM_FACTOR_BY_PLAYERS].
+## Spielerzahl im Moment des Abschlusses [A].
 func layer_bonus(l: int) -> int:
-	return int(round(Cfg.LAYER_BONUS_SHARE * layout.layer_size(l) * Cfg.layer_value(l, layout.layers)))
+	return int(round(Cfg.team_factor(players.size()) * layout.layer_size(l) * Cfg.layer_value(l, layout.layers)))
 
 ## Meilenstein-Prämie, wenn der n-te Ziegel liegt (0 = kein Meilenstein) [V vHK, vSE].
 func milestone_bonus(n: int) -> int:
@@ -1283,7 +1296,7 @@ func milestone_bonus(n: int) -> int:
 			acc += layout.layer_size(l)
 			l += 1
 		b = Cfg.MILESTONE_HI_B * Cfg.layer_value(l, layout.layers)
-	return int(round(Cfg.LAYER_BONUS_SHARE * b))
+	return int(round(Cfg.team_factor(players.size()) * b))
 
 func capstone_id() -> int:
 	return layout.cell_id(layout.layers - 1, 0, 0)

@@ -194,6 +194,7 @@ func _initialize() -> void:
 	_trader_tests()
 	_spec_tests()
 	_ending_tests()
+	_teamfaktor_tests()
 	_fun_tests()
 	_throw_tests()
 	_text_tests()
@@ -217,6 +218,7 @@ func _initialize() -> void:
 	_plan_icon_tests()
 	_trader0917_tests()
 	_trader0967_tests()
+	_bis10_tests()
 	_provision0918_tests()
 	_traits0919_tests()
 	_music_tests()
@@ -583,6 +585,67 @@ func _serve0921_tests() -> void:
 
 ## 0.9.17: weitere Händlerkarten aus der zweiten Videoauswertung
 ## 0.9.67: Händlerkarten Shabti-Tausch (Goldene Wandlung) und Gunst des Händlers (Feilscherglück) [V/B vR]
+## 0.9.122: Münzvarianten (Mittagsglut 1.050, Goldfäustlinge 4.600 bei 4.467 Ziegeln [V vR]), Zwiebeln/Rettich mit Zwiebelwasser [A],
+## Pharaos Eile ×1,5 (oberste Zeitstufe), offene Tretrad-Trommel (nur Bild).
+func _bis10_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Bis 1.0")
+	ws.ensure_player("Anna")
+	ws.placed_count = 4467
+	# Münzvarianten: feste Münzpreise bei der beobachteten Ziegelzahl, keine Waren
+	for pair in [["segen_ra_m", 1050, "segen_ra"], ["goldhandschuhe_m", 4600, "goldhandschuhe"]]:
+		var c: Dictionary = Cfg.TRADER_CARDS[pair[0]]
+		check(int(c.coins) == pair[1] and int(c.z) == 4467 and (c.need as Dictionary).is_empty() and Cfg.trader_base(pair[0]) == pair[2]
+			and is_equal_approx(ws.trader_price_scale(int(c.z)), 1.0), "%s: %d Münzen bei 4.467 Ziegeln, ohne Waren [V vR]" % [pair[0], pair[1]])
+	ws.forced_offers = ["segen_ra_m", "goldhandschuhe_m"]
+	var offs := ws.trader_offers(ws.rng)
+	var price_ok := offs.size() == 2
+	for o in offs:
+		var base := float(Cfg.TRADER_CARDS[o.id].coins)
+		price_ok = price_ok and (o.need as Dictionary).is_empty() and absf(float(o.coins) / base - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.01
+	check(price_ok, "Münzvarianten im Angebot: Preis ±20 %% um den Video-Preis, nur Münzen (%s)" % [offs])
+	ws.placed_count = 15043
+	check(absf(float(Cfg.TRADER_CARDS.goldhandschuhe_m.coins) * ws.trader_price_scale(4467) - 4600.0 * (120.0 + 0.0513 * 15043) / (120.0 + 0.0513 * 4467)) < 1.0,
+		"Münzvariante wächst danach wie alle Karten mit den Ziegeln [A]")
+	# Nie zwei Fassungen derselben Karte in einem Besuch
+	ws.forced_offers = ["goldhandschuhe", "goldhandschuhe_m", "segen_ra", "segen_ra_m"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var once := true
+	for i in 30:
+		var ids := {}
+		for o in ws.trader_offers(rng):
+			var b := Cfg.trader_base(o.id)
+			once = once and not ids.has(b)
+			ids[b] = true
+		once = once and ids.size() == 2
+	check(once, "Je Besuch höchstens eine Fassung derselben Karte (Waren oder Münzen)")
+	ws.forced_offers = []
+	# Wirkung: Variante gibt die Wirkung der Grundkarte; danach keine der beiden Fassungen mehr
+	check(ws.trader_grant("goldhandschuhe_m") and ws.gloves and ws.bricks_per_click("Anna") == Cfg.GLOVES_PER_CLICK, "Goldfäustlinge (Münzen): 4 Ziegel je Klick")
+	check(not ws.trader_card_useful("goldhandschuhe") and not ws.trader_card_useful("goldhandschuhe_m") and not ws.trader_grant("goldhandschuhe_m"),
+		"Hat das Team die Fäustlinge, bietet der Händler keine Fassung mehr an")
+	check(ws.trader_grant("segen_ra_m") and ws.boon_on("segen_ra") and not ws.boons.has("segen_ra_m"), "Mittagsglut (Münzen) schaltet denselben Segen an")
+	var end1 := float(ws.boons.segen_ra)
+	check(ws.trader_grant("segen_ra") and is_equal_approx(float(ws.boons.segen_ra), end1 + Cfg.BOON_TIME), "Beide Fassungen verlängern denselben Segen")
+	# Zwiebeln und Rettich
+	var zc: Dictionary = Cfg.TRADER_CARDS.zutat_zwiebeln
+	check(int(zc.coins) == 1200 and int(zc.z) == 4467 and str(zc.herd) == "zwiebeln" and Cfg.HERD_INGREDIENTS.zwiebeln.get("trader", false), "Zwiebeln/Rettich: Händlerkarte 1.200 [A]")
+	check(not HerdSim.in_pantry(ws, "zwiebeln") and ws.trader_card_useful("zutat_zwiebeln"), "Ohne Karte keine Zwiebeln im Vorrat")
+	check(ws.trader_grant("zutat_zwiebeln") and HerdSim.in_pantry(ws, "zwiebeln") and not ws.trader_card_useful("zutat_zwiebeln"), "Karte schaltet die Zutat für immer frei, danach nicht mehr im Angebot")
+	var back := WorldState.from_dict(JSON.parse_string(JSON.stringify(ws.to_dict())))
+	check(HerdSim.in_pantry(back, "zwiebeln") and back.gloves, "Zwiebeln und Fäustlinge werden gespeichert")
+	check(HerdSim.recipe_for("zwiebeln", "wasser") == "zwiebelwasser" and is_equal_approx(HerdSim.target_share("zwiebelwasser"), 0.7)
+		and is_equal_approx(float(Cfg.HERD_RECIPES.zwiebelwasser.time), 180.0), "Rezept Zwiebelwasser: Nilwasser + Zwiebeln, Mischung 0,7, 3 Min. [A]")
+	var w0 := ws.move_mult("Anna")
+	check(is_equal_approx(HerdSim.climb_mult(ws, "Anna"), 1.0), "Ohne Getränk klettert man normal")
+	ws.players["Anna"].drinks = {"zwiebelwasser": ws.play_time + 100.0}
+	check(is_equal_approx(HerdSim.climb_mult(ws, "Anna"), Cfg.DRINK_ONION_CLIMB) and is_equal_approx(Cfg.DRINK_ONION_CLIMB, 1.15)
+		and is_equal_approx(ws.move_mult("Anna"), w0), "Zwiebelwasser: Klettern +15 %, Laufen unverändert [A]")
+	check(HerdSim.drink_rows(ws, "Anna").size() == 1 and str(HerdSim.drink_rows(ws, "Anna")[0][1]) == "Klettern +15 %", "Segensleiste zeigt Zwiebelwasser")
+	# Pharaos Eile: oberste Zeitstufe ×1,5 [V Kartenwert]
+	check(is_equal_approx(Prestige.time_mult(3600.0, 2), 1.5) and is_equal_approx(float(Prestige.TIME_MULTS[0]), 1.5), "Pharaos Eile: schnellste Stufe ×1,5 [V]")
+
 func _trader0967_tests() -> void:
 	var ws := WorldState.new()
 	ws.setup_new_world("Händler 0.9.67")
@@ -2799,6 +2862,54 @@ func _build_rate(ws0: WorldState, t: String) -> int:
 	_sim(ws, 60.0)
 	return ws.placed_count - before
 
+# ============================================================== 0.9.121: Teamfaktor nach Spielerzahl
+func _teamfaktor_tests() -> void:
+	check(is_equal_approx(Cfg.team_factor(1), 0.8) and is_equal_approx(Cfg.team_factor(2), 1.0644)
+		and is_equal_approx(Cfg.team_factor(4), 1.281) and is_equal_approx(Cfg.team_factor(5), 1.369)
+		and is_equal_approx(Cfg.team_factor(6), 1.369) and is_equal_approx(Cfg.team_factor(8), 1.369),
+		"Teamfaktor: 1 → 0,8, 2 → 1,0644, 4 → 1,281 [B vSE], 5 → 1,369 [V vHK], 6–8 → 1,369 [A]")
+	check(is_equal_approx(Cfg.team_factor(3), (1.0644 + 1.281) / 2.0), "Teamfaktor 3 Spieler = Mittelwert aus 2 und 4 [A]")
+	check(is_equal_approx(Cfg.team_factor(0), 0.8) and is_equal_approx(Cfg.team_factor(-3), 0.8)
+		and is_equal_approx(Cfg.team_factor(12), 1.369), "Teamfaktor geklemmt: 0/negativ wie 1, über 8 wie 8")
+	var mono := Cfg.TEAM_FACTOR_BY_PLAYERS.size() == 8
+	for n in range(2, 9):
+		mono = mono and Cfg.team_factor(n) >= Cfg.team_factor(n - 1)
+	check(mono, "Teamfaktor fällt nie mit mehr Spielern")
+	check(is_equal_approx(Cfg.LAYER_BONUS_SHARE, Cfg.team_factor(1)), "LAYER_BONUS_SHARE = Teamfaktor bei 1 Spieler")
+	var ws := WorldState.new()
+	ws.setup_new_world("Team")
+	var solo14 := ws.layer_bonus(13)
+	var solo22k := ws.milestone_bonus(22000)
+	ws.ensure_player("Anna")
+	check(ws.layer_bonus(13) == solo14 and ws.milestone_bonus(22000) == solo22k, "1 Spieler: Prämien wie bisher (Faktor 0,8)")
+	ws.ensure_player("Bob")
+	check(ws.layout.layer_size(13) == 625 and Cfg.layer_value(13, ws.layout.layers) == 3 and ws.layer_bonus(13) == 1996,
+		"2 Spieler: Schicht 14 (625 × 3) bringt +1.996 [V s12] (%d)" % ws.layer_bonus(13))
+	check(ws.layout.layer_size(14) == 529 and Cfg.layer_value(14, ws.layout.layers) == 4 and ws.layer_bonus(14) == 2252,
+		"2 Spieler: Schicht 15 (529 × 4) bringt +2.252 [V s12] (%d)" % ws.layer_bonus(14))
+	check(ws.layer_bonus(15) == 1878 and ws.layer_bonus(17) == 1538 and ws.layer_bonus(20) == 902,
+		"2 Spieler: Schicht 16/18/21 +1.878/+1.538/+902 [V s12]")
+	# 22.000 (b = 3.000): 3.000 × 1,0644 = 3.193,2 → 3.193; Video zeigt 3.192, 23.000: 4.790 statt 4.788.
+	# Schichtwerte passen exakt zu 1,0644, Meilensteine weichen um 1–2 ab – Toleranz ±2/±3 bleibt, offen gemeldet.
+	var m22 := ws.milestone_bonus(22000)
+	check(absi(m22 - 3192) <= 2 and absi(ws.milestone_bonus(23000) - 4788) <= 3,
+		"2 Spieler: Meilenstein 22.000 ≈ +3.192, 23.000 ≈ +4.788 [V s12, Rundung ±2–3] (%d)" % m22)
+	for p in ["C", "D"]:
+		ws.ensure_player(p)
+	check(ws.milestone_bonus(1000) == int(round(1.281 * 400)) and ws.layer_bonus(13) == int(round(1.281 * 1875)),
+		"4 Spieler: Faktor 1,281 für Meilenstein und Schicht [B vSE]")
+	ws.ensure_player("E")
+	check(ws.milestone_bonus(1000) == int(round(1.369 * 400)) and ws.layer_bonus(13) == int(round(1.369 * 1875)),
+		"5 Spieler: Faktor 1,369 für Meilenstein und Schicht [V vHK]")
+	# Abschluss zahlt mit der Spielerzahl im Moment des Abschlusses
+	var c0 := ws.coins
+	var top := ws.layout.total - 1   # Schlussstein ausgenommen
+	var l24_from := top - ws.layout.layer_size(24)
+	for i in range(l24_from, top):
+		ws.apply_place(i, Cfg.MAT_PLAIN)
+	check(ws.pending_layers.size() == 1 and int(ws.pending_layers[0][1]) == int(round(1.369 * ws.layout.layer_size(24) * Cfg.layer_value(24, ws.layout.layers))),
+		"Schicht-Abschluss bei 5 Spielern zahlt Faktor 1,369 (%s, +%d)" % [str(ws.pending_layers), ws.coins - c0])
+
 # ============================================================== Spielende: Schicht-Bonus, Schlussstein, Prestige
 func _ending_tests() -> void:
 	var ws := WorldState.new()
@@ -3161,7 +3272,7 @@ func _fun_tests() -> void:
 	var mw := WorldState.new()
 	check(mw.milestone_bonus(25) == 40 and mw.milestone_bonus(1000) == 320 and mw.milestone_bonus(2500) == 0 and mw.milestone_bonus(4000) == 300
 		and mw.milestone_bonus(11000) == 600 and mw.milestone_bonus(11500) == 0 and mw.milestone_bonus(12000) == 1200 and mw.milestone_bonus(20000) == 1800
-		and mw.milestone_bonus(26) == 0, "Meilensteine 0,8 × b: 25 → 40, 1.000 → 320, 4.000 → 300, 11.000 → 600, 12.000 → 1.200, 20.000 → 1.800; 2.500/11.500 nichts [V vHK, vSE]")
+		and mw.milestone_bonus(26) == 0, "Meilensteine bei 1 Spieler 0,8 × b: 25 → 40, 1.000 → 320, 4.000 → 300, 11.000 → 600, 12.000 → 1.200, 20.000 → 1.800; 2.500/11.500 nichts [V vHK, vSE]")
 	for i in 24:
 		mw.apply_place(i, Cfg.MAT_PLAIN)
 	var mc := mw.coins
