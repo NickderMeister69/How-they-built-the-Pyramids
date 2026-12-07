@@ -258,6 +258,7 @@ const UPGRADES := {
 	"taubenschlag": {
 		"schwarm": {"name": "Schwarm", "text": "Wie oft seine Tauben losfliegen.", "levels": Cfg.TAUBEN_FLOCK, "costs": Cfg.TAUBEN_FLOCK_COST, "fmt": "mult"},
 		"cap": {"name": "Fassung", "text": "So viele Ziegel hält der Turm.", "levels": Cfg.TAUBEN_CAP_MULT, "costs": Cfg.TAUBEN_CAP_COST, "fmt": "mult"},
+		"weite": {"name": "Flugweite", "text": "Wie weit seine Tauben die Ziegel tragen.", "levels": Cfg.TAUBEN_RANGE_MULT, "costs": Cfg.TAUBEN_RANGE_COST, "fmt": "mult"},
 	},
 	"karren": {
 		"cap": {"name": "Ladefläche", "text": "So viele Ziegel passen in den Wagen.", "levels": Cfg.TROLLEY_CAP, "costs": Cfg.TROLLEY_CAP_COST, "fmt": "bricks"},
@@ -336,6 +337,9 @@ static func tauben_cap(o: Dictionary) -> int:
 
 static func tauben_interval(o: Dictionary) -> float:
 	return Cfg.TAUBEN_INTERVAL / float(level_value_of("taubenschlag", o, "schwarm"))
+
+static func tauben_range(o: Dictionary) -> float:
+	return Cfg.TAUBEN_RANGE * float(level_value_of("taubenschlag", o, "weite"))
 
 static func tribok_interval(ws: WorldState, oid: int) -> float:
 	return Cfg.TRIBOK_INTERVAL / (1.0 + crew_bonus(ws, oid))

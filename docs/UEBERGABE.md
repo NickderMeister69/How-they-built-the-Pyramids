@@ -1,4 +1,24 @@
-# Übergabe (Stand 07.12.2026 – 0.9.110; neuester Abschnitt „Stand“ steht oben)
+# Übergabe (Stand 07.12.2026 – 0.9.115; neuester Abschnitt „Stand“ steht oben)
+
+## Stand (07.12.2026 – 0.9.115)
+- 0.9.115: voller Test (Logik 1085/1085, Netzwerk 229/229, 8 Spieler ok), committet und gepusht (0.9.111–0.9.115). NET_PROTOCOL 125. Kein EXE-Build.
+- **Nächste Schritte:** Streams Nr. 7, 9, 10, 11 aus `build/video_frames/web/BERICHT_0998.md` auswerten; Zwiebel-Karte erst mit Rezeptbeleg; Wurfarm-Fangwinkel erst mit Beleg; Sonnenkalender-Preis je Trockenkunde-Stufe klären. Nächster voller Test + Commit bei 0.9.120.
+
+## Stand (07.12.2026 – 0.9.114)
+- 0.9.114: Sonnenkalender als Mischkarte 300 + 370 Lehmziegel @8.015 [V vKL]. Zwiebel-Karte bewusst nicht gebaut (kein Rezept). AutoTest nutzt Binsensohlen statt Sonnenkalender. NET_PROTOCOL 124. Logik 1085/1085. Uncommittet (0.9.111–0.9.114).
+- **Nächste Schritte:** 0.9.115 = voller Test (test, nettest, nettest8) + Commit + Push. Danach Streams Nr. 7, 9, 10, 11 aus `build/video_frames/web/BERICHT_0998.md`.
+
+## Stand (07.12.2026 – 0.9.113)
+- 0.9.113: Palmwedel-Reichweite 3 [A] / 4,5 m [V] und Formengrenze 4 [A] / 8 [V] (`WorldState.fan_hand_targets`), Wurfarm-Text „+1,5 m je Stufe“. NET_PROTOCOL 123. Logik 1083/1083. Uncommittet (0.9.111–0.9.114).
+- **Nächste Schritte:** Sonnenkalender-Mischkarte 300 + 370 Lehmziegel @8.015 [V vKL 4:48:39]; Zutat Zwiebel+Rettich 1.600; Streams Nr. 7, 9, 10, 11 aus `build/video_frames/web/BERICHT_0998.md`. Fangwinkel erst mit Beleg. Nächster voller Test + Commit bei 0.9.115.
+
+## Stand (07.12.2026 – 0.9.112)
+- 0.9.112: Händlerkarte Belebungsrolle (`belebungsrolle`, Formel +1 Stufe, 400 + 160 polierte bei 9.221 Ziegeln [V vKL]), Handbinden Sonnenhitze −40 %, Palmwedel II 3.000 / ×3,5 [V vPT]. NET_PROTOCOL 122. Logik 1075/1075. Uncommittet (0.9.111–0.9.114), kein Netzwerk-/EXE-Test.
+- **Nächste Schritte:** Wurfarm-Fangwinkel (±95°/±120°) und Setzweite +3 m; Streams Nr. 7, 9, 10, 11 aus `build/video_frames/web/BERICHT_0998.md` (Nr. 6, 8, 13 erledigt: BERICHT_KL/RU/PTA); Greifarm-Upgrades erst mit Grundstufe. Download mit `python -m yt_dlp` oder `uvx yt-dlp`. Nächster voller Test + Commit bei 0.9.115.
+
+## Stand (07.12.2026 – 0.9.111)
+- 0.9.111: Taubenschlag-Upgrade Flugweite (×1,25 für 2.500 [V vRU], ×1,5 für 7.500 [A], Wurfweite 54 m × Faktor), Stempelpresse-Preise [V]. NET_PROTOCOL 121. Logik 1073/1073. Uncommittet (0.9.111–0.9.114), kein Netzwerk-/EXE-Test.
+- **Nächste Schritte:** Greifarm-/Zahnradhand-Upgrades (Reichweite 6 → 7,5 m 5.000, Tablett 24 → 60 Ziegel 800); Sonnenkalender-Preis je Stufe (300 + 370 Lehmziegel bei 8.015 Ziegeln, Abhängigkeit von Trockenkunde-Stufe klären); Auswertung qvPdY7jUZOI läuft (Bericht `build/video_frames/lang/BERICHT_KL.md`), dann Streams Nr. 7, 9, 10, 11 aus `build/video_frames/web/BERICHT_0998.md`. Download mit `python -m yt_dlp` (installiert 07.12.) oder `uvx yt-dlp`. Nächster voller Test + Commit bei 0.9.115.
 
 ## Stand (07.12.2026 – 0.9.110)
 - 0.9.109: Belebungsformel II 2.500 [V vPT 0:44:09]; Goldwandlung 1.400 mit Streuung ±40 %. 0.9.110: Händlerkarte Gerberhandschuhe (`lederhandschuhe`, `WorldState.leather`, 3 Ziegel/Klick, 1.150 Münzen + 320 polierte Ziegel). NET_PROTOCOL 120. Voll getestet: Logik 1071/1071, Netzwerk 229/229, 8 Spieler ok; committet und gepusht (Hash siehe git log). Kein EXE-Build.

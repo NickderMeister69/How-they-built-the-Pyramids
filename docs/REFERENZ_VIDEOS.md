@@ -640,9 +640,21 @@ Vier kurze YouTube-Videos (Yqz8w8OUtvs, lli9-Mmzta8, Bq3jRw1-aTk, FpJR4V3I4h8), 
 - Nachtrag 0.9.105: Tempo-Punkte Lv 1/2/3 = 6,8/7,1/7,3 m/s [V Wyzcorn] und Lv 28 = 9,8 m/s [V vR2] passen auf 6,1 + 0,7·√Stufe (±0,01). Eingebaut als Faktor 1 + 0,115·√Stufe. Tempo-XP: 73 (Lv 1), 95 (Lv 2), 314 (Lv 27) → 15,6 + 57,4·√Stufe.
 - Nachtrag 0.9.108 (Bericht `build/video_frames/BERICHT_STAERKE_LIFT.md`): Stärke-XP Lv 1 = 122 [V H7jvIwo_1Kw], Lv 6 = 295 [V vG 1:03:32], Lv 19 = 571 [V vT 0:09:42], Lv 51 = 1.022 [V vT 0:42:45]. Kurve round(36 + 86·Lv^0,62) trifft alle Punkte ±2 XP; Zwischenstufen [A]; Lv 0 = 60 [V]. Offen: Lehm Lv 51 = 19 kg bei 39 Ziegeln [V vT 0:42:45] passt nicht sicher zu unserer Lehm-Formel × (1 + 0,15·Stärke), Amphorenstufe unbekannt. Sänftenlift heißt im Original „Schlittenlift“ [V vR2 lgNkG_Y2yrs 0:58:52]: Stufe 5/8 aus der Gemeinschaftskasse, „Wegehöhe“ 10 → 16 Stufen für 500, „Windengeschwindigkeit“ ×3 = Maximum, braucht Wellenantrieb, Versetzen nur mit leerer, abgesenkter Kabine [V]; übrige Stufen und Preise unbekannt, nicht eingebaut.
 
+## Nachtrag 0.9.111 (Stream vRU = Hqgj7KMQA8U, Auswertung build/video_frames/lang/BERICHT_RU.md)
+- Taubenschlag-Fenster 4:07:40 („Stufe 4/7“): Kapazität ×2 → ×3 5.000; Reichweite ×1 → ×1,25 **2.500** [V]. Eingebaut als Upgrade Flugweite (×1; 1,25; 1,5), ×1,5 für 7.500 [A].
+- Stempelpresse 3:27:52 („Stufe 3/5“): Tempo ×2,2 **8.000**, Prägeplatte 95 % **6.000** [V].
+- Zahnradhand 4:05:25 („Stufe 2/5“): Reichweite 6 → 7,5 m 5.000; Tablett 24 → 60 Ziegel 800 [V]; noch nicht gebaut.
+- Bestätigt: Stärke-XP Lv 5/6/15/19/22 = 267/295/497/571/622, Tempo-XP Lv 20–28, Lv 22 „25 Ziegel und 13 kg Lehm“ (Amphore I). Offen: Sonnenkalender Stufe 1→2 = 300 + 370 Lehmziegel bei 8.015 Ziegeln; Tempo Lv 38 = 10,1 m/s.
+
 ## Nachtrag 0.9.110 (Stream vPT = PTAFovzbW8Q, Auswertung build/video_frames/lang/BERICHT_PTA2.md)
 - Belebungsformel (Team-Upgrade shabti_zauber) Stufe II kostet 2.500 [V vPT 0:44:09] (vorher [A] 1.800).
 - Händlerkarte Goldwandlung: Preise 4.100/4.600/3.100/2.200 bei 12–19k Ziegeln [V] → Grundpreis 1.400 mit eigener Streuung ±40 % [A].
 - Händlerkarte „Gerberhandschuhe“: 3 Ziegel pro Klick fürs Team, 1.150 Münzen + 320 polierte Ziegel bei 18.732 Ziegeln [V vPT 2:27:29]; Rangfolge Handbinden 2 < Gerber 3 < Goldfäustlinge 4.
 - Stempelpresse, Ziegelbasar und übrige Bazar-Werte bestätigt.
 - Noch nicht gebaut: Nil-Kai-Upgrades (Handelskarten 3→4 für 5.000, Wartezeit ×0,8 für 4.000, Liegezeit ×1,25 für 2.000 [V], Folgestufen unbekannt), Papyrus-Schuhe (Sprung +10 %), Kamel-Polsterschuhe (Last bremst 30 % weniger), Karte Shabti-Belebung +1, Bauplan Ziegelpresse; Straußenfeder-Fächer/Lehmfass im Bazar unklar.
+
+## Nachtrag 0.9.112 (Stream vKL = qvPdY7jUZOI, Auswertung build/video_frames/lang/BERICHT_KL.md)
+- Händlerkarte „Belebungsrolle“: Belebungsformel +1 Stufe für alle, 400 Münzen + 160 polierte Ziegel bei 9.221 Ziegeln [V 5:05:29] (vPT 1:43:09: 250 polierte).
+- Handbinden: zusätzlich Sonnenhitze −40 % [V 5:06:29]. Palmwedel Stufe I 15 / ×2,5 [V]; Stufe II 3.000 / ×3,5 [A, vPT 0:44:09].
+- Bestätigt: Bazarpreise (Amphore, Kupfergewichte, Trockenkunde II, Belebungsformel I, Talgachsen, Wurfarm I/II, Lange Arme II, Zusatzhände I/II), Händlerpreise Gerste/Thoth/Goldwandlung, Schlammrad-Fenster Level 1/11.
+- Offen: Wurfarm-Fangwinkel ±95° (I) / ±120° (II), Setzweite +3 m (II); Palmwedel II „4,5 m, 8 Formen“; Sonnenkalender 300 + 370 Lehmziegel bei 8.015; Zutat Zwiebel+Rettich 1.600; „Schaft-Lifter“ (Antrieb-Bauplanseite 5:02:48).

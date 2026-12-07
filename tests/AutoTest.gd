@@ -455,7 +455,7 @@ func _host_test_hooks(sender: String, text: String, _c: Color) -> void:
 		world.ev_coins.rpc(world.state.coins)
 		if not bool(world.state.trader.here):
 			world.state.trader.t = 0.05
-		world.state.forced_offers = ["ras_almanach", "sonnenobelisk", "goldhandschuhe"]   # 0.9.17: sonst zufällig
+		world.state.forced_offers = ["segen_thoth", "sonnenobelisk", "goldhandschuhe"]   # 0.9.17: sonst zufällig; 0.9.115 Schreiber-Segen statt Sonnenkalender (der braucht jetzt Lehmziegel)
 		var tp := world.state.ensure_player(sender)
 		tp.stack = [Cfg.MAT_GOLD, Cfg.MAT_GOLD]
 		world._send_inv(sender)
@@ -976,7 +976,7 @@ func _trader_run() -> void:
 	var io := -1
 	for i in (world.state.trader.offers as Array).size():
 		match str(world.state.trader.offers[i].id):
-			"ras_almanach": ia = i
+			"segen_thoth": ia = i
 			"sonnenobelisk": io = i
 	# 0.9.41: Kai versetzen [V „B Move“]; solange er getragen wird, bleibt das Boot, Annehmen wird abgelehnt (Münzen bleiben)
 	var kai0 := _first("nilkai")
@@ -990,10 +990,9 @@ func _trader_run() -> void:
 	world.req_put.rpc_id(1, kp, 0.0)
 	await wait(0.5)
 	check(_first("nilkai") >= 0, "Kai wieder am Ufer abgesetzt")
-	var lv := world.state.team_lvl("sonnentrocknung")
 	world.req_trade.rpc_id(1, ia, true)
 	await wait(0.6)
-	check(ia >= 0 and world.state.team_lvl("sonnentrocknung") == lv + 1 and int(world.state.trader.active) == -1, "Sonnenkalender angenommen: Sonnentrocknung +1 auf dem Client")
+	check(ia >= 0 and world.state.boons.has("segen_thoth") and int(world.state.trader.active) == -1, "Gunst des Schreibers angenommen: Segen auf dem Client")
 	for i in (world.state.trader.offers as Array).size():
 		if str(world.state.trader.offers[i].id) == "sonnenobelisk":
 			io = i

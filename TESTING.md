@@ -1,5 +1,22 @@
 # Testen
 
+## Testbericht 0.9.115 (voller Test)
+- Logik 1085/1085 (0 Fehler, Ladeprüfung 0 Fehler).
+- Netzwerk 229/229: HOST_HASH = CLIENT_HASH = 4197988053, fails=0. Erster Lauf hatte 1 Fehler („Binsensohlen: Gast läuft 5 % schneller“), weil der Handel die Sohlen schon vorher gekauft hatte → Handel auf „Gunst des Schreibers“ umgestellt.
+- 8 Spieler: alle 7 Gäste roster=8 players=8. Kein EXE-Build.
+
+## Testbericht 0.9.114
+- Logik 1085/1085 (0 Fehler; neu `_v09114_tests`: Sonnenkalender-Gesamtwert ≈ 670 ±20 % bei 8.015 Ziegeln; Händlerablauf liefert jetzt Lehmziegel vor dem Abschluss). AutoTest geändert (Binsensohlen statt Sonnenkalender), Netzwerktest bei 0.9.115.
+
+## Testbericht 0.9.113
+- Logik 1083/1083 (0 Fehler; neu `_v09113_tests`: Palmwedel Stufe 0/I/II, Reichweite und 8-Formen-Grenze). Kein Netzwerktest, kein EXE-Build (nächster voller Test bei 0.9.115).
+
+## Testbericht 0.9.112
+- Logik 1075/1075 (0 Fehler, Ladeprüfung 0 Fehler; Belebungsrolle, Handbinden-Hitzeschutz, Palmwedel II). Kein Netzwerktest, kein EXE-Build (nächster voller Test bei 0.9.115).
+
+## Testbericht 0.9.111
+- Logik 1073/1073 (0 Fehler, Ladeprüfung 0 Fehler; Taubenschlag-Flugweite geprüft). Kein Netzwerktest, kein EXE-Build (nächster voller Test bei 0.9.115).
+
 ## Testbericht 0.9.110 (voller Test, gilt gebündelt für 0.9.106–0.9.110)
 - Logik 1071/1071 (0 Fehler, Ladeprüfung 0 Fehler).
 - Netzwerktest (nettest): HOST_HASH = CLIENT_HASH = 813708476, placed=23426, PASS 229/229, fails=0.

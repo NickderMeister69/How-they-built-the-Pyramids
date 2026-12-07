@@ -41,14 +41,14 @@ Ohne Upgrade: Alle sammeln beim Training ×1 Erfahrung.
 | III | 3.600 | Förderbänder: +75 % Tempo. |
 
 ### Wurfarm
-Ohne Upgrade: Wurfweite für Ziegel: 9 m · Setzweite +1,5 m.
+Ohne Upgrade: Wurfweite für Ziegel: 9 m · Setzweite +1,5 m je Stufe.
 
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| I | 300 | Wurfweite für Ziegel: 12 m · Setzweite +1,5 m. |
-| II | 1.200 | Wurfweite für Ziegel: 15 m · Setzweite +1,5 m. |
-| III | 2.000 | Wurfweite für Ziegel: 18 m · Setzweite +1,5 m. |
-| IV | 5.000 | Wurfweite für Ziegel: 21 m · Setzweite +1,5 m. |
+| I | 300 | Wurfweite für Ziegel: 12 m · Setzweite +1,5 m je Stufe. |
+| II | 1.200 | Wurfweite für Ziegel: 15 m · Setzweite +1,5 m je Stufe. |
+| III | 2.000 | Wurfweite für Ziegel: 18 m · Setzweite +1,5 m je Stufe. |
+| IV | 5.000 | Wurfweite für Ziegel: 21 m · Setzweite +1,5 m je Stufe. |
 
 ## Eigene Upgrades
 
@@ -57,8 +57,8 @@ Jeder kauft sie für sich selbst; sie bleiben an deiner Spieler-Kennung.
 ### Palmwedel
 | Stufe | Preis | Wirkung |
 |---|---|---|
-| I | 15 | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 2,5-mal so schnell. |
-| II | 150 | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 4-mal so schnell. |
+| I | 15 | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 2,5-mal so schnell (Stufe I: 3 m, 4 Formen · Stufe II: 4,5 m, 8 Formen). |
+| II | 3.000 | Rechte Maustaste: Formen vor dir trocknen beim Fächeln 3,5-mal so schnell (Stufe I: 3 m, 4 Formen · Stufe II: 4,5 m, 8 Formen). |
 
 ### Amphore
 Ohne Upgrade: Fasst 1 kg Ton.
@@ -92,4 +92,4 @@ Ohne Upgrade: 1 Ziegel pro Klick (nur aus deinem eigenen Stapel).
 | III | 4.000 | 4 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 | IV | 45.000 | 5 Ziegel pro Klick (nur aus deinem eigenen Stapel). |
 
-Erzeugt aus den Spieldaten, Version 0.9.110 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.115 (`tools\docs.ps1`). Nicht von Hand ändern.

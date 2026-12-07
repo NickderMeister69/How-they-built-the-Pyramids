@@ -141,6 +141,7 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Schwarm | Wie oft seine Tauben losfliegen. | ×1 → ×1,5 → ×2,2 | 2.000 / 6.000 |
 | Fassung | So viele Ziegel hält der Turm. | ×1 → ×2 → ×3 | 1.500 / 5.000 |
+| Flugweite | Wie weit seine Tauben die Ziegel tragen. | ×1 → ×1,25 → ×1,5 | 2.500 / 7.500 |
 
 ## Ziegelwagen
 | Upgrade | Was es ändert | Stufen | Kosten |
@@ -175,4 +176,4 @@ Schau eine Maschine an und drück F. Upgrades zahlt die Teamkasse, sie gelten nu
 |---|---|---|---|
 | Fassung | So viele Ziegel passen in den Speicher. | 400 Ziegel → 1000 Ziegel → 2000 Ziegel | 800 / 2.500 |
 
-Erzeugt aus den Spieldaten, Version 0.9.110 (`tools\docs.ps1`). Nicht von Hand ändern.
+Erzeugt aus den Spieldaten, Version 0.9.115 (`tools\docs.ps1`). Nicht von Hand ändern.

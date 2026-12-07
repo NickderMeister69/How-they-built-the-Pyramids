@@ -210,6 +210,8 @@ func _initialize() -> void:
 	_namen0910_tests()
 	_player_id_tests()
 	_v0911_tests()
+	_v09113_tests()
+	_v09114_tests()
 	_plan_icon_tests()
 	_trader0917_tests()
 	_trader0967_tests()
@@ -679,6 +681,11 @@ func _trader0917_tests() -> void:
 	check(ws.bricks_per_click("Anna") == 1 and ws.trader_grant("leinenhandschuhe") and ws.bricks_per_click("Anna") == 2, "Handbinden: 2 Ziegel je Klick [V]")
 	check(not ws.trader_grant("leinenhandschuhe"), "Handbinden nur einmal")
 	check(ws.trader_grant("lederhandschuhe") and ws.bricks_per_click("Anna") == 3 and not ws.trader_card_useful("lederhandschuhe"), "Gerberhandschuhe: 3 Ziegel je Klick, nur einmal [V vPT]")
+	var zl := ws.team_lvl("shabti_zauber")
+	check(ws.trader_grant("belebungsrolle") and ws.team_lvl("shabti_zauber") == zl + 1, "Belebungsrolle: Belebungsformel +1 Stufe für alle [V vKL]")
+	ws.team["shabti_zauber"] = int(Cfg.TEAM_UPGRADES.shabti_zauber.max)
+	check(not ws.trader_card_useful("belebungsrolle"), "Belebungsrolle nicht mehr bei voller Belebungsformel")
+	ws.team["shabti_zauber"] = zl
 	ws.trader_grant("goldhandschuhe")
 	check(ws.bricks_per_click("Anna") == 4 and not ws.trader_card_useful("leinenhandschuhe"), "Goldfäustlinge schlagen Handbinden (4 je Klick)")
 	# Schuhwerk +5 %
@@ -2693,6 +2700,8 @@ func _trader_tests() -> void:
 			idx = i
 	ws.trader.active = idx
 	var lv := ws.team_lvl("sonnentrocknung")
+	check(ws.trader_complete() == "", "Sonnenkalender: ohne Lehmziegel noch nicht fertig (0.9.114)")
+	ws.trader_deliver("m1", int(ws.trader.offers[idx].need.m1))
 	check(ws.trader_complete() == "ras_almanach" and ws.team_lvl("sonnentrocknung") == lv + 1, "Sonnenkalender: Trockenkunde +1 für alle [V]")
 	ws.ensure_player("Anna")
 	ws.gloves = true
@@ -3395,8 +3404,12 @@ func _v0959_tests() -> void:
 	var ws := WorldState.new()
 	var tb := ws.add_object("taubenschlag", Vector3(30, 0, 30), 0.0)
 	var o: Dictionary = ws.objects[tb]
-	check(MachineSim.max_level("taubenschlag") == 5 and BeltSim.cap_of("taubenschlag", o) == 24 and is_equal_approx(MachineSim.tauben_interval(o), 2.0),
-		"Brieftaubenturm: LEVEL 1/5, 24 Ziegel, alle 2 s")
+	check(MachineSim.max_level("taubenschlag") == 7 and BeltSim.cap_of("taubenschlag", o) == 24 and is_equal_approx(MachineSim.tauben_interval(o), 2.0),
+		"Brieftaubenturm: LEVEL 1/7 [V vRU 4:07:40], 24 Ziegel, alle 2 s")
+	check(is_equal_approx(MachineSim.tauben_range(o), Cfg.TAUBEN_RANGE) and MachineSim.upgrade_cost("taubenschlag", "weite", 0) == 2500,
+		"Brieftaubenturm: Flugweite ×1, nächste Stufe ×1,25 für 2.500 [V vRU]")
+	o.up.weite = 1
+	check(is_equal_approx(MachineSim.tauben_range(o), Cfg.TAUBEN_RANGE * 1.25), "Brieftaubenturm: Flugweite ×1,25")
 	o.up.cap = 2
 	o.up.schwarm = 2
 	check(BeltSim.cap_of("taubenschlag", o) == 72 and is_equal_approx(MachineSim.tauben_interval(o), 2.0 / 2.2)
@@ -4227,6 +4240,46 @@ func _player_id_tests() -> void:
 
 
 ## 0.9.11: Konsole mit Strg+K, Ziegel am Stufenrand rasten eine Reihe nach innen ein (Rückmeldung Nick)
+## 0.9.113: Palmwedel-Reichweite und Formengrenze je Stufe [V Stufe II 4,5 m / 8 Formen vPT 0:42:09].
+func _v09113_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Wedel")
+	var o := Vector3(200, 0, 200)
+	var a := ws.add_object("rack", o + Vector3(0, 0, 2.0), 0.0)
+	var c := ws.add_object("rack", o + Vector3(0, 0, 3.5), 0.0)
+	var b := ws.add_object("rack", o + Vector3(0, 0, 4.2), 0.0)
+	var back := ws.add_object("rack", o + Vector3(0, 0, -3.0), 0.0)
+	for rid in [a, b, c, back]:
+		var ms: Array = ws.objects[rid].molds
+		check(ms.size() >= 4, "Formgestell hat mindestens 4 Formen")
+		for i in ms.size():
+			ms[i].state = WorldState.MOLD_DRYING if i < 4 else WorldState.MOLD_EMPTY
+			ms[i].t_left = 100.0
+	var p := ws.ensure_player("W")
+	check(ws.fan_hand_targets("W", o, Vector3(0, 0, 1)).is_empty(), "Ohne Palmwedel fächelt man nichts")
+	p.upgrades["handfaecher"] = 1
+	check(ws.fan_hand_targets("W", o, Vector3(0, 0, 1)) == [a], "Stufe I: nur das Gestell in 2 m (3 m Reichweite, 4 Formen)")
+	p.upgrades["handfaecher"] = 2
+	check(ws.fan_hand_targets("W", o, Vector3(0, 0, 1)) == [a, c], "Stufe II: 4,5 m, aber höchstens 8 Formen – nächste zuerst")
+	check(ws.fan_hand_range("W") == 4.5, "Stufe II reicht 4,5 m")
+
+## 0.9.114: Sonnenkalender als Mischkarte [V vKL 4:48:39: 300 + 370 Lehmziegel bei 8.015].
+func _v09114_tests() -> void:
+	var ws := WorldState.new()
+	ws.setup_new_world("Kalender")
+	ws.placed_count = 8015
+	ws.forced_offers = ["ras_almanach"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var ok := true
+	var any_m1 := true
+	for k in 30:
+		var o: Dictionary = ws.trader_offers(rng)[0]
+		var total := float(o.coins) + float(o.need.get("m1", 0)) + float(o.need.get("clay", 0)) / 1000.0 * Cfg.TRADER_CLAY_KG_VALUE
+		ok = ok and absf(total / 670.0 - 1.0) <= Cfg.TRADER_PRICE_VAR + 0.05
+		any_m1 = any_m1 and int(o.need.get("m1", 0)) > 0
+	check(ok and any_m1, "Sonnenkalender bei 8.015 Ziegeln: Münzen + Lehmziegel (+ Ton) ≈ 670 ±20 %, immer mit Lehmziegeln")
+
 func _v0911_tests() -> void:
 	var L := PyramidLayout.new()
 	# Oberseite eines Randziegels: ohne Einrasten kein Ziel, mit Einrasten die Randzelle der Ebene darüber

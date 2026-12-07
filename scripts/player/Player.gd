@@ -303,6 +303,8 @@ func _update_heat(delta: float, working: bool) -> void:
 			rate *= Cfg.HEAT_RESTED_MULT
 		if world and world.state:
 			rate *= HerdSim.heat_mult(world.state, player_name)   # Teeküche: Dattelkühle
+			if world.state.linen:
+				rate *= Cfg.LINEN_HEAT_MULT
 	heat = clampf(heat + rate * delta, 0.0, 100.0)
 	# Teeküche: Schattentee verhindert das Umkippen [V „kein Ohnmächtigwerden“]
 	if heat >= 100.0 and world and world.state and HerdSim.no_faint(world.state, player_name):

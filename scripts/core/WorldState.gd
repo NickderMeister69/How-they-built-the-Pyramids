@@ -673,6 +673,36 @@ func bricks_per_click(pname: String) -> int:
 func fan_hand_mult(pname: String) -> float:
 	return float(Cfg.PERSONAL_UPGRADES.handfaecher.vals[pers_lvl(pname, "handfaecher")])
 
+func fan_hand_range(pname: String) -> float:
+	return float(Cfg.FAN_HAND_RANGE[pers_lvl(pname, "handfaecher")])
+
+## Palmwedel: Formgestelle vor dem Spieler, nächste zuerst, bis die Formengrenze der Stufe erreicht ist.
+func fan_hand_targets(pname: String, origin: Vector3, dir: Vector3) -> Array:
+	var lvl := pers_lvl(pname, "handfaecher")
+	var d := Vector3(dir.x, 0, dir.z).normalized()
+	var cands := []
+	for rid in objects:
+		var r: Dictionary = objects[rid]
+		if r.type != "rack" or not rack_has_drying(rid):
+			continue
+		var to: Vector3 = (r.pos as Vector3) - origin
+		to.y = 0
+		if to.length() <= float(Cfg.FAN_HAND_RANGE[lvl]) and (to.length() < 1.5 or d.dot(to.normalized()) > 0.6):
+			cands.append([to.length(), rid])
+	cands.sort()
+	var out := []
+	var molds := 0
+	for c in cands:
+		var n := 0
+		for m in objects[c[1]].molds:
+			if int(m.state) == MOLD_DRYING:
+				n += 1
+		if molds > 0 and molds + n > int(Cfg.FAN_HAND_MOLDS[lvl]):
+			break
+		molds += n
+		out.append(c[1])
+	return out
+
 func move_mult(pname: String) -> float:
 	var m := Cfg.speed_mult(int(ensure_player(pname).speed))
 	m *= 1.0 + blessing_value("anubis") / 100.0
@@ -844,6 +874,8 @@ func trader_card_useful(id: String) -> bool:
 			return team_lvl("sonnentrocknung") < int(Cfg.TEAM_UPGRADES.sonnentrocknung.max)
 		"montu_gewichte":
 			return team_lvl("bronzehanteln") < int(Cfg.TEAM_UPGRADES.bronzehanteln.max)
+		"belebungsrolle":
+			return team_lvl("shabti_zauber") < int(Cfg.TEAM_UPGRADES.shabti_zauber.max)
 		"shabti_tausch":
 			return _swap_candidates() > 0   # nur, wenn das Team einen Shabti hat, der noch kein Blattgold trägt [A]
 	if Cfg.TRADER_CARDS[id].has("herd"):
@@ -989,6 +1021,8 @@ func trader_grant(id: String) -> bool:
 			team["sonnentrocknung"] = team_lvl("sonnentrocknung") + 1
 		"montu_gewichte":
 			team["bronzehanteln"] = team_lvl("bronzehanteln") + 1
+		"belebungsrolle":
+			team["shabti_zauber"] = team_lvl("shabti_zauber") + 1
 		"sonnenobelisk":
 			blueprints[id] = true
 		"shabti_tausch":
@@ -1499,7 +1533,7 @@ func tick(dt: float) -> Array:
 			if float(o.wt) >= (MachineSim.tribok_interval(self, oid) if tribok else MachineSim.tauben_interval(o)):
 				o.wt = 0.0
 				var n := mini((o.bricks as Array).size(), MachineSim.tribok_salvo(o) if tribok else 1)
-				var cells := throw_targets(o.pos, MachineSim.tribok_range(o) if tribok else Cfg.TAUBEN_RANGE, n)
+				var cells := throw_targets(o.pos, MachineSim.tribok_range(o) if tribok else MachineSim.tauben_range(o), n)
 				for cell in cells:
 					var mat: int = (o.bricks as Array).pop_back()
 					apply_place(cell, mat)

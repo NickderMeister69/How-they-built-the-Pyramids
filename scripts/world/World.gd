@@ -419,14 +419,8 @@ func req_blow(oid: int, origin: Vector3, dir: Vector3) -> void:
 	var fan := state.fan_hand_mult(pname)
 	var targets := []
 	if fan > 0.0:
-		for rid in state.objects:
-			var r: Dictionary = state.objects[rid]
-			if r.type != "rack" or not _near(s, r.pos, 5.0):
-				continue
-			var to: Vector3 = (r.pos as Vector3) - origin
-			to.y = 0
-			var d := Vector3(dir.x, 0, dir.z).normalized()
-			if to.length() < 1.5 or d.dot(to.normalized()) > 0.6:
+		for rid in state.fan_hand_targets(pname, origin, dir):
+			if _near(s, state.objects[rid].pos, state.fan_hand_range(pname) + 1.0):   # origin kommt vom Client
 				targets.append(rid)
 	elif state.objects.has(oid) and state.objects[oid].type == "rack" and _near(s, state.objects[oid].pos):
 		targets.append(oid)

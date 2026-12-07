@@ -1,6 +1,32 @@
 # Entwicklungsstand
 
-**Version 0.9.110 · 07.12.2026 · Händlerkarte Gerberhandschuhe, Upgrade-Preise nach Stream vPT**
+**Version 0.9.115 · 07.12.2026 · Voller Testlauf 0.9.111–0.9.115**
+
+## Neu in 0.9.115 (voll getestet: Logik 1085/1085, Netzwerk 229/229, 8 Spieler ok)
+- Testversion: Netzwerktest handelt jetzt die „Gunst des Schreibers“ (Segen ohne Waren) statt des Sonnenkalenders; die Binsensohlen bleiben für die spätere Konsolen-Prüfung frei. NET_PROTOCOL 125. Kein EXE-Build (Nick: „erst später“).
+
+## Neu in 0.9.114 (Logik getestet 1085/1085; Netzwerk bei 0.9.115)
+- Händlerkarte Sonnenkalender (`ras_almanach`): jetzt 300 Münzen + 370 Lehmziegel bei 8.015 Ziegeln [V vKL 4:48:39, Trockenkunde 1 → 2], Waren werden je Besuch gemischt wie bei anderen Lehmziegel-Karten. Vorher 3.200 nur Münzen bei 15.043 [V] – dort war die Trockenkunde-Stufe nicht abgelesen; ob der Preis mit der Stufe steigt, ist offen. NET_PROTOCOL 124.
+- Netzwerktest: nimmt statt des Sonnenkalenders die Binsensohlen (Karte ohne Waren).
+- Nicht gebaut: Händlerkarte Zwiebeln und Rettich (1.600 @8.015 [V vKL]) – keines der 6 Teeküchen-Rezepte [V 6 Plätze] nutzt die Zutat; die Karte wäre ein Kauf ohne Wirkung. Erst mit Beleg für ein Rezept.
+
+## Neu in 0.9.113 (Logik getestet 1083/1083; Netzwerk bei 0.9.115)
+- Palmwedel (`handfaecher`): Reichweite `Cfg.FAN_HAND_RANGE` 3 m [A] / 4,5 m [V vPT 0:42:09] und höchstens `Cfg.FAN_HAND_MOLDS` 4 [A] / 8 [V vPT] trocknende Formen gleichzeitig, nächste Gestelle zuerst (`WorldState.fan_hand_targets`). Vorher fest 5 m ohne Grenze. Server prüft weiter die Spielerposition (`_near`). NET_PROTOCOL 123.
+- Wurfarm-Text: „Setzweite +1,5 m je Stufe“ (Stufe II = +3 m [V vKL 5:56:09], Rechnung war schon so).
+- Offen: Wurfarm-Fangwinkel ±95°/±120° – im Spiel gibt es kein Fangen geworfener Ziegel; erst mit Beleg, wie Fangen im Original funktioniert.
+
+## Neu in 0.9.112 (Logik getestet 1075/1075; Netzwerk bei 0.9.115)
+- Neue Händlerkarte „Belebungsrolle“ (`belebungsrolle`): Belebungsformel (`shabti_zauber`) +1 Stufe für alle, 400 Münzen + 160 polierte Ziegel bei 9.221 Ziegeln [V vKL 5:05:29; vPT 1:43:09 250 polierte]; nur solange die Formel nicht voll ist.
+- Handbinden (`leinenhandschuhe`): zusätzlich Sonnenhitze −40 % (`Cfg.LINEN_HEAT_MULT` 0,6, in Player.gd) [V vKL 5:06:29].
+- Palmwedel (`handfaecher`) Stufe II: 3.000 statt 150 [A], Faktor ×3,5 statt ×4 [A] [V vPT 0:44:09]; Stufe I 15/×2,5 bestätigt [V vKL]. NET_PROTOCOL 122.
+- Bestätigt ohne Änderung [V vKL]: Bazarpreise (Amphore, Kupfergewichte, Trockenkunde II, Belebungsformel I, Talgachsen, Wurfarm I/II, Lange Arme II, Zusatzhände I/II), Händlerpreise Gerste/Thoth/Goldwandlung, Schlammrad-Fenster Level 1/11.
+- Offen: Wurfarm-Fangwinkel (±95° Stufe I, ±120° Stufe II) und Setzweite +3 m bei Stufe II; Palmwedel II „4,5 m, 8 Formen“; Sonnenkalender als Mischkarte 300 + 370 Lehmziegel bei 8.015; Zutat Zwiebel+Rettich 1.600; „Schaft-Lifter“ auf der Antrieb-Bauplanseite (5:02:48); Nil-Kai-Folgestufen, Ziegelpresse, Papyrus-/Kamelschuhe in vKL nicht gezeigt.
+
+## Neu in 0.9.111 (Logik getestet 1073/1073; Netzwerk bei 0.9.115)
+- Taubenschlag: dritte Upgrade-Karte „Flugweite“ (`taubenschlag.weite`, `Cfg.TAUBEN_RANGE_MULT` [1; 1,25; 1,5], `TAUBEN_RANGE_COST` [2.500; 7.500]); ×1,25 für 2.500 [V vRU 4:07:40, Fenster „Stufe 4/7“], ×1,5 und 7.500 [A]. Wurfweite = 54 m × Faktor (`MachineSim.tauben_range`), Tooltip zeigt sie; Max-Stufe 7. NET_PROTOCOL 121.
+- Stempelpresse: Preise 8.000 (Tempo ×2,2) und 6.000 (Prägeplatte 95 %) jetzt [V vRU 3:27:52].
+- Bestätigt ohne Änderung [V vRU]: Stärke-XP Lv 5/6/15/19/22 = 267/295/497/571/622, Tempo-XP Lv 20–28, Lehm-Formel (Lv 22: 25 Ziegel, 13 kg mit Amphore I), Bazar-/Händlerpreise.
+- Offen: Greifarm/Zahnradhand-Upgrades (Reichweite 6 → 7,5 m für 5.000, Tablett 24 → 60 Ziegel für 800 [V vRU 4:05:25], Stufe 2/5); Sonnenkalender (`ras_almanach`) Stufe 1→2 kostet 300 + 370 Lehmziegel bei 8.015 Ziegeln (Preis hängt wohl von der Trockenkunde-Stufe ab, unser 3.200@15.043 vermutlich höhere Stufe); Teeküchen-Zutat „Zwiebel und Radieschen“ 1.600 (Wirkung unbekannt); Tempo Lv 38 = 10,1 m/s (unsere Kurve 10,4).
 
 ## Neu in 0.9.110 (voll getestet: Logik 1071/1071, Netzwerk 229/229, 8 Spieler)
 - Neue Händlerkarte „Gerberhandschuhe“ (`lederhandschuhe`): 3 Ziegel pro Klick fürs Team, 1.150 Münzen + 320 polierte Ziegel bei 18.732 Ziegeln [V vPT 2:27:29]; Rangfolge Handbinden 2 < Gerber 3 < Goldfäustlinge 4. Neues Feld `WorldState.leather` (gespeichert, an Gäste über `trader_perks`); SAVE_VERSION unverändert (Standard false). NET_PROTOCOL 120. Kürzel in docs/KONSOLE.md.
